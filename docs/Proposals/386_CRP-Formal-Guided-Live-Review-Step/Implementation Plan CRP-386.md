@@ -1,6 +1,6 @@
 # Implementation Plan: CRP-386 - Formal Guided Live Review Step
 
-Status: Placeholder
+Status: In Progress
 Date: 2026-11-20 12:00:11
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+Nothing beyond the Specification (option A: atom `tools/lcm_live_review.py`, tables `live_review_runs` / `live_review_steps`, AR check in `Complete-Review.ps1`; see the Walkthrough).

@@ -16,6 +16,7 @@ Test-LcmStrategyConsistency.ps1). hydrate also rebuilds the strategies from stra
 install-hooks writes the tools.db rebuild into the hydration hooks as well.
 Restructuring backups (CRP-358, 2026-11-20 22:12:42): the schema setup of sync runs through guarded_schema_setup
 (tools/lcm_db_backup.py); hydrate writes a backup before rebuilding an existing database.
+CRP-386: dump_extra_tables adds the live review tables (schema + rows) to the publish projection proposals.sql.
 """
 
 import argparse
@@ -222,6 +223,7 @@ def dump_db_to_sql(db_path, sql_path, silent=False):
                 val_strs.append(f"'{escaped}'")
         lines.append(f"INSERT INTO proposals ({col_list}) VALUES ({', '.join(val_strs)});")
 
+    lines.extend(dump_extra_tables(db_path))
     lines.append("")
     lines.append("COMMIT;")
     lines.append("")
@@ -238,6 +240,38 @@ def dump_db_to_sql(db_path, sql_path, silent=False):
         print(f"[DUMP] Emitted canonical SQL dump: {sql_path} ({len(proposal_rows)} proposals)")
 
     return len(proposal_rows)
+
+
+EXTRA_TABLES = ("live_review_runs", "live_review_steps")  # CRP-386
+
+
+def dump_extra_tables(db_path):
+    """CRP-386: tables added after the hand-written projection, dumped generically (schema + rows) so hydrate
+    restores them at pull."""
+    out = []
+    conn = sqlite3.connect(db_path)
+    try:
+        for table in EXTRA_TABLES:
+            row = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()
+            if not row:
+                continue
+            out.append("")
+            out.append(row[0].replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS ", 1) + ";")
+            out.append(f"DELETE FROM {table};")
+            cols = [c[1] for c in conn.execute(f"PRAGMA table_info({table})")]
+            for values in conn.execute(f"SELECT {', '.join(cols)} FROM {table} ORDER BY rowid"):
+                vals = []
+                for v in values:
+                    if v is None:
+                        vals.append("NULL")
+                    elif isinstance(v, (int, float)):
+                        vals.append(str(v))
+                    else:
+                        vals.append("'" + str(v).replace("'", "''") + "'")
+                out.append(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({', '.join(vals)});")
+    finally:
+        conn.close()
+    return out
 
 
 def dump_strategies_to_sql(db_path, sql_path, silent=False):

@@ -48,6 +48,14 @@ T3 After the reconciliation no tool reads or writes the JSON file again, and it 
 ### Dependents
 - CRP-361 T4 (intent call statistics), CRP-363 (atom data design), CRP-369 (planned together).
 
+## Live Test (CRP-386 script, 2026-11-20 22:35:57)
+
+| # | Action | Expected | Gate 0 |
+|---:|:---|:---|:---|
+| 1 | `ShowToolIntents` | the intents dashboard opens and lists 683 intents (read from tools.db), no error | T1, T3 |
+| 2 | `ShowTools` | the Tool Explorer shows the catalog as before (331 tools; search and filters work) | T1, T3 |
+| 3 | `ShowStrategies` | the strategy dashboard shows 4 strategies with their CRPs (read from proposals.db) | T1, T3 |
+
 ## Absorbed Operator Remarks
 
 > another problem resulted from using the old version of SQLite tables which were represented as .json files. As per a previous CRP, i had already asked to to a one - time match, giving preference to the tables in case of "dispute", AND THEN NEVER TO USE THE .json FILES AGAIN. They should be eliminated physically as soon as possible.
@@ -100,3 +108,7 @@ Consolidated by operator instruction from the decision entries of 2026-11-20 (17
 ### 4. Ledger data design
 
 - The blob-free ledger design is accepted: `docs/DataDesign-Proposals.md` section 2.4 and `data/analysis/CRP-358/DataDesign-Proposals-NoBlob-Draft.md` section 5 (columns named `column_name`). Implementation follows the migration order of the draft, section 4.
+
+## Live Review Findings
+
+- 2026-11-20 22:40:24 run 1 step 2 (`ShowTools`): ShowTools: Invoke-RestMethod timeout after 5 s (HttpClient.Timeout); no window; do.exe dispatch also showed nothing

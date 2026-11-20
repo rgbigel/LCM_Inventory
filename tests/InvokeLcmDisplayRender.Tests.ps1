@@ -3,8 +3,8 @@ Module: InvokeLcmDisplayRender.Tests
 Purpose: Verify worker completion reflects renderer failures and preserves audit output.
 Path: tests/InvokeLcmDisplayRender.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.2.1
-Date: 2026-10-21
+Version: 10.2.2
+Date: 2026-11-20
 #>
 BeforeAll {
   $fixture = Join-Path $TestDrive 'worker'
@@ -47,12 +47,10 @@ Describe 'Allowlisted renderer worker completion' {
     Get-Content -LiteralPath $log -Raw | Should -Match 'unsuccessful exit'
   }
 
-  It 'stops before rendering when catalog synchronization exits unsuccessfully' {
+  It 'renders the tools display without regenerating the catalog (CRP-358 live review)' {
+    # a generator that would fail must not be called any more: the tools display renders from the store
     'param([switch]$Silent); exit 9' | Set-Content -LiteralPath (Join-Path $fixture 'tools\Update-ToolCatalog.ps1')
-    $log = Join-Path $fixture 'catalog-failure.log'
-    & pwsh -NoProfile -File $worker -DisplayId tools -LogPath $log | Out-Null
-    $LASTEXITCODE | Should -Be 1
-    Get-Content -LiteralPath $log -Raw | Should -Match 'Catalog synchronization failed'
-    Get-Content -LiteralPath $log -Raw | Should -Match 'Status=FAILED'
+    $source = Get-Content -LiteralPath $worker -Raw
+    $source | Should -Not -Match 'Update-ToolCatalog\.ps1'
   }
 }

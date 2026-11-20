@@ -12,6 +12,9 @@
     Authors: Rolf, Claude
     Version: 10.7.6
     Date: 2026-11-20
+    Implementation Choices (CRP-386): before any change, every open member with a Live Test script needs a complete
+             operator live review (tools/lcm_live_review.py check); -Force continues with a warning; skipped when a
+             test injects -SubmitScriptPath.
     Implementation Choices (CRP-358): after a successful completion the restructuring backups of the SQLite stores
              (scratch/db-backups/, tools/lcm_db_backup.py) are deleted; skipped when a test injects -SubmitScriptPath.
     Implementation Choices (CRP-357): Invoke-ProposalAction.ps1 (accept / complete / proceed) and Complete-ReviewCohort.ps1
@@ -127,6 +130,23 @@ if ($notReady.Count -gt 0) {
 }
 $open = @($members | Where-Object { [string]$_.state -ne 'completed' })
 $identities = @($members | ForEach-Object { [string]$_.crp_id })
+
+# CRP-386: the acceptance review (AR) needs a complete operator live review for items with a Live Test script
+if (-not $PSBoundParameters.ContainsKey('SubmitScriptPath')) {
+    Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
+    $liveReviewScript = Join-Path $PSScriptRoot 'lcm_live_review.py'
+    $incomplete = foreach ($m in $open) {
+        $checkOut = @(& (Get-LcmRuntimePath -Key 'python') -I $liveReviewScript check ([string]$m.crp_id) 2>&1)
+        if (0 -ne $LASTEXITCODE) { ($checkOut -join ' ') }
+    }
+    if (@($incomplete).Count -gt 0) {
+        if ($Force) {
+            Write-Warning ('Live review incomplete, continued under -Force: {0}' -f (@($incomplete) -join '; '))
+        } else {
+            throw ('Not ready for completion (no change made): live review incomplete: {0}' -f (@($incomplete) -join '; '))
+        }
+    }
+}
 
 $changed = @(Get-LcmChangedGovernedRepositories -WorkspaceRoot $WorkspaceRoot)
 $obligationRepos = @($members | ForEach-Object { Get-LcmProposalReviewObligations -Proposal $_ -UnresolvedOnly } | ForEach-Object { [string]$_.repository })

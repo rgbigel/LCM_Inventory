@@ -5,7 +5,7 @@ Purpose: Formal Guided Live Review Step
 Path: LCM_Inventory/docs/Proposals/386_CRP-Formal-Guided-Live-Review-Step/Specification CRP-386.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: In Progress  
+Status: In Review  
 Date: 2026-11-20 12:01:10
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory, LCM_AI
 Baseline-Version: 10.7.4
 Author: Rolf, Claude
 Date: 2026-11-20 12:01:10
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```
@@ -51,12 +51,12 @@ are guided in the chat ... the Walkthrough documents the (guided) live test resu
 2. **Guided run**: a tool (working name `Invoke-LcmLiveReview`) presents one step at a time to the operator,
    records the operator's answer (`passed` / `failed` / `skipped` / note), timestamp and environment (host,
    terminal or display), and stops after a failed step until the operator decides (continue / fix now / defer).
-3. **Recording**: results land in a ledger table (`live_review_steps` in `proposals.db`, with `.sql` projection;
-   SQL dump before the table change) and are rendered into the `Walkthrough` section "Operator Live Test";
+3. **Recording**: results land in a ledger table (`live_review_steps` in `proposals.db`; no blobs, notes as text
+   files per the CRP-358 storage rules; `.sql` only as publish projection; the restructuring backup is automatic) and are rendered into the `Walkthrough` section "Operator Live Test";
    no hand-written result table.
 4. **Findings**: a failed step creates or extends a ticket through the governed function (learned advice B1/B2:
    add to the item being processed or an open collector such as BUG-380), linked to the step.
-5. **Gate link**: Gate 2 (BCR) for an item with a live test script requires a completed live review
+5. **Gate link**: the AR (Gate 2, BCR) for an item with a live test script requires a completed live review
    (all steps passed, or failures dispositioned by the operator); the BCR receipt names the live review run.
 6. **Chat mode stays**: the AI may still guide in the chat; the tool is the record and the order, not a
    replacement of the conversation.
@@ -75,3 +75,9 @@ are guided in the chat ... the Walkthrough documents the (guided) live test resu
 ## 3. Open Decisions
 
 - Where the guided run lives: chat-only with a recording tool (A), a small display page on port 9876 (B), or both (C).
+  Decided 2026-11-20 22:33:26 (operator, replaces the B decision of 22:30): **A**, the guided run lives in the chat with a small recording tool (results into the ledger table and the Walkthrough); a display page (B) can follow once the CRP-382 data service exists.
+
+## Alignment (2026-11-20 22:29:28)
+
+- Target items 3 and 5 aligned in place with the operator decisions of 2026-11-20 (CRP-358 storage rules; gate names CDR / AR).
+- Plan position (operator 2026-11-20 22:29:28): first in the next session, before the CRP-358 proposals step.

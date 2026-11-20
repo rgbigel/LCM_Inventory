@@ -6,8 +6,12 @@
   Purpose: Run an internal allowlisted display renderer with auditable completion.
   Path: tools/Invoke-LcmDisplayRender.ps1
   Authors: Rolf, Copilot
-  Version: 10.2.1
-  Date: 2026-10-21
+  Version: 10.2.2
+  Date: 2026-11-20
+  Implementation Choices (CRP-358, live review 2026-11-20): the tools display renders from the tool store
+  (tools.db) and no longer regenerates the catalog first; the generator runs when tools change (Update-ToolCatalog,
+  Create-LcmTool, catalog overrides) and at push. Before, every refresh ran the full scan (about 8 s) and the
+  synchronous refresh POST exceeded the launcher's 5 s timeout.
 #>
 [CmdletBinding()]
 param(
@@ -31,10 +35,6 @@ Import-Module -Name (Join-Path $root 'modules\LcmDisplayDependencies.psm1') -For
 $status = 'FAILED'
 try {
   & {
-    if ($DisplayId -eq 'tools') {
-      & (Join-Path $PSScriptRoot 'Update-ToolCatalog.ps1') -Silent
-      if (-not $?) { throw 'Catalog synchronization failed before display rendering.' }
-    }
     $definitions = Get-LcmDisplayDefinitions -WorkspaceRoot (Split-Path $root -Parent)
     $arguments = @{ NoLaunch = $true }
     if ($DisplayId -eq 'dates') { $arguments.DatesMode = $true }
