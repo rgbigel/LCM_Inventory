@@ -11,7 +11,7 @@
   Writes data/readiness/latest_readiness.json (CRP-152), read by Show-LCM_Readiness.ps1.
   Path: LCM_Inventory/tools/Test-RepoReadiness.ps1
   Authors: Rolf, Claude
-  Version: 10.7.5
+  Version: 10.7.6
   Date: 2026-11-20
   Implementation Choices (CRP-343, operator 2026-11-19 option 2A): replaces a content copy of
     HaSSD06/tools/Test-RepoReadiness.ps1 (HaSSD06 labels and gates, ingestion left-over); keeps the
@@ -144,6 +144,11 @@ try {
     if ('SQLite format 3' -ne [System.Text.Encoding]::ASCII.GetString($head, 0, 15)) { $problems.Add($rel + ' is not an SQLite database') }
   }
   if (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'DoT\do.exe'))) { $problems.Add('DoT/do.exe missing') }
+  # CRP-371 T3: absolute git-root paths; warning only until the T2 repair sweep has brought the count to zero
+  Import-Module -Name (Join-Path $repoRoot 'modules\LcmRuntimeAtoms.psm1')
+  $rootPathReport = @(& (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'Test-LcmGitRootPaths.py') --warn 2>&1)
+  $rootPathSummary = [string]($rootPathReport | Select-Object -Last 1)
+  if ($rootPathSummary -match '^\[WARN\]') { Write-Warning ('CRP-371: ' + $rootPathSummary) }
   if (0 -lt $problems.Count) { throw ($problems -join '; ') }
   Add-GateResult -Id 3 -Name 'CM Engine Structure' -Status 'PASSED' -Details 'Rules junction, catalog, intents, inventory, tools.db, proposals.db and do.exe verified' -Timer $t
 } catch {
