@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "LCM Workspace Proposals Ledger",
-  "updated_at": "2026-11-20T22:17:23+01:00",
+  "updated_at": "2026-11-20T22:58:15+01:00",
   "review_granularity": "tight",
   "lcm_mode": "active",
   "last_proposal_id": 390,
@@ -20864,7 +20864,7 @@
       "app_id": null,
       "primary_app": null,
       "affected_apps": null,
-      "state": "completed",
+      "state": "pushed",
       "bundle_id": "unassigned",
       "bundle_dir": "docs/Proposals/348_BUG-Defects-Found-2026-11-17-Daemon-Gaps-Rule-Health-T",
       "docs": {
@@ -20916,13 +20916,24 @@
           "cohort_id": "",
           "cohort_gate": "",
           "synchronization_outcome": ""
+        },
+        {
+          "from_state": "completed",
+          "state": "pushed",
+          "timestamp": "2026-11-20 22:24:10",
+          "user": "rgbig",
+          "note": "Pushed to remote (Git_Repositories, LCM_AI, LCM_Inventory, LCM_Supervision)",
+          "cohort_id": "",
+          "cohort_gate": "",
+          "synchronization_outcome": ""
         }
       ],
       "dates": {
         "in_progress": "2026-11-18 15:53:46",
         "verified": "2026-11-20 17:32:49",
         "in_review": "2026-11-20 20:49:46",
-        "completed": "2026-11-20 20:50:08"
+        "completed": "2026-11-20 20:50:08",
+        "pushed": "2026-11-20 22:24:10"
       },
       "flow_mode": "doit",
       "always_proceed": true,
@@ -20932,8 +20943,9 @@
       "bcr_disposition": "Completed",
       "bcr_disposition_at": "2026-11-20 20:50:07",
       "bcr_disposition_notes": "Operator 2026-11-20: BUG-348 accepted (DOIT): items 1 -> CRP-358, 4 (BUG-364), 6 Test-MountedBaselineCurrency, baseline safety in Implementation.md 3.4; CRP-358 tools step accepted with changes: tools.db only tool store (no blobs, child tables), JSON stores deleted, tools.sql only at push and restored at pull (hooks); CRP-363 atom tables; CRP-382 T3 tool displays",
-      "progress_state": "completed",
-      "disposition": "completed"
+      "progress_state": "pushed",
+      "disposition": "published",
+      "pushed_at": "2026-11-20 22:24:10"
     },
     {
       "id": 349,
@@ -23324,8 +23336,7 @@
       "app_id": null,
       "primary_app": null,
       "affected_apps": null,
-      "state": "suggested",
-      "progress_state": "undecided",
+      "state": "in_review",
       "bundle_id": "unassigned",
       "bundle_dir": "docs/Proposals/371_CRP-References-Relative-To-The-Git-Root",
       "docs": {
@@ -23338,11 +23349,49 @@
       "author": "Rolf",
       "details": "Operator 2026-11-19 global comment: references inside the git root must be relative to it (CRP-253 sandboxing); outside the root absolute is allowed. Canonical rule, repair of 240 files with absolute git-root paths, readiness check.",
       "priority": 5,
-      "disposition": null,
-      "flow_mode": "standard",
-      "always_proceed": false,
       "plan_path": "docs/Proposals/371_CRP-References-Relative-To-The-Git-Root/Implementation Plan CRP-371.md",
-      "walkthrough_path": "docs/Proposals/371_CRP-References-Relative-To-The-Git-Root/Walkthrough CRP-371.md"
+      "walkthrough_path": "docs/Proposals/371_CRP-References-Relative-To-The-Git-Root/Walkthrough CRP-371.md",
+      "state_history": [
+        {
+          "from_state": "suggested",
+          "state": "in_progress",
+          "timestamp": "2026-11-20 22:52:43",
+          "user": "rgbig",
+          "note": "Operator 2026-11-20: 371 asap (work order D-44 step 2: the check T3 now; rule text T1 moves into the rule change set of step 8)",
+          "cohort_id": "",
+          "cohort_gate": "",
+          "synchronization_outcome": ""
+        },
+        {
+          "from_state": "in_progress",
+          "state": "verified",
+          "timestamp": "2026-11-20 22:58:11",
+          "user": "rgbig",
+          "note": "Auto-transitioned to verified for review submission",
+          "cohort_id": "",
+          "cohort_gate": "",
+          "synchronization_outcome": ""
+        },
+        {
+          "from_state": "verified",
+          "state": "in_review",
+          "timestamp": "2026-11-20 22:58:14",
+          "user": "rgbig",
+          "note": "Auto-transitioned to in_review for review submission",
+          "cohort_id": "",
+          "cohort_gate": "",
+          "synchronization_outcome": ""
+        }
+      ],
+      "dates": {
+        "in_progress": "2026-11-20 22:52:43",
+        "verified": "2026-11-20 22:58:11",
+        "in_review": "2026-11-20 22:58:14"
+      },
+      "flow_mode": "doit",
+      "always_proceed": true,
+      "progress_state": "verification",
+      "disposition": null
     },
     {
       "id": 372,
@@ -24217,7 +24266,7 @@
       "app_id": null,
       "primary_app": null,
       "affected_apps": null,
-      "state": "in_progress",
+      "state": "completed",
       "bundle_id": "unassigned",
       "bundle_dir": "docs/Proposals/386_CRP-Formal-Guided-Live-Review-Step",
       "docs": {
@@ -24234,8 +24283,6 @@
       "plan_path": "docs/Proposals/386_CRP-Formal-Guided-Live-Review-Step/Implementation Plan CRP-386.md",
       "walkthrough_path": "docs/Proposals/386_CRP-Formal-Guided-Live-Review-Step/Walkthrough CRP-386.md",
       "priority": 5,
-      "progress_state": "in_progress",
-      "disposition": null,
       "state_history": [
         {
           "from_state": "suggested",
@@ -24246,11 +24293,49 @@
           "cohort_id": "",
           "cohort_gate": "",
           "synchronization_outcome": ""
+        },
+        {
+          "from_state": "in_progress",
+          "state": "verified",
+          "timestamp": "2026-11-20 22:48:45",
+          "user": "rgbig",
+          "note": "Exit criterion met: CRP-358 live review run 1 end to end (finding, fix, retry, render, check)",
+          "cohort_id": "",
+          "cohort_gate": "",
+          "synchronization_outcome": ""
+        },
+        {
+          "from_state": "verified",
+          "state": "in_review",
+          "timestamp": "2026-11-20 22:50:41",
+          "user": "rgbig",
+          "note": "Auto-transitioned to in_review for review completion (CRP-357)",
+          "cohort_id": "",
+          "cohort_gate": "",
+          "synchronization_outcome": ""
+        },
+        {
+          "from_state": "in_review",
+          "state": "completed",
+          "timestamp": "2026-11-20 22:51:07",
+          "user": "rgbig",
+          "note": "Review completed together with CRP-386 (Git_Repositories 30c1583, LCM_AI bb7bfc6, LCM_Inventory f59a6b9).",
+          "cohort_id": "",
+          "cohort_gate": "",
+          "synchronization_outcome": ""
         }
       ],
       "dates": {
-        "in_progress": "2026-11-20 14:53:06"
-      }
+        "in_progress": "2026-11-20 14:53:06",
+        "verified": "2026-11-20 22:48:45",
+        "in_review": "2026-11-20 22:50:41",
+        "completed": "2026-11-20 22:51:07"
+      },
+      "bcr_disposition": "Completed",
+      "bcr_disposition_at": "2026-11-20 22:51:06",
+      "bcr_disposition_notes": "Operator 2026-11-20 AR: CRP-386 accepted (guided live review, option A: lcm_live_review.py, live_review tables, AR gate in COMPLETE); CRP-358 live review run 1 passed incl. ShowTools fix (tools display renders from tools.db, Invoke-LcmDisplayRender 10.2.2)",
+      "progress_state": "completed",
+      "disposition": "completed"
     },
     {
       "id": 387,
