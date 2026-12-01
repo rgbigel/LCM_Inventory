@@ -3,10 +3,10 @@
 Module: docs/DataDesign-Proposals.md  
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Proposals ledger.  
 Path: D:/Git_Repositories/LCM_Inventory/docs/DataDesign-Proposals.md  
-Authors: Rolf, LCM_AI Governance  
-Version: 10.2.4  
+Authors: Rolf, LCM_AI Governance, Claude  
+Version: 10.2.8  
 Status: Authoritative Data Specification  
-Date: 2026-11-20 21:35:08  
+Date: 2026-12-01 19:16:30
 
 ---
 
@@ -14,7 +14,8 @@ Date: 2026-11-20 21:35:08
 
 The **LCM Proposals Database** (`proposals.db`) serves as the high-speed relational store for all Change Request Proposals (CRPs), bug fixes (`BUG-nnn`), and review cohorts within the Lifecycle Model (LCM) architecture. Governed by `CRP-322`, this store implements the **Dual-State Projection Architecture**:
 - **Binary Runtime Engine (`data/proposals/proposals.db`)**: High-performance local SQLite database (git-ignored per `RULE-REV-001`) enabling sub-millisecond query execution, indexed lookups, and version partitioning in `ShowCM`.
-- **Textual Baseline (`data/proposals/proposals.sql` & `proposals.json`)**: Deterministic SQL and JSON ledger files committed to Git for transparent diffs, code reviews in Beyond Compare, and auditable history.
+- **Textual Baseline (`data/proposals/proposals.sql`)**: deterministic SQL projection written at push (`proposals.json` retired by CRP-358 on 2026-12-01; formerly also a committed JSON ledger) for transparent diffs, code reviews in Beyond Compare, and auditable history.
+- **Ledger item texts (`docs/Proposals/_blobs/`, CRP-358 2026-12-01)**: prose columns of the ledger as files; internal representations of table columns, exempt from review, committed by the push together with the `.sql` projection and checked against the rows (`tools/lcm_db_store.py --action check`).
 
 ---
 
@@ -95,18 +96,80 @@ CREATE TABLE IF NOT EXISTS strategy_crps (strategy_id TEXT, crp_id TEXT, goal_ro
 ```
 
 - The tables are the only strategy store; `data/proposals/strategies.json` is retired and deleted.
-- `strategies.sql` is the publish projection (written at push with `proposals.sql`); `--action hydrate` rebuilds both after a pull (git hooks `post-checkout` / `post-merge`).
+- The strategies tables are part of the publish projection `proposals.sql` (written at push); `--action hydrate` rebuilds them after a pull (git hooks `post-checkout` / `post-merge`). `strategies.sql` is retired (CRP-358 proposals step, 2026-12-01).
 - Readers: `Show-Strategies.ps1` (`--action export-strategies`, read-only), `Test-LcmStrategyConsistency.ps1` (`--action check-strategies`).
 
-### 2.4 Planned: Ledger Without Blobs (CRP-358 proposals step; accepted, not yet implemented)
+### 2.4 Ledger Without Blobs (CRP-358 proposals step; the only ledger since 2026-12-01, proposals.json deleted)
 
 Design status: accepted by the operator 2026-11-20 21:35:08; column lists and DDL in
 `data/analysis/CRP-358/DataDesign-Proposals-NoBlob-Draft.md` section 5. Prose columns live as `.md` files under
 `docs/Proposals/_blobs/<nnn>_<CRP-ID>/`, linked both ways (`proposal_texts` row -> file; file frontmatter `CRP-ID` + `column_name` -> row).
 
+#### Design delta 2026-12-01 (exact round trip; additive; accepted by the operator 2026-12-01)
+
+The shape analysis of `proposals.json` (366 records, 86 columns, read 2026-12-01) showed that the accepted draft
+cannot reproduce the file exactly. The export must equal `proposals.json` in types, key presence and values (key
+order ignored); for that the draft gets these additions. Nothing in the draft is removed or renamed except
+`proposal_null_columns`, which is generalized.
+
+1. `proposal_state_history` gets the 12 further keys found in history entries as columns. NULL means the key was
+   absent (no entry holds a null value).
+2. `proposal_null_columns` becomes `proposal_column_kinds`: one row only where a record deviates from the column
+   type: present with null (`null`), list column held as one string (`str`; 6 `affected_repos`, 4
+   `affected_apps`), `state_history` held as one object (`dict`; 15 records), `id` as string (`str`; CRP-175),
+   `primary_app` as int (`int`; BUG-200).
+3. `document_summary` (1 record, nested lists and object) is stored as
+   `_blobs/<nnn>_<CRP-ID>/document_summary.json`; `proposal_texts` names it like the `.md` files.
+4. Review cohorts: `stopped_members` entries are text (`detail`; `proposal_id` NULL); the list and object values of
+   `completion_audit` (`review_receipts`, `member_ids`) go to `review_cohort_audit_items`; scalar audit values stay
+   in `review_cohort_audit`.
+
+```sql
+CREATE TABLE proposal_state_history (
+    crp_id                   TEXT NOT NULL REFERENCES proposals(crp_id),
+    seq                      INTEGER NOT NULL,
+    state                    TEXT NOT NULL,
+    timestamp                TEXT NOT NULL,
+    user                     TEXT NOT NULL,
+    note                     TEXT,
+    from_state               TEXT,
+    to_state                 TEXT,
+    progress_state           TEXT,
+    revision                 INTEGER,
+    cohort_id                TEXT,
+    cohort_gate              TEXT,
+    synchronization_outcome  TEXT,
+    reason                   TEXT,
+    reinstatement            INTEGER CHECK (reinstatement IN (0, 1)),
+    concrete_change_requests INTEGER CHECK (concrete_change_requests IN (0, 1)),
+    changes                  TEXT,
+    repair                   TEXT,
+    PRIMARY KEY (crp_id, seq)
+);
+
+-- replaces proposal_null_columns: rows only for records that deviate from the column type
+CREATE TABLE proposal_column_kinds (
+    crp_id      TEXT NOT NULL REFERENCES proposals(crp_id),
+    column_name TEXT NOT NULL,
+    kind        TEXT NOT NULL CHECK (kind IN ('null', 'str', 'int', 'dict')),
+    PRIMARY KEY (crp_id, column_name)
+);
+
+-- list and object values of a cohort completion audit (review_receipts: item_key = repository; member_ids: item_key NULL)
+CREATE TABLE review_cohort_audit_items (
+    cohort_id  TEXT NOT NULL REFERENCES review_cohorts(cohort_id),
+    key        TEXT NOT NULL,
+    seq        INTEGER NOT NULL,
+    item_key   TEXT,
+    value      TEXT,
+    value_kind TEXT NOT NULL CHECK (value_kind IN ('null', 'text', 'bool', 'int', 'real')),
+    PRIMARY KEY (cohort_id, key, seq)
+);
+```
+
 ```mermaid
 erDiagram
-    proposals ||--o{ proposal_null_columns : "null columns"
+    proposals ||--o{ proposal_column_kinds : "type deviations"
     proposals ||--o{ proposal_values : "list values"
     proposals ||--o{ proposal_dates : "lifecycle dates"
     proposals ||--o{ proposal_state_history : "history"
@@ -121,6 +184,7 @@ erDiagram
     review_cohorts ||--o{ review_cohort_gates : "gate history"
     review_cohort_gates ||--o{ review_cohort_gate_members : "member lists"
     review_cohorts ||--o{ review_cohort_audit : "completion audit"
+    review_cohorts ||--o{ review_cohort_audit_items : "audit lists"
     proposals ||--o{ review_obligations : "obligations"
     review_obligations ||--o{ review_obligation_reasons : "observed reasons"
     strategies ||--o{ strategy_crps : "links"
@@ -137,9 +201,10 @@ erDiagram
         TEXT pushed_at
         TEXT more_scalars "about 50 typed columns"
     }
-    proposal_null_columns {
+    proposal_column_kinds {
         TEXT crp_id PK,FK
         TEXT column_name PK
+        TEXT kind
     }
     proposal_values {
         TEXT crp_id PK,FK
@@ -160,6 +225,7 @@ erDiagram
         TEXT timestamp
         TEXT user
         TEXT note
+        TEXT more_keys "12 further entry keys"
     }
     proposal_documents {
         TEXT crp_id PK,FK
@@ -181,7 +247,7 @@ erDiagram
         TEXT file_path UK
     }
     BUNDLE_BLOB_FILE {
-        TEXT path "docs/Proposals/_blobs/nnn_CRP-ID/column_name.md"
+        TEXT path "docs/Proposals/_blobs/nnn_CRP-ID/column_name.md or .json"
         TEXT frontmatter "CRP-ID, column_name"
     }
     ledger_settings {
@@ -229,15 +295,23 @@ erDiagram
         TEXT value
         TEXT value_kind
     }
+    review_cohort_audit_items {
+        TEXT cohort_id PK,FK
+        TEXT key PK
+        INTEGER seq PK
+        TEXT item_key
+        TEXT value
+    }
     review_obligations {
-        TEXT obligation_id PK
+        INTEGER entry_seq PK
+        TEXT obligation_id
         INTEGER proposal_id FK
         TEXT repository
         TEXT status
         TEXT bcr_identity
     }
     review_obligation_reasons {
-        TEXT obligation_id PK,FK
+        INTEGER entry_seq PK,FK
         INTEGER seq PK
         TEXT reason
     }
@@ -254,6 +328,36 @@ erDiagram
 ```
 
 `ledger_settings` stands alone (ledger-wide values). `strategies` / `strategy_crps` are implemented (section 2.3).
+
+#### As implemented (2026-12-01, `tools/lcm_proposal_store.py`)
+
+The DDL in the tool is authoritative; it differs from the draft and the delta above in these details, all found by
+the round-trip check against the real ledger:
+
+- `proposal_column_kinds.kind` also takes `bool` and `list` (empty list held by a record).
+- `proposal_documents` gets `seq` (key order of `docs` / `documents`); `path` is nullable (2 records hold a null plan
+  and walkthrough).
+- `review_cohort_audit.value_kind` also takes `list` and `dict` (the row that owns the items in
+  `review_cohort_audit_items`).
+- Review obligations: the same `obligation_id` occurs once per review round (CRP-277 twice, CRP-346 three times). Key is
+  `entry_seq INTEGER PRIMARY KEY` (ledger order); `obligation_id` is not unique; no unique constraint on
+  `(proposal_id, repository)` (index only); `review_obligation_reasons` is keyed by `entry_seq`.
+- Prose line ends are normalized to LF (9 values held CR); the text files are LF only.
+- `proposals.details` stays filled with the same text as `details.md` (existing column, never dropped); `raw_json` is
+  no longer written since step 5 (column kept, empty text; it is NOT NULL).
+- Step 5 (2026-12-01): proposals.json is deleted (last copy `scratch/CRP-358/proposals.json`); readers get the export
+  (`Get-ProposalStore`, `Read-LcmProposalDocument`, daemon `GET /proposals.json`); `sync_proposals_db.py`: `sync` from
+  the live JSON reports retired, `verify` checks the store, `query` filters the export.
+- New `proposals` columns: every scalar of the mapping table section 2 of the draft (typed TEXT / INTEGER / boolean
+  INTEGER); `created_at` holds the record key `timestamp`.
+- Step 4 (2026-12-01): keys written by the lifecycle tools that no stored record held yet are columns too: text
+  `immediate_recovery_started_at`, `immediate_recovery_ended_at`, `retired_at`, `final_result`, `status_note`; integer
+  `parent_crp_id`, `regression_depth`, `negative_priority`; boolean `quality_checks_deferred`; list
+  `immediate_recovery_trigger_bugs` (`proposal_values`); prose `bcr_notes`, `immediate_recovery_reason`,
+  `retirement_reason`, `disposition_reason`. An unknown record key still stops the import (no silent loss).
+
+Verification (2026-12-01): export equals `proposals.json` for 366 records, 9 cohorts, 24 obligation rounds; 475 text
+links consistent; dump -> restore -> export identical; two dumps byte-identical.
 
 ## 3. Indexing Strategy
 
@@ -306,6 +410,8 @@ ORDER BY lcm_version DESC;
 | Tool | Path | Responsibility |
 | :--- | :--- | :--- |
 | **`sync_proposals_db.py`** | [`tools/sync_proposals_db.py`](file:///D:/Git_Repositories/LCM_Inventory/tools/sync_proposals_db.py) | High-speed synchronization between `proposals.json`, `proposals.db`, and `proposals.sql`. |
+| **`lcm_proposal_store.py`** | `tools/lcm_proposal_store.py` | Blob-free ledger: import of the document into columns, child tables and text files; export; round-trip verify (CRP-358). |
+| **`lcm_db_store.py`** | `tools/lcm_db_store.py` | Generic store engine of proposals.db and tools.db: publish projection (dump at push), rebuild (restore at pull), restructuring backups, row/text-file check (CRP-358; absorbed `lcm_db_backup.py`). |
 | **`Sync-LcmProposalsDb.ps1`** | [`tools/Sync-LcmProposalsDb.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tools/Sync-LcmProposalsDb.ps1) | PowerShell wrapper and CI/CD quality gate validation script. |
 | **`Invoke-ProposalAction.ps1`** | [`tools/Invoke-ProposalAction.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tools/Invoke-ProposalAction.ps1) | Primary CLI dispatcher mutating proposal states, cohorts, and triggering database sync. |
 | **`Test-LcmProposalsDb.Tests.ps1`** | [`tests/Test-LcmProposalsDb.Tests.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tests/Test-LcmProposalsDb.Tests.ps1) | Pester verification suite validating schema, constraints, and dual-state sync parity. |

@@ -37,7 +37,7 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $templatePath = Join-Path $repoRoot 'assets\ShowStrategies.html'
 $artifactDir = Join-Path $repoRoot 'data\artifacts'
 $artifactPath = Join-Path $artifactDir 'ShowStrategies.html'
-$propJsonPath = Join-Path $repoRoot 'data\proposals\proposals.json'
+$propJsonPath = Join-Path $repoRoot 'data\proposals\proposals.db'
 
 if (-not (Test-Path -LiteralPath $artifactDir)) {
     New-Item -Path $artifactDir -ItemType Directory -Force | Out-Null
@@ -55,8 +55,9 @@ try {
 }
 $stratData = $stratJson | ConvertFrom-Json
 
-$propData = if (Test-Path -LiteralPath $propJsonPath) {
-    Get-Content -LiteralPath $propJsonPath -Raw -Encoding utf8 | ConvertFrom-Json
+Import-Module -Name (Join-Path $repoRoot 'modules\ProposalManager.psm1')
+$propData = if (Test-LcmProposalDocument -Path $propJsonPath) {
+    Read-LcmProposalDocument -Path $propJsonPath  # CRP-358: the live ledger is proposals.db
 } else {
     [PSCustomObject]@{ proposals = @() }
 }

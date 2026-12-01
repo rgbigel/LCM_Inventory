@@ -10,8 +10,8 @@
                     AND verifiable test evidence (Pester test, rule codification) is provided.
   Path: LCM_Inventory/tools/Link-LcmLearnedAdvice.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.1
-  Date: 2026-11-19 10:45:00
+  Version: 10.2.2
+  Date: 2026-12-01 19:20:00
   Implementation Choices (BUG-364): bundle_dir is LCM_Inventory-relative; the bundle folder is resolved (workspace root, else LCM_Inventory) before the document name, so legacy bundles keep Specification.md.
   Rule: RULE-LCM-031, RULE-CTX-005, RULE-PS-001 - RULE-PS-025
 .PARAMETER Id
@@ -98,7 +98,7 @@ if ($Id -match '^(?:CRP-|BUG-)?(\d+)$') {
 $store = Get-ProposalStore
 $proposal = @($store.proposals | Where-Object { [int]$_.id -eq $numId })
 if ($proposal.Count -eq 0) {
-  throw "Proposal #$numId was not found in proposals.json."
+  throw "Proposal #$numId was not found in the proposal ledger."
 }
 $targetProposal = $proposal[0]
 if ($targetProposal.crp_id) { $crpTag = $targetProposal.crp_id }

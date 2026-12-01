@@ -6,15 +6,19 @@
   Purpose: Iterates across all governed and child repositories under D:\Git_Repositories, detects if a Git remote exists and if local branch is ahead of remote tracking branch, and executes git push with structured audit logging.
   Path: LCM_Inventory/tools/Invoke-LCM_Push.ps1
   Implementation Choices (BUG-349): the SQL ledger projections (data/proposals/proposals.sql,
-  strategies.sql) are bookkeeping artifacts (RULE-EFF-001); the push exports them in their final
+  data/tools/tools.sql) are bookkeeping artifacts (RULE-EFF-001); the push exports them in their final
   state and commits them (chore(ledger), path-limited, no hooks) before pushing, so the pre-push
   projection check never aborts a push (RULE-EFF-002, operator 2026-11-17).
   Authors: Rolf, LCM_AI Engine, Claude
     Implementation Choices (BUG-348): -DryRun skips every mutating pre-push step (Update-Gemini export commit,
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
-    Version: 10.2.9
-    Date: 2026-11-20
+    Version: 10.2.10
+    Date: 2026-12-01
+    Implementation Choices (CRP-358 proposals step, operator 2026-12-01): one generic dump of every store
+    (tools/lcm_db_store.py --action dump), then the row/text-file link check (warning only, RULE-EFF-002); the item
+    texts in docs/Proposals/_blobs/ are internal representations of ledger columns, exempt from review, and are
+    committed here with the .sql projections. strategies.sql is retired (the strategies tables are in proposals.sql).
     Implementation Choices (BUG-383): no learned-advice gate; learned advice is administrative data and a push is
     maintenance and backup (RULE-CTX-005 item 7).
     Implementation Choices (CRP-366): the ledger dump runs on the registered interpreter (RULE-PY-010).
@@ -93,7 +97,7 @@ if ($Help) {
 
 $workspaceRoot = 'D:\Git_Repositories'
 $cmLogFile = Join-Path $workspaceRoot "LCM_Inventory\logs\cm_activity.log"
-$proposalsFile = Join-Path $workspaceRoot "LCM_Inventory\data\proposals\proposals.json"
+$proposalsFile = Join-Path $workspaceRoot "LCM_Inventory\data\proposals\proposals.db"
 $eligibilityModule = Join-Path $workspaceRoot "LCM_Inventory\modules\LCM_PushEligibility.psm1"
 
 $targetProposalSet = [System.Collections.Generic.HashSet[int]]::new()
@@ -123,7 +127,8 @@ Write-Host "====================================================================
 # ------------------------------------------------------------------------------
 # 0. Read-only completion and lockstep preflight. This must precede all mutation.
 # ------------------------------------------------------------------------------
-if (-not (Test-Path -LiteralPath $proposalsFile)) {
+Import-Module -Name (Join-Path $workspaceRoot 'LCM_Inventory\modules\ProposalManager.psm1')
+if (-not (Test-LcmProposalDocument -Path $proposalsFile)) {  # CRP-358: the live ledger is proposals.db
     throw "PUSH cannot continue because the proposal ledger was not found: $proposalsFile"
 }
 if (-not (Test-Path -LiteralPath $eligibilityModule)) {
@@ -132,7 +137,7 @@ if (-not (Test-Path -LiteralPath $eligibilityModule)) {
 
 Import-Module -Name $eligibilityModule -Force
 Import-Module -Name (Join-Path $workspaceRoot 'LCM_Inventory\modules\ProposalManager.psm1') -Force
-$ledgerJson = Get-Content -LiteralPath $proposalsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+$ledgerJson = Read-LcmProposalDocument -Path $proposalsFile  # CRP-358: the live ledger is proposals.db
 $requestedProposalIds = @($targetProposalSet)
 $requestedRepositories = if ($null -eq $Repositories) { @() } else { @($Repositories | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) }
 # BUG-380 B12: push targets are the repositories with commits ahead of their remote, governed or not.
@@ -277,23 +282,26 @@ if (-not $DryRun -and (Test-Path -LiteralPath $updateCatalogScript)) {
 # 2a. Commit SQL Ledger Projections of LCM_Inventory (BUG-349, RULE-EFF-001/002)
 # ------------------------------------------------------------------------------
 $inventoryRepoPath = Join-Path $workspaceRoot 'LCM_Inventory'
-$ledgerDumpScript = Join-Path $inventoryRepoPath 'tools\sync_proposals_db.py'
+$ledgerDumpScript = Join-Path $inventoryRepoPath 'tools\lcm_db_store.py'
 if (-not $DryRun -and (Test-Path -LiteralPath $ledgerDumpScript)) {
     Write-Host "`n[Pre-Push Pipeline] Exporting and committing SQL ledger projections..." -ForegroundColor Yellow
     Push-Location -LiteralPath $inventoryRepoPath
     try {
         Import-Module -Name (Join-Path $inventoryRepoPath 'modules\LcmRuntimeAtoms.psm1') -Force
-        & (Get-LcmRuntimePath -Key 'python') $ledgerDumpScript --action dump --silent
-        # CRP-358: tools.sql is the publish projection of tools.db (written only here; restore after a pull)
-        & (Get-LcmRuntimePath -Key 'python') (Join-Path $inventoryRepoPath 'tools\sync_tool_catalog_db.py') --action dump --silent
+        # CRP-358: proposals.sql and tools.sql are the publish projections (written only here; restore after a pull)
+        & (Get-LcmRuntimePath -Key 'python') -I $ledgerDumpScript --action dump --store all --silent
+        & (Get-LcmRuntimePath -Key 'python') -I $ledgerDumpScript --action check --store all
+        if (0 -ne $LASTEXITCODE) {
+            Write-Warning 'Ledger text files and table rows disagree (see above); pushed as found (RULE-EFF-002).'
+        }
     } finally {
         Pop-Location
     }
-    $ledgerPaths = @('data/proposals/proposals.sql', 'data/proposals/strategies.sql', 'data/tools/tools.sql')
+    $ledgerPaths = @('data/proposals/proposals.sql', 'data/tools/tools.sql', 'docs/Proposals/_blobs')
     $ledgerDirty = @(git -C $inventoryRepoPath status --porcelain -- $ledgerPaths)
     if ($ledgerDirty.Count -gt 0) {
         git -C $inventoryRepoPath add -- $ledgerPaths
-        git -C $inventoryRepoPath commit --no-verify -m 'chore(ledger): pre-push SQL projections of proposals.db and tools.db' -- $ledgerPaths | Out-Null
+        git -C $inventoryRepoPath commit --no-verify -m 'chore(ledger): pre-push SQL projections of proposals.db and tools.db, ledger item texts' -- $ledgerPaths | Out-Null
         Write-Host '  -> Committed SQL ledger projections (bookkeeping, RULE-EFF-001).' -ForegroundColor Green
     }
 }
@@ -435,7 +443,7 @@ if ($cohortPushed) {
             $transitionCount++
         }
         if ($transitionCount -gt 0) {
-            Write-Host "  -> Transitioned $transitionCount proposal(s) from 'completed' to 'pushed' state in proposals.json." -ForegroundColor Green
+            Write-Host "  -> Transitioned $transitionCount proposal(s) from 'completed' to 'pushed' state in the ledger." -ForegroundColor Green
         }
 
         # RULE-DEC-005 Post-Push Clean State & Relief Switch Reset

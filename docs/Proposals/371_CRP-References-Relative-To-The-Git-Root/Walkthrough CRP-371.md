@@ -1,6 +1,5 @@
 # Walkthrough: CRP-371 - References Relative To The Git Root
 
-Status: In Progress
 Date: 2026-11-19 16:56:39
 
 ## Step 1 (2026-11-20 22:53:58, work order D-44)

@@ -7,8 +7,11 @@
            (generated data, logs, scratch, virtual environments, build output, temporary files).
   Path: LCM_Inventory/modules/LcmReviewCompletionAtoms.psm1
   Authors: Rolf, Claude
-  Version: 10.7.5
-  Date: 2026-11-18
+  Version: 10.7.6
+  Date: 2026-12-01
+  Implementation Choices (CRP-358, operator 2026-12-01): docs/Proposals/_blobs/ (ledger item texts, internal
+           representations of proposals.db columns) is excluded from review commits; the push commits it with the .sql
+           projections.
   Implementation Choices (CRP-357): Get-LcmChangedGovernedRepositories (moved from Invoke-ProposalAction.ps1, workspace as
            parameter) lists the governed repositories with committable changes; used by Complete-Review.ps1.
   Implementation Choices (BUG-352): replaces three copies of the same regex (Submit-ReviewResult.ps1,
@@ -32,7 +35,7 @@ function Test-LcmBcrExcludedPath {
 
   $normalizedPath = $RelativePath.Replace('/', '\').TrimStart('\')
   $lcmDirectory = [regex]::Escape('.' + 'lcm')
-  return $normalizedPath -match "^(?i)(?:\.git|\.venv|venv|\.env|__pycache__|scratch|logs|work|data|node_modules|bin|obj)(?:\\|$)|(?:^|\\)$lcmDirectory\\(?:logs|scratch|archive|tools\\links)(?:\\|$)|(?i)\.(?:pyc|pyo|inventory|log|tmp|bak|swp|lock)$"
+  return $normalizedPath -match "^(?i)(?:\.git|\.venv|venv|\.env|__pycache__|scratch|logs|work|data|node_modules|bin|obj)(?:\\|$)|(?:^|\\)docs\\Proposals\\_blobs(?:\\|$)|(?:^|\\)$lcmDirectory\\(?:logs|scratch|archive|tools\\links)(?:\\|$)|(?i)\.(?:pyc|pyo|inventory|log|tmp|bak|swp|lock)$"
 }
 
 function Get-LcmChangedGovernedRepositories {

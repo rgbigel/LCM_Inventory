@@ -8,8 +8,9 @@
              Absorbs and consolidates Show-CmControlHub and Show-CrpDates into a single canonical tool.
     Path: tools/Show-LcmControl.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.2.3
-    Date: 2026-11-12 10:00:00
+    Version: 10.2.4
+    Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
+    Date: 2026-12-01 19:00:00
 .PARAMETER ReviewMode
     Opens the Control Hub filtered directly to pending visual reviews requiring Beyond Compare action.
 .PARAMETER DatesMode
@@ -195,7 +196,7 @@ function Write-TimingLog {
     }
 }
 
-$proposalsFile = Join-Path $workspaceRoot "LCM_Inventory\data\proposals\proposals.json"
+$proposalsFile = Join-Path $workspaceRoot "LCM_Inventory\data\proposals\proposals.db"
 $activeLogFile = Join-Path $workspaceRoot "LCM_Inventory\logs\cm_activity.log"
 $historyLogFile = Join-Path $workspaceRoot "LCM_Inventory\logs\history\cm_activity_v5_v6_history.log"
 $htmlTemplateFile = Join-Path $workspaceRoot "LCM_Inventory\assets\CM_CONTROL_HUB.html"
@@ -209,7 +210,8 @@ if (-not (Test-Path -LiteralPath $htmlTemplateFile)) {
     $htmlTemplateFile = Join-Path $workspaceRoot "LCM_Inventory\docs\CM_CONTROL_HUB.html"
 }
 
-if (-not (Test-Path -LiteralPath $proposalsFile)) {
+Import-Module -Name (Join-Path (Split-Path -Path $PSScriptRoot -Parent) 'modules\ProposalManager.psm1')  # CRP-358: the live ledger is proposals.db
+if (-not (Test-LcmProposalDocument -Path $proposalsFile)) {
     throw "Proposals ledger not found at: $proposalsFile"
 }
 
@@ -227,7 +229,7 @@ if ($CliMode) {
         return $Default
     }
 
-    $rawJson = Get-Content -LiteralPath $proposalsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    $rawJson = Read-LcmProposalDocument -Path $proposalsFile
     $list = @($rawJson.proposals)
 
     if ($Id) {
@@ -344,7 +346,7 @@ if (-not (Test-Path -LiteralPath $htmlTemplateFile)) {
 }
 
 Write-TimingLog "Loading proposals ledger and activity logs..."
-$proposalsRaw = Get-Content -LiteralPath $proposalsFile -Raw -Encoding UTF8
+$proposalsDoc = Read-LcmProposalDocument -Path $proposalsFile
 $activeLogRaw = if (Test-Path -LiteralPath $activeLogFile) { Get-Content -LiteralPath $activeLogFile -Raw -Encoding UTF8 } else { "" }
 $historyLogRaw = if (Test-Path -LiteralPath $historyLogFile) { Get-Content -LiteralPath $historyLogFile -Raw -Encoding UTF8 } else { "" }
 
@@ -475,7 +477,7 @@ $appsCatalogRaw = if (Test-Path -LiteralPath $appsCatalogFile) { Get-Content -Li
 
 Write-TimingLog "Serializing documents and compiling JSON injection blocks..."
 $displayPayload = [ordered]@{
-    proposals      = $proposalsRaw | ConvertFrom-Json
+    proposals      = $proposalsDoc
     appsCatalog    = $appsCatalogRaw | ConvertFrom-Json
     activeLog      = $activeLogRaw
     historyLog     = $historyLogRaw

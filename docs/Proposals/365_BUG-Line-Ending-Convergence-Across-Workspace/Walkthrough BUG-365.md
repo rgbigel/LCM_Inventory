@@ -5,7 +5,6 @@ Purpose: Implementation and verification record for BUG-365.
 Path: LCM_Inventory/docs/Proposals/365_BUG-Line-Ending-Convergence-Across-Workspace/Walkthrough BUG-365.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: In Progress  
 Date: 2026-11-19 11:47:30
 
 ---

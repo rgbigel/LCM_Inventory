@@ -1,9 +1,0 @@
-{
-  "schema_version": "1.0",
-  "enabled": true,
-  "actor_user": "D5P0-SSD980-Z\\rgbig",
-  "actor_sid": "S-1-5-21-2943456783-330385912-3011057701-1001",
-  "initialized_at": "2026-11-19T09:05:04.3160953+01:00",
-  "authorization_source": "Windows local Administrators SID S-1-5-32-544",
-  "elevated_process_required": false
-}

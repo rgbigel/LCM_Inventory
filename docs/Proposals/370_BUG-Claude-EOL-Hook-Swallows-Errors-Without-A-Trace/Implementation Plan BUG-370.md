@@ -5,7 +5,6 @@ Purpose: Concrete changes per file for BUG-370.
 Path: LCM_Inventory/docs/Proposals/370_BUG-Claude-EOL-Hook-Swallows-Errors-Without-A-Trace/Implementation Plan BUG-370.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: In Progress  
 Date: 2026-11-19 16:26:01
 
 ---

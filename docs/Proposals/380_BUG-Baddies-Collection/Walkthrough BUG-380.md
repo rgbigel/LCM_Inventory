@@ -5,7 +5,6 @@ Purpose: Path taken and test evidence of the released BUG-380 entries.
 Path: LCM_Inventory/docs/Proposals/380_BUG-Baddies-Collection/Walkthrough BUG-380.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: Verified  
 Date: 2026-11-20 15:58:54
 
 ---

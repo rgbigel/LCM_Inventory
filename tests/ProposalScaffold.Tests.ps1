@@ -48,7 +48,8 @@ Describe 'Proposal bundle scaffold (BUG-340)' {
     $spec | Should -Not -Match 'Invariant 1: Must conform'
     foreach ($doc in $plan, $walk) {
       $doc | Should -Not -Match 'UNIQUE-INTAKE-TEXT'
-      $doc | Should -Match '(?m)^Status: Placeholder\s*$'
+      $doc | Should -Match '(?m)^Not written yet:'
+      $doc | Should -Not -Match '(?m)^Status:'  # operator 2026-12-01 Q2 A: state only in ledger and Specification
     }
   }
 

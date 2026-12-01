@@ -50,9 +50,10 @@ param(
     Implementation Choices (BUG-360): a tracked path under an ignored directory counts as staged when git add exits 1
     but leaves no unstaged change for it; an untracked ignored path still fails.
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
-    Version: 10.2.7
+    Version: 10.2.8
     Implementation Choices (CRP-366): the line-ending tool runs on the registered interpreter (RULE-PY-010).
-    Date: 2026-11-19
+    Date: 2026-12-01
+    Implementation Choices (CRP-358 step 5): no staging exception for data/proposals/proposals.json (retired).
 
     Implementation Choices (CRP-332): before staging, every committable or already staged path is normalized to the
     line-ending policy (byte level). This is the completion-time line-ending enforcement; a line-ending correction is not
@@ -274,8 +275,7 @@ if ($StagedOnly) {
     }
     $excludedStagedPaths = @(
         $existingStagedPaths | Where-Object {
-            $_ -ne 'data/proposals/proposals.json' -and
-            (Test-LcmBcrExcludedPath -RelativePath $_)
+            (Test-LcmBcrExcludedPath -RelativePath $_)  # CRP-358: proposals.json retired (no exception)
         }
     )
     if ($excludedStagedPaths.Count -gt 0) {

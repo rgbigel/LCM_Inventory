@@ -1,6 +1,5 @@
 # Walkthrough: CRP-363 - Atom Data Design And ShowAtoms Display
 
-Status: In Progress
 Date: 2026-11-19 10:32:41
 
 ## T1/T2 tables (2026-11-20 17:32:48, with CRP-358, operator instruction)

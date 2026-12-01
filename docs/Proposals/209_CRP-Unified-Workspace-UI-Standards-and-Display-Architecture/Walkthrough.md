@@ -2,7 +2,6 @@
 
 ```yaml
 CRP-ID: CRP-209
-Status: Suggested
 Author: rgbig
 Date: 2026-10-13
 ```

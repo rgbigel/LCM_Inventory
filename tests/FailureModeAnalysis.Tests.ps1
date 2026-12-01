@@ -200,13 +200,13 @@ Describe 'Session failure mode analysis' {
     ) | Set-Content $path
     $outDir = Join-Path $TestDrive 'reports'
     New-Item $outDir -ItemType Directory | Out-Null
-    $before = (Get-FileHash (Join-Path $root 'data\proposals\proposals.json')).Hash
+    $before = (Get-FileHash (Join-Path $root 'data\proposals\proposals.db')).Hash
     $one = & $tool -TranscriptPath $path -From 'inspect this failure' -OutputDirectory $outDir -NoLaunch -SnapshotRoot (Join-Path $outDir 'snapshots')
     $hash = (Get-FileHash $one.ReportPath).Hash
     $two = & $tool -TranscriptPath $path -From 'inspect this failure' -OutputDirectory $outDir -NoLaunch -SnapshotRoot (Join-Path $outDir 'snapshots')
     $one.ReportPath | Should -Not -Be $two.ReportPath
     (Get-FileHash $one.ReportPath).Hash | Should -Be $hash
-    (Get-FileHash (Join-Path $root 'data\proposals\proposals.json')).Hash | Should -Be $before
+    (Get-FileHash (Join-Path $root 'data\proposals\proposals.db')).Hash | Should -Be $before
     $bytes = [IO.File]::ReadAllBytes($one.ReportPath)
     ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) | Should -BeFalse
     (Get-Content $one.ReportPath -Raw) | Should -Match 'Show-Actions.ps1'
@@ -278,7 +278,7 @@ Describe 'Session failure mode analysis' {
   }
 
   It 'reports a real invalid action without modifying the proposal ledger' {
-    $path = Join-Path $root 'data\proposals\proposals.json'
+    $path = Join-Path $root 'data\proposals\proposals.db'  # CRP-358: the ledger is proposals.db
     $before = (Get-FileHash $path).Hash
     $store = Get-ProposalStore
     $proposal = @($store.proposals | Where-Object { $_.state -in @('completed', 'pushed') } | Select-Object -First 1)[0]  # BUG-364: 'do' is invalid in both states; the live ledger may hold no completed item

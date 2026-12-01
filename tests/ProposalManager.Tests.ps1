@@ -13,10 +13,9 @@ Describe 'ProposalManager Core Functions' {
         $script:originalStorePath = $env:LCM_PROPOSAL_STORE_PATH
         $script:testStorePath = Join-Path $TestDrive 'LCM_Inventory\data\proposals\proposals.json'
         $null = New-Item -ItemType Directory -Path (Split-Path -Path $script:testStorePath -Parent) -Force
-        $livePath = Join-Path $PSScriptRoot '..\data\proposals\proposals.json'
-        if (Test-Path -LiteralPath $livePath) {
-            Copy-Item -LiteralPath $livePath -Destination $script:testStorePath -Force
-        }
+        # CRP-358: seeded from the export of the live proposals.db (proposals.json is retired); read-only
+        $liveDoc = Get-ProposalStore
+        [IO.File]::WriteAllText($script:testStorePath, ($liveDoc | ConvertTo-Json -Depth 10), [Text.UTF8Encoding]::new($false))
         $env:LCM_PROPOSAL_STORE_PATH = $script:testStorePath
     }
 

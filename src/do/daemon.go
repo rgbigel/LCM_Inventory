@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and telemetry.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-11-20
-VERSION        : 10.2.9
+LAST MODIFIED  : 2026-12-01
+VERSION        : 10.2.10
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -24,6 +24,9 @@ CHANGE LOG:
 2026-11-18 - 10.2.5: CRP-354 /foreground waits up to waitMs and reports whether the window is active.
 2026-11-18 - 10.2.6: BUG-356 /displays/status publishedAt is the publication time of the revision (artifact
                      time), not the time of the query; the page badge changes only with the displayed data.
+2026-12-01 - 10.2.10: CRP-358 step 5 GET /proposals.json serves the export of proposals.db (launcher
+                      lcmproposalstore.cmd, explorer token); proposals.json is no longer read; a failed
+                      export answers 500 instead of an empty ledger.
 2026-11-19 - 10.2.8: CRP-361 /execute logs path, caller and decision like the client's local path
                      (one format); execute helpers take ownToken (the daemon passes its elevation decision);
                      /open_editor and /edit removed (T5: external tools start as themselves through /api/action,
@@ -204,7 +207,7 @@ func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
 		StandardDisplays: 1,
 		User:             GetCurrentUsername(),
 		WorkingSetMB:     workingSetMB,
-		Version:          "10.2.9",
+		Version:          "10.2.10",
 		SessionID:        GetCurrentSessionID(),
 		LogFile:          logPath,
 		Port:             GetDaemonPort(),
@@ -655,21 +658,42 @@ func handleProposals(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// CRP-358 step 5: the ledger document is the export of proposals.db (tables and docs/Proposals/_blobs/),
+	// produced by the generated launcher (registered interpreter, RULE-PY-010) with the explorer token
+	// (CRP-343: data reads never run elevated). The launcher echoes a header line, so the export goes to a file.
 	gitRoot := GetGitRoot()
-	propPath := filepath.Join(gitRoot, "LCM_Inventory", "data", "proposals", "proposals.json")
-
-	data, err := os.ReadFile(propPath)
+	launcher := filepath.Join(gitRoot, "LCM_Inventory", "DoT", "lcmproposalstore.cmd")
+	data, err := exportLedger(gitRoot, launcher)
 	if err != nil {
-		writeJSON(w, http.StatusOK, map[string]interface{}{
-			"last_proposal_id": 0,
-			"proposals":        make([]interface{}, 0),
-		})
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "ledger export failed: " + err.Error()})
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)
+}
+
+// exportLedger runs the ledger export into a fresh temporary file and returns its content (CRP-358).
+func exportLedger(gitRoot string, launcher string) ([]byte, error) {
+	if _, err := os.Stat(launcher); err != nil {
+		return nil, fmt.Errorf("launcher not found: %s", launcher)
+	}
+	target := filepath.Join(os.TempDir(), fmt.Sprintf("lcm-ledger-export-%d-%d.json", os.Getpid(), time.Now().UnixNano()))
+	defer os.Remove(target)
+	program := "cmd.exe"
+	if p, err := exec.LookPath(program); err == nil {
+		program = p
+	}
+	args := []string{"/c", launcher, "--action", "export", "--output", target}
+	code, _, stderr, err := startUnelevated(program, args, gitRoot, createNoWindow, true, 60*time.Second)
+	if err != nil {
+		return nil, err
+	}
+	if code != 0 {
+		return nil, fmt.Errorf("exit %d: %s", code, strings.TrimSpace(stderr))
+	}
+	return os.ReadFile(target)
 }
 
 func handleSessionState(w http.ResponseWriter, r *http.Request) {

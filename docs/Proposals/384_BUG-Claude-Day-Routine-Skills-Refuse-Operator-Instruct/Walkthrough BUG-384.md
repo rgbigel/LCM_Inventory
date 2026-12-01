@@ -5,7 +5,6 @@ Purpose: Path taken and test evidence of BUG-384.
 Path: LCM_Inventory/docs/Proposals/384_BUG-Claude-Day-Routine-Skills-Refuse-Operator-Instruct/Walkthrough BUG-384.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: Verified  
 Date: 2026-11-20 15:58:54
 
 ---

@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.0.1  
 Status: Authoritative Reference  
-Updated: 2026-11-20 22:41:25  
+Updated: 2026-12-01 18:14:16  
 
 ---
 
@@ -205,7 +205,7 @@ TestWorkspaceReadiness
 | **InteractiveDesktop** | [Invoke-InteractiveDesktop.ps1](file:///LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-InteractiveDesktop execution tool. | InteractiveDesktop |
 | **LcmAction** | [Invoke-LcmAction.ps1](file:///LCM_Inventory/tools/Invoke-LcmAction.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmAction execution tool. | LcmAction |
 | **LCMAudit** | [Invoke-LCM_Audit.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Audit.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Audit execution tool. | LCMAudit |
-| **lcmdbbackup** | [lcm_db_backup.py](file:///LCM_Inventory/tools/lcm_db_backup.py) | Utility | LCM_Inventory | Python | Utility | lcm_db_backup execution tool. | lcmdbbackup |
+| **lcmdbstore** | [lcm_db_store.py](file:///LCM_Inventory/tools/lcm_db_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_db_store execution tool. | lcmdbstore |
 | **LcmDecisionGate** | [Invoke-LcmDecisionGate.ps1](file:///LCM_Inventory/tools/Invoke-LcmDecisionGate.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmDecisionGate execution tool. | LcmDecisionGate |
 | **LcmGiantReview** | [Invoke-LcmGiantReview.ps1](file:///LCM_Inventory/tools/Invoke-LcmGiantReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmGiantReview execution tool. | LcmGiantReview |
 | **LCMGoodMorning** | [Invoke-LCM_GoodMorning.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodMorning execution tool. | LCMGoodMorning |
@@ -215,6 +215,7 @@ TestWorkspaceReadiness
 | **LCMMaintenance** | [Invoke-LCM_Maintenance.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Maintenance.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Maintenance execution tool. | LCMMaintenance |
 | **LcmMajorCleanup** | [Invoke-LcmMajorCleanup.ps1](file:///LCM_Inventory/tools/Invoke-LcmMajorCleanup.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmMajorCleanup execution tool. | LcmMajorCleanup |
 | **LcmPathMigration** | [Invoke-LcmPathMigration.ps1](file:///LCM_Inventory/tools/Invoke-LcmPathMigration.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmPathMigration execution tool. | LcmPathMigration |
+| **lcmproposalstore** | [lcm_proposal_store.py](file:///LCM_Inventory/tools/lcm_proposal_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_proposal_store execution tool. | lcmproposalstore |
 | **LcmProtocol** | [Invoke-LcmProtocol.ps1](file:///LCM_Inventory/tools/Invoke-LcmProtocol.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmProtocol execution tool. | LcmProtocol |
 | **LCMPush** | [Invoke-LCM_Push.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Push.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Push execution tool. | LCMPush |
 | **LcmPushRequalification** | [Invoke-LcmPushRequalification.ps1](file:///LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmPushRequalification execution tool. | LcmPushRequalification |
@@ -341,6 +342,7 @@ TestWorkspaceReadiness
 | **TestLcmDeterministicGate** | [Test-LcmDeterministicGate.ps1](file:///LCM_Inventory/tools/Test-LcmDeterministicGate.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-LcmDeterministicGate execution tool. | TestLcmDeterministicGate |
 | **TestLCMDrift** | [Test-LCM_Drift.ps1](file:///LCM_Inventory/tools/Test-LCM_Drift.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-LCM_Drift execution tool. | TestLCMDrift |
 | **TestLcmExternalToolDocumentation** | [Test-LcmExternalToolDocumentation.ps1](file:///LCM_Inventory/tools/Test-LcmExternalToolDocumentation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-LcmExternalToolDocumentation execution tool. | TestLcmExternalToolDocumentation |
+| **TestLcmGitRootPaths** | [Test-LcmGitRootPaths.py](file:///LCM_Inventory/tools/Test-LcmGitRootPaths.py) | Utility | LCM_Inventory | Python | Utility | Test-LcmGitRootPaths execution tool. | TestLcmGitRootPaths |
 | **TestLCMIncrementalGovernance** | [Test-LCMIncrementalGovernance.ps1](file:///LCM_Inventory/tools/Test-LCMIncrementalGovernance.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-LCMIncrementalGovernance execution tool. | TestLCMIncrementalGovernance |
 | **TestLCMRuleHealth** | [Test-LCMRuleHealth.ps1](file:///LCM_Inventory/tools/Test-LCMRuleHealth.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-LCMRuleHealth execution tool. | TestLCMRuleHealth |
 | **TestLcmStrategyConsistency** | [Test-LcmStrategyConsistency.ps1](file:///LCM_Inventory/tools/Test-LcmStrategyConsistency.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-LcmStrategyConsistency execution tool. | TestLcmStrategyConsistency |

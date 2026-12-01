@@ -25,8 +25,9 @@
   a remount of a newer image on the same drive - refreshes its _LCM tab through the registered AHK tab atom
   instead of launching; a new window is launched only when no reusable window or no _LCM tab exists. Windows
   started before CRP-346 are adopted when exactly one window shows the _LCM tab.
-  Version: 10.2.11
-  Date: 2026-11-20
+  Version: 10.2.12
+  Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
+  Date: 2026-12-01
   Implementation Choices (BUG-367): the check that required directory handling dirCompareFilesOnly in the _LCM profile
   was removed on operator instruction 2026-11-19 ("this check is not rq'd"); the value is only logged. The original
   purpose of the check is not documented. Left path, right path and content comparison stay checked.
@@ -347,11 +348,13 @@ function Resolve-BaselineReviewScope {
   if (-not [string]::IsNullOrWhiteSpace($ReviewScope)) {
     return $ReviewScope
   }
-  $proposalFile = Join-Path $inventoryRoot 'data\proposals\proposals.json'
-  if (-not (Test-Path -LiteralPath $proposalFile -PathType Leaf)) {
+  $proposalFile = Join-Path $inventoryRoot 'data\proposals\proposals.db'
+  Import-Module -Name (Join-Path $inventoryRoot 'modules\ProposalManager.psm1')
+  if (-not (Test-LcmProposalDocument -Path $proposalFile)) {  # CRP-358: the live ledger is proposals.db
     return 'BCR-BASELINE-DUMMY'
   }
-  $store = Get-Content -LiteralPath $proposalFile -Raw | ConvertFrom-Json
+  Import-Module -Name (Join-Path $inventoryRoot 'modules\ProposalManager.psm1')
+  $store = Read-LcmProposalDocument -Path $proposalFile  # CRP-358: the live ledger is proposals.db
   $activeProposals = @($store.proposals | Where-Object {
     $_.state -in @('suggested', 'in_progress', 'verified', 'in_review')
   } | Sort-Object id)

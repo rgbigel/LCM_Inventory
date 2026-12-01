@@ -4,7 +4,6 @@
 CRP-ID: CRP-174
 Title: Beyond Compare Review Baseline Caching, Invocation Fix, UI Ergonomics, and COMPLETE Lifecycle Consolidation
 Gate: Gate 2 (Visual Review Gate)
-Status: in_progress
 Priority: High
 Author: Rolf, Antigravity AI Assistant
 Date: 2026-10-13

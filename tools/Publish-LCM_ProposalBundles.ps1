@@ -7,8 +7,9 @@
            optionally pushes those commits without staging unrelated changes.
   Path: LCM_Inventory/tools/Publish-LCM_ProposalBundles.ps1
   Authors: GitHub Copilot
-  Version: 10.2.0
-  Date: 2026-10-13
+  Version: 10.2.1
+  Date: 2026-12-01
+  Implementation Choices (CRP-358): proposals.json is retired; only docs/Proposals is published here.
 #>
 
 [CmdletBinding()]
@@ -61,10 +62,7 @@ foreach ($repository in $repositoryTargets) {
     continue
   }
 
-  $publishPaths = @('docs/Proposals')
-  if ($repository.Name -eq 'LCM_Inventory') {
-    $publishPaths += 'data/proposals/proposals.json'
-  }
+  $publishPaths = @('docs/Proposals')  # CRP-358: the ledger is proposals.db; its projection is committed by the push
   $proposalChanges = @(git -C $repository.Path status --porcelain=v1 --untracked-files=all -- @publishPaths)
   if ($proposalChanges.Count -gt 0) {
     $publicationTargets += [pscustomobject]@{
@@ -91,7 +89,7 @@ foreach ($target in $publicationTargets) {
   $preStaged = @(git -C $target.Path diff --cached --name-only)
   $unrelatedStaged = @($preStaged | Where-Object {
     $stagedPath = $_.Replace('\', '/')
-    -not ($stagedPath -like 'docs/Proposals/*' -or ($target.Name -eq 'LCM_Inventory' -and $stagedPath -eq 'data/proposals/proposals.json'))
+    -not ($stagedPath -like 'docs/Proposals/*')
   })
   if ($unrelatedStaged.Count -gt 0) {
     throw "[$($target.Name)] proposal publication refused because unrelated files are already staged: $($unrelatedStaged -join ', ')"
@@ -105,7 +103,7 @@ foreach ($target in $publicationTargets) {
   $stagedFiles = @(git -C $target.Path diff --cached --name-only)
   $unrelatedStaged = @($stagedFiles | Where-Object {
     $stagedPath = $_.Replace('\', '/')
-    -not ($stagedPath -like 'docs/Proposals/*' -or ($target.Name -eq 'LCM_Inventory' -and $stagedPath -eq 'data/proposals/proposals.json'))
+    -not ($stagedPath -like 'docs/Proposals/*')
   })
   if ($unrelatedStaged.Count -gt 0) {
     throw "[$($target.Name)] proposal publication refused because staging includes unrelated files: $($unrelatedStaged -join ', ')"

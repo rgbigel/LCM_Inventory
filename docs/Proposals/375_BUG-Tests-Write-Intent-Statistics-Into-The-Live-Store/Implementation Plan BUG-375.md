@@ -5,7 +5,6 @@ Purpose: Concrete changes per file for BUG-375 and its open item.
 Path: LCM_Inventory/docs/Proposals/375_BUG-Tests-Write-Intent-Statistics-Into-The-Live-Store/Implementation Plan BUG-375.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: In Progress  
 Date: 2026-11-19 17:54:33
 
 ---

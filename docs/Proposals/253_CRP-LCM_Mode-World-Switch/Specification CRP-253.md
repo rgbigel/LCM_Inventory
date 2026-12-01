@@ -5,7 +5,7 @@
 | **Proposal ID** | `CRP-253` (registered in proposals.json) |
 | **Lifecycle State** | `HELD` (Postponed) |
 | **Origin Repository** | `LCM_Inventory` |
-| **Date** | 2026-11-09 (Updated from 2026-10-13) |
+| **Date** | 2026-12-01 17:16:35 (Updated from 2026-11-09) |
 | **Supersedes** | `CRP-251` (Sandboxed Prototyping Mode - merged into CRP-253) |
 | **Related** | `RULE-LCM-020`, `RULE-EFF-008` |
 
@@ -180,6 +180,7 @@ Two exported functions back the script: `Disable-LcmGovernance` and
 - **Open Question 10**: Does the ACL safety net (read-only base repos during a prototype) work with git and the hooks? Needs a scratch trial.
 - **Open Question 11**: One active prototype at a time (assumed), or several?
 - **Open Question 12**: Title and `details` in proposals.json describe the Git World mounting only; update them if the prototype-world scope is accepted here.
+- **Open Question 13** (operator 2026-12-01 17:16:35): Workspace-root authority for launchers and tools. CRP-283 (registry-only CMD launchers, from CRP-250) was dropped; `DoT\*.cmd` stay `%~dp0`-relative. When this CRP resumes, decide how launchers and tools resolve the active root in a sandbox (registry, the configurable variable of section 5.1, or the relative default), keeping multi-boot and fresh-machine operation working.
 
 ## Non-Goals
 

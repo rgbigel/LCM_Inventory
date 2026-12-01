@@ -245,8 +245,9 @@ Describe 'Control Hub rendered-artifact safety' {
   }
 
   It 'clears the BUG-276 obligation warning after the LCM_AI review resolves' {
-    $ledgerPath = Join-Path $script:repositoryRoot 'data\proposals\proposals.json'
-    $ledger = Get-Content -LiteralPath $ledgerPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    # CRP-358: the ledger is proposals.db (export through ProposalManager); proposals.json is retired
+    Import-Module -Name (Join-Path $script:repositoryRoot 'modules\ProposalManager.psm1')
+    $ledger = Get-ProposalStore
     $bug = @($ledger.proposals | Where-Object { $_.id -eq 276 })[0]
 
     $bug.state | Should -BeIn @('completed', 'pushed')

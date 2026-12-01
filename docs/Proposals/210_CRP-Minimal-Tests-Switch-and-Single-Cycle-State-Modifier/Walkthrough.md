@@ -2,7 +2,6 @@
 
 ```yaml
 CRP-ID: CRP-210
-Status: Completed
 Author: rgbig
 Date: 2026-10-13
 ```

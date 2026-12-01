@@ -49,3 +49,5 @@ __pycache__/
 *.pyc
 
 Cmd/
+# ADMINMODE state: machine-local identity, rewritten at every workspace open (CRP-358, operator 2026-12-01)
+/data/adminmode.json

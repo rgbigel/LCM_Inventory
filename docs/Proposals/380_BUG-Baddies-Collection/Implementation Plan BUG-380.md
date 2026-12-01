@@ -5,7 +5,6 @@ Purpose: Implementation plan of BUG-380.
 Path: LCM_Inventory/docs/Proposals/D:/Implementation Plan BUG-380.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Complete  
 Date: 2026-11-20 14:52:27
 
 ---

@@ -9,8 +9,9 @@
            and records an audit receipt.
   Path: LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.1
-  Date: 2026-11-12 12:45:00
+  Version: 10.2.2
+  Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
+  Date: 2026-12-01 19:00:00
 #>
 
 [CmdletBinding()]
@@ -44,14 +45,15 @@ if ($Help) {
 }
 
 $workspaceRoot = 'D:\Git_Repositories'
-$proposalsFile = Join-Path $workspaceRoot 'LCM_Inventory\data\proposals\proposals.json'
+$proposalsFile = Join-Path $workspaceRoot 'LCM_Inventory\data\proposals\proposals.db'
 $eligibilityModule = Join-Path $workspaceRoot 'LCM_Inventory\modules\LCM_PushEligibility.psm1'
 $requalModule = Join-Path $workspaceRoot 'LCM_Inventory\modules\LcmPushRequalification.psm1'
 
 Import-Module -Name $eligibilityModule -Force
 Import-Module -Name $requalModule -Force
 
-$ledgerJson = Get-Content -LiteralPath $proposalsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+Import-Module -Name (Join-Path (Split-Path -Path $PSScriptRoot -Parent) 'modules\ProposalManager.psm1')
+$ledgerJson = Read-LcmProposalDocument -Path $proposalsFile  # CRP-358: the live ledger is proposals.db
 $requestedRepositories = if ($null -eq $Repositories) { @() } else { @($Repositories | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) }
 $pushPlan = Resolve-WorkspacePushPlan -Proposals @($ledgerJson.proposals) -RequestedRepositories $requestedRepositories -ProposalIds @()
 

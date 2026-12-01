@@ -1,0 +1,24 @@
+{
+  "CRP-ID": "BUG-291",
+  "column_name": "document_summary",
+  "value": {
+    "intent": "Close the proposal-first Gate 1 control gap for official App scaffolding.",
+    "specification_requirements": [
+      "Require explicit proposal identity.",
+      "Require matching origin repository and specification bundle.",
+      "Reject suggested or missing proposal states.",
+      "Do not infer a proposal or allow a Force bypass."
+    ],
+    "implementation_remediation": [
+      "Added Assert-LcmProposalImplementationEligibility.",
+      "Required -ProposalId for Invoke-ProposalAction -Action new-app."
+    ],
+    "verification": {
+      "proposal_manager_tests": "21 passed, 0 failed",
+      "ast": "passed",
+      "bcr": "accepted",
+      "commit": "ea3e886"
+    },
+    "closure_control": "The proposal closes only after remediation evidence, accepted BCR, and commit. Future discrepancies require a new or linked proposal."
+  }
+}

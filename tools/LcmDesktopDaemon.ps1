@@ -19,8 +19,10 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/LcmDesktopDaemon.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.2
-  Date: 2026-11-20 17:29:46
+  Version: 10.2.3
+  Date: 2026-12-01 19:05:00
+  Implementation Choices (CRP-358 step 4): /proposals reads the export of proposals.db, /set_priority writes
+  through Set-LCM_ProposalPriority (no direct proposals.json access).
 .NOTES
   Dependencies: tools/modules/LcmDaemonCore.psm1
 .PARAMETER Port
@@ -409,14 +411,12 @@ try {
 
       # Route: GET /proposals (LCM Standard Display Dynamic Re-Query per CRP-115 & CRP-108)
       if ($httpMethod -eq 'GET' -and ($reqPath -in @('/proposals', '/proposals.json', '/api/proposals', '/api/proposals.json'))) {
-        $propFile = Join-Path $envObj.WorkspaceRoot 'LCM_Inventory\data\proposals\proposals.json'
+        # CRP-358: the live ledger is proposals.db (export through ProposalManager)
         $propData = @{ last_proposal_id = 0; proposals = @() }
-        if (Test-Path -LiteralPath $propFile) {
-          try {
-            $rawP = [System.IO.File]::ReadAllText($propFile, [System.Text.Encoding]::UTF8)
-            $propData = $rawP | ConvertFrom-Json
-          } catch {}
-        }
+        try {
+          Import-Module -Name (Join-Path $envObj.WorkspaceRoot 'LCM_Inventory\modules\ProposalManager.psm1')
+          $propData = Get-ProposalStore
+        } catch {}
         $sessFile = Join-Path $envObj.WorkspaceRoot 'LCM_Inventory\data\session_state\active_session.json'
         if (Test-Path -LiteralPath $sessFile) {
           try {
@@ -453,15 +453,13 @@ try {
       if ($httpMethod -eq 'POST' -and ($reqPath -in @('/set_priority', '/priority', '/api/set_priority', '/api/priority'))) {
         $id = [int]$bodyJson.id
         $prio = [int]$bodyJson.priority
-        $propFile = Join-Path $envObj.WorkspaceRoot 'LCM_Inventory\data\proposals\proposals.json'
-        if (Test-Path -LiteralPath $propFile) {
+        # CRP-358: priority changes go through the governed store (proposals.db first)
+        if ($true) {
           try {
-            $rawP = [System.IO.File]::ReadAllText($propFile, [System.Text.Encoding]::UTF8)
-            $propData = $rawP | ConvertFrom-Json
-            $target = $propData.proposals | Where-Object { $_.id -eq $id }
-            if ($target) {
-              $target.priority = $prio
-              [System.IO.File]::WriteAllText($propFile, ($propData | ConvertTo-Json -Depth 10), [System.Text.UTF8Encoding]::new($false))
+            Import-Module -Name (Join-Path $envObj.WorkspaceRoot 'LCM_Inventory\modules\ProposalManager.psm1')
+            $target = @((Get-ProposalStore).proposals | Where-Object { $_.id -eq $id })
+            if ($target.Count -gt 0) {
+              $null = Set-LCM_ProposalPriority -Id $id -Priority $prio
               $logFile = Join-Path $envObj.WorkspaceRoot 'LCM_Inventory\logs\cm_activity.log'
               if (Test-Path -LiteralPath (Split-Path $logFile -Parent)) {
                 $ts = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")

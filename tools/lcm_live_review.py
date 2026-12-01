@@ -7,9 +7,9 @@ Purpose: Guided operator live review (CRP-386, option A): the AI guides the step
          section "Operator Live Test" and tells the acceptance review (AR) whether the live review is complete.
 Path: LCM_Inventory/tools/lcm_live_review.py
 Authors: Rolf, Claude
-Version: 10.8.4
+Version: 10.8.5
 Status: Production Engine
-Date: 2026-11-20 22:45:00
+Date: 2026-12-01 18:25:00
 Implementation Choices (CRP-386): the step script is the "Live Test" table of the item's Specification (columns #,
 Action, Expected, Gate 0); tables live_review_runs / live_review_steps in proposals.db (schema setup through
 guarded_schema_setup: automatic restructuring backup; publish projection in proposals.sql at push); a failed step
@@ -35,7 +35,7 @@ from datetime import datetime
 
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: sibling helper also under -I
-from lcm_db_backup import guarded_schema_setup  # noqa: E402
+from lcm_db_store import guarded_schema_setup  # noqa: E402  (absorbed lcm_db_backup.py, CRP-358)
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.environ.get("LCM_PROPOSALS_DB_PATH") or os.path.join(REPO_ROOT, "data", "proposals", "proposals.db")

@@ -3,7 +3,6 @@
 ```yaml
 CRP-ID: BUG-311
 Title: [BUG] Repair Macrium Daily Baseline Selection, BCompare Non-Interference, and Direct Intent Mapping
-Status: Verified
 Author: Rolf, LCM_AI Engine
 Date: 2026-11-09 17:20:00
 ```

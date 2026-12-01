@@ -5,7 +5,6 @@ Purpose: Concrete changes per file for BUG-365 and its open items.
 Path: LCM_Inventory/docs/Proposals/365_BUG-Line-Ending-Convergence-Across-Workspace/Implementation Plan BUG-365.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: In Progress  
 Date: 2026-11-19 11:47:30
 
 ---

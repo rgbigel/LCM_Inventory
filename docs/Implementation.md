@@ -3,10 +3,10 @@
 Module: docs/Implementation.md  
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: D:/Git_Repositories/LCM_Inventory/docs/Implementation.md  
-Authors: Rolf, LCM_AI Engine  
-Version: 10.2.1
+Authors: Rolf, LCM_AI Engine, Claude  
+Version: 10.2.3
 Status: Authoritative Implementation  
-Date: 2026-11-20 20:48:28
+Date: 2026-12-01 19:16:30
 
 ---
 
@@ -145,9 +145,46 @@ Why the baseline is safe for reviews (operator, 2026-11-20):
   to the baseline side. Later changes of the D: version therefore show up as new differences: nothing can slip
   through.
 
+### 3.5 ADMINMODE State (RULE-REV-011)
+
+The authorization model is described in `Architecture.md` section 6; this section is the implementation.
+
+| Component | Path | Role |
+|:---|:---|:---|
+| `AdminMode.psm1` | `modules/AdminMode.psm1` | `Get-AdminModeActor` (current Windows identity, SID, membership of `S-1-5-32-544`, `whoami /groups` fallback), `Get-AdminModeState`, `Initialize-AdminMode`, `Set-AdminMode`, `Get-RuleChangePaths` (`.agents/rules`, `.copilot/Rules`), `Assert-AdminModeForRuleChange` |
+| `Initialize-AdminMode.ps1` | `tools/Initialize-AdminMode.ps1` | Writes the state at workspace open |
+| `Make-Admin.ps1` | `tools/Make-Admin.ps1` | `Make-Admin -Mode On\|Off` through `Set-AdminMode`; a non-administrator request leaves the state unchanged |
+| VS Code task "Initialize ADMINMODE" | `.vscode/tasks.json` (workspace root) | Runs `Initialize-AdminMode.ps1` on `folderOpen`, hidden panel |
+| Rule gate | review submission (`Submit-ReviewResult.ps1`) | Calls `Assert-AdminModeForRuleChange` for staged rule paths |
+
+State file `data/adminmode.json` (local state, git-ignored since 2026-12-01; recreated at every workspace open):
+
+| Column | Type | Meaning |
+|:---|:---|:---|
+| `schema_version` | text | `1.0` |
+| `enabled` | bool | ADMINMODE on; initialized to the administrator membership, changed by `Make-Admin` |
+| `actor_user` | text | Windows account (`MACHINE\user`) that wrote the state |
+| `actor_sid` | text | SID of that account; a rule change is authorized only for the same SID |
+| `initialized_at` | text | ISO 8601 time of the last write |
+| `authorization_source` | text | `Windows local Administrators SID S-1-5-32-544` |
+| `elevated_process_required` | bool | always `false` (ADMINMODE is not an elevation signal) |
+
+- Fail closed: a missing state file means no rule change is authorized (`RULE_CHANGE_DENIED`).
+- Audit: every write and every rule-change decision appends one line to `logs/cm_activity.log`:
+  `[<time>] [ADMINMODE] [Action: ADMINMODE_INITIALIZED|ADMINMODE_SET|ADMINMODE_DENIED|RULE_CHANGE_AUTHORIZED|RULE_CHANGE_DENIED] [User: ...] [SID: ...] [CRP: ...] <details>`.
+- Rationale (operator 2026-12-01, CRP-358): the file holds machine-local identity data (account, SID) and changes at
+  every workspace open; it is local state, not a versioned artifact, and is therefore not committed or pushed.
+
 ## 4. Data Models & JSON Schemas
 
-### Proposal Ledger Schema (`data/proposals/proposals.json`)
+### Proposal Ledger Schema (retired document shape)
+
+Since CRP-358 (2026-12-01) the ledger is `data/proposals/proposals.db` only; `proposals.json` is deleted. The
+tables, child tables, text files (`docs/Proposals/_blobs/`) and tools are specified in `DataDesign-Proposals.md`
+section 2.4. `tools/lcm_proposal_store.py --action export` still produces the document shape below (the shape
+every reader of `Get-ProposalStore` receives); `ProposalManager.psm1` `Read-` / `Write-` / `Test-LcmProposalDocument`
+map the live ledger path to the database. Example of a record (historical sample):
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",

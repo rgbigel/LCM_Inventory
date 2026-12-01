@@ -6,13 +6,20 @@
 #          batch operations, review granularity ('coarse' | 'tight'), repo review queue inspection,
 #          and persistent ledger storage in LCM_Inventory.
 # Authors: Rolf, Claude, LCM_AI Engine
-# Version: 10.2.12
+# Version: 10.2.15
+# Implementation Choices (CRP-358 step 4): the live ledger is proposals.db. Get-ProposalStore returns the export of the
+#          tables and item texts (lcm_proposal_store.py; export text cached per database write time); Set-ProposalStore
+#          imports into it. Step 5 (2026-12-01): proposals.json no longer exists in the live store; Get-ProposalStorePath
+#          still names its former path as the ledger identity (Read-/Write-/Test-LcmProposalDocument map it to the
+#          database). A redirected store (LCM_PROPOSAL_STORE_PATH) stays a fixture document file.
+# Implementation Choices (CRP-358, operator 2026-12-01): Get-ReposUnderReview ignores docs/Proposals/_blobs/ (ledger item
+#          texts, internal representations of proposals.db columns, exempt from review).
 # Implementation Choices (CRP-355 revision C): Set-ProposalStore refuses a write in which a ledger row would lose a field it
 #          has in the stored version (only the transient status_note may go); archiving marks, never drops.
 # Implementation Choices (operator Gate 2 review 2026-11-19): the Specification header ends every line with the Markdown
 #          line break (two spaces), also 'Version:'.
 # Implementation Choices (BUG-380 B14): New-LCM_Proposal gives a BUG priority 6 unless -Priority is passed.
-# Date: 2026-11-20
+# Date: 2026-12-01
 # Implementation Choices (BUG-364): transitions and actions follow the flat state table of ProposalReviewFlowPolicy
 #          (CRP-261): Gate 2 acceptance walks verified -> in_review step by step (no direct in_progress/verified ->
 #          completed, no in_review -> verified); held resumes or is withdrawn (no supersede); withdrawn and rejected
@@ -28,7 +35,8 @@
 # Implementation Choices (BUG-336): Set-ProposalStore skips the live DB sync while LCM_PROPOSAL_STORE_PATH
 #          redirects the store (the sync always reads the live JSON).
 # Implementation Choices (BUG-340): New-LCM_Proposal scaffolds per REQ-WINV-014 (Specification = intake,
-#          review statement, Gate 0 skeleton; Plan and Walkthrough = one-line note with Status: Placeholder),
+#          review statement, Gate 0 skeleton; Plan and Walkthrough = one-line note starting 'Not written yet:'; no Status
+#          line since 2026-12-01, operator Q2 A: the item state lives only in the ledger and the Specification),
 #          reuses an existing bundle folder of the same ID, reports a shortened slug, and takes the LCM
 #          version from LCM_AI/.agents/version.json first (inventory.json is refreshed only by an audit).
 #          Moving to verified while Plan or Walkthrough is still a placeholder warns; it does not block
@@ -42,6 +50,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module -Name (Join-Path $PSScriptRoot 'ProposalSpecificationState.psm1')
+$script:LcmLedgerExportCache = $null  # CRP-358 step 4: export text of proposals.db per database write time
 
 function Get-ProposalStorePath {
     [CmdletBinding()]
@@ -82,9 +91,58 @@ function Get-ProposalStorePath {
     return (Join-Path $proposalsDir 'proposals.json')
 }
 
+function Test-LcmLiveProposalStore {
+    # CRP-358 step 4: the live store is proposals.db; a redirected store (LCM_PROPOSAL_STORE_PATH, tests and
+    # sandboxes) stays a fixture document file.
+    [CmdletBinding()]
+    param()
+    return [string]::IsNullOrWhiteSpace($env:LCM_PROPOSAL_STORE_PATH)
+}
+
+function Get-LcmProposalStoreTool {
+    [CmdletBinding()]
+    param()
+    $inventoryRoot = Split-Path -Path $PSScriptRoot -Parent
+    if (-not (Get-Command -Name 'Get-LcmRuntimePath' -ErrorAction SilentlyContinue)) {
+        Import-Module -Name (Join-Path $PSScriptRoot 'LcmRuntimeAtoms.psm1')
+    }
+    return [pscustomobject]@{
+        Python = Get-LcmRuntimePath -Key 'python'
+        Tool   = Join-Path $inventoryRoot 'tools\lcm_proposal_store.py'
+        Db     = Join-Path $inventoryRoot 'data\proposals\proposals.db'
+    }
+}
+
+function Get-LcmLiveProposalDocument {
+    # CRP-358 step 4: the ledger document is the export of proposals.db (tables and docs/Proposals/_blobs/). The
+    # export text is cached per database write time; every call returns a fresh object (callers mutate it).
+    [CmdletBinding()]
+    param()
+    $tool = Get-LcmProposalStoreTool
+    $stamp = (Get-Item -LiteralPath $tool.Db).LastWriteTimeUtc.Ticks
+    # null-safe: under Pester the module scope may lack the variable initialized at import
+    $cache = Get-Variable -Name 'LcmLedgerExportCache' -Scope Script -ValueOnly -ErrorAction SilentlyContinue
+    if ($null -eq $cache -or $cache.Stamp -ne $stamp) {
+        $target = Join-Path ([IO.Path]::GetTempPath()) ('lcm-ledger-export-{0}.json' -f [guid]::NewGuid().ToString('N'))
+        try {
+            & $tool.Python -I $tool.Tool --action export --output $target
+            if (0 -ne $LASTEXITCODE) { throw "Ledger export failed (exit $LASTEXITCODE)." }
+            $cache = @{ Stamp = $stamp; Text = [IO.File]::ReadAllText($target, [Text.UTF8Encoding]::new($false)) }
+            $script:LcmLedgerExportCache = $cache
+        } finally {
+            if ([IO.File]::Exists($target)) { [IO.File]::Delete($target) }
+        }
+    }
+    return ($cache.Text | ConvertFrom-Json)
+}
+
 function Get-ProposalStore {
     [CmdletBinding()]
     param()
+
+    if (Test-LcmLiveProposalStore) {
+        return (Get-LcmLiveProposalDocument)
+    }
 
     $path = Get-ProposalStorePath
     if (-not (Test-Path $path)) {
@@ -105,16 +163,71 @@ function Get-ProposalStore {
     return ($json | ConvertFrom-Json)
 }
 
+function Test-LcmLiveLedgerPath {
+    # CRP-358: true when Path names the live ledger (proposals.db, or the former proposals.json path), also while
+    # the store is redirected: tools that name the live path mean the live ledger, proposals.db.
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)] [string]$Path)
+    $dir = Join-Path (Split-Path -Path $PSScriptRoot -Parent) 'data\proposals'
+    $full = [IO.Path]::GetFullPath($Path)
+    foreach ($name in @('proposals.db', 'proposals.json')) {
+        if ([string]::Equals($full, [IO.Path]::GetFullPath((Join-Path $dir $name)), [StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
+    return $false
+}
+
+function Test-LcmProposalDocument {
+    # CRP-358: true when the ledger behind Path exists (live path: proposals.db; other paths: the file)
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)] [string]$Path)
+    if (Test-LcmLiveLedgerPath -Path $Path) { return (Test-Path -LiteralPath (Get-LcmProposalStoreTool).Db -PathType Leaf) }
+    return (Test-Path -LiteralPath $Path -PathType Leaf)
+}
+
+function Read-LcmProposalDocument {
+    # CRP-358 step 4: reads the ledger document; the live ledger path reads proposals.db (Get-ProposalStore), any
+    # other path (test fixtures) the file itself.
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)] [string]$Path)
+    # the live path reads the export directly (not through Get-ProposalStore), so a script started from a test that mocks the
+    # store in the module scope still reads what it read before (the live ledger)
+    if (Test-LcmLiveLedgerPath -Path $Path) { return (Get-LcmLiveProposalDocument) }
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "Proposal ledger not found: $Path" }
+    return (Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json)
+}
+
+function Write-LcmProposalDocument {
+    # CRP-358 step 4: writes the ledger document; the live ledger path writes proposals.db first (Set-ProposalStore),
+    # any other path (test fixtures) the file itself.
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)] [string]$Path,
+        [Parameter(Mandatory = $true)] [PSCustomObject]$Store
+    )
+    if (Test-LcmLiveLedgerPath -Path $Path) {
+        if (-not (Test-LcmLiveProposalStore)) {
+            throw 'Refused: the store is redirected (LCM_PROPOSAL_STORE_PATH); the live ledger is never written from a redirected session.'
+        }
+        Set-ProposalStore -Store $Store
+        return
+    }
+    [IO.File]::WriteAllText($Path, ($Store | ConvertTo-Json -Depth 10), [Text.UTF8Encoding]::new($false))
+}
 function Assert-LcmNoDroppedProposalFields {
     # CRP-355 revision C: a ledger write must never remove a field from an existing row (operator 2026-11-18).
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)] [PSCustomObject]$Store,
-        [Parameter(Mandatory = $true)] [string]$StorePath
+        [Parameter(Mandatory = $true)] [string]$StorePath,
+        [object]$PreviousStore
     )
-    if (-not (Test-Path -LiteralPath $StorePath -PathType Leaf)) { return }
     $transient = @('status_note')
-    try { $stored = Get-Content -LiteralPath $StorePath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { return }
+    if ($null -ne $PreviousStore) {
+        $stored = $PreviousStore
+    } else {
+        if (-not (Test-Path -LiteralPath $StorePath -PathType Leaf)) { return }
+        try { $stored = Get-Content -LiteralPath $StorePath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { return }
+    }
     if ($null -eq $stored -or -not $stored.PSObject.Properties['proposals']) { return }
     $before = @{}
     foreach ($row in @($stored.proposals)) {
@@ -142,23 +255,32 @@ function Set-ProposalStore {
     )
 
     $path = Get-ProposalStorePath
-    Assert-LcmNoDroppedProposalFields -Store $Store -StorePath $path  # CRP-355 revision C
+    $live = Test-LcmLiveProposalStore
+    # CRP-358 step 4: in the live store the previous state is the export of proposals.db (the authority)
+    $previous = if ($live) { Get-LcmLiveProposalDocument } else { $null }
+    Assert-LcmNoDroppedProposalFields -Store $Store -StorePath $path -PreviousStore $previous  # CRP-355 revision C
     $Store.updated_at = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
-    $edits = @(Get-LcmSpecificationStateEdits -Store $Store -StorePath $path)
+    $edits = @(Get-LcmSpecificationStateEdits -Store $Store -StorePath $path -PreviousStore $previous)
     $json = $Store | ConvertTo-Json -Depth 10
     $written = [Collections.Generic.List[object]]::new()
-    $temporaryPath = "$path.$([guid]::NewGuid().ToString('N')).tmp"
+    $temporaryPath = if ($live) {
+        Join-Path ([IO.Path]::GetTempPath()) ('lcm-ledger-import-{0}.json' -f [guid]::NewGuid().ToString('N'))
+    } else { "$path.$([guid]::NewGuid().ToString('N')).tmp" }
     try {
         $json | Set-Content -LiteralPath $temporaryPath -Encoding UTF8
         foreach ($edit in $edits) {
             $written.Add($edit)
             [IO.File]::WriteAllText($edit.Path, $edit.Content, [Text.UTF8Encoding]::new($false))
         }
-        [IO.File]::Move($temporaryPath, $path, $true)
-        $syncScript = Join-Path (Split-Path -Path $PSScriptRoot -Parent) 'tools\Sync-LcmProposalsDb.ps1'
-        # BUG-336: the sync always projects the live JSON; skip it while the store is redirected (tests, sandboxes).
-        if ([string]::IsNullOrWhiteSpace($env:LCM_PROPOSAL_STORE_PATH) -and (Test-Path -LiteralPath $syncScript)) {
-            try { & $syncScript -Silent -ErrorAction SilentlyContinue } catch { }
+        if ($live) {
+            # CRP-358: proposals.db is the only live store (tables and item texts); a failed import rolls the
+            # Specification edits back. The temporary document is only the import input (deleted below).
+            $tool = Get-LcmProposalStoreTool
+            & $tool.Python -I $tool.Tool --action import --input $temporaryPath --silent
+            if (0 -ne $LASTEXITCODE) { throw "Ledger import into proposals.db failed (exit $LASTEXITCODE); nothing written." }
+            $script:LcmLedgerExportCache = $null
+        } else {
+            [IO.File]::Move($temporaryPath, $path, $true)  # redirected store: fixture document file
         }
     } catch {
         $failure = $_
@@ -432,7 +554,6 @@ than invent or infer, and avoid unnecessary complexity.
         $planContent = @"
 # Implementation Plan: $canonicalId - $Title
 
-Status: Placeholder
 Date: $timestamp
 
 Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
@@ -447,7 +568,6 @@ Not written yet: filled with the concrete changes per file when implementation s
         $walkContent = @"
 # Walkthrough: $canonicalId - $Title
 
-Status: Placeholder
 Date: $timestamp
 
 Not written yet: records the path taken (deviations, decisions made without the operator, issues on the way) and the test evidence during implementation.
@@ -880,14 +1000,15 @@ function Get-LcmProposalPlaceholderDocuments {
         [string]$WorkspaceRoot = 'D:\Git_Repositories'
     )
 
-    # BUG-340: bundle documents that still carry the scaffold marker 'Status: Placeholder'.
+    # BUG-340: bundle documents that still carry the scaffold text 'Not written yet:' (since 2026-12-01 the marker; Plan and
+    # Walkthrough carry no Status line, the item state lives only in the ledger and the Specification).
     if (-not $Proposal.PSObject.Properties['bundle_dir'] -or [string]::IsNullOrWhiteSpace([string]$Proposal.bundle_dir)) { return @() }
     $originRepo = if ($Proposal.PSObject.Properties['origin_repo'] -and $Proposal.origin_repo -and ([string]$Proposal.origin_repo -notlike 'LCM_*') -and (Test-Path -LiteralPath (Join-Path $WorkspaceRoot ([string]$Proposal.origin_repo)))) { [string]$Proposal.origin_repo } else { 'LCM_Inventory' }
     $bundlePath = Join-Path (Join-Path $WorkspaceRoot $originRepo) ([string]$Proposal.bundle_dir)
     $identity = if ($Proposal.PSObject.Properties['crp_id'] -and $Proposal.crp_id) { [string]$Proposal.crp_id } else { '' }
     $placeholders = foreach ($kind in @('Plan', 'Walkthrough')) {
         $docPath = Resolve-LcmBundleDocumentPath -BundlePath $bundlePath -Kind $kind -Identity $identity  # CRP-359
-        if ((Test-Path -LiteralPath $docPath) -and ([System.IO.File]::ReadAllText($docPath) -match '(?m)^Status: Placeholder\s*$')) { Split-Path -Leaf $docPath }
+        if ((Test-Path -LiteralPath $docPath) -and ([System.IO.File]::ReadAllText($docPath) -match '(?m)^Not written yet:')) { Split-Path -Leaf $docPath }
     }
     return @($placeholders)
 }
@@ -1402,7 +1523,7 @@ function Save-ProposalPlan {
         throw "Proposal #$Id not found."
     }
 
-    $wiRoot = (Get-Item (Get-ProposalStorePath)).Directory.Parent.FullName
+    $wiRoot = (Split-Path -Path (Split-Path -Path (Get-ProposalStorePath) -Parent) -Parent)
     $relPath = if ($target.plan_path) { $target.plan_path } else { "LCM_Inventory/data/proposals/plans/Proposal-{0:D3}_Plan.md" -f $Id }
     $fullPath = Join-Path $wiRoot ($relPath -replace '^LCM_Inventory[\\\/]', '')
 
@@ -1439,7 +1560,7 @@ function Save-ProposalWalkthrough {
         throw "Proposal #$Id not found."
     }
 
-    $wiRoot = (Get-Item (Get-ProposalStorePath)).Directory.Parent.FullName
+    $wiRoot = (Split-Path -Path (Split-Path -Path (Get-ProposalStorePath) -Parent) -Parent)
     $relPath = if ($target.walkthrough_path) { $target.walkthrough_path } else { "LCM_Inventory/data/proposals/plans/Proposal-{0:D3}_Walkthrough.md" -f $Id }
     $fullPath = Join-Path $wiRoot ($relPath -replace '^LCM_Inventory[\\\/]', '')
 
@@ -2784,7 +2905,7 @@ function Set-ActiveAppContext {
         $store | Add-Member -NotePropertyName 'active_context' -NotePropertyValue $null -Force
         Set-ProposalStore -Store $store
 
-        $wiDataDir = (Get-Item (Get-ProposalStorePath)).Directory.Parent.FullName
+        $wiDataDir = (Split-Path -Path (Split-Path -Path (Get-ProposalStorePath) -Parent) -Parent)
         $sessionDir = Join-Path $wiDataDir 'session_state'
         if (-not (Test-Path $sessionDir)) { New-Item -ItemType Directory -Path $sessionDir -Force | Out-Null }
         $sessionFile = Join-Path $sessionDir 'active_session.json'
@@ -2812,7 +2933,7 @@ function Set-ActiveAppContext {
         $store | Add-Member -NotePropertyName 'active_context' -NotePropertyValue ([PSCustomObject]$ctxObj) -Force
         Set-ProposalStore -Store $store
 
-        $wiDataDir = (Get-Item (Get-ProposalStorePath)).Directory.Parent.FullName
+        $wiDataDir = (Split-Path -Path (Split-Path -Path (Get-ProposalStorePath) -Parent) -Parent)
         $sessionDir = Join-Path $wiDataDir 'session_state'
         if (-not (Test-Path $sessionDir)) { New-Item -ItemType Directory -Path $sessionDir -Force | Out-Null }
         $sessionFile = Join-Path $sessionDir 'active_session.json'
@@ -2859,7 +2980,7 @@ function Set-ActiveAppContext {
     $store | Add-Member -NotePropertyName 'active_context' -NotePropertyValue ([PSCustomObject]$ctxObj) -Force
     Set-ProposalStore -Store $store
 
-    $wiDataDir = (Get-Item (Get-ProposalStorePath)).Directory.Parent.FullName
+    $wiDataDir = (Split-Path -Path (Split-Path -Path (Get-ProposalStorePath) -Parent) -Parent)
     $sessionDir = Join-Path $wiDataDir 'session_state'
     if (-not (Test-Path $sessionDir)) { New-Item -ItemType Directory -Path $sessionDir -Force | Out-Null }
     $sessionFile = Join-Path $sessionDir 'active_session.json'
@@ -3927,10 +4048,12 @@ function Get-ReposUnderReview {
 
         # Path-aware review discrimination for LCM_Inventory per CRP-054 / RULE-LCM-004
         if ($repoName -eq 'LCM_Inventory') {
-            # Filter out auto-accepted dynamic data (data/, logs/, scratch/) per RULE-EFF-001
+            # Filter out auto-accepted dynamic data (data/, logs/, scratch/) per RULE-EFF-001; ledger item texts
+            # (docs/Proposals/_blobs/) are internal representations of proposals.db columns (CRP-358, operator 2026-12-01)
             $dirtyFiles = @($dirtyFiles | Where-Object {
                 $filePath = $_.Substring(3).Trim()
-                -not ($filePath -like "data/*" -or $filePath -like "data\*")
+                -not ($filePath -like "data/*" -or $filePath -like "data\*" -or
+                      $filePath -like "docs/Proposals/_blobs*" -or $filePath -like "docs\Proposals\_blobs*")
             })
         }
 
@@ -4082,7 +4205,7 @@ Set-Alias -Name Purge-LcmPushedProposalBundle -Value Remove-LcmProposalBundle
 Set-Alias -Name Purge-Bundle -Value Remove-LcmProposalBundle
 Set-Alias -Name Get-Doc -Value Get-LcmProposalDocument
 
-Export-ModuleMember -Function Get-ProposalStorePath, Get-ProposalStore, Set-ProposalStore, `
+Export-ModuleMember -Function Get-ProposalStorePath, Get-ProposalStore, Set-ProposalStore, Read-LcmProposalDocument, Write-LcmProposalDocument, Test-LcmProposalDocument, `
     Get-LCM_Proposals, Get-WorkspaceProposals, New-LCM_Proposal, New-WorkspaceProposal, Get-LcmProposalLifecycleActions, Test-LcmProposalLifecycleTransition, Get-LcmProposalReviewObligations, Register-LcmCrossRepositoryReviewObligation, Complete-LcmCrossRepositoryReviewObligation, Move-LcmProposalLifecycleState, Start-LcmProposalReinstatement, Restore-LcmProposalReviewState, Set-LcmProposalBugIdentity, Enable-LcmImmediateBugRecovery, Get-LcmProposalLifecycleAudit, Set-LCM_ProposalState, Set-WorkspaceProposalState, Set-LCM_ProposalProgress, Set-WorkspaceProposalProgress, `
     Set-LCM_ProposalPriority, Set-WorkspaceProposalPriority, Save-ProposalPlan, Save-ProposalWalkthrough, `
     Resolve-ProposalIdExpression, Get-LcmReviewCohortResolution, Save-LcmReviewCohortReceipt, Get-LcmReviewCohortCompletionPlan, Complete-LcmReviewCohortAcceptance, Set-LcmReviewCohort, Test-LcmProposalVerificationPrecondition, Sync-LcmCohortGateState, Invoke-LcmCohortLifecycleAction, Set-LcmProposalSupersession, Set-LcmProposalRetirement, Invoke-ProposalBatchAction, New-LcmLifecycleFailureReport, Format-LcmLifecycleFailureReport, New-LcmLifecycleFailureException, `

@@ -8,12 +8,14 @@
            and automated proposal state upgrades per RULE-DEC-005.
   Path: LCM_Inventory/modules/LcmPushRequalification.psm1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.2
-  Date: 2026-11-19
+  Version: 10.2.3
+  Implementation Choices (CRP-358 step 4): the ledger is read and written through Read-/Write-LcmProposalDocument (live path = proposals.db).
+  Date: 2026-12-01
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 #>
 
 Set-StrictMode -Version Latest
+Import-Module -Name (Join-Path $PSScriptRoot 'ProposalManager.psm1')  # CRP-358: Read-/Write-LcmProposalDocument
 $ErrorActionPreference = 'Stop'
 
 function Test-LcmPublishPreflight {
@@ -29,11 +31,11 @@ function Test-LcmPublishPreflight {
     [string]$ProposalsFile
   )
 
-  if (-not (Test-Path -LiteralPath $ProposalsFile)) {
+  if (-not (Test-LcmProposalDocument -Path $ProposalsFile)) {
     throw "Proposals file not found: $ProposalsFile"
   }
 
-  $rawJson = Get-Content -LiteralPath $ProposalsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+  $rawJson = Read-LcmProposalDocument -Path $ProposalsFile
   $store = $rawJson
 
   $reliefActive = $false
@@ -263,7 +265,7 @@ function Invoke-LcmStepwiseRequalification {
       & pwsh -NoProfile -File $reliefScript -Off | Out-Null
     }
 
-    $rawJson = Get-Content -LiteralPath $ProposalsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    $rawJson = Read-LcmProposalDocument -Path $ProposalsFile
     $rawJson.minimal_tests = $false
     $rawJson.test_scope = 'full'
     if ($rawJson.PSObject.Properties['flow_mode']) { $rawJson.flow_mode = 'standard' }
@@ -271,7 +273,7 @@ function Invoke-LcmStepwiseRequalification {
     if ($rawJson.PSObject.Properties['testing_mode']) { $rawJson.testing_mode = 'active' }
     if ($rawJson.PSObject.Properties['always_proceed']) { $rawJson.always_proceed = $false }
     $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-    [System.IO.File]::WriteAllText($ProposalsFile, ($rawJson | ConvertTo-Json -Depth 10), $utf8NoBom)
+    Write-LcmProposalDocument -Path $ProposalsFile -Store $rawJson  # CRP-358: the live ledger is proposals.db
 
     $s1Sw.Stop()
     Write-Host "  -> Relief switches reset: Granularity=tight, TestingMode=active, MinimalTests=False [$($s1Sw.ElapsedMilliseconds)ms]" -ForegroundColor Green
@@ -383,7 +385,7 @@ function Invoke-LcmStepwiseRequalification {
   Write-Host "`n[4/5] Upgrading Proposal States & Synchronizing Ledger..." -ForegroundColor Yellow
   $s4Sw = [System.Diagnostics.Stopwatch]::StartNew()
 
-  $rawJson = Get-Content -LiteralPath $ProposalsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+  $rawJson = Read-LcmProposalDocument -Path $ProposalsFile
   $completedList = @($PushPlan.CompletedProposals)
   $upgradedCount = 0
 
@@ -417,17 +419,9 @@ function Invoke-LcmStepwiseRequalification {
 
   if ($upgradedCount -gt 0) {
     $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-    [System.IO.File]::WriteAllText($ProposalsFile, ($rawJson | ConvertTo-Json -Depth 10), $utf8NoBom)
+    Write-LcmProposalDocument -Path $ProposalsFile -Store $rawJson  # CRP-358: the live ledger is proposals.db
 
-    # Sync SQLite DB and export SQL text dump
-    $syncDbScript = Join-Path $WorkspaceRoot "LCM_Inventory\tools\sync_proposals_db.py"
-    if (Test-Path -LiteralPath $syncDbScript) {
-      Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
-      & (Get-LcmRuntimePath -Key 'python') $syncDbScript --action sync | Out-Null
-      Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
-      & (Get-LcmRuntimePath -Key 'python') $syncDbScript --action dump | Out-Null
-      Write-Host "  -> Synchronized proposals.db and exported data/proposals/proposals.sql." -ForegroundColor Green
-    }
+    # CRP-358: Write-LcmProposalDocument already wrote proposals.db (the .sql projection is written only at push)
   } else {
     Write-Host "  -> No deferred proposal debt found in cohort; ledger aligned." -ForegroundColor Green
   }

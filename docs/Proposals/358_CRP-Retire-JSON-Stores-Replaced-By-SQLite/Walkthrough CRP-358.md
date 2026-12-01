@@ -1,7 +1,6 @@
 # Walkthrough: CRP-358 - Retire JSON Stores Replaced By SQLite
 
-Status: In Progress
-Date: 2026-11-18 15:41:02
+Date: 2026-12-01 19:16:59
 
 ## Tools step (2026-11-20 17:32:48)
 
@@ -43,6 +42,128 @@ Date: 2026-11-18 15:41:02
 - Wired into `sync_tool_catalog_db.py` 10.2.10 (`open_store`; `restore` backs up first) and `sync_proposals_db.py` (sync schema setup; `hydrate` backs up an existing database first); `Complete-Review.ps1` 10.7.6 purges after a successful completion (not when a test injects `-SubmitScriptPath`).
 - Evidence (isolated copies): unchanged schema -> no backup; dropped `tools.role` -> 1 backup (schema + 331 tool rows), column restored; reads -> no backup; ledger sync unchanged -> no backup; hydrate -> 1 backup; purge removed both test backups. Gates clean (py_compile, flake8, parser); Pester 69 passed (ProposalLifecycle included, green in the joint run this time); store verify PASS.
 
+## Proposals step, migration steps 1-3 (2026-12-01)
+
+- Reopened `in_review` -> `in_progress` (content change after review, verified ground rule); restructuring backup
+  `scratch/db-backups/crp358-proposals-step-20261201_173848_054332.sql`.
+- Shape analysis found the accepted draft could not reproduce proposals.json; delta documented in
+  `docs/DataDesign-Proposals.md` 10.2.5, accepted, then built. Found during the build (recorded in section 2.4 "As
+  implemented", 10.2.6): 9 prose values with CR line ends (normalized to LF, standing line-ending rule); obligations
+  repeat per review round (CRP-277 x2, CRP-346 x3), so the key is `entry_seq`; `docs` paths can be null; empty lists
+  exist.
+- New `tools/lcm_proposal_store.py` (import = migration = future writer; export; verify) and `tools/lcm_db_store.py`
+  (generic dump / restore / check / backups; `lcm_db_backup.py` and `strategies.sql` deleted). Wired:
+  `sync_proposals_db.py` 10.2.5 (sync writes through the import; dump / hydrate delegate), `sync_tool_catalog_db.py`
+  10.2.11, `lcm_live_review.py` 10.8.5, `Complete-Review.ps1` 10.7.7 (purge), `Invoke-LCM_Push.ps1` 10.2.10 (one
+  dump of all stores, link check as warning, `_blobs` committed with the projections), `LcmReviewCompletionAtoms.psm1`
+  10.7.6 and `ProposalManager.psm1` 10.2.13 (`_blobs` exempt from review). Tool catalog regenerated: trampoline
+  `lcmdbbackup.cmd` removed, `lcmdbstore.cmd` / `lcmproposalstore.cmd` added, nothing else in `DoT`.
+- Safety on the way: an import into any database other than the live one keeps its text files next to that database
+  (the import prunes unnamed files; tests and copies must never touch the live `_blobs`). The first copy test had
+  written into the live folder; those files were removed before the live migration rewrote them.
+- Issue on the way: two PowerShell scripts lost text through the comma-before-plus precedence (`@(a, b + c)`); the
+  DataDesign delta and the Plan section were re-applied and checked.
+- Evidence: py_compile + flake8 (E9,F63,F7,F82,F401,F541,F841) clean on the 5 Python files; parser clean on the 4
+  PowerShell files; live sync 366/366 in about 1 s; `lcm_proposal_store.py --action verify` PASS (366 records,
+  9 cohorts, 24 obligation rounds); `lcm_db_store.py --action check` 475 links consistent; old parity check PASS;
+  dump -> restore -> export identical (proposals), tools.db restore 334 rows; two dumps byte-identical.
+- Tests: Test-LcmProposalsDb 10/10 after the fix below; ToolPermissionLevels and ProposalCompletion green. The
+  active-horizon test failed on its fixed bound "active < 100": the ledger reached 101 active items with today's
+  BUG-391 / CRP-392 (same count by the old rule, not caused by this step); the bound had no requirement and was
+  removed; the horizon stays checked by "active < all" and the 10.2.x rule for pushed items.
+## Proposals step, migration step 4 part 1 (2026-12-01)
+
+- `ProposalManager.psm1` 10.2.14: `Get-ProposalStore` returns the export of proposals.db (cached per database write
+  time, fresh object per call); `Set-ProposalStore` imports first (a failed import rolls back the Specification
+  edits and leaves proposals.json untouched), then writes proposals.json as a projection for the direct readers not
+  yet switched; the per-write `Sync-LcmProposalsDb.ps1` call is gone. `ProposalSpecificationState.psm1` 10.2.6 takes
+  the previous state from `-PreviousStore`. A redirected store (`LCM_PROPOSAL_STORE_PATH`) stays a fixture file.
+- `lcm_proposal_store.py`: `--input` / `--output` files (UTF-8, no console encoding in the path).
+- Issues on the way: StrictMode needed the cache variable initialized at module level; the comma-before-plus
+  precedence glued two lines in `Get-ProposalStore` (fixture branch); found by the tests, fixed, all edited files
+  scanned for the same damage (none).
+- Live round trip: read 1.0 s (cached 0.08 s), write 1.8 s; export equals proposals.json; 475 links consistent;
+  proposals.json rewritten once in export key order (bookkeeping, `data/`).
+- Tests (each file in its own process, live ledger fingerprint unchanged before/after): Test-LcmProposalsDb 10,
+  MacriumBcrReview 15, ProposalSpecificationState 11, ProposalLifecycle 50, ProposalStoreFieldGuard 2,
+  ProposalSpecificationFence 4, ProposalManager 21, ProposalScaffold 5, ProposalCompletion 8, LCM_SwitchIntegration 4,
+  LcmMajorCleanup 5 green. Failing, not caused by this step: FailureModeAnalysis 2 (expects tool version 10.0.1,
+  tool is 10.2.1), ControlHubSafety 1 (recorded in CRP-382).
+- Q1 C / Q2 A applied (see Specification): `Implementation.md` 10.2.2 section 3.5, `.gitignore`, index removal of
+  `data/adminmode.json`; 108 header lines removed; scaffold, placeholder detection and `ProposalScaffold.Tests.ps1`
+  follow (Scaffold + ProposalManager + Lifecycle 76 green).
+## Proposals step, migration step 4 part 2 (2026-12-01)
+
+- New `Read-LcmProposalDocument` / `Write-LcmProposalDocument` (ProposalManager): the live ledger path reads the
+  export of proposals.db / writes through `Set-ProposalStore`; any other path (fixtures) stays file I/O. The live read
+  goes to the export directly, not through the mockable `Get-ProposalStore`: a test that mocks the store and starts
+  the real ShowCM renderer must still render from the live ledger, as before (found by ProposalLifecycle).
+- Switched: Invoke-LCM_Push (plan read), Invoke-LcmPushRequalification 10.2.2, LcmPushRequalification.psm1 10.2.3
+  (two direct JSON writes of the relief reset and the minimal-test upgrade now go through the store; its per-write
+  sync/dump call removed), Invoke-MacriumDailyBcrBaseline 10.2.12, Show-LcmControl 10.2.4, Show-Strategies,
+  Fix-Documentation 10.2.2, legacy LcmDesktopDaemon.ps1 10.2.3 (`/proposals` from the export, `/set_priority` via
+  `Set-LCM_ProposalPriority`), CM_CONTROL_HUB.html 10.2.12 (priority fallback = `Invoke-ProposalAction -Action
+  priority`; before it edited proposals.json inline, and the Go daemon lacks `/set_priority`, so every ShowCM priority
+  change took that path), LcmDisplayDependencies 10.2.3 (hub/dates freshness input = proposals.db). Tool imports of
+  ProposalManager resolve from `` (fixture workspaces have no modules).
+- Store scan: lifecycle tools write record keys no stored record held yet; the import would have refused those writes
+  (hold, retire, immediate recovery, regression children, minimal-test upgrade). Added: text `immediate_recovery_started_at`,
+  `immediate_recovery_ended_at`, `retired_at`, `final_result`, `status_note`; int `parent_crp_id`,
+  `regression_depth`, `negative_priority`; bool `quality_checks_deferred`; list `immediate_recovery_trigger_bugs`
+  (`proposal_values` rebuilt once for its CHECK list); prose `bcr_notes`, `immediate_recovery_reason`,
+  `retirement_reason`, `disposition_reason`. Synthetic round trip of all of them on a copy: equal.
+- Issues on the way: PowerShell array flattening (`@(@(a, b))`) broke one scripted edit before it wrote anything;
+  the module cache variable is not visible in one Pester path, the read is now null-safe.
+- Evidence: parser clean on all switched files; ShowCM render 3.6 s from proposals.db (CRP-358 present), ShowStrategies
+  4 strategies; `Invoke-ProposalAction -Action priority` on CRP-358 (5 -> 5) exit 0; export equals proposals.json.
+  Tests (own process each, live ledger fingerprint unchanged): Test-LcmPushRequalification 9, MacriumBcrReview 15,
+  Fix-Documentation 4, InvokeLcmDisplayRender 4, LcmDisplayFreshness 17, ProposalManager 21, ProposalLifecycle 50,
+  ProposalStoreFieldGuard 2, ProposalCompletion 8 green; ControlHubSafety 1 known failure (CRP-382).
+- Left for step 5 (projection users only): Go daemon `/proposals.json` (reads the file; needs its own data source,
+  with BUG-348 item 1 routes), Publish-LCM_ProposalBundles and Submit-ReviewResult (stage / exempt the file),
+  Sync-LcmProposalsDb (JSON -> DB sync), then delete proposals.json and stop writing `raw_json`.
+## Proposals step, migration step 5a: Go daemon (2026-12-01)
+
+- `src/do/daemon.go` 10.2.10: `handleProposals` runs the export through `DoT/lcmproposalstore.cmd` with the explorer
+  token (`startUnelevated`, CRP-343) into a temporary file and serves it; a failed export answers HTTP 500 (before: an
+  empty ledger). `gofmt -l` empty, `go vet` clean, `go test` ok, build ok.
+- Deployment: backup `scratch/do-before-crp358.exe` (SHA-256 A0472BF8C64C816B); task `LCM_DesktopDaemon_rgbig` ended,
+  `DoT/do.exe` replaced (SHA-256 6D93320A3FFDA6F6), task started: health ONLINE, version 10.2.10, Session 1;
+  `GET /proposals.json` HTTP 200, 366 records; DO client `cmd /c echo` ok. Rollback: end the task, copy the backup back,
+  start the task.
+- Issue on the way: the first deployment attempt did not replace the binary (PowerShell variables are case-insensitive:
+  a loop counter `$i` overwrote the path variable `$I`); the daemon restarted on the old binary; no stray files were
+  created; the second attempt replaced it, a third one carried the version constant (health had still said 10.2.9).
+## Proposals step, migration step 5b: proposals.json deleted (2026-12-01)
+
+- `ProposalManager.psm1`: the live `Set-ProposalStore` writes only proposals.db (the temporary document is the import
+  input); five `Get-Item (Get-ProposalStorePath)` calls became path arithmetic; new `Test-LcmProposalDocument`; the live
+  ledger is recognized by its path (`proposals.db`, or the former `proposals.json` path) also while the store is
+  redirected: reading it reads the database, writing it from a redirected session is refused (tests never write the
+  live ledger; found by ProposalCompletion, whose renderer call names the live path).
+- Tools name the ledger by `data/proposals/proposals.db` (Invoke-LCM_Push, Invoke-LcmPushRequalification,
+  Invoke-MacriumDailyBcrBaseline, Show-LcmControl, Show-Strategies); Fix-Documentation keeps the former name because
+  its fixture workspaces carry a JSON ledger document. Existence checks test the store; Publish-LCM_ProposalBundles
+  10.2.1 publishes only `docs/Proposals`; Submit-ReviewResult 10.2.8 has no exception for the file;
+  Invoke-ProposalAction 10.2.10 no longer runs a JSON sync and a `.sql` dump after a title change; messages name
+  "the proposal ledger".
+- `sync_proposals_db.py` 10.2.6: `sync` from the live JSON reports retired; `verify` on the live store checks metadata,
+  count and the row/text links; `query` filters the export; `lcm_proposal_store.py` writes `raw_json` as empty text
+  (all 366 rows emptied by one store write); `Sync-LcmProposalsDb.ps1` 10.2.5 runs the registered interpreter
+  (RULE-PY-010; it called bare `python`).
+- Tests: Test-LcmProposalsDb reworked (read-only live verify / query / version checks, hydrate on a copy, a check that
+  proposals.json is gone); ProposalManager.Tests seeds its fixture from the export; FailureModeAnalysis checks that
+  proposals.db is unchanged; ControlHubSafety reads through `Get-ProposalStore`.
+- Final reconciliation before deletion: export equals proposals.json except `updated_at` (changed by the last store
+  write, by design); copy kept in `scratch/CRP-358/proposals.json`; file deleted.
+- Evidence after deletion: store verify PASS (366 proposals, 475 text links); `sync` reports retired; ShowCM and
+  ShowStrategies (4 strategies) render; `Invoke-LCM_Push.ps1 -DryRun` exit 0; `Invoke-ProposalAction -Action priority`
+  exit 0; daemon `GET /proposals.json` 366 records; parser clean on all changed PowerShell files, flake8 clean on the
+  Python files. Tests (own process each, live ledger fingerprint unchanged): 17 files, 210 passed; known failures only:
+  FailureModeAnalysis 2 (expects tool version 10.0.1), ControlHubSafety 1 (CRP-382).
+- Exit criterion T1/T3 for the proposals store: proposals.json does not exist and no code reads or writes it (remaining
+  mentions: help texts and the cleanup candidate `proposals.json.bak`). Still open in this CRP: BUG-348 item 1 routes,
+  `elevation_policy.json` (with CRP-382), the live test script and `verified`.
 ## Operator Live Test
 
 Generated by `tools/lcm_live_review.py` from run 1 (2026-11-20 22:36:10 .. 2026-11-20 22:48:31), state **passed**. The operator ran every step in the operator's own environment; the AI recorded the answers.

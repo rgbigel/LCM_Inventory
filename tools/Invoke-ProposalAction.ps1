@@ -22,8 +22,10 @@
     repositories as obligations without a lifecycle change (R1).
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Implementation Choices (CRP-359): bundle Specification paths come from Resolve-LcmBundleDocumentPath.
-    Version: 10.2.9
-    Date: 2026-11-20
+    Version: 10.2.10
+    Date: 2026-12-01
+    Implementation Choices (CRP-358 step 5): after Set-ProposalStore no JSON sync and no .sql dump (the store writes
+    proposals.db; the projection is written only at push).
     Implementation Choices (CRP-366): the ledger sync runs on the registered interpreter (RULE-PY-010).
     Implementation Choices (BUG-380 B15): -Priority accepts the ledger range 0-10 besides C/H/M/L/D.
 #>
@@ -539,14 +541,7 @@ switch -Regex ($Action) {
                 }
             }
         }
-        Set-ProposalStore -Store $store
-        $syncDbScript = Join-Path $inventoryRoot 'tools\sync_proposals_db.py'
-        if (Test-Path -LiteralPath $syncDbScript) {
-            Import-Module -Name (Join-Path $inventoryRoot 'modules\LcmRuntimeAtoms.psm1') -Force
-            $ledgerPython = Get-LcmRuntimePath -Key 'python'
-            & $ledgerPython $syncDbScript --action sync | Out-Null
-            & $ledgerPython $syncDbScript --action dump | Out-Null
-        }
+        Set-ProposalStore -Store $store  # CRP-358: writes proposals.db; the .sql projection is written only at push
         Format-ProposalsTable -Proposals $updated
         break
     }

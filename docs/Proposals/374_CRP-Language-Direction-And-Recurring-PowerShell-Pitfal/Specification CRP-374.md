@@ -3,10 +3,10 @@
 Module: docs/Proposals/374_CRP-Language-Direction-And-Recurring-PowerShell-Pitfal/Specification CRP-374.md  
 Purpose: Language Direction And Recurring PowerShell Pitfalls  
 Path: LCM_Inventory/docs/Proposals/374_CRP-Language-Direction-And-Recurring-PowerShell-Pitfal/Specification CRP-374.md  
-Authors: Rolf  
+Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: Suggested  
-Date: 2026-11-19 17:18:18
+Date: 2026-12-01 19:17:11
 
 ```yaml
 CRP-ID: CRP-374
@@ -56,3 +56,34 @@ T3 Synced per RULE-AUTH-002 (AGENTS.md, Cross-Reference, Claude adapter, hashes)
 ## Operator Decisions (2026-11-19 17:32:57)
 
 - New obligations get new rule IDs (e.g. `RULE-LANG-006`, `RULE-PS-026` onward); existing rules stay unchanged.
+
+## Operator Decision (2026-12-01 17:38:32): `verified` ground rule (Q3 of 2026-11-20, option B)
+
+Absorbed into this CRP's rule change set (D-44 step 8) as an open item: a new rule ID in ProposalReviewFlowPolicy
+(lifecycle), synced per T3. Applied as working practice from CRP-358 on, before it is codified.
+
+At `verified`:
+- (a) all code and documentation changes of the accepted Gate 0 clauses are done;
+- (b) the mechanical pre-tests (syntax gate, unit tests, dry run) pass and their results are in the Walkthrough;
+- (c) the live test script is registered in `lcm_live_review.py`, one step per Gate 0 clause;
+- (d) ledger state and Specification header agree.
+
+After `verified` only the handover remains (review list and live test run). A content change after that point
+reopens the item to `in_progress`.
+
+## Absorbed From CRP-358 (2026-12-01 18:18:00)
+
+- Open item for this rule change set: RULE-EFF-001 (auto-accepted artifacts) and RULE-LCM-004 (review-exempt
+  `LCM_Inventory` paths) name `docs/Proposals/_blobs/` (ledger item texts, internal representations of
+  proposals.db columns; operator 2026-12-01). The tools apply it already (CRP-358).
+
+## Observed PowerShell Pitfalls 2026-12-01 (input for T2, from CRP-358)
+
+- The comma binds tighter than `+`: `@(@($old, $text + "`n"))` builds three elements; the replacement text was silently
+  cut (three times in one session).
+- `@(@($a, $b))` with a single inner pair flattens to `@($a, $b)`; iterating pairs then iterates strings.
+- Variable names are case-insensitive: a loop counter `$i` overwrote a path variable `$I`; a deployment copy then
+  targeted a relative path and did nothing.
+- Under Pester, a module-scope variable initialized at import was not visible in one call path (StrictMode error);
+  read module state null-safe (`Get-Variable -Scope Script -ErrorAction SilentlyContinue`).
+- Remedy used: multi-pair text edits through a Python patch script (exact-count replacements), never PowerShell arrays.

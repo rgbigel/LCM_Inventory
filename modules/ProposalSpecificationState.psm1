@@ -2,9 +2,11 @@
 Module: ProposalSpecificationState
 Purpose: Prepare specification-header mirrors for persisted lifecycle changes.
 Path: modules/ProposalSpecificationState.psm1
-Authors: Rolf, Copilot
-Version: 10.2.5
-Date: 2026-11-20
+Authors: Rolf, Copilot, Claude
+Version: 10.2.6
+Date: 2026-12-01
+Implementation Choices (CRP-358 step 4): the previous ledger state comes from -PreviousStore when given (the export of
+proposals.db); the JSON file at -StorePath is read only when no previous document is passed (test fixtures).
 Implementation Choices (BUG-376): the DOX header line "Status:" above the YAML fence follows the YAML
 Status on every sync; its Markdown line break (two trailing spaces) is kept; body lines are never touched.
 Implementation Choices (BUG-380 B16): a priority change is mirrored too (YAML Priority); before, only state
@@ -17,9 +19,10 @@ function Get-LcmSpecificationStateEdits {
   [CmdletBinding()]
   param(
     [Parameter(Mandatory)][object]$Store,
-    [Parameter(Mandatory)][string]$StorePath
+    [Parameter(Mandatory)][string]$StorePath,
+    [object]$PreviousStore
   )
-  $previous = if (Test-Path -LiteralPath $StorePath) {
+  $previous = if ($null -ne $PreviousStore) { $PreviousStore } elseif (Test-Path -LiteralPath $StorePath) {
     [IO.File]::ReadAllText($StorePath) | ConvertFrom-Json -ErrorAction Stop
   } else { $null }
   $workspace = Split-Path (Split-Path (Split-Path (Split-Path $StorePath -Parent) -Parent) -Parent) -Parent

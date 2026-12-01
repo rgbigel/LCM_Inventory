@@ -5,7 +5,6 @@ Purpose: Implementation and verification record for BUG-370.
 Path: LCM_Inventory/docs/Proposals/370_BUG-Claude-EOL-Hook-Swallows-Errors-Without-A-Trace/Walkthrough BUG-370.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: In Progress  
 Date: 2026-11-19 16:26:01
 
 ---

@@ -5,8 +5,8 @@ Purpose: Retire JSON Stores Replaced By SQLite
 Path: LCM_Inventory/docs/Proposals/358_CRP-Retire-JSON-Stores-Replaced-By-SQLite/Specification CRP-358.md  
 Authors: Rolf  
 Version: 10.7.4  
-Status: In Review  
-Date: 2026-11-20 22:12:42
+Status: In Progress  
+Date: 2026-12-01 18:17:31
 
 ```yaml
 CRP-ID: CRP-358
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-11-18 15:41:02
-Status: In Review
-Plan-State: in_review
-Progress-State: verification
+Status: In Progress
+Plan-State: in_progress
+Progress-State: in_progress
 Priority: 5
 App-ID: None
 ```
@@ -112,3 +112,27 @@ Consolidated by operator instruction from the decision entries of 2026-11-20 (17
 ## Live Review Findings
 
 - 2026-11-20 22:40:24 run 1 step 2 (`ShowTools`): ShowTools: Invoke-RestMethod timeout after 5 s (HttpClient.Timeout); no window; do.exe dispatch also showed nothing
+
+## Operator Decisions 2026-12-01 (proposals step)
+
+- The additive design delta of `docs/DataDesign-Proposals.md` section 2.4 is accepted (option B: documented first, then built).
+- Ledger item texts (`docs/Proposals/_blobs/`) are internal representations of ledger columns: the CRPs themselves are
+  reviewed, so the text files are exempt from any review obligation; they must agree with the rows. The push commits
+  them with the `.sql` projections (bookkeeping); pull brings them with the repository.
+- Option A: one generic store tool for every SQLite store (publish projection at push, rebuild at pull, restructuring
+  backups, row/text-file check), used throughout; it absorbs `tools/lcm_db_backup.py` and the separate
+  `strategies.sql`.
+- Cohorts get no review step of their own: the cohort tables only store what the existing tools write (one BCR for all
+  members together, RULE-LCM-002, instead of one per member).
+- Rule text to follow in the rule change set (CRP-374): RULE-EFF-001 / RULE-LCM-004 name `docs/Proposals/_blobs/` as
+  exempt; the tools already apply it (`Test-LcmBcrExcludedPath`, `Get-ReposUnderReview`).
+
+## Operator Decisions 2026-12-01 (absorbed: ADMINMODE state, bundle document status)
+
+- Q1 C: `data/adminmode.json` (ADMINMODE state, RULE-REV-011) is machine-local state: documented in
+  `docs/Implementation.md` section 3.5, git-ignored and removed from the index; recreated at every workspace open by the
+  VS Code task "Initialize ADMINMODE"; a missing file refuses every rule change (fail closed).
+- Q2 A: Implementation Plan and Walkthrough carry no `Status:` line; the item state lives only in the ledger and the
+  Specification (ground rule d). The scaffold writes none, the placeholder marker is the scaffold text
+  `Not written yet:`, and the header line was removed from 108 existing bundle documents (body untouched). Found
+  because CRP-386 looked "in progress" in its Plan and Walkthrough while ledger, Specification and ShowCM said pushed.

@@ -5,7 +5,6 @@ Purpose: Concrete changes per file for BUG-368.
 Path: LCM_Inventory/docs/Proposals/368_BUG-Python-Intents-Record-pwsh-As-Executable/Implementation Plan BUG-368.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: In Progress  
 Date: 2026-11-19 16:01:23
 
 ---

@@ -4,7 +4,6 @@
 CRP-ID: CRP-177
 Title: Tool Explorer Ergonomics, Daemon Log Truncation, and Automated Workspace Maintenance Engine
 Gate: Gate 2 (Visual Review & Disposition Gate)
-Status: completed
 Priority: Medium
 Author: Rolf, Antigravity AI Assistant
 Date: 2026-10-13

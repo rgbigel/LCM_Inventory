@@ -11,8 +11,10 @@
              Implementation Choices (CRP-333): -Help/-h/-? use Get-Help -Name (was -Path, which showed the generic help topic).
     Path: LCM_Inventory/tools/Sync-LcmProposalsDb.ps1
     Authors: Rolf, Claude, LCM_AI Engine
-    Version: 10.2.4
-    Date: 2026-11-15
+    Version: 10.2.5
+    Date: 2026-12-01
+    Implementation Choices (CRP-358 step 5): proposals.json is retired; Sync reports retired for the live store, Verify
+    checks proposals.db (metadata, count, row/text links), Query filters the export; registered interpreter (RULE-PY-010).
 
 .PARAMETER Action
     Operation to perform:
@@ -144,7 +146,8 @@ $actionArg = switch ($Action) {
     default        { $Action.ToLowerInvariant() }
 }
 
-$pythonExe = 'python'
+Import-Module -Name (Join-Path $repoRoot 'modules\LcmRuntimeAtoms.psm1')
+$pythonExe = Get-LcmRuntimePath -Key 'python'  # RULE-PY-010 (was bare python)
 $pyArgs = @(
     $pyEngine,
     '--action', $actionArg,

@@ -6,9 +6,9 @@ Purpose: High-speed SQLite synchronization, canonical SQL text projection, and q
          for LCM Tool Catalog and Tool Intents under Dual-State Projection architecture.
 Path: LCM_Inventory/tools/sync_tool_catalog_db.py
 Authors: Rolf, LCM_AI Engine, Claude
-Version: 10.2.10
+Version: 10.2.11
 Status: Production Engine
-Date: 2026-11-20 17:21:19
+Date: 2026-12-01 18:22:00
 Implementation Choices (CRP-343 segment 2): tools.admin is a level 0 = TBD, 1 = granted, 2 = controlled, 3 = admin
 (legacy JSON booleans: true -> 3, false -> 1); table tool_atom_permissions holds the elevated atoms a controlled tool
 may call (catalog field AllowedAtoms).
@@ -25,7 +25,7 @@ setup, busy_timeout 5000 ms. tools.sql is the publish projection only: dump runs
 tools.db from it after a pull; no other use. atoms / atom_permissions / atom_calls and v_atoms follow
 data/analysis/CRP-363/DataDesign-Atoms-Draft.md. LCM_TOOLS_DB_PATH redirects the store for tests.
 Restructuring backups (2026-11-20 22:12:42): open_store runs the schema setup through guarded_schema_setup
-(tools/lcm_db_backup.py): a schema change is preceded by a full backup in scratch/db-backups/; restore also
+(tools/lcm_db_store.py, which absorbed lcm_db_backup.py on 2026-12-01): a schema change is preceded by a full backup in scratch/db-backups/; restore also
 writes one before replacing the database.
 """
 
@@ -40,7 +40,7 @@ import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: sibling helper also under -I
-from lcm_db_backup import guarded_schema_setup, write_backup  # noqa: E402  CRP-358 restructuring backups
+from lcm_db_store import guarded_schema_setup, dump as store_dump, restore as store_restore  # noqa: E402
 
 
 def admin_level(value):
@@ -768,77 +768,20 @@ def verify_store(db_path):
     return 1 if failed else 0
 
 
-def sql_literal(val):
-    if val is None:
-        return "NULL"
-    if isinstance(val, (int, float)):
-        return str(val)
-    return "'" + str(val).replace("'", "''") + "'"
-
-
 def dump_db_to_sql(db_path, sql_path, silent=False):
     """Publish-only projection of tools.db (operator 2026-11-20): written by the push so the pushed state can be
-    rebuilt from the remote; no other use. Schema and rows of every table, views and indexes."""
-    conn = open_read(db_path)
-    lines = [
-        "-- LCM Tools store: publish projection (rebuild tools.db from the remote; no other use)",
-        f"-- Generated at: {datetime.now().isoformat()}",
-        "-- Schema standard: docs/DataDesign-Tools.md",
-        "",
-        "PRAGMA foreign_keys=OFF;",
-        "BEGIN TRANSACTION;",
-        "",
-    ]
-    objects = conn.execute(
-        "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' "
-        "ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END, name"
-    ).fetchall()
-    for obj_type, name, sql in objects:
-        lines.append(f"-- {obj_type}: {name}")
-        lines.append(sql.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS ", 1)
-                     .replace("CREATE INDEX ", "CREATE INDEX IF NOT EXISTS ", 1)
-                     .replace("CREATE UNIQUE INDEX ", "CREATE UNIQUE INDEX IF NOT EXISTS ", 1)
-                     .replace("CREATE VIEW ", "CREATE VIEW IF NOT EXISTS ", 1) + ";")
-        if obj_type == "table":
-            cols = column_names(conn, name)
-            col_list = ", ".join(cols)
-            for row in conn.execute(f"SELECT {col_list} FROM {name} ORDER BY rowid ASC"):
-                lines.append(f"INSERT OR REPLACE INTO {name} ({col_list}) VALUES ("
-                             + ", ".join(sql_literal(v) for v in row) + ");")
-        lines.append("")
-    lines.append("COMMIT;")
-    lines.append("")
-    conn.close()
-    with open(sql_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(lines))
-    if not silent:
-        print(f"[DUMP] Publish projection written to {sql_path}")
+    rebuilt from the remote; no other use. CRP-358 2026-12-01: generic projection by tools/lcm_db_store.py."""
+    store_dump("tools", silent=silent, db_path=db_path, sql_path=sql_path)
 
 
 def restore_from_sql(sql_path, db_path, silent=False):
-    """Rebuilds tools.db from the publish projection tools.sql (after a pull or on a fresh clone): builds a new
-    database next to the target, checks it, then replaces the target atomically; the previous file is kept as
-    <db>.before-restore."""
-    if not os.path.exists(sql_path):
-        raise FileNotFoundError(f"Publish projection not found: {sql_path}")
-    with open(sql_path, "r", encoding="utf-8") as f:
-        script = f.read()
-    temp_path = db_path + ".restore-tmp"
-    if os.path.exists(temp_path):
-        os.remove(temp_path)
-    conn = sqlite3.connect(temp_path)
-    conn.executescript(script)
-    tools_n = conn.execute("SELECT COUNT(*) FROM tools").fetchone()[0]
-    intents_n = conn.execute("SELECT COUNT(*) FROM tool_intents").fetchone()[0]
-    conn.close()
-    if tools_n == 0:
-        os.remove(temp_path)
-        raise ValueError("restore refused: the projection holds no tools")
-    if os.path.exists(db_path):
-        write_backup(db_path, "tools-before-restore")
-        os.replace(db_path, db_path + ".before-restore")
-    os.replace(temp_path, db_path)
+    """Rebuilds tools.db from the publish projection tools.sql (after a pull or on a fresh clone). CRP-358
+    2026-12-01: tools/lcm_db_store.py restore (new database, check, restructuring backup, atomic replace)."""
+    tools_n = store_restore("tools", silent=True, db_path=db_path, sql_path=sql_path)
     if not silent:
+        conn = open_read(db_path)
+        intents_n = conn.execute("SELECT COUNT(*) FROM tool_intents").fetchone()[0]
+        conn.close()
         print(f"[RESTORE] tools={tools_n} intents={intents_n} from {sql_path} -> {db_path}")
 
 

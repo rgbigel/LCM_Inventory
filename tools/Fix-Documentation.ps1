@@ -32,7 +32,8 @@ param(
     Reconciles explicit CRP and BUG documentation payloads into tripartite LCM documents.
 .DESCRIPTION
     Module: tools/Fix-Documentation.ps1
-    Version: 10.2.1
+    Version: 10.2.2
+    Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
     Purpose: Provides the review-gated FixDocumentation <crp-scope> workflow.
     Caller Contract: Bundles must declare updates in a Documentation Updates section.
 #>
@@ -179,13 +180,17 @@ if ($Help) {
 
 Write-Host "$scriptName v$scriptVersion" -ForegroundColor Cyan
 
+# CRP-358: in the live workspace this path means proposals.db (Read-LcmProposalDocument); a fixture workspace carries a
+# JSON ledger document under the same name
 $ledgerPath = Join-Path $WorkspaceRoot 'LCM_Inventory\data\proposals\proposals.json'
-if (-not (Test-Path -LiteralPath $ledgerPath)) {
+Import-Module -Name (Join-Path (Split-Path -Path $PSScriptRoot -Parent) 'modules\ProposalManager.psm1')
+if (-not (Test-LcmProposalDocument -Path $ledgerPath)) {  # CRP-358: the live ledger is proposals.db
     throw "Proposal ledger was not found at '$ledgerPath'."
 }
 
 $selectedIds = @(Get-ScopedProposalIds -Scope $CrpScope)
-$ledger = Get-Content -LiteralPath $ledgerPath -Raw -Encoding UTF8 | ConvertFrom-Json
+Import-Module -Name (Join-Path (Split-Path -Path $PSScriptRoot -Parent) 'modules\ProposalManager.psm1')
+$ledger = Read-LcmProposalDocument -Path $ledgerPath  # CRP-358: the live ledger is proposals.db
 $selected = @($ledger.proposals | Where-Object { $selectedIds -contains [int]$_.id })
 if ($selected.Count -ne $selectedIds.Count) {
     $foundIds = @($selected | ForEach-Object { [int]$_.id })

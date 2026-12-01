@@ -1,7 +1,9 @@
 <!--
   Template: CM_CONTROL_HUB.html
-  Version: 10.2.11
-  Date: 2026-11-20 14:04:40
+  Version: 10.2.12
+  Date: 2026-12-01 19:06:00
+  Implementation Choices (CRP-358 step 4): the priority fallback runs Invoke-ProposalAction.ps1 -Action priority (governed
+  store, proposals.db first) instead of editing proposals.json.
   Implementation Choices (BUG-380 B13): executeDaemonCommand passes options.timeoutMs (590 s, below the daemon
   WriteTimeout of 600 s); the daemon now honours options.sync, so the refresh after an action reads the ledger
   only after the action has written it (before: the action ran asynchronously and the refresh showed old states).
@@ -3092,7 +3094,8 @@
         if (!res.ok) throw new Error("Daemon returned HTTP " + res.status);
       } catch (err) {
         console.warn("Priority update via REST failed, falling back to execution bridge:", err);
-        executeDaemonCommand(`pwsh -NoProfile -Command "& { \\$p = Get-Content 'LCM_Inventory/data/proposals/proposals.json' -Raw | ConvertFrom-Json; (\\$p.proposals | Where-Object { \\$_.id -eq ${id} }).priority = ${newPrio}; \\$p | ConvertTo-Json -Depth 10 | Set-Content 'LCM_Inventory/data/proposals/proposals.json' -Encoding UTF8 }"`);
+        // CRP-358: the fallback uses the governed lifecycle tool (proposals.db first), never a direct ledger file edit
+        executeDaemonCommand("pwsh -NoProfile -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action priority -TargetExpression " + id + " -Priority " + newPrio);
       }
     }
 
