@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/396_CRP-New-repository-Rename-ByContent-conte
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: Completed  
-Date: 2026-12-09 22:14:21
+Date: 2026-12-09 22:44:37
 
 ```yaml
 CRP-ID: CRP-396
@@ -14,7 +14,7 @@ Title: New repository Rename_ByContent (content-based file renaming)
 Scope: Rename_ByContent (new), LCM_Inventory (inventory registration)
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
-Date: 2026-12-09 22:14:21
+Date: 2026-12-09 22:44:37
 Status: Completed
 Plan-State: completed
 Progress-State: completed
@@ -45,7 +45,8 @@ The operator first design is stored verbatim in [reference/Requirements-draft-20
    - `src/rename_by_content.py` (Python, standard library only), `Rename_ByContent.cmd` trampoline (calls the registered interpreter `D:\Tools\Python314\python.exe`, never bare
      `python`; no `.venv`, the tool needs no packages, RULE-PY-010), `config/NamePatterns.sample.json` (copy of the draft example), `tests/` (stdlib `unittest`, temp-dir fixtures, no access to the live OneDrive folder).
 2. The tool fulfills every requirement of the draft: profiles (all enabled or `-Profile`), `FileNameRegex` discovery, `-Recurse`, PDF via `PdfToText.exe`, `.txt/.md/.csv/.log` read directly, `ContentExtract` / `NameExtract` (first capture group), tokens `{Year}`, `{Statement}`, `{Statement:00}`, `{Account}` plus every `NameExtract` key, invalid-character replacement with `_`, `SkipOKNames`, conflict suffix `-01`, `-02`, ..., per-file error isolation, minimal console output, dry run (`--dry-run`, the Python form of `-WhatIf`).
-3. The repository is registered in `LCM_Inventory/data/inventory.json` by `Invoke-LCM_Audit.ps1` (never by hand, RULE-EFF-003). Repo version 10.8.4, the active LCM version (operator 2026-12-09, section 7).
+3. The repository is registered in `LCM_Inventory/data/inventory.json` by `Invoke-LCM_Audit.ps1` (never by hand, RULE-EFF-003). Repo version 1.0.0 for every component; the main docs (README, Requirements, Architecture, Implementation) state
+   `Version: 1.0.0 (LCM Baseline: 10.8.4)` (operator convention 2026-12-09, section 7).
 
 ### Invariants and Exit Criteria
 
@@ -130,8 +131,11 @@ The operator first design is stored verbatim in [reference/Requirements-draft-20
   `2026-05 Visa-01.pdf` and `2026-06 Visa-01.pdf` (byte-identical to their originals, checked again right before
   deletion; 35 files remain) and the rollback map.
 - ~~Repository version 1.0.0 for all its components.~~ Superseded the same day (option B): PUBLISH refuses a
-  governed repository that is not converged to the active LCM version, so the repository carries 10.8.4
-  (version alignment, RULE-REV-007 (4)); first push: one-time `git push -u origin main` by the operator's
+  governed repository that is not converged to the active LCM version, so the repository carried 10.8.4 for a
+  while (commit `ea8db60`). That premise was wrong: PUBLISH holds every governed repository outside the LCM core by
+  default, whatever its version (BUG-389, `Get-LCM_UnconvergedPushRepositories`). Corrected the same day on operator
+  instruction: all components 1.0.0, the main docs `Version: 1.0.0 (LCM Baseline: 10.8.4)` (convention as in
+  HaSSD06_Inventory). First push: one-time `git push -u origin main` by the operator's
   explicit permission (option A), because PUBLISH needs an existing upstream branch.
 - Publish to GitHub as `rgbigel/Rename_ByContent`, visibility public: the operator made it conditional on a check for
   sensitive information. Check by Claude: no personal data, account numbers or e-mail addresses in the repository;
