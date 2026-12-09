@@ -47,10 +47,15 @@ param(
              through the exact-CRP review gate.
     Path: tools/Submit-ReviewResult.ps1
     Authors: Rolf, Claude, LCM_AI Engine
+    Implementation Choices (BUG-399): a staged-only manifest may contain LCM administrative data
+    (Test-LcmAdministrativePath, BUG-395 / RULE-EFF-002: committed with every commit); only the other review-excluded
+    paths (virtual environments, build output, temporary files) still refuse the manifest. A completed item with
+    -SkipLifecycleSynchronization commits a remaining repository without a lifecycle change (CRP-346 R1), also its
+    origin repository, for which no cross-repository obligation can be registered.
     Implementation Choices (BUG-360): a tracked path under an ignored directory counts as staged when git add exits 1
     but leaves no unstaged change for it; an untracked ignored path still fails.
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
-    Version: 10.2.8
+    Version: 10.2.9
     Implementation Choices (CRP-366): the line-ending tool runs on the registered interpreter (RULE-PY-010).
     Date: 2026-12-01
     Implementation Choices (CRP-358 step 5): no staging exception for data/proposals/proposals.json (retired).
@@ -213,6 +218,9 @@ if ($matchingProposals[0].state -ne 'in_review' -and $null -eq $crossRepositoryO
         }
         Move-LcmProposalLifecycleState -Id $matchingProposals[0].id -State 'in_review' -Details "Auto-transitioned to in_review for review submission" | Out-Null
         $matchingProposals = @(Get-ProposalStore | ForEach-Object { @($_.proposals | Where-Object { $_.id -eq $matchingProposals[0].id })[0] })
+    } elseif ('completed' -eq $matchingProposals[0].state -and $SkipLifecycleSynchronization) {
+        # BUG-399: remaining repository of a completed item (CRP-346 R1); the lifecycle stays completed
+        Write-Host "Committing a remaining repository of completed '$CRP' without a lifecycle change." -ForegroundColor DarkCyan
     } else {
         throw "Review result for $CRP requires lifecycle state 'in_review'; found '$($matchingProposals[0].state)'."
     }
@@ -275,7 +283,8 @@ if ($StagedOnly) {
     }
     $excludedStagedPaths = @(
         $existingStagedPaths | Where-Object {
-            (Test-LcmBcrExcludedPath -RelativePath $_)  # CRP-358: proposals.json retired (no exception)
+            # CRP-358: proposals.json retired (no exception); BUG-399: administrative data is committable
+            (Test-LcmBcrExcludedPath -RelativePath $_) -and -not (Test-LcmAdministrativePath -RelativePath $_)
         }
     )
     if ($excludedStagedPaths.Count -gt 0) {

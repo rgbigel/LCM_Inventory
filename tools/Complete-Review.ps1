@@ -10,8 +10,12 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.7.9
+    Version: 10.7.10
     Date: 2026-12-09
+    Implementation Choices (BUG-399): -StagedOnly limits the completion to the staged manifest of each repository
+             (repositories without staged paths are skipped; per-repository step with -StagedOnly), so pending work of
+             other items in a shared worktree stays out of the commit; the bookkeeping commit still covers the
+             administrative data. Without -StagedOnly the behaviour is unchanged.
     Implementation Choices (BUG-393): before any change, every open member must have its open items passed on
              (tools/lcm_open_items.py check); -Force continues with a warning.
     Implementation Choices (BUG-395, operator 2026-12-09): administrative data MUST be committed with every commit. As the
@@ -24,6 +28,7 @@
              test injects -SubmitScriptPath.
     Implementation Choices (CRP-358): after a successful completion the restructuring backups of the SQLite stores
              (scratch/db-backups/, tools/lcm_db_store.py --action purge) are deleted; skipped when a test injects -SubmitScriptPath.
+             Since the CRP-358 closing part only the backups of the completed members (--items).
     Implementation Choices (CRP-357): Invoke-ProposalAction.ps1 (accept / complete / proceed) and Complete-ReviewCohort.ps1
              forward here; the changed-repository scan is Get-LcmChangedGovernedRepositories in
              modules/LcmReviewCompletionAtoms.psm1. Before, each item of a shared worktree was completed separately and the
@@ -33,6 +38,8 @@
     One or more item IDs (CRP-346, BUG-356, 346) or one cohort ID (COH-nnn).
 .PARAMETER Details
     Commit message text (the member IDs are prefixed when there is more than one member).
+.PARAMETER StagedOnly
+    Commit only the paths already staged in each repository (BUG-399); repositories without staged paths are skipped.
 .PARAMETER Plan
     Prints the resolved members and repositories and changes nothing.
 .PARAMETER SubmitScriptPath
@@ -57,6 +64,8 @@ param(
 
     [switch]$Plan,
 
+    [switch]$StagedOnly,
+
     [string]$SubmitScriptPath = (Join-Path $PSScriptRoot 'Submit-ReviewResult.ps1'),
 
     [string]$WorkspaceRoot = (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent),
@@ -73,12 +82,13 @@ if ($Help -or $null -eq $Target -or @($Target).Count -eq 0) {
     Write-Host ' COMPLETE REVIEW (Complete-Review)'
     Write-Host '=========================================================================='
     Write-Host 'USAGE:'
-    Write-Host '  pwsh LCM_Inventory/tools/Complete-Review.ps1 <CRP-nnn|BUG-nnn|nnn>... [-Details <text>] [-Plan] [-MinimalTests] [-h]'
+    Write-Host '  pwsh LCM_Inventory/tools/Complete-Review.ps1 <CRP-nnn|BUG-nnn|nnn>... [-Details <text>] [-Plan] [-StagedOnly] [-MinimalTests] [-h]'
     Write-Host '  pwsh LCM_Inventory/tools/Complete-Review.ps1 COH-nnn [-Details <text>] [-Plan]'
     Write-Host 'PARAMETERS:'
     Write-Host '  <targets>      : Items to complete together, or one cohort'
     Write-Host '  -Details       : Commit message text'
     Write-Host '  -Plan          : Show members and repositories only'
+    Write-Host '  -StagedOnly    : Commit only the staged paths of each repository (BUG-399)'
     Write-Host '  -MinimalTests  : Record test_scope minimal'
     Write-Host '  -Help          : Displays this help screen'
     Write-Host '=========================================================================='
@@ -179,6 +189,14 @@ if ($isProductionSubmit) {
 $changed = @(Get-LcmChangedGovernedRepositories -WorkspaceRoot $WorkspaceRoot)
 $obligationRepos = @($members | ForEach-Object { Get-LcmProposalReviewObligations -Proposal $_ -UnresolvedOnly } | ForEach-Object { [string]$_.repository })
 $repositories = @(@($obligationRepos) + @($changed) | Where-Object { $_ } | Select-Object -Unique)
+if ($StagedOnly) {
+    # BUG-399: only repositories with a staged manifest take part; their unstaged pending work stays untouched
+    $repositories = @($repositories | Where-Object {
+        $stagedRepo = [string]$_
+        $stagedRepoPath = if ('Git_Repositories' -eq $stagedRepo) { $WorkspaceRoot } else { Join-Path $WorkspaceRoot $stagedRepo }
+        @(git -C $stagedRepoPath diff --cached --name-only).Count -gt 0
+    })
+}
 
 Write-Host ("Completion plan: members {0}; repositories {1}." -f ($identities -join ', '), $(if ($repositories.Count) { $repositories -join ', ' } else { 'none (lifecycle only)' })) -ForegroundColor Cyan
 if ($Plan) {
@@ -198,6 +216,7 @@ foreach ($repository in $repositories) {
     $submitArgs = @{ RepositoryPath = $repository; Result = $Result; Notes = $message }
     if ($MinimalTests) { $submitArgs.MinimalTests = $true }
     if ($Force) { $submitArgs.Force = $true }
+    if ($StagedOnly) { $submitArgs.StagedOnly = $true }
     if ($open.Count -gt 0) {
         $submitArgs.CRP = [string]$open[0].crp_id
         $submitArgs.SkipLifecycleSynchronization = $true
@@ -205,6 +224,8 @@ foreach ($repository in $repositories) {
         # all members completed: the remaining repository is recorded as an obligation of the first member (CRP-346 R1)
         $submitArgs.CRP = [string]$members[0].crp_id
         $null = Register-LcmCrossRepositoryReviewObligation -Id $members[0].id -Repository $repository -Reason 'Remaining repository of a completed item (CRP-346 R1, CRP-357).'
+        # BUG-399: no obligation exists for the origin repository; the per-repository step commits it without a lifecycle change
+        $submitArgs.SkipLifecycleSynchronization = $true
     }
     $out = @(& $SubmitScriptPath @submitArgs)
     $receipt = @($out | Where-Object { $_ -is [psobject] -and $_.PSObject.Properties['CommitSha'] })
@@ -235,7 +256,7 @@ Write-Host ("Completed {0}; commits: {1}." -f ($identities -join ', '), $(if ($s
 if ($isProductionSubmit) {
     # CRP-358: restructuring backups are deleted once the completion checks passed (learned advice 2026-11-18)
     Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
-    & (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_db_store.py') --action purge
+    & (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_db_store.py') --action purge --items ($identities -join ',')
 
     # BUG-395: the bookkeeping this run wrote after its review commits is committed in the same run
     $inventoryPath = Join-Path $WorkspaceRoot 'LCM_Inventory'
