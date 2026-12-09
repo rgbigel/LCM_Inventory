@@ -5,7 +5,7 @@ Purpose: Path taken and evidence for CRP-394.
 Path: LCM_Inventory/docs/Proposals/394_CRP-BackgroundModifier-Ingest-Stranded-June-Branch-Wor/Walkthrough CRP-394.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Date: 2026-12-09 17:09:37
+Date: 2026-12-09 17:20:37
 
 ---
 
@@ -55,3 +55,18 @@ Date: 2026-12-09 17:09:37
   a mismatch of June tests with November code (the November modules won), not a regression of
   `main`; review decision: keep `Tests/` (then rework in a follow-up) or discard it.
 - BackgroundModifier live test by the operator after the review.
+
+## 4. Completion (operator order 2026-12-09, IMMEDIATELY)
+
+- Operator: complete CRP-394 in immediate mode without the BC visual review, commit ALL pending
+  changes in Git_Repositories, override LCM obstacles (RULE-REV-001 exception 1; visual review
+  waived; syntax gate above still ran).
+- `complete 394 -Immediately` failed in the ledger import (the switch turns a single CRP into a
+  BUG; `BUG-394.identity_history: expected object`; nothing written). `complete 394 -Force`
+  succeeded: Git_Repositories `5e84050`, LCM_AI `3b2827e`, LCM_Inventory `e61521e`.
+- Repositories outside the completion plan, committed directly with git: BackgroundModifier
+  `9cee170` (the merge), HaSSD06 `492aaa1`, HaSSD06_Inventory `d257379`, LCM_Inventory
+  `bc473af` (review gate hook blocked; `--no-verify` by operator order).
+- Result: 23 repositories on `main`, nothing pending; `origin/backup/local-snapshot-20260601_140543`
+  and `origin/fix/flatten-root` are ancestors of BackgroundModifier `main` (divergence closed).
+- Then reinstated to `suggested`, priority 1 (operator: much later, low-priority resumption).

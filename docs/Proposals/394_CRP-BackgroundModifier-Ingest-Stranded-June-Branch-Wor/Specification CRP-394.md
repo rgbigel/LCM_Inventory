@@ -5,8 +5,8 @@ Purpose: BackgroundModifier Ingest Stranded June Branch Work Into Main
 Path: LCM_Inventory/docs/Proposals/394_CRP-BackgroundModifier-Ingest-Stranded-June-Branch-Wor/Specification CRP-394.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Completed  
-Date: 2026-12-09 16:38:21
+Status: Suggested  
+Date: 2026-12-09 17:20:37
 
 ```yaml
 CRP-ID: CRP-394
@@ -15,11 +15,11 @@ Scope: LCM_Inventory
 Affected-Repos: BackgroundModifier
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
-Date: 2026-12-09 16:38:21
-Status: Completed
-Plan-State: completed
-Progress-State: completed
-Priority: 10
+Date: 2026-12-09 17:20:37
+Status: Suggested
+Plan-State: suggested
+Progress-State: undecided
+Priority: 1
 App-ID: None
 ```
 
@@ -74,3 +74,15 @@ Facts found 2026-12-09 (read-only, `git merge-tree`, `git cherry`):
 - No refactoring of BackgroundModifier beyond what the review decides.
 - No branch or tag handling (BUG-395).
 - Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
+
+## 3. Open Items (resumption, priority 1)
+
+Divergence closed 2026-12-09 (merge `9cee170`, completed without visual review, see Walkthrough
+section 4). Reopened by the operator for a much later rework of BackgroundModifier:
+
+1. Rework the repository after the 2026 crash recoveries (the June files merged in
+   `9cee170` were not visually reviewed: `Modules/`, `-Help/`, `Install/`, `docs/`,
+   `Source/`, `assets/`, `scripts/`; 35 added, 3 modified).
+2. New Pester 5 tests for the current modules (the June Pester v4 `Tests/` were removed from the
+   merge and remain in history).
+3. Operator live test of BackgroundModifier.
