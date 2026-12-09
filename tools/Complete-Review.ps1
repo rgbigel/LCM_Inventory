@@ -15,7 +15,8 @@
     Implementation Choices (BUG-395, operator 2026-12-09): administrative data MUST be committed with every commit. As the
              last step, the ledger, log and blob changes written by this run and the members' own bundle documents are
              committed in LCM_Inventory (Invoke-LcmBookkeepingCommit); unrelated pending work stays untouched. Skipped when
-             a test injects -SubmitScriptPath.
+             a test injects another -SubmitScriptPath; the live-review check (CRP-386) and the backup purge (CRP-358)
+             use the same production test, which before never matched when called through Invoke-ProposalAction.ps1.
     Implementation Choices (CRP-386): before any change, every open member with a Live Test script needs a complete
              operator live review (tools/lcm_live_review.py check); -Force continues with a warning; skipped when a
              test injects -SubmitScriptPath.
@@ -85,6 +86,10 @@ if ($Help -or $null -eq $Target -or @($Target).Count -eq 0) {
 Import-Module -Name (Join-Path $PSScriptRoot '..\modules\ProposalManager.psm1') -Force
 Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmReviewCompletionAtoms.psm1') -Force
 
+# BUG-395: test mode = a submit step other than the real Submit-ReviewResult.ps1 next to this script. Invoke-ProposalAction.ps1
+# passes -SubmitScriptPath explicitly, so testing for the bound parameter skipped the final block in production.
+$isProductionSubmit = [System.IO.Path]::GetFullPath($SubmitScriptPath) -eq [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'Submit-ReviewResult.ps1'))
+
 $targets = @($Target | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
 # ----------------------------------------------------------------------------- cohort
@@ -136,7 +141,7 @@ $open = @($members | Where-Object { [string]$_.state -ne 'completed' })
 $identities = @($members | ForEach-Object { [string]$_.crp_id })
 
 # CRP-386: the acceptance review (AR) needs a complete operator live review for items with a Live Test script
-if (-not $PSBoundParameters.ContainsKey('SubmitScriptPath')) {
+if ($isProductionSubmit) {
     Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
     $liveReviewScript = Join-Path $PSScriptRoot 'lcm_live_review.py'
     $incomplete = foreach ($m in $open) {
@@ -208,7 +213,7 @@ foreach ($m in $open) {
     $null = Move-LcmProposalLifecycleState -Id $m.id -State 'completed' -Details ("Review completed together with {0} ({1})." -f ($identities -join ', '), $(if ($shaText) { $shaText } else { 'no repository change' }))
 }
 Write-Host ("Completed {0}; commits: {1}." -f ($identities -join ', '), $(if ($shaText) { $shaText } else { 'none' })) -ForegroundColor Green
-if (-not $PSBoundParameters.ContainsKey('SubmitScriptPath')) {
+if ($isProductionSubmit) {
     # CRP-358: restructuring backups are deleted once the completion checks passed (learned advice 2026-11-18)
     Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
     & (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_db_store.py') --action purge

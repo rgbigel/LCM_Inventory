@@ -5,7 +5,7 @@ Purpose: Path taken and evidence for BUG-395.
 Path: LCM_Inventory/docs/Proposals/395_BUG-Git-Operations-Write-Through-Junctions-Into-LCM-AI/Walkthrough BUG-395.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Date: 2026-12-09 17:47:27
+Date: 2026-12-09 18:01:57
 
 ---
 
@@ -91,3 +91,10 @@ Direct `git push` of tags and branch deletions (not a content push; operator dec
   as the last step of `Complete-Review.ps1`; the gate uses the shared list. Parse: 0 errors in all three files.
   Classification check: ledger, log, blobs, reviews = administrative; tools, bundle documents, `tools.db` = not.
   No Pester tests exist for these files. Live proof: the completion of this delta must leave LCM_Inventory clean.
+- Delta 2 completed 2026-12-09 (root `6020d30`, LCM_AI `128d55c`, LCM_Inventory `afe3601`), but the live proof
+  failed: the same bookkeeping stayed behind. Cause: `Invoke-ProposalAction.ps1` always passes `-SubmitScriptPath`
+  explicitly; `Complete-Review.ps1` read the bound parameter as a test stub and skipped its whole final block in
+  production (bookkeeping commit, and since CRP-386 / CRP-358 also the live-review check and the backup purge).
+- Delta 3: production is detected by comparing `-SubmitScriptPath` with the real `Submit-ReviewResult.ps1`.
+  Parse 0 errors; `lcm_live_review.py check BUG-395` = no live test script (exit 0), so the now active
+  CRP-386 check does not block this completion. Live proof: the completion of delta 3 must leave LCM_Inventory clean.
