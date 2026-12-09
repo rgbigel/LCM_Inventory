@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/374_CRP-Language-Direction-And-Recurring-Powe
 Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: Suggested  
-Date: 2026-12-09 19:23:01
+Date: 2026-12-09 21:06:12
 
 ```yaml
 CRP-ID: CRP-374
@@ -14,7 +14,7 @@ Title: Language Direction And Recurring PowerShell Pitfalls
 Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
-Date: 2026-12-09 19:23:01
+Date: 2026-12-09 21:06:12
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided
@@ -101,3 +101,10 @@ reopens the item to `in_progress`.
 ## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
 
 - inline Python -c code in four PowerShell tools moves into .py files (from CRP-366) [source: CRP-366 Implementation Plan CRP-366.md]
+
+## Future Work: pytest As Workspace Python Test Runner (operator 2026-12-09, from CRP-396)
+
+- Install pytest in the workspace `.venv` and register it (tools.db `runtimes`, RULE-PY-010); switch the Python
+  test runners to it. Existing `unittest` tests run under pytest unchanged. Gains: `parametrize` for table-driven
+  cases, `tmp_path` fixtures, plain `assert` with value diffs. Decision on scope (all repos at once) at its CDR.
+  Until then new Python tests use `unittest` (CRP-396).

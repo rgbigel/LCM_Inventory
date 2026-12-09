@@ -1,0 +1,109 @@
+# Walkthrough: CRP-396 - New repository Rename_ByContent (content-based file renaming)
+
+Module: docs/Proposals/396_CRP-New-repository-Rename-ByContent-content-based-file/Walkthrough CRP-396.md  
+Purpose: Path taken, deviations and test evidence of CRP-396.  
+Path: LCM_Inventory/docs/Proposals/396_CRP-New-repository-Rename-ByContent-content-based-file/Walkthrough CRP-396.md  
+Authors: Rolf, Claude  
+Version: 10.8.4  
+Date: 2026-12-09 22:14:21
+
+---
+
+## 1. Path Taken
+
+1. Intake 2026-12-09: CRP registered, Specification with Gate 0 contract; Q1 decided Python (operator left the choice
+   to Claude); `do CRP-396`; paused once on operator instruction, resumed with "continue, using unittest".
+2. PdfToText check on real statements (xpdf 4.06): `-enc UTF-8` gives correct umlauts; HanseaticBank pattern matches;
+   the BankPSD pattern matches in no output mode (default, `-layout`, `-raw`, `-simple`) -> Specification Q2.
+3. Source, tests, docs, trampoline, sample config; scaffold after `VolumeInventory`; `git init -b main`
+   (no commit, no remote); inventory registration by `Invoke-LCM_Audit.ps1`.
+
+## 2. Deviations and Decisions Made Without the Operator
+
+- Interpreter: the trampoline calls `D:\Tools\Python314\python.exe` (tools.db runtimes, as the DoT trampolines), not
+  `.venv` as first written: the tool needs no packages, and RULE-PY-010 allows the venv only for its packages.
+  Specification corrected.
+- Test framework: stdlib `unittest` (operator 2026-12-09); pytest as workspace runner carried into CRP-374.
+- `.githooks` junction to `LCM_AI/.githooks` with `core.hooksPath=.githooks` and the `/.githooks/` entry in
+  `.git/info/exclude`, exactly as `VolumeInventory` (BUG-395 shared hook set); not named in the first Gate 0 text.
+- Root container: `/Rename_ByContent/` added to the root `.gitignore` (between `/ReEnableRadeonRx580/` and
+  `/RollingCalendar/`), as for every child repository; otherwise the root repo would track the new files.
+- `config/NamePatterns.sample.json` carries a `_dox` header object (DOX header for JSON); the tool reads only
+  `Profiles`.
+- Issues on the way: the first source draft stripped the joined SkipOKNames regex (could cut an escaped trailing
+  space) - removed before the first test run; the test file held two literal `u-umlaut` characters - replaced by
+  `\u00fc` escapes (ASCII gate); the sample JSON lacked a final LF - added.
+
+## 3. Test Evidence
+
+Syntax gate (2026-12-09):
+
+```text
+compile=0            python -m py_compile src\rename_by_content.py tests\test_rename_by_content.py
+flake8=0             flake8 --select=E9,F63,F7,F82,F401,F541,F841 src tests
+json: OK             config\NamePatterns.sample.json (ConvertFrom-Json)
+all 11 files: UTF-8 without BOM, final LF, LF only (Rename_ByContent.cmd: ASCII, CRLF, @echo off); .py non-ASCII=0
+```
+
+Unit tests (`D:\Tools\Python314\python.exe -m unittest discover -s tests`):
+
+```text
+Ran 30 tests in 0.392s
+
+OK
+```
+
+Classes: ConfigurationTests 5, ProfileProcessingTests 4, FileDiscoveryTests 3, ContentExtractTests 4,
+NameExtractTests 2, TokenTests 4, SkipOkNamesTests 3, ConflictTests 2, DryRunTests 1, PdfTests 2.
+
+Live dry run, live configuration, all enabled profiles (`src\rename_by_content.py --dry-run`):
+
+```text
+Done: to rename 37, skipped 0, warnings 142, errors 0     (exit 0)
+HanseaticBank: 37 of 37 renamed, e.g.
+  <id> Hanseatic Kreditkarte Visa.pdf -> 2023-03 Visa.pdf
+  <id> Hanseatic Kreditkarte Visa.pdf -> 2024-01 Visa.pdf
+BankPSD: 142 warnings "Statement, Year not found" (configuration, Specification Q2)
+```
+
+Trampoline (`Rename_ByContent.cmd --dry-run --profile HanseaticBank`):
+
+```text
+Done: to rename 37, skipped 0, warnings 0, errors 0     (exit 0)
+```
+
+BankPSD with the Q2 proposal on a scratch copy of the configuration:
+
+```text
+Done: to rename 87, skipped 0, warnings 1, errors 0
+```
+
+Inventory (`Invoke-LCM_Audit.ps1`, exit 0): `Rename_ByContent` = `lcm-governed`, `ElevationRequired: False`,
+`MinimumPrivilege: User`.
+
+Live test 2026-12-09 (operator: "with you doing the checking"): run by Claude on the live HanseaticBank folder
+after the configuration was reduced to the HanseaticBank profile (Specification Q2). Results in the section
+"Operator Live Test" below; additional evidence:
+
+```text
+step 2  Done: renamed 37, skipped 0, warnings 0, errors 0; 37 files before and after; SHA-256 multiset identical
+step 3  checked 37: ok 37, mismatch 0 (number/year in each PDF = name; not only two files)
+        2026-05 Visa / 2026-05 Visa-01: bytes identical=True; 2026-06 Visa / 2026-06 Visa-01: bytes identical=True
+step 4  Done: renamed 0, skipped 37, warnings 0, errors 0
+```
+
+Rename map (old -> new) kept until acceptance; removal of the map and of the two byte-identical duplicates
+ordered by the operator at acceptance (Specification section 7). Statements 2026-08 to
+2026-10 are not in the folder (nothing to rename).
+
+## Operator Live Test
+
+Generated by `tools/lcm_live_review.py` from run 2 (2026-12-09 22:04:29 .. 2026-12-09 22:05:33), state **passed**. The operator ran every step in the operator's own environment; the AI recorded the answers.
+
+| # | Action | Expected | Gate 0 | Result | Note | Recorded |
+|---:|:---|:---|:---|:---|:---|:---|
+| 1 | `Rename_ByContent.cmd --dry-run --profile HanseaticBank` | 37 `Would rename`, 0 errors, names `YYYY-NN Visa.pdf` | E4 | passed | Checked by Claude on operator instruction (2026-12-09): 37 Would rename, 0 warnings, 0 errors, all names YYYY-NN Visa(-NN).pdf | 2026-12-09 22:04:43 |
+| 2 | `Rename_ByContent.cmd --profile HanseaticBank` | 37 `Renamed`, still 37 files in the folder | E4, E5 | passed | Checked by Claude on operator instruction: 37 Renamed, 0 errors; 37 files before and after; SHA-256 multiset identical; rename map in bundle reference/hanseatic-rename-map-2026-12-09.csv | 2026-12-09 22:05:13 |
+| 3 | Open two renamed statements | Statement number and year in the PDF equal the name | T2 | passed | Checked by Claude on operator instruction: all 37 (not only two) re-extracted; Nr./year in the PDF equal the name; 2026-05 and 2026-06 Visa-01 are byte-identical duplicates (kept) | 2026-12-09 22:05:24 |
+| 4 | Run step 2 again | 37 `Skipped`, nothing renamed (SkipOKNames) | T2 | passed | Checked by Claude on operator instruction: renamed 0, skipped 37, errors 0; still 37 files | 2026-12-09 22:05:33 |
+| 5 | After Q2: `Rename_ByContent.cmd --dry-run --profile BankPSD` | Matches the Q2 result (option A/B), or unchanged warnings (C) | E4 | skipped | Operator 2026-12-09 (Q2): only HanseaticBank for now (banks change formats); live NamePatterns.json reduced to the HanseaticBank profile | 2026-12-09 22:05:33 |
