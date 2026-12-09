@@ -47,6 +47,9 @@ param(
              through the exact-CRP review gate.
     Path: tools/Submit-ReviewResult.ps1
     Authors: Rolf, Claude, LCM_AI Engine
+    Implementation Choices (CRP-400): an LCM_AI commit whose staged manifest touches .agents/rules/, .claude/rules/ or
+    the adapter hash table runs tools/lcm_rule_drift.py first; any drift refuses the commit (staged manifest kept).
+    All other commits skip it: drift can only arise where rule files change.
     Implementation Choices (BUG-399): a staged-only manifest may contain LCM administrative data
     (Test-LcmAdministrativePath, BUG-395 / RULE-EFF-002: committed with every commit); only the other review-excluded
     paths (virtual environments, build output, temporary files) still refuse the manifest. A completed item with
@@ -55,7 +58,7 @@ param(
     Implementation Choices (BUG-360): a tracked path under an ignored directory counts as staged when git add exits 1
     but leaves no unstaged change for it; an untracked ignored path still fails.
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
-    Version: 10.2.9
+    Version: 10.2.10
     Implementation Choices (CRP-366): the line-ending tool runs on the registered interpreter (RULE-PY-010).
     Date: 2026-12-01
     Implementation Choices (CRP-358 step 5): no staging exception for data/proposals/proposals.json (retired).
@@ -325,6 +328,22 @@ $ruleChangePaths = @(
 )
 if ($ruleChangePaths.Count -gt 0) {
     Assert-AdminModeForRuleChange -Paths $ruleChangePaths -CRP $CRP -WorkspaceRoot $workspaceRoot
+}
+# CRP-400: rule drift check only where drift can arise (LCM_AI rule files or the adapter hash table staged)
+if ('LCM_AI' -eq $repoName) {
+    $driftPaths = @($stagedPaths | Where-Object {
+        $stagedPath = [string]$_
+        $stagedPath -match '^\.(agents|claude)/rules/' -or '.claude/translation/CANONICAL_HASHES.md' -eq $stagedPath
+    })
+    if ($driftPaths.Count -gt 0) {
+        Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1') -Force
+        $driftPython = Get-LcmRuntimePath -Key 'python'
+        $driftOutput = @(& $driftPython -I (Join-Path $PSScriptRoot 'lcm_rule_drift.py') 2>&1)
+        if (0 -ne $LASTEXITCODE) {
+            throw ('Rule drift check failed for {0} staged rule path(s); nothing committed (staged manifest kept): {1}' -f $driftPaths.Count, ($driftOutput -join ' | '))
+        }
+        $actionsExecuted.Add(('Rule drift check passed for {0} staged rule path(s) (CRP-400).' -f $driftPaths.Count))
+    }
 }
 
 $commitCreated = $false
