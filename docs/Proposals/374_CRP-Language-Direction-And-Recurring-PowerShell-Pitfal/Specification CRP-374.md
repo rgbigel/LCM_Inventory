@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/374_CRP-Language-Direction-And-Recurring-Powe
 Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: Suggested  
-Date: 2026-12-09 17:59:06
+Date: 2026-12-09 19:23:01
 
 ```yaml
 CRP-ID: CRP-374
@@ -14,7 +14,7 @@ Title: Language Direction And Recurring PowerShell Pitfalls
 Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
-Date: 2026-12-09 17:59:06
+Date: 2026-12-09 19:23:01
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided
@@ -67,6 +67,9 @@ At `verified`:
 - (b) the mechanical pre-tests (syntax gate, unit tests, dry run) pass and their results are in the Walkthrough;
 - (c) the live test script is registered in `lcm_live_review.py`, one step per Gate 0 clause;
 - (d) ledger state and Specification header agree.
+- (e) every open item is passed on: named in a live item (`-> carried into <ID>`) or marked `DONE` / `DROPPED`
+  (operator decision); enforced since BUG-393 by `tools/lcm_open_items.py check` in the move to `verified` and in`
+  `COMPLETE`.
 
 After `verified` only the handover remains (review list and live test run). A content change after that point
 reopens the item to `in_progress`.
@@ -94,3 +97,7 @@ reopens the item to `in_progress`.
   efficiency, but what they govern (administrative data is never review-gated and is committed with every commit,
   BUG-395 Spec section 4) is fundamental methodology. Correct the naming (and the citations in hooks, gates and
   tool headers) when the rule set is worked on; the BUG-395 RULE-EFF-002 amendment itself is already applied.
+
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- inline Python -c code in four PowerShell tools moves into .py files (from CRP-366) [source: CRP-366 Implementation Plan CRP-366.md]

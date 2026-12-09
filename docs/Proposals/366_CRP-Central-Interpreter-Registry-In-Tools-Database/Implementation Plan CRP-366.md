@@ -24,7 +24,7 @@ Date: 2026-11-19 12:04:40
 
 ## 2. Open Items
 
-- Bare launches outside LCM_Inventory (non-goal now, fix when the tool is touched or rewritten): LCM_Tools `@Repair_Diagnose-OneDriveSync.ps1` / `@Repair_Test-OneDriveSync.ps1` (4), LCM_Supervision `Invoke-SupervisionRunner.ps1` (1), HaSSD06 `Register-BleSupervisionTask.ps1` (1), HaSSD06_Inventory `Show-HaInventoryApp.ps1` (10 `defaultCmd` strings).
-- `Test-LcmStrategyConsistency.ps1`, `Archive-Clean.ps1`, `Archive-Conversations.ps1`, `ToolPermissionLevels.Tests.ps1` embed Python as inline `-c` code: Python-rewrite candidates (RULE-PY-010 ad-hoc clause, operator direction 2026-11-19).
-- Windows Store aliases `python.exe` / `python3.exe` (option C) are an operator setting; not part of this CRP.
-- Backup `LCM_Inventory/scratch/db-dumps/tools-before-crp366.db`: delete after the completion checks.
+- Bare launches outside LCM_Inventory (non-goal now, fix when the tool is touched or rewritten): LCM_Tools `@Repair_Diagnose-OneDriveSync.ps1` / `@Repair_Test-OneDriveSync.ps1` (4), LCM_Supervision `Invoke-SupervisionRunner.ps1` (1), HaSSD06 `Register-BleSupervisionTask.ps1` (1), HaSSD06_Inventory `Show-HaInventoryApp.ps1` (10 `defaultCmd` strings). -> carried into CRP-387 (BUG-393, 2026-12-09)
+- `Test-LcmStrategyConsistency.ps1`, `Archive-Clean.ps1`, `Archive-Conversations.ps1`, `ToolPermissionLevels.Tests.ps1` embed Python as inline `-c` code: Python-rewrite candidates (RULE-PY-010 ad-hoc clause, operator direction 2026-11-19). -> carried into CRP-374 (BUG-393, 2026-12-09)
+- Windows Store aliases `python.exe` / `python3.exe` (option C) are an operator setting; not part of this CRP. -> carried into CRP-379 (BUG-393, 2026-12-09)
+- Backup `LCM_Inventory/scratch/db-dumps/tools-before-crp366.db`: delete after the completion checks. -> carried into CRP-358 (BUG-393, 2026-12-09)

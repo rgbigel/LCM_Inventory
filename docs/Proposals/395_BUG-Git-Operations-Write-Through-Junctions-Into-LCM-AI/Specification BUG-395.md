@@ -5,8 +5,8 @@ Purpose: Git Operations Write Through Junctions Into LCM_AI
 Path: LCM_Inventory/docs/Proposals/395_BUG-Git-Operations-Write-Through-Junctions-Into-LCM-AI/Specification BUG-395.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Completed  
-Date: 2026-12-09 17:59:06
+Status: In Review  
+Date: 2026-12-09 20:07:52
 
 ```yaml
 CRP-ID: BUG-395
@@ -17,10 +17,10 @@ Severity: critical (canonical rules deleted)
 Root-Cause: git treats a junction as an ordinary folder; any git command that changes the working tree writes or deletes through it when some commit in the repository tracks files at the junctioned path
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
-Date: 2026-12-09 17:59:06
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Date: 2026-12-09 20:07:52
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 9
 App-ID: None
 ```
@@ -79,16 +79,16 @@ exists; an alarm warns if it is ever attempted. Operator order: B, then A, then 
 
 ## 3. Open Items
 
-1. Residual gap of the guard: an explicit whole-tree restore from an old commit
+1. Residual gap of the guard: an explicit whole-tree restore from an old commit -> carried into CRP-253 (BUG-393, 2026-12-09)
    (`git restore --source <old> .`, `git checkout <old> -- .`) still writes through a junction
    (old paths are not in the current index). `git restore` runs no hook; the alarm detects only
    deletions. Mitigation today: never restore the whole tree from an old commit in a repository
    with junctions.
-2. New repositories and fresh clones need the guard and the hooks: run
+2. New repositories and fresh clones need the guard and the hooks: run -> carried into CRP-253 (BUG-393, 2026-12-09)
    `lcm_junction_guard.py --apply` and `--install-hooks` as part of onboarding (CRP-298 scope).
-3. Register `lcm_junction_guard.py` in the tool catalog (`tools.db`) and decide whether GoodMorning
+3. Register `lcm_junction_guard.py` in the tool catalog (`tools.db`) and decide whether GoodMorning -> carried into CRP-392 (BUG-393, 2026-12-09)
    runs `--check` (sequenced with BUG-391 / CRP-392, held).
-4. Found in CRP-394 (learned advice B1): `Invoke-ProposalAction.ps1 -Action complete -Immediately`
+4. Found in CRP-394 (learned advice B1): `Invoke-ProposalAction.ps1 -Action complete -Immediately` -> carried into CRP-387 (BUG-393, 2026-12-09)
    on a single CRP converts it to a BUG and the ledger import then fails
    (`BUG-394.identity_history: expected object`; nothing written). `-Force` worked.
 
@@ -124,3 +124,22 @@ data becomes corrupt. Part of BUG-395.
   own bundle documents, one commit, self-authorized like `Submit-ReviewResult.ps1`; unrelated pending work stays
   untouched. The administrative path list exists once (`Test-LcmAdministrativePath`) and the commit gate uses it.
 - Rule naming (operator 2026-12-09): `-EFF-` is the wrong family for this methodology rule; recorded on CRP-374.
+
+## 5. Amendment (operator 2026-12-09): one physical hook set
+
+- Operator: the hooks are redundant across repositories; one copy in LCM_AI, junctions instead of copies (Q1 B);
+  repository-specific parts behind presence gates (SQLite / .sql present), all others skip them; the preflight runs
+  in all repositories (Q2 B).
+- Target: `LCM_AI/.githooks` (`post-checkout`, `post-merge`, `pre-push`, `pre-commit`, `lcm-hook-lib.sh`,
+  `lcm-preflight.ps1`) is the only physical hook set; every other repository has a `.githooks` junction to it
+  (excluded in `.git/info/exclude`) and `core.hooksPath=.githooks`; the guard covers the new junctions; the tracked
+  `.githooks` folders of the root, BootEntryManager, LCM_Inventory, LCM_Shared and VolumeInventory are removed.
+- Presence gates reproduce today's behavior exactly: ledger hydration, SQL export and Guardrail only where
+  `tools/sync_proposals_db.py` / `sync_tool_catalog_db.py` / `Test-Guardrail.ps1` exist (LCM_Inventory); the
+  review commit gate where `Test-ReviewCommitGate.ps1` is reachable (root, LCM_Inventory).
+- Preflight corrections: tracked files only (the root checked 523 files of its child repositories), `TypeNotFound`
+  is no syntax error (RULE-PS-020), Pester v4 found in the syntax tree (comments and test titles no longer count).
+- The shared hooks call the registered interpreter (RULE-PY-010); the former bare `python` calls of the LCM_Inventory
+  hooks are gone. DONE (BUG-393 marker: attention item "Git hooks call bare python" resolved).
+- Open item 6: the ported LCM_Inventory pre-push aborts the push when the SQL projection is uncommitted after the
+  export, contrary to RULE-EFF-002 (bookkeeping never aborts a push) -> carried into CRP-358 (BUG-393 gate, 2026-12-09)

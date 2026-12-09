@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/390_CRP-UX-Uniformity-Of-Standard-Displays/Sp
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: Suggested  
-Date: 2026-11-20 21:59:44
+Date: 2026-12-09 19:21:22
 
 ```yaml
 CRP-ID: CRP-390
@@ -71,3 +71,7 @@ checklist in the live test), so new deviations are caught before the AR.
 - Taken over from CRP-381 on operator instruction 2026-11-20 22:00:29 (CRP-381 keeps its navigation goal).
 - Coordinate with CRP-382: when it rebuilds the display pages as static templates, they follow this contract.
 
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- operator choice: wire the window placement into the Notepad++ buttons (always beside VS Code?) (from CRP-361) [source: CRP-361 Implementation Plan CRP-361.md]
+- Control Hub controls still labeled "Available in a later lifecycle-action release" (from CRP-212) [source: CRP-212 Specification.md]

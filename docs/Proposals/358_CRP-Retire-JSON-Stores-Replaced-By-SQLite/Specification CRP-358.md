@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/358_CRP-Retire-JSON-Stores-Replaced-By-SQLite
 Authors: Rolf  
 Version: 10.7.4  
 Status: In Progress  
-Date: 2026-12-01 18:17:31
+Date: 2026-12-09 20:08:03
 
 ```yaml
 CRP-ID: CRP-358
@@ -14,7 +14,7 @@ Title: Retire JSON Stores Replaced By SQLite
 Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
-Date: 2026-11-18 15:41:02
+Date: 2026-12-09 20:08:03
 Status: In Progress
 Plan-State: in_progress
 Progress-State: in_progress
@@ -136,3 +136,26 @@ Consolidated by operator instruction from the decision entries of 2026-11-20 (17
   Specification (ground rule d). The scaffold writes none, the placeholder marker is the scaffold text
   `Not written yet:`, and the header line was removed from 108 existing bundle documents (body untouched). Found
   because CRP-386 looked "in progress" in its Plan and Walkthrough while ledger, Specification and ShowCM said pushed.
+
+## Open Item (BUG-395 finding, 2026-12-09 18:24:10): backup purge runs on every completion
+
+- `Complete-Review.ps1` purges `scratch/db-backups/` (`lcm_db_store.py --action purge`) after any completion. Until
+  BUG-395 delta 3 the step never ran in production; on the BUG-395 completion it deleted the 9 CRP-358
+  restructuring dumps of 2026-12-01 although CRP-358 is not completed (learned advice 2026-11-18: dumps are deleted
+  only after the completion checks of the restructuring item). Restored the same day from the baseline image
+  `D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-03-03.mrimgx` (9 of 9 identical).
+- To do in this CRP: purge only the backups of the items being completed (backup names carry the item, e.g.
+  `crp358-...`), or run the purge only on the completion of the restructuring item. Until then every `COMPLETE`
+  deletes these backups again; they stay recoverable from the daily baseline.
+
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- routes /set_priority, /query_all_short_names, /print, /abort through the governed tools and tables (operator 2026-11-19) [source: BUG-348 Implementation Plan BUG-348.md]
+- operator live tests: full push dry run, Control Hub Maintenance button (from BUG-348) [source: BUG-348 Implementation Plan BUG-348.md]
+- DO records the intent call statistics in the table; align or retire Update-LcmToolIntentCall (from CRP-361 T4) [source: CRP-361 Implementation Plan CRP-361.md]
+- delete the DO rollback copies scratch/do-before-crp361.exe and do-before-crp361-seg2.exe with the other DO rollback copies (from CRP-361) [source: CRP-361 Implementation Plan CRP-361.md]
+- delete the backup scratch/db-dumps/tools-before-crp366.db (CRP-366 completion checks passed) (from CRP-366) [source: CRP-366 Implementation Plan CRP-366.md]
+- operator decision: reset the polluted intent call statistics once, or keep them marked (from BUG-375) [source: BUG-375 Implementation Plan BUG-375.md]
+- The LCM pre-push SQL export (shared hook `LCM_AI/.githooks/lcm-hook-lib.sh`, `lcm_sql_dump`) aborts the push when
+  `proposals.sql` is uncommitted after the export; RULE-EFF-002 says bookkeeping never aborts a push: commit the
+  projection mechanically instead [source: BUG-395 Specification section 5, open item 6]

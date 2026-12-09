@@ -46,5 +46,5 @@ by default, relative to its module.
 
 ## Evidence and Open Item (2026-11-19)
 
-- The 7 intent rows whose JSON statistics differ from `tools.db` (`test-lcmrulehealth`, `submit-reviewresult`, `show-toolintents` and aliases) carry the times of the readiness gate runs of 2026-11-19 (12:36-12:37, 16:02-16:03): test calls, not real ones.
-- Open: the existing statistics are polluted by earlier gate runs and cannot be separated afterwards; operator decision with the fix: reset them once, or keep them and count correctly from then on.
+- The 7 intent rows whose JSON statistics differ from `tools.db` (`test-lcmrulehealth`, `submit-reviewresult`, `show-toolintents` and aliases) carry the times of the readiness gate runs of 2026-11-19 (12:36-12:37, 16:02-16:03): test calls, not real ones. -> carried into CRP-358 (BUG-393, 2026-12-09)
+- Open: the existing statistics are polluted by earlier gate runs and cannot be separated afterwards; operator decision with the fix: reset them once, or keep them and count correctly from then on. -> carried into CRP-358 (BUG-393, 2026-12-09)

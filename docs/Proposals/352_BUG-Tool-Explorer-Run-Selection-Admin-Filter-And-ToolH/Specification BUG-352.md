@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 Tool Explorer defects from the CRP-343 live tests (split from BUG-351) plus two review-completion items merged from the 2026-11-18 analysis (operator option B).
-- Review: this Specification only; the Walkthrough holds the evidence and the browser tests still to be done by the operator.
+- Review: this Specification only; the Walkthrough holds the evidence and the browser tests still to be done by the operator. DONE (BUG-393 2026-12-09: accepted at Gate 2 and pushed)
 
 ## 2. Gate 0 Contract
 ### Target State

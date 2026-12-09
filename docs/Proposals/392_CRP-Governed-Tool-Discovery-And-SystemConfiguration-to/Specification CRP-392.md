@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/392_CRP-Governed-Tool-Discovery-And-SystemCon
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: Held  
-Date: 2026-12-01 16:47:04
+Date: 2026-12-09 19:21:22
 
 ```yaml
 CRP-ID: CRP-392
@@ -132,3 +132,9 @@ Edit the Decision column; empty = Proposed accepted.
 - Section 4 decisions (operator).
 - Fix the LCM_Tools classification in the source `inventory.json` is generated from (governed), before target 2.
 - Trampoline target for Apps installed into the runtime `cmd` folder: repository entry or installed copy (operator question, asked 2026-12-01).
+
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- register lcm_junction_guard.py and lcm_open_items.py in tools.db; GoodMorning runs --check? (from BUG-395 open item 3) [source: BUG-395 Specification BUG-395.md]
+- register the line-ending repair tool (now Repair-LcmLineEndings.py) in tools.db (from CRP-332) [source: CRP-332 Implementation Plan CRP-332.md]
+- classification, path and version of the 8 external executables registered for documentation only (from CRP-345) [source: CRP-345 Walkthrough CRP-345.md]

@@ -43,7 +43,7 @@ Operator 2026-11-17: BCR recognises the BC window it started, locates the _LCM t
 - Exit: two consecutive BCR runs on a mounted baseline leave exactly one BC window; the second run refreshes the `_LCM` tab; works with another tab active.
 
 ### Explicit Non-Goals
-- Post-mount image identity verification (convergence/BCR follow-up, 2026-11-17 question).
+- Post-mount image identity verification (convergence/BCR follow-up, 2026-11-17 question). DONE (BUG-393 2026-12-09: Test-MountedBaselineCurrency (BUG-348 item 6))
 - Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
 ## 3. Technical Requirements & Invariants

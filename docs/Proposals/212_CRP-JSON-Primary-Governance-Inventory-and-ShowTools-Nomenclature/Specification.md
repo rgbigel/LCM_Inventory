@@ -58,4 +58,4 @@ Codify the standard deferral semantic for UI controls displaying `"Available in 
 
 1. **Standard Semantic**:
    - In UI dashboards and tools (such as `CM_CONTROL_HUB.html`), action controls bearing the notice `"Available in a later lifecycle-action release"` explicitly declare deferred scope.
-   - Agents and operators SHALL NOT implement or trigger these controls during rapid batch-completion cycles; they are deferred to dedicated follow-on proposals.
+   - Agents and operators SHALL NOT implement or trigger these controls during rapid batch-completion cycles; they are deferred to dedicated follow-on proposals. -> carried into CRP-390 (BUG-393, 2026-12-09)

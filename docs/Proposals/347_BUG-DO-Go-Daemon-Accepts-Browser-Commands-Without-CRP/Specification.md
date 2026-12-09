@@ -41,7 +41,7 @@ BUG: target inherent in the defect (RULE-GOAL-002); DOIT to Gate 2; operator pri
 ### Explicit Non-Goals
 - Porting the CRP-309 token vault 1:1: it would not stop browser pages (tier 2 needs no token; tier 3 is granted to a self-declared `caller` of `Console`/`CLI`/`WebUI`/`AntigravityAgent`; `/api/token` issues to anyone). Real caller authentication and intent-key requests belong to CRP-343.
 - Local non-elevated processes reaching the elevated daemon (by design of DO; CRP-343 decides).
-- `Access-Control-Allow-Origin: *` on read-only display routes (information exposure of displays to foreign pages; follow-up).
+- `Access-Control-Allow-Origin: *` on read-only display routes (information exposure of displays to foreign pages; follow-up). DONE (BUG-393 2026-12-09: wildcard CORS removed (BUG-348 item 2))
 - Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
 ## 3. Technical Requirements & Invariants

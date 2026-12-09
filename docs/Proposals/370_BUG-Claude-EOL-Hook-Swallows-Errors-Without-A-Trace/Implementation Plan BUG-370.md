@@ -16,5 +16,5 @@ Date: 2026-11-19 16:26:01
 
 ## Open Items
 
-- Hook command in `LCM_AI/.claude/settings.json` still names the hook script by an absolute in-root path. Claude Code freezes the hook configuration at session start, so a changed command cannot be tested in the running session. Next session: switch to a root-relative form (e.g. `$CLAUDE_PROJECT_DIR`), verify that the hook runs (a Write is converted and nothing is logged), otherwise revert.
-- Operator 2026-11-19 (decided, implemented after the Gate 2 accepts): exit 2 with a one-line message on an error, in addition to the log.
+- Hook command in `LCM_AI/.claude/settings.json` still names the hook script by an absolute in-root path. Claude Code freezes the hook configuration at session start, so a changed command cannot be tested in the running session. Next session: switch to a root-relative form (e.g. `$CLAUDE_PROJECT_DIR`), verify that the hook runs (a Write is converted and nothing is logged), otherwise revert. -> carried into CRP-371 (BUG-393, 2026-12-09)
+- Operator 2026-11-19 (decided, implemented after the Gate 2 accepts): exit 2 with a one-line message on an error, in addition to the log. DONE (BUG-393 2026-12-09: implemented)

@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/379_CRP-Goodies-Collection/Specification CRP-
 Authors: Rolf  
 Version: 10.7.4  
 Status: Suggested  
-Date: 2026-11-19 23:50:40
+Date: 2026-12-09 19:21:22
 
 ```yaml
 CRP-ID: CRP-379
@@ -38,3 +38,9 @@ they are packaged into a CRP of their own (operator 2026-11-19); until then noth
 ## 3. Gate 0 Contract
 
 Written when the operator packages goodies into a CRP; each goodie then gets its target state and exit criterion.
+
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- operator setting: Windows Store aliases python.exe / python3.exe (option C) (from CRP-366) [source: CRP-366 Implementation Plan CRP-366.md]
+- low-priority follow-up: LCM Query Index scenario adoption (from CRP-204) [source: CRP-204 Walkthrough.md]
+- analysis of try / trap / switch constructs (deferred per RULE-ANA-008) (from CRP-247) [source: CRP-247 Specification.md]

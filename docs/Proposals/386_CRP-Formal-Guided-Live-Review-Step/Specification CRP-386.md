@@ -75,7 +75,7 @@ are guided in the chat ... the Walkthrough documents the (guided) live test resu
 ## 3. Open Decisions
 
 - Where the guided run lives: chat-only with a recording tool (A), a small display page on port 9876 (B), or both (C).
-  Decided 2026-11-20 22:33:26 (operator, replaces the B decision of 22:30): **A**, the guided run lives in the chat with a small recording tool (results into the ledger table and the Walkthrough); a display page (B) can follow once the CRP-382 data service exists.
+  Decided 2026-11-20 22:33:26 (operator, replaces the B decision of 22:30): **A**, the guided run lives in the chat with a small recording tool (results into the ledger table and the Walkthrough); a display page (B) can follow once the CRP-382 data service exists. -> carried into CRP-382 (BUG-393, 2026-12-09)
 
 ## Alignment (2026-11-20 22:29:28)
 

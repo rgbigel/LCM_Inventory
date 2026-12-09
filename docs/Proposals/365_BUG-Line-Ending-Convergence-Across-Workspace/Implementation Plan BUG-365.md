@@ -27,7 +27,7 @@ Date: 2026-11-19 11:47:30
 
 ## 2. Open Items
 
-- Commit: Git shows the conversion as modifications where the index still held CRLF (LCM_Inventory 1181 paths, LCM_AI 152, OutlookVBAConversion 122, LCM_Tools 92, root 59, others fewer). Until committed, a checkout writes CRLF back. The working trees also hold other WIP (CRP-343, BUG-364), so the commit scope is the operator's `COMPLETE`.
-- 76 PowerShell writers still produce CRLF (top: `Update-ToolCatalog.ps1`, `ProposalManager.psm1`, `Sync-LcmCatalogMacros.ps1`, `Save-AllSessionMemory.ps1`). Repository content stays LF anyway (`text=auto eol=lf` on add, completion-time normalization); they are fixed when rewritten in Python.
-- `GEMINI.md` and the Antigravity adapter contain no line-ending statement; nothing to sync.
-- `ACTIVE_CONTEXT.md` line 68 (`files.eol` CRLF, "Option B pending") is stale; continuity file, changed only on verified acceptance or operator deletion (RULE-LCM-031 (4)).
+- Commit: Git shows the conversion as modifications where the index still held CRLF (LCM_Inventory 1181 paths, LCM_AI 152, OutlookVBAConversion 122, LCM_Tools 92, root 59, others fewer). Until committed, a checkout writes CRLF back. The working trees also hold other WIP (CRP-343, BUG-364), so the commit scope is the operator's `COMPLETE`. DONE (BUG-393 2026-12-09: committed and pushed)
+- 76 PowerShell writers still produce CRLF (top: `Update-ToolCatalog.ps1`, `ProposalManager.psm1`, `Sync-LcmCatalogMacros.ps1`, `Save-AllSessionMemory.ps1`). Repository content stays LF anyway (`text=auto eol=lf` on add, completion-time normalization); they are fixed when rewritten in Python. -> carried into CRP-387 (BUG-393, 2026-12-09)
+- `GEMINI.md` and the Antigravity adapter contain no line-ending statement; nothing to sync. DONE (BUG-393 2026-12-09: nothing to sync)
+- `ACTIVE_CONTEXT.md` line 68 (`files.eol` CRLF, "Option B pending") is stale; continuity file, changed only on verified acceptance or operator deletion (RULE-LCM-031 (4)). DONE (BUG-393 2026-12-09: ACTIVE_CONTEXT.md now states LF canonical)

@@ -18,7 +18,7 @@ Date: 2026-11-19 17:54:33
 
 ## Open Item (operator decision)
 
-- The statistics in `config/tool_intents.json` are already polluted by earlier gate runs and cannot be separated from
+- The statistics in `config/tool_intents.json` are already polluted by earlier gate runs and cannot be separated from -> carried into CRP-358 (BUG-393, 2026-12-09)
   real calls: reset them once (call_count, last_called_at, last_duration_ms, total_duration_ms to their initial values)
   or keep them and count correctly from now on.
 

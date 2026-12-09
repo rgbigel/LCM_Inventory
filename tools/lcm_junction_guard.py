@@ -18,10 +18,12 @@ Implementation Choices (BUG-395):
     - Applying refuses a repository that still tracks files under a junctioned path: setting the
       exclusion would make git delete those files from the working tree, i.e. in LCM_AI.
     - Hook mode is an alarm only: it prints warnings and always exits 0, so it never blocks work.
-    - --install-hooks writes one marked, idempotent block at the top of post-checkout, post-merge
-      and pre-push in each repository's effective hooks folder (core.hooksPath or .git/hooks);
-      existing hook content is kept. The block finds the workspace root relative to the
-      repository and calls the interpreter registered in tools.db runtimes (RULE-PY-010).
+    - One physical hook set (operator 2026-12-09): LCM_AI/.githooks (post-checkout, post-merge,
+      pre-push, pre-commit, lcm-hook-lib.sh, lcm-preflight.ps1). --install-hooks gives every other
+      repository a .githooks junction to it (excluded locally in .git/info/exclude) and sets
+      core.hooksPath=.githooks everywhere; it refuses a repository that still tracks .githooks or
+      holds a real .githooks folder, and removes the former per-repository alarm hooks in
+      .git/hooks. --apply then covers the .githooks junction like every other junction.
 
 Caveats:
     - Not covered by the guard: an explicit whole-tree restore from an old commit
@@ -109,7 +111,7 @@ def current_patterns(repo: Path) -> list[str]:
 
 def repo_status(repo: Path, junctions: list[str]) -> list[str]:
     """Return the findings for one repository (empty list = OK)."""
-    findings: list[str] = []
+    findings: list[str] = hooks_findings(repo, workspace_root())
     active = current_patterns(repo)
     for pattern in guard_patterns(junctions):
         if pattern not in active:
@@ -205,81 +207,76 @@ def cmd_hook(root: Path, hook: str) -> int:
     return 0
 
 
-HOOK_NAMES = ('post-checkout', 'post-merge', 'pre-push')
-BLOCK_BEGIN = '# >>> LCM junction alarm (BUG-395) >>>'
-BLOCK_END = '# <<< LCM junction alarm (BUG-395) <<<'
+FORMER_ALARM_MARK = '# >>> LCM junction alarm (BUG-395) >>>'
+FORMER_HOOK_NAMES = ('post-checkout', 'post-merge', 'pre-push')
+EXCLUDE_LINE = '/.githooks/'
 
 
-def registered_python(root: Path) -> str:
-    """Return the registered interpreter path (tools.db runtimes, RULE-PY-010)."""
-    resolver = root / 'LCM_Inventory' / 'tools' / 'Get-LcmRuntime.py'
-    result = subprocess.run([sys.executable, '-I', str(resolver), 'get', 'python'], capture_output=True,
-                            text=True, check=False)
-    path = result.stdout.strip()
-    if result.returncode != 0 or not path:
-        raise RuntimeError('python runtime not resolvable via Get-LcmRuntime.py')
-    return Path(path).as_posix()
+def shared_hooks(root: Path) -> Path:
+    """Return the single physical hook folder."""
+    return root / 'LCM_AI' / '.githooks'
 
 
-def alarm_block(hook: str, python: str) -> str:
-    """Return the shell block that runs the alarm; the workspace root is found relative to the repository."""
-    return '\n'.join([
-        BLOCK_BEGIN,
-        '# Alarm only (always continues): junction guard, single branch main, LCM_AI integrity.',
-        'lcm_root=$(git rev-parse --show-toplevel 2>/dev/null)',
-        'while [ -n "$lcm_root" ] && [ ! -d "$lcm_root/LCM_Inventory" ] && [ "$lcm_root" != "$(dirname "$lcm_root")" ]; do',
-        '    lcm_root=$(dirname "$lcm_root")',
-        'done',
-        'if [ -f "$lcm_root/LCM_Inventory/tools/lcm_junction_guard.py" ] && [ -x "{0}" ]; then'.format(python),
-        '    "{0}" -I "$lcm_root/LCM_Inventory/tools/lcm_junction_guard.py" --hook {1} < /dev/null || true'.format(python, hook),
-        'fi',
-        BLOCK_END,
-    ])
+def link_hooks(repo: Path, root: Path) -> str:
+    """Give one repository the shared hook set; returns the action taken or raises on a refusal."""
+    shared = shared_hooks(root)
+    if repo.resolve() == (root / 'LCM_AI').resolve():
+        git(repo, 'config', 'core.hooksPath', '.githooks')
+        return 'owner of the shared set; core.hooksPath=.githooks'
+    if git(repo, 'ls-files', '--', '.githooks/').stdout.strip():
+        raise RuntimeError('still tracks .githooks; untrack it first')
+    link = repo / '.githooks'
+    action = 'junction exists'
+    if link.is_junction():
+        if link.resolve() != shared.resolve():
+            raise RuntimeError('.githooks is a junction to another target')
+    elif link.exists():
+        raise RuntimeError('holds a real .githooks folder; move its content into LCM_AI/.githooks first')
+    else:
+        subprocess.run(['cmd', '/c', 'mklink', '/J', str(link), str(shared)], capture_output=True, check=True)
+        action = 'junction created'
+    exclude = Path(git(repo, 'rev-parse', '--absolute-git-dir').stdout.strip()) / 'info' / 'exclude'
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    lines = exclude.read_text(encoding='utf-8').splitlines() if exclude.exists() else []
+    if EXCLUDE_LINE not in lines:
+        exclude.write_text('\n'.join(lines + ['# BUG-395: shared hook set (junction to LCM_AI/.githooks)', EXCLUDE_LINE]) + '\n',
+                           encoding='utf-8')
+    git(repo, 'config', 'core.hooksPath', '.githooks')
+    removed = 0
+    local_hooks = Path(git(repo, 'rev-parse', '--absolute-git-dir').stdout.strip()) / 'hooks'
+    for name in FORMER_HOOK_NAMES:
+        former = local_hooks / name
+        if former.is_file() and FORMER_ALARM_MARK in former.read_text(encoding='utf-8', errors='replace'):
+            former.unlink()
+            removed += 1
+    return '{0}; core.hooksPath=.githooks; former alarm hooks removed: {1}'.format(action, removed)
 
 
-def hooks_dir(repo: Path) -> Path:
-    """Return the effective hooks folder of a repository."""
-    configured = git(repo, 'config', '--get', 'core.hooksPath').stdout.strip()
-    if configured:
-        path = Path(configured)
-        return path if path.is_absolute() else repo / path
-    return Path(git(repo, 'rev-parse', '--absolute-git-dir').stdout.strip()) / 'hooks'
-
-
-def install_hook(path: Path, block: str) -> str:
-    """Insert or refresh the alarm block after the shebang line; returns the action taken."""
-    if path.exists():
-        text = path.read_text(encoding='utf-8')
-        newline = '\r\n' if '\r\n' in text else '\n'
-        lines = text.replace('\r\n', '\n').split('\n')
-        if BLOCK_BEGIN in lines and BLOCK_END in lines:
-            start, end = lines.index(BLOCK_BEGIN), lines.index(BLOCK_END)
-            lines[start:end + 1] = block.split('\n')
-            action = 'refreshed'
-        else:
-            insert_at = 1 if lines and lines[0].startswith('#!') else 0
-            lines[insert_at:insert_at] = block.split('\n')
-            action = 'inserted'
-        new_text = newline.join(lines)
-        if new_text == text:
-            return 'unchanged'
-        path.write_bytes(new_text.encode('utf-8'))
-        return action
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(('#!/bin/sh\n' + block + '\nexit 0\n').encode('utf-8'))
-    return 'created'
+def hooks_findings(repo: Path, root: Path) -> list[str]:
+    """Return findings when a repository does not use the shared hook set."""
+    findings = []
+    if git(repo, 'config', '--get', 'core.hooksPath').stdout.strip() != '.githooks':
+        findings.append('core.hooksPath is not .githooks (shared hook set not active)')
+    if repo.resolve() != (root / 'LCM_AI').resolve():
+        link = repo / '.githooks'
+        if not link.is_junction() or link.resolve() != shared_hooks(root).resolve():
+            findings.append('.githooks is not the junction to LCM_AI/.githooks')
+    return findings
 
 
 def cmd_install_hooks(root: Path) -> int:
-    """Install the alarm block into post-checkout, post-merge and pre-push of every repository with junctions."""
-    python = registered_python(root)
-    for repo, junctions in inventory(root):
-        if not junctions:
-            continue
-        folder = hooks_dir(repo)
-        actions = ['{0} {1}'.format(h, install_hook(folder / h, alarm_block(h, python))) for h in HOOK_NAMES]
-        print('[OK] {0} ({1}): {2}'.format(repo.name, folder.relative_to(repo).as_posix(), ', '.join(actions)))
-    return 0
+    """Link every repository to the shared hook set (LCM_AI/.githooks)."""
+    if not (shared_hooks(root) / 'lcm-hook-lib.sh').is_file():
+        print('[ERROR] shared hook set missing: LCM_AI/.githooks/lcm-hook-lib.sh')
+        return 1
+    failures = 0
+    for repo in list_repositories(root):
+        try:
+            print('[OK] {0}: {1}'.format(repo.name, link_hooks(repo, root)))
+        except (RuntimeError, subprocess.CalledProcessError) as exc:
+            print('[REFUSED] {0}: {1}'.format(repo.name, exc))
+            failures += 1
+    return 1 if failures else 0
 
 
 def main() -> int:
@@ -288,7 +285,7 @@ def main() -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--apply', action='store_true', help='set the guard in every repository with junctions')
     group.add_argument('--install-hooks', action='store_true',
-                       help='install the alarm into post-checkout, post-merge and pre-push of every repository')
+                       help='link every repository to the shared hook set LCM_AI/.githooks (junction, core.hooksPath)')
     group.add_argument('--check', action='store_true', help='report guard, branch and LCM_AI integrity (exit 1 on findings)')
     group.add_argument('--hook', metavar='NAME', help='git hook alarm for the current repository (always exit 0)')
     parser.add_argument('--root', type=Path, default=workspace_root(), help='workspace root (default: derived from this file)')

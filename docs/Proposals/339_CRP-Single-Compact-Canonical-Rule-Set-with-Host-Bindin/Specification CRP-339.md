@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/339_CRP-Single-Compact-Canonical-Rule-Set-wit
 Authors: Rolf, Claude (Anthropic)  
 Version: 10.7.4  
 Status: In Progress  
-Date: 2026-11-20 14:52:27
+Date: 2026-12-09 19:21:22
 
 ```yaml
 CRP-ID: CRP-339
@@ -82,3 +82,7 @@ See `Implementation_Plan.md` (moved there 2026-11-16; the Specification states w
 ## 5. Acceptance
 
 - 2026-11-16 17:16:26: Specification ACCEPTED by the operator (Rolf) in the baseline review (Gate 0 / RULE-LCM-014). Ledger state stays `suggested` until `do` / `Proceed`; work starts after the open cohort is completed.
+
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- operator decision: lifecycle transition matrix (module, test and rule table differ in 10 transitions) (from BUG-364 section 3) [source: BUG-364 Specification BUG-364.md]

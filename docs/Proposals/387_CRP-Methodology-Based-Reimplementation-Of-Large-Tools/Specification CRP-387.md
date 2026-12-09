@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/387_CRP-Methodology-Based-Reimplementation-Of
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: Suggested  
-Date: 2026-11-20 15:15:08
+Date: 2026-12-09 19:21:22
 
 ```yaml
 CRP-ID: CRP-387
@@ -71,3 +71,10 @@ T3 A ranked list of further oversized tools with the same method applied later, 
 ## Operator Answer (2026-11-20 17:32:48)
 
 - Language: Python (already answered; operator 2026-11-20). Long-running parts use the resident Python data service of CRP-382 (decision C) instead of their own daemons.
+
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- callers that start tools without do.exe move to it when touched or rewritten (from CRP-361 T1) [source: CRP-361 Implementation Plan CRP-361.md]
+- 76 PowerShell writers still produce CRLF in the working tree; fix when touched or rewritten (from BUG-365) [source: BUG-365 Implementation Plan BUG-365.md]
+- bare interpreter launches outside LCM_Inventory: fix when touched or rewritten (from CRP-366) [source: CRP-366 Implementation Plan CRP-366.md]
+- Invoke-ProposalAction.ps1 complete -Immediately on a single CRP converts it to a BUG and the ledger import fails (from BUG-395 open item 4) [source: BUG-395 Specification BUG-395.md]

@@ -29,5 +29,5 @@ Hosts and tools write LF; Git converts only at commit/checkout, so LF stays on d
 ## 3. Not Done (deliberately)
 
 - No blocking LF gate (operator: LF is transient; Non-Goal).
-- Tool catalog (`tools.db`) registration of `Repair-LcmLineEndings.ps1`: left to the governed catalog refresh at or after Gate 2 (D-22 corollary).
+- Tool catalog (`tools.db`) registration of `Repair-LcmLineEndings.ps1`: left to the governed catalog refresh at or after Gate 2 (D-22 corollary). -> carried into CRP-392 (BUG-393, 2026-12-09)
 - GoodNight commit path (`--no-verify`) does not normalize; Git stores LF anyway and the next completion converts the working files.

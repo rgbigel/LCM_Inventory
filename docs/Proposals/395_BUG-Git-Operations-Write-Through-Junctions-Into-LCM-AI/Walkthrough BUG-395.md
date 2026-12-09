@@ -5,7 +5,7 @@ Purpose: Path taken and evidence for BUG-395.
 Path: LCM_Inventory/docs/Proposals/395_BUG-Git-Operations-Write-Through-Junctions-Into-LCM-AI/Walkthrough BUG-395.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Date: 2026-12-09 18:01:57
+Date: 2026-12-09 20:07:52
 
 ---
 
@@ -98,3 +98,21 @@ Direct `git push` of tags and branch deletions (not a content push; operator dec
 - Delta 3: production is detected by comparing `-SubmitScriptPath` with the real `Submit-ReviewResult.ps1`.
   Parse 0 errors; `lcm_live_review.py check BUG-395` = no live test script (exit 0), so the now active
   CRP-386 check does not block this completion. Live proof: the completion of delta 3 must leave LCM_Inventory clean.
+
+## 8. Delta 4: one physical hook set (2026-12-09)
+
+- Inventory before: 22 identical `post-checkout` / `post-merge`, 19 identical `pre-push` (alarm only), 3 identical
+  `pre-push` with preflight; own sets in LCM_Inventory (4) and the root (`pre-commit`).
+- Read-only preflight impact (old method vs tracked files): root 523 walked vs 2 tracked; 4 apparent blockers, all
+  false positives (2 `TypeNotFound` class files in LCM_Inventory, a comment in `Sync-LcmCatalogMacros.Tests.ps1`,
+  a test title in `SupervisionEngine.Tests.ps1`).
+- New preflight: 0 of 23 repositories fail; positive test (scratch repository): broken file and `Should Be` /
+  `Should Not BeNullOrEmpty` found (lines 4, 6), comment, title and `Should -Be` ignored; exit 1.
+- `sh -n`: 5 shell files clean; `lcm-preflight.ps1` parse 0 errors; `lcm_junction_guard.py` py_compile / flake8 clean.
+- 5 tracked `.githooks` folders: `git rm -r --cached` and removed; `--install-hooks`: 22 junctions created,
+  `core.hooksPath=.githooks` in 23 repositories, 51 former alarm hooks removed from `.git/hooks`; `--apply`: guard
+  now `!/.githooks/` everywhere; `--check` OK (after fixing the junction comparison: `os.readlink` returns the
+  `\\?\` form); second `--install-hooks` run: no change.
+- Live: alarm through the shared `post-checkout` (RollingCalendar, test branch); HaSSD06 `pre-push` direct run:
+  preflight PASSED (4 files), exit 0; `pre-commit` HaSSD06 exit 0 (no gate); LCM_Inventory `pre-commit` reaches the
+  review gate (mixed staged paths: blocked, as before).

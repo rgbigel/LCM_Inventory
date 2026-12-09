@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/343_CRP-Intent-Level-Elevation-Driven-By-Tool
 Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: In Progress  
-Date: 2026-11-18 21:10:07
+Date: 2026-12-09 19:21:22
 
 ```yaml
 CRP-ID: CRP-343
@@ -118,3 +118,7 @@ The elevation decision trusts `tools.db` and the generated `elevation_policy.jso
 ## Absorbed Operator Remarks
 
 - Moved to the Implementation Plan, section 5 (operator 2026-11-18).
+
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- admin level of Set-LcmWindowZone.py (0 TBD; level 1 granted is the operator catalog decision) (from CRP-361) [source: CRP-361 Implementation Plan CRP-361.md]

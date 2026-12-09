@@ -5,7 +5,7 @@ Purpose: Open Items Left Behind In Completed Bundles
 Path: LCM_Inventory/docs/Proposals/393_BUG-Open-Items-Left-Behind-In-Completed-Bundles/Specification BUG-393.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-01 19:35:31
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8.4
 Author: Rolf
 Date: 2026-12-01 19:34:39
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 6
 App-ID: None
 ```

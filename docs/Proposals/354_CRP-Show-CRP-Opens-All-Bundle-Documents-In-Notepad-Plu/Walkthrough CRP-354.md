@@ -17,7 +17,7 @@ Date: 2026-11-18 21:26:32
 - Check of the removed functions (operator request 2026-11-18): the three Show functions only displayed a cached document and offered the editor button; no ledger, log or other side effect. "Show Diff / BC Review" called `tools/Invoke-BeyondCompareReview.ps1`, which no longer exists, so it was already broken. One loss: their fuzzy search by number also found documents of closed legacy items without a recorded `bundle_dir` (163 items; 21 unreferenced bundle folders and 96 flat files remain in `docs/Proposals`); "Show CRP" uses only `bundle_dir`. All open items have a `bundle_dir`.
 - Hidden test dependencies found and updated: `tests/ControlHubSafety.Tests.ps1` (row menu order looked for `showProposalSpec`; label "Committed - Ready to Push") and `tests/ProposalLifecycle.Tests.ps1` (label "2 - REVIEW"). Result: `ControlHubSafety` + `ProposalLifecycle` 53 passed, 8 failed; all 8 are pre-existing (3 lifecycle module cases as before; 5 ControlHubSafety cases whose expected texts do not match the committed HEAD template either, test file unchanged since 2026-11-10).
 - Operator decision 2026-11-18 on the legacy-document gap: B, history stays unchanged (no fallback search for closed items without `bundle_dir`).
-- Not yet clicked in the browser: the button itself (operator live test at Gate 2; refresh the Control Hub page first).
+- Not yet clicked in the browser: the button itself (operator live test at Gate 2; refresh the Control Hub page first). DONE (BUG-393 2026-12-09: accepted at Gate 2 and pushed)
 
 ## 3. Revision 2 (2026-11-18 20:03:51)
 

@@ -7,7 +7,7 @@ Date: 2026-11-18 14:19:34
 - Refresh key: the atom sends F5 (BC "Refresh"). Whether BC's "Full Refresh" needs another key was not verified; to be checked in the CRP-346 live test.
 - Choice made without the operator: AutoHotkey and the other external tools are documented in `install/Installation.md` (Phase 1, "External Tools"), not in `.copilot/CopilotTools.md`, which has carried a legacy status line since 2026-11-16 (its BC path is also wrong).
 - Defect found in the existing runner: it pointed `LCM_AHK_OUT` at the file that also receives the atom's redirected stdout. The first live test of the tab atom therefore stopped with AutoHotkey error 32 ("file used by another process") in 4 visible error dialogs (operator report: "it seems to loop"); the runner ended them at the timeout. Fixed: `LCM_AHK_OUT` gets its own file. The Macrium dialog atom also writes to `LCM_AHK_OUT`, so it was exposed to the same lock.
-- The external tool audit finds 40 executable names. Eight are only "registered for documentation" (classification, path and version still open), which the exit criterion allows; they are listed in the fourth table.
+- The external tool audit finds 40 executable names. Eight are only "registered for documentation" (classification, path and version still open), which the exit criterion allows; they are listed in the fourth table. -> carried into CRP-392 (BUG-393, 2026-12-09)
 - The catalog run also corrected stale target paths in 9 `DoT/*.cmd` launchers (e.g. `GoAdm.ps1` now points to `SystemConfiguration\Source`); this is regular generator output.
 
 ## 2. Verification evidence (2026-11-18 14:19:34)

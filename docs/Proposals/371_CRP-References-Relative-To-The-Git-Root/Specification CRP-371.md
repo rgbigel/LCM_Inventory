@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/371_CRP-References-Relative-To-The-Git-Root/S
 Authors: Rolf  
 Version: 10.7.4  
 Status: In Review  
-Date: 2026-11-19 16:56:39
+Date: 2026-12-09 19:21:22
 
 ```yaml
 CRP-ID: CRP-371
@@ -64,3 +64,7 @@ T3 A check (readiness gate) reports new absolute in-root paths.
 ## Operator Decisions (2026-11-19 17:32:57)
 
 - Scope includes HaSSD06 and HaSSD06_Inventory (they live under the git root), besides the five LCM repositories.
+
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- hook command in LCM_AI/.claude/settings.json names the hook script by an absolute in-root path (from BUG-370) [source: BUG-370 Implementation Plan BUG-370.md]

@@ -115,7 +115,7 @@ refinement produces the current R007 figures: 321 direct, 23 caller-context,
 - Treating ambiguous, dynamic, external, or unresolved edges as caller proof.
 - Requirement-anchor and remediation analysis, reserved for Step 2D.
 - `try` / `catch` / `finally`, `trap`, and `switch` extraction. These
-  constructs are explicitly deferred to a future CRP.
+  constructs are explicitly deferred to a future CRP. -> carried into CRP-379 (BUG-393, 2026-12-09)
 
 ## 5. Acceptance Criteria
 

@@ -13,11 +13,11 @@ Date: 2026-11-18 15:57:30
 - Routes `/set_priority`, `/query_all_short_names`, `/print`, `/abort`; CORS for read-only routes; scheduled task action path; post-mount image identity check; gofmt; version string; rebuild and redeploy of `do.exe`.
 ## Open Items (operator decisions, 2026-11-19)
 
-- Item 1, routes `/set_priority`, `/query_all_short_names`, `/print`, `/abort`: the legacy PowerShell daemon (`tools/LcmDesktopDaemon.ps1`) writes `proposals.json` directly for `/set_priority` and reads `tool_catalog.json` for `/query_all_short_names`; a 1:1 port into the Go daemon would cement the JSON stores that CRP-358 retires and bypass the governed ledger tools. Decide: route them through the governed tools / tables (with CRP-358), or port as they are.
-- Item 2, CORS on read-only routes: removing `Access-Control-Allow-Origin: *` can break pages opened outside the daemon origin (file or webview); decide which origins must keep reading.
-- Item 5, task `\LCM_Daemon_InteractiveStarter`: action `\` with arguments `...\DoT\do.exe daemon\`, last run 2026-11-14 with result -2147024891 (access denied); the daemon runs from `\LCM_DesktopDaemon_rgbig`. Decide: delete the redundant task or repair it.
-- Item 6, BCR post-mount image identity: needs a source that proves which image is mounted (the registry value is written from the requested image); decide the evidence before implementing.
-- Live tests still open from segment 1: a full push dry run; the Control Hub Maintenance button.
+- Item 1, routes `/set_priority`, `/query_all_short_names`, `/print`, `/abort`: the legacy PowerShell daemon (`tools/LcmDesktopDaemon.ps1`) writes `proposals.json` directly for `/set_priority` and reads `tool_catalog.json` for `/query_all_short_names`; a 1:1 port into the Go daemon would cement the JSON stores that CRP-358 retires and bypass the governed ledger tools. Decide: route them through the governed tools / tables (with CRP-358), or port as they are. -> carried into CRP-358 (BUG-393, 2026-12-09)
+- Item 2, CORS on read-only routes: removing `Access-Control-Allow-Origin: *` can break pages opened outside the daemon origin (file or webview); decide which origins must keep reading. DONE (BUG-393 2026-12-09: wildcard CORS removed, TestNoCORSWildcard (BUG-348 Walkthrough item 2))
+- Item 5, task `\LCM_Daemon_InteractiveStarter`: action `\` with arguments `...\DoT\do.exe daemon\`, last run 2026-11-14 with result -2147024891 (access denied); the daemon runs from `\LCM_DesktopDaemon_rgbig`. Decide: delete the redundant task or repair it. DONE (BUG-393 2026-12-09: task deleted (BUG-348 Walkthrough item 5))
+- Item 6, BCR post-mount image identity: needs a source that proves which image is mounted (the registry value is written from the requested image); decide the evidence before implementing. DONE (BUG-393 2026-12-09: Test-MountedBaselineCurrency (operator 2026-11-20, BUG-348 accepted))
+- Live tests still open from segment 1: a full push dry run; the Control Hub Maintenance button. -> carried into CRP-358 (BUG-393, 2026-12-09)
 
 ## Operator Decisions (2026-11-19 19:24:11)
 

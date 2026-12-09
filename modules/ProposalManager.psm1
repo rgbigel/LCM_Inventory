@@ -6,7 +6,7 @@
 #          batch operations, review granularity ('coarse' | 'tight'), repo review queue inspection,
 #          and persistent ledger storage in LCM_Inventory.
 # Authors: Rolf, Claude, LCM_AI Engine
-# Version: 10.2.15
+# Version: 10.2.16
 # Implementation Choices (CRP-358 step 4): the live ledger is proposals.db. Get-ProposalStore returns the export of the
 #          tables and item texts (lcm_proposal_store.py; export text cached per database write time); Set-ProposalStore
 #          imports into it. Step 5 (2026-12-01): proposals.json no longer exists in the live store; Get-ProposalStorePath
@@ -19,7 +19,7 @@
 # Implementation Choices (operator Gate 2 review 2026-11-19): the Specification header ends every line with the Markdown
 #          line break (two spaces), also 'Version:'.
 # Implementation Choices (BUG-380 B14): New-LCM_Proposal gives a BUG priority 6 unless -Priority is passed.
-# Date: 2026-12-01
+# Date: 2026-12-09
 # Implementation Choices (BUG-364): transitions and actions follow the flat state table of ProposalReviewFlowPolicy
 #          (CRP-261): Gate 2 acceptance walks verified -> in_review step by step (no direct in_progress/verified ->
 #          completed, no in_review -> verified); held resumes or is withdrawn (no supersede); withdrawn and rejected
@@ -34,6 +34,8 @@
 #          into the Specification template (with DOX header) and the ledger row consistently.
 # Implementation Choices (BUG-336): Set-ProposalStore skips the live DB sync while LCM_PROPOSAL_STORE_PATH
 #          redirects the store (the sync always reads the live JSON).
+# Implementation Choices (BUG-393): Move-LcmProposalLifecycleState refuses verified while the item's bundle names an open
+#   item that is not passed on (tools/lcm_open_items.py check; exit 2 = item not in the live ledger, not blocked).
 # Implementation Choices (BUG-340): New-LCM_Proposal scaffolds per REQ-WINV-014 (Specification = intake,
 #          review statement, Gate 0 skeleton; Plan and Walkthrough = one-line note starting 'Not written yet:'; no Status
 #          line since 2026-12-01, operator Q2 A: the item state lives only in the ledger and the Specification),
@@ -1052,6 +1054,15 @@ function Move-LcmProposalLifecycleState {
         $placeholderDocs = @(Get-LcmProposalPlaceholderDocuments -Proposal $proposal)
         if ($placeholderDocs.Count -gt 0) {
             Write-Warning "Proposal #$Id moves to verified while bundle document(s) are still placeholders: $($placeholderDocs -join ', ') (REQ-WINV-014)."
+        }
+        # BUG-393: open items must be passed on before verified (completion gate; exit 2 = item not in the live ledger, e.g. a test store)
+        $openItemsScript = Join-Path $PSScriptRoot '..\tools\lcm_open_items.py'
+        if ((Test-Path -LiteralPath $openItemsScript) -and $proposal.PSObject.Properties['crp_id'] -and $proposal.crp_id) {
+            Import-Module -Name (Join-Path $PSScriptRoot 'LcmRuntimeAtoms.psm1')
+            $openItemsOut = @(& (Get-LcmRuntimePath -Key 'python') -I $openItemsScript check ([string]$proposal.crp_id) 2>&1)
+            if (1 -eq $LASTEXITCODE) {
+                throw ("Proposal #{0} cannot move to verified: open items are not passed on (BUG-393).`n{1}" -f $Id, ($openItemsOut -join "`n"))
+            }
         }
     }
     if ($State -eq 'completed') {

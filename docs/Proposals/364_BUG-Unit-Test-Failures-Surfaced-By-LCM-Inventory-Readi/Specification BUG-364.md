@@ -57,7 +57,7 @@ T4 The readiness gate runs the unit tests in a clean process.
 - No refactoring of the tests beyond the failing assertions.
 - Default: cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
-## 3. Open Item: Lifecycle Transition Matrix (operator decision)
+## 3. Open Item: Lifecycle Transition Matrix (operator decision) -> carried into CRP-339 (BUG-393, 2026-12-09)
 
 `Test-LcmProposalLifecycleTransition` (ProposalManager.psm1) allows 10 transitions the test forbids; the authoritative table (ProposalReviewFlowPolicy, CRP-261) differs from both:
 

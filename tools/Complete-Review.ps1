@@ -10,8 +10,10 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.7.8
+    Version: 10.7.9
     Date: 2026-12-09
+    Implementation Choices (BUG-393): before any change, every open member must have its open items passed on
+             (tools/lcm_open_items.py check); -Force continues with a warning.
     Implementation Choices (BUG-395, operator 2026-12-09): administrative data MUST be committed with every commit. As the
              last step, the ledger, log and blob changes written by this run and the members' own bundle documents are
              committed in LCM_Inventory (Invoke-LcmBookkeepingCommit); unrelated pending work stays untouched. Skipped when
@@ -153,6 +155,23 @@ if ($isProductionSubmit) {
             Write-Warning ('Live review incomplete, continued under -Force: {0}' -f (@($incomplete) -join '; '))
         } else {
             throw ('Not ready for completion (no change made): live review incomplete: {0}' -f (@($incomplete) -join '; '))
+        }
+    }
+}
+
+# BUG-393: open items must be passed on before completion (items already verified / in_review are checked here)
+if ($isProductionSubmit) {
+    Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
+    $openItemsScript = Join-Path $PSScriptRoot 'lcm_open_items.py'
+    $unpassed = foreach ($m in $open) {
+        $openItemsOut = @(& (Get-LcmRuntimePath -Key 'python') -I $openItemsScript check ([string]$m.crp_id) 2>&1)
+        if (1 -eq $LASTEXITCODE) { ($openItemsOut -join ' ') }
+    }
+    if (@($unpassed).Count -gt 0) {
+        if ($Force) {
+            Write-Warning ('Open items not passed on, continued under -Force: {0}' -f (@($unpassed) -join '; '))
+        } else {
+            throw ('Not ready for completion (no change made): open items not passed on (BUG-393): {0}' -f (@($unpassed) -join '; '))
         }
     }
 }

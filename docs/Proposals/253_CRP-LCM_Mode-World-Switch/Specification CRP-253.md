@@ -187,3 +187,8 @@ Two exported functions back the script: `Disable-LcmGovernance` and
 - No bypass of governance inside the live world A.
 - No change to the contents of `LCM_AI` rules.
 - No switching of `.mcp.json` or `.venv` beyond what a world contains.
+
+## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
+
+- junction guard residual gap: whole-tree restore from an old commit still writes through a junction (from BUG-395 open item 1) [source: BUG-395 Specification BUG-395.md]
+- onboarding: lcm_junction_guard.py --apply and --install-hooks for new repositories and fresh clones (from BUG-395 open item 2) [source: BUG-395 Specification BUG-395.md]

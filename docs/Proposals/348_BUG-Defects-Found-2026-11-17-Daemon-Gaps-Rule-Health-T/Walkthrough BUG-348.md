@@ -13,7 +13,7 @@ Date: 2026-11-18 15:57:30
 - Parse gate: `Invoke-LCM_Push.ps1`, `Test-LCMRuleHealth.ps1`, `ProposalManager.psm1`, `ProposalLifecycle.Tests.ps1` 0 errors.
 - `Test-LCMRuleHealth.ps1`: every repository "In Compliance" ("All repositories are in full compliance").
 - `ProposalLifecycle.Tests.ps1`: 49 passed, 1 failed (the transition-table decision above).
-- Not yet run: a full push dry run (it would need the learned-advice review first); the Maintenance button in the browser.
+- Not yet run: a full push dry run (it would need the learned-advice review first); the Maintenance button in the browser. -> carried into CRP-358 (BUG-393, 2026-12-09)
 ## 3. Segment 2 status (2026-11-19 17:58:36)
 
 - Item 7 (gofmt): `src/do/main.go` 10.2.1 (trailing blank line); `gofmt -l .` empty, `go vet` clean, `go test` ok, build ok. Formatting only: the deployed `do.exe` needs no redeploy for it.
