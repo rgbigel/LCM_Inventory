@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.0.1  
 Status: Authoritative Reference  
-Updated: 2026-12-01 19:24:04  
+Updated: 2026-12-09 23:07:47  
 
 ---
 
@@ -211,9 +211,11 @@ TestWorkspaceReadiness
 | **LCMGoodMorning** | [Invoke-LCM_GoodMorning.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodMorning execution tool. | LCMGoodMorning |
 | **LCMGoodNight** | [Invoke-LCM_GoodNight.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodNight execution tool. | LCMGoodNight |
 | **LcmJunctionFixer** | [LcmJunctionFixer.ps1](file:///LCM_Tools/tools/LcmJunctionFixer.ps1) | Utility | LCM_Tools | PowerShell | Utility | LcmJunctionFixer execution tool. | LcmJunctionFixer |
+| **lcmjunctionguard** | [lcm_junction_guard.py](file:///LCM_Inventory/tools/lcm_junction_guard.py) | Utility | LCM_Inventory | Python | Utility | lcm_junction_guard execution tool. | lcmjunctionguard |
 | **lcmlivereview** | [lcm_live_review.py](file:///LCM_Inventory/tools/lcm_live_review.py) | Utility | LCM_Inventory | Python | Utility | lcm_live_review execution tool. | lcmlivereview |
 | **LCMMaintenance** | [Invoke-LCM_Maintenance.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Maintenance.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Maintenance execution tool. | LCMMaintenance |
 | **LcmMajorCleanup** | [Invoke-LcmMajorCleanup.ps1](file:///LCM_Inventory/tools/Invoke-LcmMajorCleanup.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmMajorCleanup execution tool. | LcmMajorCleanup |
+| **lcmopenitems** | [lcm_open_items.py](file:///LCM_Inventory/tools/lcm_open_items.py) | Utility | LCM_Inventory | Python | Utility | lcm_open_items execution tool. | lcmopenitems |
 | **LcmPathMigration** | [Invoke-LcmPathMigration.ps1](file:///LCM_Inventory/tools/Invoke-LcmPathMigration.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmPathMigration execution tool. | LcmPathMigration |
 | **lcmproposalstore** | [lcm_proposal_store.py](file:///LCM_Inventory/tools/lcm_proposal_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_proposal_store execution tool. | lcmproposalstore |
 | **LcmProtocol** | [Invoke-LcmProtocol.ps1](file:///LCM_Inventory/tools/Invoke-LcmProtocol.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmProtocol execution tool. | LcmProtocol |
@@ -221,6 +223,7 @@ TestWorkspaceReadiness
 | **LcmPushRequalification** | [Invoke-LcmPushRequalification.ps1](file:///LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmPushRequalification execution tool. | LcmPushRequalification |
 | **LcmRepositoryNamingMigrationStaged** | [Invoke-LcmRepositoryNamingMigrationStaged.ps1](file:///LCM_Tools/tools/Invoke-LcmRepositoryNamingMigrationStaged.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-LcmRepositoryNamingMigrationStaged execution tool. | LcmRepositoryNamingMigrationStaged |
 | **LCMReviewIntake** | [Invoke-LCMReviewIntake.ps1](file:///LCM_Tools/tools/Invoke-LCMReviewIntake.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-LCMReviewIntake execution tool. | LCMReviewIntake |
+| **lcmruledrift** | [lcm_rule_drift.py](file:///LCM_Inventory/tools/lcm_rule_drift.py) | Utility | LCM_Inventory | Python | Utility | lcm_rule_drift execution tool. | lcmruledrift |
 | **LcmStageTwoFallback** | [Invoke-LcmStageTwoFallback.ps1](file:///LCM_Inventory/tools/Invoke-LcmStageTwoFallback.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmStageTwoFallback execution tool. | LcmStageTwoFallback |
 | **LCMStructureFixPostcleanup** | [LCM_StructureFix-Post-cleanup.ps1](file:///LCM_Tools/tools/LCM_StructureFix-Post-cleanup.ps1) | Utility | LCM_Tools | PowerShell | Utility | LCM_StructureFix-Post-cleanup execution tool. | LCMStructureFixPostcleanup |
 | **LCMSupervisionTestRepoReadiness** | [Test-RepoReadiness.ps1](file:///LCM_Supervision/tools/Test-RepoReadiness.ps1) | Utility | LCM_Supervision | PowerShell | Utility | Test-RepoReadiness execution tool. | LCMSupervisionTestRepoReadiness |

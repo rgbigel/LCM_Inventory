@@ -7,13 +7,14 @@ DESCRIPTION    : Atom-level elevation decision (CRP-343, decision D3 A) and the
                  CreateProcessWithTokenW).
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-11-19
-VERSION        : 10.2.7
+LAST MODIFIED  : 2026-12-09
+VERSION        : 10.2.11
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================
 CHANGE LOG:
 2026-11-17 - 10.2.4: CRP-343 initial implementation.
+2026-12-09 - 10.2.11: CRP-358 startUnelevated registers captured runs (registerRun) so POST /abort can end them.
 ================================================================================
 Implementation Choices (CRP-343):
   - The policy is LCM_Inventory/data/tools/elevation_policy.json, generated from tools.db by
@@ -407,6 +408,8 @@ func startUnelevated(program string, args []string, dir string, flags uint32, ca
 	if !capture {
 		return 0, "", "", nil
 	}
+	unregister := registerRun(int(pi.ProcessId), buildCommandLine(program, args)) // CRP-358: POST /abort
+	defer unregister()
 	ms := uint32(syscall.INFINITE)
 	if timeout > 0 {
 		ms = uint32(timeout.Milliseconds())

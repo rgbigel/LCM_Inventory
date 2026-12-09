@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-
 Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: In Progress  
-Date: 2026-12-01 19:33:14
+Date: 2026-12-09 21:01:41
 
 ```yaml
 CRP-ID: CRP-382
@@ -14,7 +14,7 @@ Title: Live Data For Standard Displays From SQLite Views
 Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
-Date: 2026-12-01 19:33:14
+Date: 2026-12-09 21:01:41
 Status: In Progress
 Plan-State: in_progress
 Progress-State: in_progress
@@ -110,3 +110,9 @@ actions ran asynchronously) was fixed in BUG-380 on 2026-11-20 (operator Q-B13 A
   answered on a page served on port 9876, besides the chat-guided run of `tools/lcm_live_review.py`). It follows once
   this CRP's data service exists (T2: the page reads the `live_review_runs` / `live_review_steps` tables through a
   daemon data route). CRP-386 is pushed with option A only.
+
+## Open Item Carried From CRP-358 (2026-12-09 21:01:41)
+
+- The DO records the intent call statistics in the tools.db table for both paths (daemon and local), and
+  `Update-LcmToolIntentCall` (`modules/LcmToolCatalog.psm1`) is aligned or retired; needs the SQLite access of the Go
+  daemon (driver decision of this CRP) [source: CRP-358 Specification, from CRP-361 T4]

@@ -5,8 +5,8 @@ Purpose: Retire JSON Stores Replaced By SQLite
 Path: LCM_Inventory/docs/Proposals/358_CRP-Retire-JSON-Stores-Replaced-By-SQLite/Specification CRP-358.md  
 Authors: Rolf  
 Version: 10.7.4  
-Status: In Progress  
-Date: 2026-12-09 20:08:03
+Status: In Review  
+Date: 2026-12-09 21:43:28
 
 ```yaml
 CRP-ID: CRP-358
@@ -14,10 +14,10 @@ Title: Retire JSON Stores Replaced By SQLite
 Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
-Date: 2026-12-09 20:08:03
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Date: 2026-12-09 20:49:50
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```
@@ -55,6 +55,12 @@ T3 After the reconciliation no tool reads or writes the JSON file again, and it 
 | 1 | `ShowToolIntents` | the intents dashboard opens and lists 683 intents (read from tools.db), no error | T1, T3 |
 | 2 | `ShowTools` | the Tool Explorer shows the catalog as before (331 tools; search and filters work) | T1, T3 |
 | 3 | `ShowStrategies` | the strategy dashboard shows 4 strategies with their CRPs (read from proposals.db) | T1, T3 |
+| 4 | Control Hub: change the priority of a proposal (e.g. CRP-379 2 -> 3, then back to 2) | the new priority shows after the refresh; `ShowCM` and the ledger agree; no fallback warning in the browser console (`POST /set_priority`, daemon 10.2.11) | T1 |
+| 5 | `ShowTools`, source mode: search a tool by its short name or an alias | the tool is found (`POST /query_all_short_names` from tools.db) | T1, T3 |
+| 6 | Any display with the table print button: open Print / PDF and print or preview | the dialog works; no daemon error (`POST /print` logged) | T1 |
+| 7 | Control Hub: start a long action, then "Abort" on the busy overlay | the action ends at once; the overlay closes with "Execution aborted by operator." (`POST /abort`) | T1 |
+| 8 | `pwsh LCM_Inventory/tools/Invoke-LCM_Push.ps1 -DryRun` | runs to the end without modifying a remote and without committing (BUG-348 segment 1) | T1, T3 |
+| 9 | Control Hub: Maintenance button, confirm | maintenance runs and reports its result (BUG-348 segment 1) | T1 |
 
 ## Absorbed Operator Remarks
 
@@ -143,19 +149,38 @@ Consolidated by operator instruction from the decision entries of 2026-11-20 (17
   BUG-395 delta 3 the step never ran in production; on the BUG-395 completion it deleted the 9 CRP-358
   restructuring dumps of 2026-12-01 although CRP-358 is not completed (learned advice 2026-11-18: dumps are deleted
   only after the completion checks of the restructuring item). Restored the same day from the baseline image
-  `D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-03-03.mrimgx` (9 of 9 identical).
+  `D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-03-03.mrimgx` (9 of 9 identical). DONE (closing part 2026-12-09: `--action purge --items <completed members>`; the 9 dumps of 2026-12-01 carry the prefix `crp358-`)
 - To do in this CRP: purge only the backups of the items being completed (backup names carry the item, e.g.
   `crp358-...`), or run the purge only on the completion of the restructuring item. Until then every `COMPLETE`
-  deletes these backups again; they stay recoverable from the daily baseline.
+  deletes these backups again; they stay recoverable from the daily baseline. DONE (2026-12-09, see above)
 
 ## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
 
-- routes /set_priority, /query_all_short_names, /print, /abort through the governed tools and tables (operator 2026-11-19) [source: BUG-348 Implementation Plan BUG-348.md]
-- operator live tests: full push dry run, Control Hub Maintenance button (from BUG-348) [source: BUG-348 Implementation Plan BUG-348.md]
-- DO records the intent call statistics in the table; align or retire Update-LcmToolIntentCall (from CRP-361 T4) [source: CRP-361 Implementation Plan CRP-361.md]
-- delete the DO rollback copies scratch/do-before-crp361.exe and do-before-crp361-seg2.exe with the other DO rollback copies (from CRP-361) [source: CRP-361 Implementation Plan CRP-361.md]
-- delete the backup scratch/db-dumps/tools-before-crp366.db (CRP-366 completion checks passed) (from CRP-366) [source: CRP-366 Implementation Plan CRP-366.md]
-- operator decision: reset the polluted intent call statistics once, or keep them marked (from BUG-375) [source: BUG-375 Implementation Plan BUG-375.md]
+- routes /set_priority, /query_all_short_names, /print, /abort through the governed tools and tables (operator 2026-11-19) [source: BUG-348 Implementation Plan BUG-348.md] DONE (closing part 2026-12-09: daemon 10.2.11, `legacy_routes.go`; live tested, Live Test steps 4-7)
+- operator live tests: full push dry run, Control Hub Maintenance button (from BUG-348) [source: BUG-348 Implementation Plan BUG-348.md] DONE (registered as Live Test steps 8 and 9, 2026-12-09)
+- DO records the intent call statistics in the table; align or retire Update-LcmToolIntentCall (from CRP-361 T4) [source: CRP-361 Implementation Plan CRP-361.md] -> carried into CRP-382 (the Go daemon has no SQLite driver until the CRP-382 driver decision; 2026-12-09)
+- delete the DO rollback copies scratch/do-before-crp361.exe and do-before-crp361-seg2.exe with the other DO rollback copies (from CRP-361) [source: CRP-361 Implementation Plan CRP-361.md] DONE (2026-12-09: 12 rollback copies deleted; `do-before-crp358-closing.exe` of the closing deploy is deleted at this CRP's completion)
+- delete the backup scratch/db-dumps/tools-before-crp366.db (CRP-366 completion checks passed) (from CRP-366) [source: CRP-366 Implementation Plan CRP-366.md] DONE (2026-12-09: deleted)
+- operator decision: reset the polluted intent call statistics once, or keep them marked (from BUG-375) [source: BUG-375 Implementation Plan BUG-375.md] DONE (operator 2026-12-09 Q1 B: kept, marked unreliable before `intent_call_statistics_reliable_since` = 2026-12-09 21:42:45 in `_lcm_tools_db_metadata`; docs/DataDesign-Tools.md)
 - The LCM pre-push SQL export (shared hook `LCM_AI/.githooks/lcm-hook-lib.sh`, `lcm_sql_dump`) aborts the push when
   `proposals.sql` is uncommitted after the export; RULE-EFF-002 says bookkeeping never aborts a push: commit the
-  projection mechanically instead [source: BUG-395 Specification section 5, open item 6]
+  projection mechanically instead [source: BUG-395 Specification section 5, open item 6] DONE (closing part 2026-12-09: `lcm_sql_dump` warns, never aborts the push)
+
+## Open Items From The Review Baseline Of 2026-12-09
+
+- `Invoke-MacriumBcrReview.ps1` cannot pin an operator-chosen baseline: every `bcr` remounts the newest image of the day
+  (RULE-REV-012 reading). Operator 2026-12-09 chose the first image of the morning (`...-03-03.mrimgx`, 10:42) as the
+  review baseline for BUG-393 / CRP-358 while a newer one (`...-04-04.mrimgx`, 20:36) existed; it was mounted with
+  `Mount-MacriumLatestBaseline.ps1 -ConfirmMount -ImagePath`. Needed: an explicit baseline choice the launcher keeps. -> carried into CRP-397 (operator 2026-12-09 Q2 A)
+- `Start-MacriumDailyBackup.ps1 -ForceNewBackup -Mount -NoLaunchReview` (via DO, elevated) created `...-04-04.mrimgx` but
+  mounted it late: about 10 minutes after the image was written, after the operator-chosen `...-03-03` had been remounted
+  explicitly (21:0x check: F: and the registry show `...-04-04`). A running `-Mount` step silently replaced the baseline the
+  operator had chosen (correction of the first reading `did not mount it`, 2026-12-09). -> carried into CRP-397 (operator 2026-12-09 Q2 A)
+- DO dispatched that elevated command with `NoExit: false`; RULE-ELEV-005 requires elevated consoles to stay open. -> carried into CRP-397 (operator 2026-12-09 Q2 A)
+- Analysis (operator 2026-12-09 20:49, target design of the BCR baseline; do not change the behavior before the
+  analysis): several baselines may be mounted at once on the allowed drive letters (F:, G:, H:, I:). When BCR is told by
+  a parameter which drive to use (e.g. G:), it uses that drive; otherwise it allocates one for the image selected by
+  backup date (default: newest). It NEVER allocates a drive letter that is already assigned, not even at GoodMorning;
+  it only checks that the volume label of the drive (e.g. F:) equals the label of D:. If the current BCR does not work
+  this way, it needs a redesign. To analyze: how Invoke-MacriumBcrReview.ps1, Mount-MacriumLatestBaseline.ps1,
+  Start-MacriumDailyBackup.ps1 -Mount and GoodMorning choose, reuse, dismount and remount drives today. -> carried into CRP-397 (operator 2026-12-09 Q2 A)

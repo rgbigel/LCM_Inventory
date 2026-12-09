@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and telemetry.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-01
-VERSION        : 10.2.10
+LAST MODIFIED  : 2026-12-09
+VERSION        : 10.2.11
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -27,6 +27,9 @@ CHANGE LOG:
 2026-12-01 - 10.2.10: CRP-358 step 5 GET /proposals.json serves the export of proposals.db (launcher
                       lcmproposalstore.cmd, explorer token); proposals.json is no longer read; a failed
                       export answers 500 instead of an empty ledger.
+2026-12-09 - 10.2.11: CRP-358 closing part (BUG-348 item 1): /set_priority, /query_all_short_names, /print
+                      and /abort served (legacy_routes.go); synchronous executions register their process so
+                      /abort can end them (own-token path here, explorer-token path in elevation.go).
 2026-11-19 - 10.2.8: CRP-361 /execute logs path, caller and decision like the client's local path
                      (one format); execute helpers take ownToken (the daemon passes its elevation decision);
                      /open_editor and /edit removed (T5: external tools start as themselves through /api/action,
@@ -115,6 +118,20 @@ func RunDaemon(port int) error {
 	daemonMux.HandleFunc("/proposals", handleProposals)
 	daemonMux.HandleFunc("/proposals.json", handleProposals)
 	daemonMux.HandleFunc("/api/proposals", handleProposals)
+
+	// CRP-358 closing part (BUG-348 item 1): routes the pages still call from the legacy PowerShell daemon
+	for _, p := range []string{"/set_priority", "/priority", "/api/set_priority", "/api/priority"} {
+		daemonMux.HandleFunc(p, handleSetPriority)
+	}
+	for _, p := range []string{"/query_all_short_names", "/short_names_map"} {
+		daemonMux.HandleFunc(p, handleQueryAllShortNames)
+	}
+	for _, p := range []string{"/print", "/export_pdf"} {
+		daemonMux.HandleFunc(p, handlePrint)
+	}
+	for _, p := range []string{"/abort", "/abort_execution", "/api/abort"} {
+		daemonMux.HandleFunc(p, handleAbort)
+	}
 
 	daemonMux.HandleFunc("/session_state", handleSessionState)
 	daemonMux.HandleFunc("/api/session_state", handleSessionState)
@@ -207,7 +224,7 @@ func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
 		StandardDisplays: 1,
 		User:             GetCurrentUsername(),
 		WorkingSetMB:     workingSetMB,
-		Version:          "10.2.10",
+		Version:          "10.2.11",
 		SessionID:        GetCurrentSessionID(),
 		LogFile:          logPath,
 		Port:             GetDaemonPort(),
@@ -420,7 +437,13 @@ func executeSynchronous(ctx context.Context, cmdStr string, wsRoot string, ownTo
 	cmd.Stdout = &stdoutBuf
 	cmd.Stderr = &stderrBuf
 
-	runErr := cmd.Run()
+	// CRP-358: the running process is registered so POST /abort can end it
+	runErr := cmd.Start()
+	if runErr == nil {
+		unregister := registerRun(cmd.Process.Pid, trimmed)
+		runErr = cmd.Wait()
+		unregister()
+	}
 	dur := time.Since(start).Milliseconds()
 
 	exitCode := 0

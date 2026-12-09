@@ -9,7 +9,7 @@ Path: LCM_Inventory/tools/lcm_db_store.py
 Authors: Rolf, Claude
 Version: 10.8.4
 Status: Production Engine
-Date: 2026-12-01 18:05:00
+Date: 2026-12-09 20:59:44
 Implementation Choices (CRP-358, operator 2026-12-01 option A): one tool for every store replaces the hand-written
 proposals dump, the separate strategies.sql, the tools.db dump/restore and tools/lcm_db_backup.py (absorbed). The
 projection is generic (every table, index and view of sqlite_master, rows in rowid order, no generation timestamp)
@@ -17,6 +17,10 @@ so that an unchanged store gives an unchanged .sql file. Restore builds a new da
 it, writes a restructuring backup of the old one and replaces it atomically. Text files (docs/Proposals/_blobs/) are
 internal representations of table columns: committed by the push with the .sql files, exempt from review
 (operator 2026-12-01); check verifies both link directions.
+Implementation Choices (CRP-358 closing part, 2026-12-09): purge deletes only the backups of the items being completed
+(--items CRP-358,BUG-393: label prefix crp358-, bug393-); untagged backups (automatic ones before a schema change or a
+rebuild at pull) stay and are reported. Before, every COMPLETE deleted every backup, also those of a restructuring
+item that was not completed (CRP-358 dumps deleted by the BUG-395 completion, restored from the baseline).
 Caveats: the schema dry run of guarded_schema_setup copies the schema only (no rows); a setup step whose schema
 effect depends on row content would not be detected (none exists today).
 """
@@ -131,12 +135,23 @@ def list_backups():
     return sorted(glob.glob(os.path.join(BACKUP_DIR, "*.sql")))
 
 
-def purge_backups():
-    """Deletes every restructuring backup (called by COMPLETE after a successful completion)."""
-    files = list_backups()
-    for f in files:
-        os.remove(f)
-    return len(files)
+def item_tag(item_id):
+    """Backup label prefix of an item: CRP-358 -> crp358-, BUG-393 -> bug393-."""
+    return item_id.strip().lower().replace("-", "") + "-"
+
+
+def purge_backups(items):
+    """Deletes the restructuring backups of the given items (called by COMPLETE after a successful completion);
+    returns (deleted, kept). Untagged backups and backups of other items are kept."""
+    tags = tuple(item_tag(i) for i in items if i.strip())
+    deleted, kept = 0, 0
+    for f in list_backups():
+        if tags and os.path.basename(f).lower().startswith(tags):
+            os.remove(f)
+            deleted += 1
+        else:
+            kept += 1
+    return deleted, kept
 
 
 # --------------------------------------------------------------------------- publish projection
@@ -310,6 +325,7 @@ def main():
     parser.add_argument("--action", required=True, choices=["dump", "restore", "check", "backup", "list", "purge"])
     parser.add_argument("--store", choices=sorted(STORES) + ["all"], default="all")
     parser.add_argument("--label", default="manual", help="backup: label of the backup file")
+    parser.add_argument("--items", default="", help="purge: comma-separated item IDs whose backups are deleted (CRP-358)")
     parser.add_argument("--silent", action="store_true")
     args = parser.parse_args()
     stores = sorted(STORES) if args.store == "all" else [args.store]
@@ -332,7 +348,8 @@ def main():
         for f in list_backups():
             print(f)
     elif args.action == "purge":
-        print(f"[PURGE] {purge_backups()} restructuring backup(s) deleted from {BACKUP_DIR}")
+        deleted, kept = purge_backups(args.items.split(","))
+    print(f"[PURGE] {deleted} restructuring backup(s) of {args.items or 'no item'} deleted from {BACKUP_DIR}; {kept} kept")
 
 
 if __name__ == "__main__":

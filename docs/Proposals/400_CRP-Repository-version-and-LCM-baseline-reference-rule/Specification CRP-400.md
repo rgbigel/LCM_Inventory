@@ -5,7 +5,7 @@ Purpose: Repository version and LCM baseline reference rule
 Path: LCM_Inventory/docs/Proposals/400_CRP-Repository-version-and-LCM-baseline-reference-rule/Specification CRP-400.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-09 22:58:17
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_AI, Git_Repositories (root AGENTS.md)
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 22:58:17
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 6
 App-ID: None
 ```

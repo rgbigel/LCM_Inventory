@@ -6,7 +6,7 @@ Path: D:/Git_Repositories/LCM_Inventory/docs/DataDesign-Tools.md
 Authors: Rolf, LCM_AI Governance  
 Version: 10.2.7  
 Status: Authoritative Data Specification  
-Date: 2026-11-20 22:12:42  
+Date: 2026-12-09 21:42:52  
 
 ---
 
@@ -87,7 +87,7 @@ Additive columns; no field was dropped.
 | `tools` | `parameters_json`, `dependencies_json` | legacy JSON text, kept (never drop) but no longer written; superseded by the child tables below |
 | `tool_intents` | `parameters` | legacy JSON text, kept but no longer written; superseded by `intent_parameters` |
 | `tool_intents` | `atom_id` INTEGER | the atom that runs the intent (`atoms.atom_id`) |
-| `_lcm_tools_db_metadata` | keys `intents_version`, `intents_description`, `intents_updated_at` | header of the intents document |
+| `_lcm_tools_db_metadata` | keys `intents_version`, `intents_description`, `intents_updated_at`; `intent_call_statistics_reliable_since` (CRP-358 / BUG-375, operator 2026-12-09 Q1 B) | header of the intents document; the intent call statistics (`tool_intents.call_count`, `last_called_at`, `last_duration_ms`) recorded before that timestamp are polluted by test runs and kept as they are, marked unreliable |
 
 No document blobs (operator 2026-11-20): lists are child tables; text belongs in `.md` / small `.json` files linked two-way from the tables.
 

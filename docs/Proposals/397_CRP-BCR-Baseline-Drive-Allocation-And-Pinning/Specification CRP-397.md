@@ -1,0 +1,69 @@
+# Specification: CRP-397
+
+Module: docs/Proposals/397_CRP-BCR-Baseline-Drive-Allocation-And-Pinning/Specification CRP-397.md  
+Purpose: BCR Baseline Drive Allocation And Pinning  
+Path: LCM_Inventory/docs/Proposals/397_CRP-BCR-Baseline-Drive-Allocation-And-Pinning/Specification CRP-397.md  
+Authors: Rolf, Claude  
+Version: 10.8.4  
+Status: Suggested  
+Date: 2026-12-09 21:43:28
+
+```yaml
+CRP-ID: CRP-397
+Title: BCR Baseline Drive Allocation And Pinning
+Scope: LCM_Inventory
+Baseline-Version: 10.8.4
+Author: Rolf, Claude
+Date: 2026-12-09 21:43:00
+Status: Suggested
+Plan-State: suggested
+Progress-State: undecided
+Priority: 2
+App-ID: None
+```
+
+---
+
+## 1. Executive Summary & Intent
+Operator 2026-12-09 (Q2 A, low priority): the BCR baseline findings of 2026-12-09 and the operator target design (several baselines on F: .. I:, a drive given by parameter is used, otherwise allocated by backup date, never an assigned letter, volume label check against D:) move out of CRP-358 into this CRP; analysis first, then redesign if the current BCR differs.
+- Review: this Specification only (Plan and Walkthrough not written yet).
+
+## 2. Gate 0 Contract
+### Target State
+The baseline that a BCR review compares against is chosen by the operator and stays as chosen: several baselines
+may be mounted at once on the allowed drive letters (F:, G:, H:, I:); a drive given by parameter is used; otherwise
+one is allocated for the image selected by backup date (default: newest); an assigned drive letter is never
+reallocated (not even at GoodMorning); the only check is that the volume label of the drive equals that of D:.
+
+### Invariants and Exit Criteria
+- Analysis first, no behavior change before it (operator 2026-12-09): how `Invoke-MacriumBcrReview.ps1`,
+  `Mount-MacriumLatestBaseline.ps1`, `Start-MacriumDailyBackup.ps1 -Mount` and GoodMorning choose, reuse, dismount
+  and remount drives today; redesign only where they differ from the target state.
+- RULE-REV-012 / RULE-REV-013 stay: never relaunch an open review window; never dismount a drive with review
+  markers without the operator.
+- Exit: a review baseline chosen by the operator survives every BCR call and every running mount step; several
+  baselines can be mounted side by side.
+
+### Explicit Non-Goals
+Define work intentionally excluded from this proposal. When this is ordinary,
+evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
+than invent or infer, and avoid unnecessary complexity.
+
+## Work List (moved from CRP-358, operator 2026-12-09 Q2 A)
+
+- `Invoke-MacriumBcrReview.ps1` cannot pin an operator-chosen baseline: every `bcr` remounts the newest image of the day
+  (RULE-REV-012 reading). Operator 2026-12-09 chose the first image of the morning (`...-03-03.mrimgx`, 10:42) as the
+  review baseline for BUG-393 / CRP-358 while a newer one (`...-04-04.mrimgx`, 20:36) existed; it was mounted with
+  `Mount-MacriumLatestBaseline.ps1 -ConfirmMount -ImagePath`. Needed: an explicit baseline choice the launcher keeps.
+- `Start-MacriumDailyBackup.ps1 -ForceNewBackup -Mount -NoLaunchReview` (via DO, elevated) created `...-04-04.mrimgx` but
+  mounted it late: about 10 minutes after the image was written, after the operator-chosen `...-03-03` had been remounted
+  explicitly (21:0x check: F: and the registry show `...-04-04`). A running `-Mount` step silently replaced the baseline the
+  operator had chosen (correction of the first reading `did not mount it`, 2026-12-09).
+- DO dispatched that elevated command with `NoExit: false`; RULE-ELEV-005 requires elevated consoles to stay open.
+- Analysis (operator 2026-12-09 20:49, target design of the BCR baseline; do not change the behavior before the
+  analysis): several baselines may be mounted at once on the allowed drive letters (F:, G:, H:, I:). When BCR is told by
+  a parameter which drive to use (e.g. G:), it uses that drive; otherwise it allocates one for the image selected by
+  backup date (default: newest). It NEVER allocates a drive letter that is already assigned, not even at GoodMorning;
+  it only checks that the volume label of the drive (e.g. F:) equals the label of D:. If the current BCR does not work
+  this way, it needs a redesign. To analyze: how Invoke-MacriumBcrReview.ps1, Mount-MacriumLatestBaseline.ps1,
+  Start-MacriumDailyBackup.ps1 -Mount and GoodMorning choose, reuse, dismount and remount drives today.

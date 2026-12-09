@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/387_CRP-Methodology-Based-Reimplementation-Of
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: Suggested  
-Date: 2026-12-09 19:21:22
+Date: 2026-12-09 20:21:46
 
 ```yaml
 CRP-ID: CRP-387
@@ -14,7 +14,7 @@ Title: Methodology Based Reimplementation Of Large Tools
 Scope: LCM_Inventory
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
-Date: 2026-11-20 15:15:08
+Date: 2026-12-09 20:21:46
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided
@@ -78,3 +78,6 @@ T3 A ranked list of further oversized tools with the same method applied later, 
 - 76 PowerShell writers still produce CRLF in the working tree; fix when touched or rewritten (from BUG-365) [source: BUG-365 Implementation Plan BUG-365.md]
 - bare interpreter launches outside LCM_Inventory: fix when touched or rewritten (from CRP-366) [source: CRP-366 Implementation Plan CRP-366.md]
 - Invoke-ProposalAction.ps1 complete -Immediately on a single CRP converts it to a BUG and the ledger import fails (from BUG-395 open item 4) [source: BUG-395 Specification BUG-395.md]
+- `Submit-ReviewResult.ps1` without `-StagedOnly` looks only at unstaged changes and new files: a repository whose only
+  change is a staged deletion (`git rm --cached`) fails with "no committable RHS worktree changes" and stops the whole
+  `COMPLETE` run (LCM_Shared, BUG-395 delta 4, 2026-12-09; completed with `-StagedOnly`) [source: BUG-395 Walkthrough]

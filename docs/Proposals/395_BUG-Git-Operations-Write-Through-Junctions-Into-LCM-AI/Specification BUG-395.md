@@ -5,7 +5,7 @@ Purpose: Git Operations Write Through Junctions Into LCM_AI
 Path: LCM_Inventory/docs/Proposals/395_BUG-Git-Operations-Write-Through-Junctions-Into-LCM-AI/Specification BUG-395.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-09 20:07:52
 
 ```yaml
@@ -18,9 +18,9 @@ Root-Cause: git treats a junction as an ordinary folder; any git command that ch
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 20:07:52
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 9
 App-ID: None
 ```
