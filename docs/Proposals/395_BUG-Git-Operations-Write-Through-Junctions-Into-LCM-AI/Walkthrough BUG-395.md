@@ -5,7 +5,7 @@ Purpose: Path taken and evidence for BUG-395.
 Path: LCM_Inventory/docs/Proposals/395_BUG-Git-Operations-Write-Through-Junctions-Into-LCM-AI/Walkthrough BUG-395.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Date: 2026-12-09 17:29:37
+Date: 2026-12-09 17:47:27
 
 ---
 
@@ -81,3 +81,13 @@ Direct `git push` of tags and branch deletions (not a content push; operator dec
   targets complete.` (exit 0).
 - Deletion alarm: `LCM_AI/docs/LCM_Rules.txt` moved aside, `--check` reported
   `[ALARM] LCM_AI file missing on disk: docs/LCM_Rules.txt` (exit 1); file moved back, hash identical.
+
+## 7. Amendment deltas (2026-12-09)
+
+- Delta 1 (accepted 17:4x): `Test-ReviewCommitGate.ps1` passes commits of administrative data only. Live proof:
+  LCM_Inventory `7da8b10` through the normal pre-commit hook. Completed `e43dc28`; that completion again left the
+  CM log, blobs and the Specification stamp behind (the reason for open item 5).
+- Delta 2 (open item 5): `Invoke-LcmBookkeepingCommit` / `Test-LcmAdministrativePath` in the atoms module, called
+  as the last step of `Complete-Review.ps1`; the gate uses the shared list. Parse: 0 errors in all three files.
+  Classification check: ledger, log, blobs, reviews = administrative; tools, bundle documents, `tools.db` = not.
+  No Pester tests exist for these files. Live proof: the completion of this delta must leave LCM_Inventory clean.

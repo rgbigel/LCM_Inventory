@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/395_BUG-Git-Operations-Write-Through-Junction
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: In Review  
-Date: 2026-12-09 17:41:03
+Date: 2026-12-09 17:59:06
 
 ```yaml
 CRP-ID: BUG-395
@@ -17,7 +17,7 @@ Severity: critical (canonical rules deleted)
 Root-Cause: git treats a junction as an ordinary folder; any git command that changes the working tree writes or deletes through it when some commit in the repository tracks files at the junctioned path
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
-Date: 2026-12-09 17:41:03
+Date: 2026-12-09 17:59:06
 Status: In Review
 Plan-State: in_review
 Progress-State: verification
@@ -110,8 +110,17 @@ data becomes corrupt. Part of BUG-395.
   `docs/Proposals/_blobs/`, `scratch/`). Mixed commits still need the review authorization.
   Evidence: LCM_Inventory `7da8b10` (proposals.sql, cm_activity.log, BUG-395 disposition notes)
   committed through the normal pre-commit hook. No further tests (operator).
-- Rule change to carry into the canonical rules (Claude does not edit `.agents/rules`,
-  RULE-AUTH-002; carry into the rule-set CRP-374): RULE-EFF-002 gains "Administrative data MUST be
-  committed together with every commit of its repository; no gate may block it."
-- Open item 5: the governed commit paths (`COMPLETE` / `Submit-ReviewResult.ps1`) commit the
+- Rule change (applied 2026-12-09 by operator instruction, part of this BUG): RULE-EFF-002 gains
+  "Administrative data MUST be committed together with every commit of its repository; no gate or
+  hook may block such a commit." `MethodEfficiencyPolicy.md` 10.2.3; same change set per RULE-AUTH-002:
+  root `AGENTS.md` quick reference, `LCM_AI/docs/LCM-Rules-Cross-Reference.md`, Claude adapter
+  `.claude/rules/quality/MethodEfficiencyPolicy.md` and `CANONICAL_HASHES.md` (Check 0 OK); `GEMINI.md`
+  does not cite RULE-EFF-002. Also corrected: Claude's RULE-AUTH-002 annotation and WORKPLAN section 2
+  ("on its own" qualifies the rule edits too; an operator goal is an instruction).
+- Open item 5 (DONE 2026-12-09, operator: asap): the governed commit paths (`COMPLETE` / `Submit-ReviewResult.ps1`) commit the
   bookkeeping they write themselves in the same run, so nothing is left behind after a completion.
+  Implemented: `Complete-Review.ps1` (10.7.8) ends with `Invoke-LcmBookkeepingCommit`
+  (`modules/LcmReviewCompletionAtoms.psm1` 10.7.7) for LCM_Inventory: pending administrative data plus the members'
+  own bundle documents, one commit, self-authorized like `Submit-ReviewResult.ps1`; unrelated pending work stays
+  untouched. The administrative path list exists once (`Test-LcmAdministrativePath`) and the commit gate uses it.
+- Rule naming (operator 2026-12-09): `-EFF-` is the wrong family for this methodology rule; recorded on CRP-374.

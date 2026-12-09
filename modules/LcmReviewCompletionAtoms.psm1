@@ -7,8 +7,12 @@
            (generated data, logs, scratch, virtual environments, build output, temporary files).
   Path: LCM_Inventory/modules/LcmReviewCompletionAtoms.psm1
   Authors: Rolf, Claude
-  Version: 10.7.6
-  Date: 2026-12-01
+  Version: 10.7.7
+  Date: 2026-12-09
+  Implementation Choices (BUG-395, operator 2026-12-09): administrative data MUST be committed with every commit.
+           Test-LcmAdministrativePath is the single list of administrative paths (also used by the commit gate
+           Test-ReviewCommitGate.ps1); Invoke-LcmBookkeepingCommit commits the administrative data and the members'
+           bundle documents that a completion run writes after its review commits, so nothing is left behind.
   Implementation Choices (CRP-358, operator 2026-12-01): docs/Proposals/_blobs/ (ledger item texts, internal
            representations of proposals.db columns) is excluded from review commits; the push commits it with the .sql
            projections.
@@ -70,4 +74,117 @@ function Get-LcmChangedGovernedRepositories {
   return @($changed)
 }
 
-Export-ModuleMember -Function 'Test-LcmBcrExcludedPath', 'Get-LcmChangedGovernedRepositories'
+function Test-LcmAdministrativePath {
+  <#
+  .SYNOPSIS
+    Returns true when a repository-relative path of an *_Inventory repository is LCM administrative data (BUG-395).
+  .DESCRIPTION
+    RULE-EFF-001 / RULE-EFF-002: ledger projections, logs, review receipts, inventory, baselines, artifacts, scratch and
+    proposal blobs. Administrative data never needs a review authorization and is committed with every commit.
+  .PARAMETER RelativePath
+    Path relative to the repository root (forward or backward slashes).
+  #>
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$RelativePath
+  )
+
+  $normalizedPath = $RelativePath.Replace('\', '/').TrimStart('/').Trim('"')
+  $patterns = @(
+    '^data/proposals/[^/]+\.(sql|json)$',
+    '^data/.+\.sql$',
+    '^data/inventory\.json$',
+    '^data/baselines/[^/]+\.json$',
+    '^data/reviews/',
+    '^data/artifacts/',
+    '^data/logs/',
+    '^logs/[^/]+\.log$',
+    '^docs/INVENTORY_DASHBOARD\.md$',
+    '^docs/Proposals/_blobs/',
+    '^scratch/'
+  )
+  foreach ($pattern in $patterns) {
+    if ($normalizedPath -match $pattern) { return $true }
+  }
+  return $false
+}
+
+function Invoke-LcmBookkeepingCommit {
+  <#
+  .SYNOPSIS
+    Commits the administrative data and the given bundle documents of a repository in one commit (BUG-395).
+  .DESCRIPTION
+    Stages only pending paths that are administrative data (Test-LcmAdministrativePath) or lie below one of the
+    BundlePaths; other pending work stays untouched. Refuses when unrelated paths are already staged. Writes the
+    one-use commit authorization that Test-ReviewCommitGate.ps1 checks (same fields as Submit-ReviewResult.ps1),
+    commits through the normal hooks and removes the authorization. Returns the short commit SHA, or '' when there
+    was nothing to commit.
+  .PARAMETER RepositoryPath
+    Repository root.
+  .PARAMETER Message
+    Commit message.
+  .PARAMETER BundlePaths
+    Repository-relative bundle folders whose documents the completion run stamped (e.g. docs/Proposals/395_BUG-...).
+  #>
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$RepositoryPath,
+
+    [Parameter(Mandatory = $true)]
+    [string]$Message,
+
+    [string[]]$BundlePaths = @()
+  )
+
+  $repoPath = (Resolve-Path -LiteralPath $RepositoryPath).Path
+  $repoName = Split-Path $repoPath -Leaf
+  $alreadyStaged = @(git -C $repoPath diff --cached --name-only | Where-Object { $_ })
+  $pending = @(
+    git -C $repoPath diff --name-only
+    git -C $repoPath ls-files --others --exclude-standard
+  ) | Where-Object { $_ } | Select-Object -Unique
+  $bundlePrefixes = @($BundlePaths | Where-Object { $_ } | ForEach-Object { $_.Replace('\', '/').TrimEnd('/') + '/' })
+  $selected = @($pending | Where-Object {
+      $candidate = $_
+      (Test-LcmAdministrativePath -RelativePath $candidate) -or @($bundlePrefixes | Where-Object { $candidate.StartsWith($_) }).Count -gt 0
+    })
+  $foreignStaged = @($alreadyStaged | Where-Object {
+      $candidate = $_
+      -not ((Test-LcmAdministrativePath -RelativePath $candidate) -or @($bundlePrefixes | Where-Object { $candidate.StartsWith($_) }).Count -gt 0)
+    })
+  if ($foreignStaged.Count -gt 0) {
+    Write-Warning ("Bookkeeping commit skipped in {0}: unrelated paths are staged ({1})." -f $repoName, ($foreignStaged -join ', '))
+    return ''
+  }
+  if ($selected.Count -eq 0 -and $alreadyStaged.Count -eq 0) { return '' }
+  if ($selected.Count -gt 0) {
+    git -C $repoPath add -- @($selected)
+    if (0 -ne $LASTEXITCODE) { throw "Staging the bookkeeping of '$repoName' failed." }
+  }
+
+  $diff = git -C $repoPath diff --cached --binary
+  $hash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes(($diff -join "`n")))).ToLowerInvariant()
+  $reviewsDir = Join-Path (Split-Path $repoPath -Parent) 'LCM_Inventory\data\reviews'
+  $authorizationFile = Join-Path $reviewsDir "pending_commit_${repoName}.json"
+  [ordered]@{
+    RepositoryName   = $repoName
+    RepositoryPath   = $repoPath
+    BaselineCommit   = (git -C $repoPath rev-parse HEAD).Trim()
+    ReviewResult     = 'Bookkeeping'
+    Reviewer         = $env:USERNAME
+    CreatedAt        = [DateTimeOffset]::UtcNow.ToString('O')
+    ExpiresAt        = [DateTimeOffset]::UtcNow.AddMinutes(10).ToString('O')
+    StagedDiffSha256 = $hash
+  } | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath $authorizationFile -Encoding UTF8
+  try {
+    git -C $repoPath commit -q -m $Message
+    if (0 -ne $LASTEXITCODE) { throw "Bookkeeping commit failed for '$repoName'." }
+  } finally {
+    Remove-Item -LiteralPath $authorizationFile -Force -ErrorAction SilentlyContinue
+  }
+  return (git -C $repoPath rev-parse --short HEAD).Trim()
+}
+
+Export-ModuleMember -Function 'Test-LcmBcrExcludedPath', 'Get-LcmChangedGovernedRepositories', 'Test-LcmAdministrativePath', 'Invoke-LcmBookkeepingCommit'

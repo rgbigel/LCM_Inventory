@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/374_CRP-Language-Direction-And-Recurring-Powe
 Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: Suggested  
-Date: 2026-12-01 19:17:11
+Date: 2026-12-09 17:59:06
 
 ```yaml
 CRP-ID: CRP-374
@@ -14,7 +14,7 @@ Title: Language Direction And Recurring PowerShell Pitfalls
 Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
-Date: 2026-11-19 17:18:16
+Date: 2026-12-09 17:59:06
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided
@@ -87,3 +87,10 @@ reopens the item to `in_progress`.
 - Under Pester, a module-scope variable initialized at import was not visible in one call path (StrictMode error);
   read module state null-safe (`Get-Variable -Scope Script -ErrorAction SilentlyContinue`).
 - Remedy used: multi-pair text edits through a Python patch script (exact-count replacements), never PowerShell arrays.
+
+## Operator Remark (2026-12-09 17:47:27): rule naming (for the rule work)
+
+- The rules the hooks and gates apply are named by the wrong family: `RULE-EFF-001` / `RULE-EFF-002` point to
+  efficiency, but what they govern (administrative data is never review-gated and is committed with every commit,
+  BUG-395 Spec section 4) is fundamental methodology. Correct the naming (and the citations in hooks, gates and
+  tool headers) when the rule set is worked on; the BUG-395 RULE-EFF-002 amendment itself is already applied.

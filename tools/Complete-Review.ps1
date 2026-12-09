@@ -10,8 +10,12 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.7.7
-    Date: 2026-12-01
+    Version: 10.7.8
+    Date: 2026-12-09
+    Implementation Choices (BUG-395, operator 2026-12-09): administrative data MUST be committed with every commit. As the
+             last step, the ledger, log and blob changes written by this run and the members' own bundle documents are
+             committed in LCM_Inventory (Invoke-LcmBookkeepingCommit); unrelated pending work stays untouched. Skipped when
+             a test injects -SubmitScriptPath.
     Implementation Choices (CRP-386): before any change, every open member with a Live Test script needs a complete
              operator live review (tools/lcm_live_review.py check); -Force continues with a warning; skipped when a
              test injects -SubmitScriptPath.
@@ -208,5 +212,14 @@ if (-not $PSBoundParameters.ContainsKey('SubmitScriptPath')) {
     # CRP-358: restructuring backups are deleted once the completion checks passed (learned advice 2026-11-18)
     Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
     & (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_db_store.py') --action purge
+
+    # BUG-395: the bookkeeping this run wrote after its review commits is committed in the same run
+    $inventoryPath = Join-Path $WorkspaceRoot 'LCM_Inventory'
+    $bundlePaths = @($members | ForEach-Object { if ($_.PSObject.Properties['bundle_dir'] -and $_.bundle_dir) { [string]$_.bundle_dir } })
+    $bookkeepingSha = Invoke-LcmBookkeepingCommit -RepositoryPath $inventoryPath -BundlePaths $bundlePaths -Message ('chore(ledger): completion bookkeeping of {0} (BUG-395)' -f ($identities -join ', '))
+    if ($bookkeepingSha) {
+        $commits['LCM_Inventory (bookkeeping)'] = $bookkeepingSha
+        Write-Host ("Bookkeeping committed: LCM_Inventory {0}." -f $bookkeepingSha) -ForegroundColor Green
+    }
 }
 return [pscustomobject]@{ Members = $identities; Commits = $commits }
