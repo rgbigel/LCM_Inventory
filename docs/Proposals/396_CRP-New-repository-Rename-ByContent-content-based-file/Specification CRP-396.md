@@ -5,7 +5,7 @@ Purpose: New repository Rename_ByContent (content-based file renaming)
 Path: LCM_Inventory/docs/Proposals/396_CRP-New-repository-Rename-ByContent-content-based-file/Specification CRP-396.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Verified  
+Status: Completed  
 Date: 2026-12-09 22:14:21
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: Rename_ByContent (new), LCM_Inventory (inventory registration)
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 22:14:21
-Status: Verified
-Plan-State: verified
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 5
 App-ID: None
 ```
