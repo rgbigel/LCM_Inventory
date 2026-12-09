@@ -1,0 +1,57 @@
+# Walkthrough: CRP-394 - BackgroundModifier Ingest Stranded June Branch Work Into Main
+
+Module: docs/Proposals/394_CRP-BackgroundModifier-Ingest-Stranded-June-Branch-Wor/Walkthrough CRP-394.md  
+Purpose: Path taken and evidence for CRP-394.  
+Path: LCM_Inventory/docs/Proposals/394_CRP-BackgroundModifier-Ingest-Stranded-June-Branch-Wor/Walkthrough CRP-394.md  
+Authors: Rolf, Claude  
+Version: 10.8.4  
+Date: 2026-12-09 17:09:37
+
+---
+
+## 1. Path taken (2026-12-09)
+
+1. `BackgroundModifier` on `main` (`2c50ed5`), working tree clean.
+2. `git merge --no-commit --no-ff -X ours origin/backup/local-snapshot-20260601_140543`
+   (merge base `186f165`; `-X ours` = the `main` side wins every conflicting hunk).
+3. Git stopped with 7 rename/delete conflicts: `main` moved the files from `Source/Modules/`
+   (and `Install/`) to `Modules/`, the branch deleted them. All 7 working-tree files were
+   byte-identical to `main` and free of conflict markers; resolved by keeping them (`git add`),
+   i.e. later work wins. No decision beyond the operator rule "later work wins".
+4. The merge is staged, not committed (`MERGE_HEAD` present); commit only after the Gate 2
+   disposition.
+
+## 2. Result proposed for review (vs `main`)
+
+- 105 paths: 3 modified, 102 added.
+- Modified (10 insertions, 6 deletions in total): `Source/BackgroundRenderer.ps1` (2),
+  `Source/BackgroundSetter.ps1` (10), `docs/Architecture.md` (4).
+- Added by top folder: `reports` 43, `Tests` 18, `Modules` 14, `-Help` 7, `.runlogs` 6,
+  `Install` 6, `docs` 3, `Source` 3, `assets` 1, `scripts` 1.
+- Review hints: `.runlogs/*` and `reports/*` look like run output, not source; the June
+  `Modules/` and `-Help/` files may duplicate the November structure. Discarding a file in the
+  review removes it from the merge before the commit.
+
+## 2a. Operator decision 2026-12-09 17:09 (option A, before the BC review)
+
+- Removed from the staged merge (`git rm -r`): `.runlogs/` (6, run output), `reports/` (43, run
+  output), `Tests/` (18, Pester v4 tests of June functions; new Pester 5 tests come with the later
+  rework of the repository). 67 files; none of them is tracked in `main`.
+- Remaining merge vs `main`: 35 added, 3 modified; `MERGE_HEAD` kept, so the commit still records the
+  June branch as a parent and the divergence closes whatever the review keeps.
+- The Pester result in section 3 refers to the removed `Tests/` and is historical.
+
+## 3. Evidence
+
+- `.agents` (junction to `LCM_AI\.agents`) content fingerprint before and after the merge:
+  `E580DF5442EF8338` = `E580DF5442EF8338` (unchanged; no junction write, see BUG-395).
+- Syntax gate: 51 changed/added `*.ps1`/`*.psm1`/`*.psd1` files, `Parser::ParseFile` /
+  `Import-PowerShellDataFile`, 0 failures.
+- Unit tests (Pester 5, `Tests/`, 2026-12-09 16:41): Passed 1, Failed 45, Total 46. `main` tracks no
+  tests; all 18 test files arrive with the June branch. They use Pester v4 syntax (`Should Be`,
+  126 lines; RULE-PS-004 requires `Should -Be`) and expect June functions that `main`'s November
+  modules no longer define (`Join-Safe`, `Ensure-Path`, `Get-TranscriptPath`, `Test-FolderExists`,
+  `Show-Summary`, `Show-DebugState`; 0 definitions in `Modules/*.psm1`). The failures are therefore
+  a mismatch of June tests with November code (the November modules won), not a regression of
+  `main`; review decision: keep `Tests/` (then rework in a follow-up) or discard it.
+- BackgroundModifier live test by the operator after the review.

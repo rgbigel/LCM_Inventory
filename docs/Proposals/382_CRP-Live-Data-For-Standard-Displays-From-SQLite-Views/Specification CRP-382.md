@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-
 Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: In Progress  
-Date: 2026-11-20 14:52:27
+Date: 2026-12-01 19:33:14
 
 ```yaml
 CRP-ID: CRP-382
@@ -14,7 +14,7 @@ Title: Live Data For Standard Displays From SQLite Views
 Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
-Date: 2026-11-20 14:52:27
+Date: 2026-12-01 19:33:14
 Status: In Progress
 Plan-State: in_progress
 Progress-State: in_progress
@@ -103,3 +103,10 @@ actions ran asynchronously) was fixed in BUG-380 on 2026-11-20 (operator Q-B13 A
 - Not adopted (no need at about 1,000 rows; avoid unnecessary complexity): FTS5 index with triggers, jsonb storage, a separate SQLite MCP server. The committed `.sql` projections with full row documents keep ripgrep / Everything search.
 
 - Correction (status 2026-11-20 20:48:28, operator decision in CRP-358): the `.sql` files are publish projections only and are not a text-search mechanism; textual lookup goes through `.md` / small `.json` files linked two-way from the tables. The sentence "The committed `.sql` projections with full row documents keep ripgrep / Everything search" above no longer applies.
+
+## Absorbed From CRP-386 (operator 2026-12-01)
+
+- Open item: a display page for the guided live review (CRP-386 option B: the live test steps of an item shown and
+  answered on a page served on port 9876, besides the chat-guided run of `tools/lcm_live_review.py`). It follows once
+  this CRP's data service exists (T2: the page reads the `live_review_runs` / `live_review_steps` tables through a
+  daemon data route). CRP-386 is pushed with option A only.
