@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/395_BUG-Git-Operations-Write-Through-Junction
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: In Review  
-Date: 2026-12-09 17:29:37
+Date: 2026-12-09 17:41:03
 
 ```yaml
 CRP-ID: BUG-395
@@ -17,7 +17,7 @@ Severity: critical (canonical rules deleted)
 Root-Cause: git treats a junction as an ordinary folder; any git command that changes the working tree writes or deletes through it when some commit in the repository tracks files at the junctioned path
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
-Date: 2026-12-09 17:29:37
+Date: 2026-12-09 17:41:03
 Status: In Review
 Plan-State: in_review
 Progress-State: verification
@@ -91,3 +91,27 @@ exists; an alarm warns if it is ever attempted. Operator order: B, then A, then 
 4. Found in CRP-394 (learned advice B1): `Invoke-ProposalAction.ps1 -Action complete -Immediately`
    on a single CRP converts it to a BUG and the ledger import then fails
    (`BUG-394.identity_history: expected object`; nothing written). `-Force` worked.
+
+## 4. Amendment (operator 2026-12-09): administrative data is always committed
+
+Operator: the review gate blocking LCM_Inventory bookkeeping is wrong; `proposals.sql` and
+`cm_activity.log` MUST always be committed whenever any commit is made, or the LCM administrative
+data becomes corrupt. Part of BUG-395.
+
+- Finding: the canonical rules already exempt this data (RULE-EFF-001: no review gate; RULE-EFF-002:
+  bookkeeping never aborts a commit, BUG-349). `LCM_Inventory/tools/Test-ReviewCommitGate.ps1`
+  ignored that and demanded a one-use review authorization for every staged path. `COMPLETE` writes
+  the ledger projection and the CM log after its own commit, so every completion left bookkeeping
+  behind that no governed path could commit.
+- Fix (in this amendment): `Test-ReviewCommitGate.ps1` passes a commit whose staged paths are all
+  administrative data of a `*_Inventory` repository (ledger projections `data/**/*.sql`,
+  `data/proposals/*.json`, `data/inventory.json`, `data/baselines/*.json`, `data/reviews/`,
+  `data/artifacts/`, `data/logs/`, `logs/*.log`, `docs/INVENTORY_DASHBOARD.md`,
+  `docs/Proposals/_blobs/`, `scratch/`). Mixed commits still need the review authorization.
+  Evidence: LCM_Inventory `7da8b10` (proposals.sql, cm_activity.log, BUG-395 disposition notes)
+  committed through the normal pre-commit hook. No further tests (operator).
+- Rule change to carry into the canonical rules (Claude does not edit `.agents/rules`,
+  RULE-AUTH-002; carry into the rule-set CRP-374): RULE-EFF-002 gains "Administrative data MUST be
+  committed together with every commit of its repository; no gate may block it."
+- Open item 5: the governed commit paths (`COMPLETE` / `Submit-ReviewResult.ps1`) commit the
+  bookkeeping they write themselves in the same run, so nothing is left behind after a completion.

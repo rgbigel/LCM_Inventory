@@ -12,6 +12,11 @@ param(
   The pre-commit hook invokes this script. It permits a material commit only
   when Submit-ReviewResult created an authorization for the exact reviewed
   baseline and staged diff.
+
+  Implementation Choices (BUG-395): a commit whose staged paths are all LCM administrative data
+  (RULE-EFF-001 / RULE-EFF-002: ledger projections, logs, review receipts, inventory, baselines,
+  artifacts, scratch, proposal blobs) needs no review authorization; bookkeeping never aborts a commit.
+  Operator 2026-12-09: administrative data must always be committable.
 #>
 
 Set-StrictMode -Version Latest
@@ -45,6 +50,35 @@ if ($repositoryName -eq 'LCM_AI') {
   Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmPackageVersion.psm1') -Force
   Assert-LcmPackageVersion -RepositoryPath $resolvedRepositoryPath | Out-Null
 }
+# BUG-395 (RULE-EFF-001 / RULE-EFF-002): administrative data alone never needs a review authorization.
+$administrativePatterns = @(
+  '^data/proposals/[^/]+\.(sql|json)$',
+  '^data/.+\.sql$',
+  '^data/inventory\.json$',
+  '^data/baselines/[^/]+\.json$',
+  '^data/reviews/',
+  '^data/artifacts/',
+  '^data/logs/',
+  '^logs/[^/]+\.log$',
+  '^docs/INVENTORY_DASHBOARD\.md$',
+  '^docs/Proposals/_blobs/',
+  '^scratch/'
+)
+if ($repositoryName -like '*_Inventory') {
+  $stagedPaths = @(git -C $resolvedRepositoryPath diff --cached --name-only)
+  if ($LASTEXITCODE -ne 0) {
+    throw "Unable to list the staged paths for '$repositoryName'."
+  }
+  $nonAdministrative = @($stagedPaths | Where-Object {
+      $stagedPath = $_
+      -not ($administrativePatterns | Where-Object { $stagedPath -match $_ })
+    })
+  if ($stagedPaths.Count -gt 0 -and $nonAdministrative.Count -eq 0) {
+    Write-Host ('[REVIEW GATE] {0}: administrative data only ({1} path(s)); no review authorization needed (BUG-395).' -f $repositoryName, $stagedPaths.Count)
+    exit 0
+  }
+}
+
 $reviewsDirectory = Join-Path $workspaceRoot 'LCM_Inventory\data\reviews'
 $authorizationPath = Join-Path $reviewsDirectory "pending_commit_${repositoryName}.json"
 
