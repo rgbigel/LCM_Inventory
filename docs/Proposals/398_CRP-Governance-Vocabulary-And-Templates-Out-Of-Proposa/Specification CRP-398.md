@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/398_CRP-Governance-Vocabulary-And-Templates-O
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: Suggested  
-Date: 2026-12-09 21:51:41
+Date: 2026-12-10 13:04:21
 
 ```yaml
 CRP-ID: CRP-398
@@ -39,7 +39,7 @@ data in a new set of tables and blobs and propose a design.
 
 | # | Data held as code | Where (line, 2026-12-09) | Size | Problem |
 |---:|:---|:---|:---|:---|
-| D1 | Lifecycle vocabulary: 10 states, actions per state, allowed transitions | `Get-LcmProposalLifecycleActions` 639, `Test-LcmProposalLifecycleTransition` 664 | 2 tables | duplicates the rule table of ProposalReviewFlowPolicy; module, test and rule table differ in 10 transitions (BUG-364 section 3) |
+| D1 | Lifecycle vocabulary: 10 states, actions per state, allowed transitions | `Get-LcmProposalLifecycleActions` 639, `Test-LcmProposalLifecycleTransition` 664 | 2 tables | duplicates the rule table of ProposalReviewFlowPolicy (the 10 differences of BUG-364 section 3 were resolved 2026-11-19: the rule table decides, BUG-364 section 4) |
 | D2 | Legacy vocabulary maps: legacy state -> state (11), progress -> state (10), state -> legacy progress / disposition | `Set-LCM_ProposalState` 1418, `Set-LCM_ProposalProgress` 1448, `Move-LcmProposalLifecycleState` 1089 | 4 maps | compatibility knowledge scattered over functions |
 | D3 | The same state lists as `ValidateSet` parameter attributes | lines 635, 1025, 1412, 1442, 2408, 2594 | 6 copies | every vocabulary change needs edits in many places |
 | D4 | Copies of the vocabulary outside the module | `FailureModeAnalysis.psm1`, `Complete-Review.ps1`, `Invoke-MacriumDailyBcrBaseline.ps1`, `tests/ProposalLifecycle.Tests.ps1`, `tests/ControlHubLaunchFilters.test.cjs` | 5 files | drift (BUG-364) |
@@ -54,7 +54,14 @@ they stay code.
 
 ### Target State
 
-- T1 Lifecycle vocabulary (D1-D4) lives once, in `proposals.db`:
+- T1 Lifecycle vocabulary (D1-D4). Dependency (operator 2026-12-10): the docs are the source of truth (DOX principle);
+  the rules (generic: all rules in place, i.e. every rule file in `.agents/rules` and every host projection of
+  it) are docs; the lifecycle table in `ProposalReviewFlowPolicy.md` IS the rule, and every other rule in place that
+  names lifecycle states, actions or transitions MUST match it. The tables below are a generated working copy of that table, never a
+  second authority and never edited by hand: they are rebuilt from the rule table whenever the rule file changes
+  (source hash stored with the tables; a mismatch on read triggers the rebuild, local disk first). Only
+  `lifecycle_aliases` (legacy vocabulary, not part of the rule) is table data of its own. A transition change is
+  therefore always a rule change (ADMINMODE, RULE-AUTH-002), never a database edit. The tables in `proposals.db`:
   - `lifecycle_states` (state, sort_order, terminal, legacy_progress_state, legacy_disposition, description);
   - `lifecycle_actions` (state, action, next_state);
   - `lifecycle_transitions` (from_state, to_state, rule_ref);
@@ -78,8 +85,15 @@ they stay code.
 
 - Storage rules of CRP-358 apply: no blobs in tables, texts as files linked both ways, `.sql` publish projection,
   restructuring backup before any table change, no column dropped.
-- The rule table in `ProposalReviewFlowPolicy.md` stays the authority; a test compares `lifecycle_transitions` and
-  `lifecycle_actions` with it, so a rule change without a table change (or the reverse) fails.
+- The rule table in `ProposalReviewFlowPolicy.md` stays the authority (T1 dependency).
+- Transition window: between the change of the rule file and the last level that follows it (all other rules
+  in place, tables, module), the CRP carrying the change can always proceed: the tables follow the rule file on disk, a
+  mismatch on the way only warns and never blocks a lifecycle step of that CRP (learned advice 2026-11-16: a CRP in
+  progress is at least as true as the docs it changes; no deadlock).
+- Commit check: COMPLETE (`Complete-Review.ps1` / `Submit-ReviewResult.ps1`) checks rule table = all other rules in place =
+  `lifecycle_transitions` / `lifecycle_actions` = module behaviour and refuses the commit on a mismatch, the same way
+  `lcm_rule_drift.py` runs for LCM_AI rule commits. Maintenance (`Invoke-LCM_Maintenance.ps1`) does not check this
+  today (log hygiene only); the same check is offered there as a read-only report.
 - No behavior change: every lifecycle command, scaffold and App command gives the same result as before (existing
   Pester suites green; scaffold output compared before / after).
 - Exit: a search finds no state list, transition table, alias map or template text as a literal in the module or its
@@ -87,20 +101,23 @@ they stay code.
 
 ### Explicit Non-Goals
 
-- Deciding the transition matrix itself: the 10 differing transitions of BUG-364 are an operator decision carried in
-  CRP-339; this CRP loads whatever the decision is.
+- Changing the transition matrix itself: it is a rule change in its own CRP; this CRP loads whatever the rule table
+  holds.
 - Result objects built at run time; display pages (CRP-382).
 - Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
 ### Dependents and Relations
 
-- CRP-339 (rule set): the BUG-364 transition matrix decision comes first (T1 loads it).
+- CRP-339 (rule set): no ordering dependency; the BUG-364 matrix was decided 2026-11-19 (rule table decides).
 - CRP-387 (large tools reimplementation): T5 is the same direction for this module; no duplicate work.
 - CRP-363 (atom data design): same pattern for the atom data.
 
 ## 4. Questions For The Gate 1 Review
 
-1. T4: App catalog in this CRP, or a separate CRP (it is a second domain with its own JSON store)?
+1. T4: App catalog in this CRP, or a separate CRP (it is a second domain with its own JSON store)? ANSWERED
+   (operator 2026-12-10, A): in this CRP.
 2. T3: templates under `docs/DataDesign-Proposals/blobs/templates/` (storage rule 3, LCM_Inventory), or in `LCM_AI`
-   (which owns repository templates per the triad)?
-3. Order: wait for the CRP-339 matrix decision, or load today's module matrix first and change the rows afterwards?
+   (which owns repository templates per the triad)? ANSWERED (operator 2026-12-10, A): `docs/DataDesign-Proposals/blobs/templates/`
+   in LCM_Inventory, next to their only user.
+3. Order: wait for the CRP-339 matrix decision, or load today's module matrix first? CLOSED (2026-12-10): void, the
+   matrix was decided 2026-11-19 (BUG-364 section 4); T1 generates the tables from the rule table.

@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/390_CRP-UX-Uniformity-Of-Standard-Displays/Sp
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: Suggested  
-Date: 2026-12-09 19:21:22
+Date: 2026-12-10 10:31:23
 
 ```yaml
 CRP-ID: CRP-390
@@ -41,6 +41,8 @@ Operator 2026-11-20: multiple instances of lacking UX uniformity in the standard
 | B6 | Inventory Explorer table | column headings are not filter drop-downs | column headings work as filter drop-downs everywhere |
 | B7 | Inventory Explorer | contrast low in parts and not uniform | uniform, readable contrast in both themes |
 | B8 | Inventory Explorer, Docs of LCM_AI | document preview uses about 10 lines of the available height | previews use the available height |
+| L1 | Tool Explorer, source mode | subsystem drop-down changes nothing; the column header filters do the filtering (CRP-358 live test step 5, 2026-12-10) | shows the active filter choice as a plain display, no inert control |
+| L2 | Control Hub, Maintenance button | maintenance runs but shows no execution output to check what it did (CRP-358 live test step 9, 2026-12-10) | every action button shows its execution output |
 
 ### Target State
 

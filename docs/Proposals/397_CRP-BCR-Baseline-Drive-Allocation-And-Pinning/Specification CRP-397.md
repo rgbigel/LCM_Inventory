@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/397_CRP-BCR-Baseline-Drive-Allocation-And-Pin
 Authors: Rolf, Claude  
 Version: 10.8.4  
 Status: Suggested  
-Date: 2026-12-09 21:43:28
+Date: 2026-12-10 13:53:12
 
 ```yaml
 CRP-ID: CRP-397
@@ -67,3 +67,7 @@ than invent or infer, and avoid unnecessary complexity.
   it only checks that the volume label of the drive (e.g. F:) equals the label of D:. If the current BCR does not work
   this way, it needs a redesign. To analyze: how Invoke-MacriumBcrReview.ps1, Mount-MacriumLatestBaseline.ps1,
   Start-MacriumDailyBackup.ps1 -Mount and GoodMorning choose, reuse, dismount and remount drives today.
+- BCR invocation (operator 2026-12-10, `bcr crp-398` / `bcr 398` refused): BCR can be run at any time, with or without
+  an item. The ID is only a title for the BC window: a bare number (`bcr 398`) is accepted like `CRP-398`, and the
+  lifecycle-state refusal ("requires verified or in_review; found suggested", `Invoke-MacriumBcrReview.ps1` line 98)
+  is removed; lifecycle bookkeeping applies only where a Gate 2 disposition is recorded.

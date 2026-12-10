@@ -5,7 +5,7 @@ Purpose: Retire JSON Stores Replaced By SQLite
 Path: LCM_Inventory/docs/Proposals/358_CRP-Retire-JSON-Stores-Replaced-By-SQLite/Specification CRP-358.md  
 Authors: Rolf  
 Version: 10.7.4  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-09 21:43:28
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-12-09 20:49:50
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```

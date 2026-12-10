@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/339_CRP-Single-Compact-Canonical-Rule-Set-wit
 Authors: Rolf, Claude (Anthropic)  
 Version: 10.7.4  
 Status: In Progress  
-Date: 2026-12-09 19:21:22
+Date: 2026-12-10 13:00:17
 
 ```yaml
 CRP-ID: CRP-339
@@ -85,4 +85,4 @@ See `Implementation_Plan.md` (moved there 2026-11-16; the Specification states w
 
 ## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
 
-- operator decision: lifecycle transition matrix (module, test and rule table differ in 10 transitions) (from BUG-364 section 3) [source: BUG-364 Specification BUG-364.md]
+- operator decision: lifecycle transition matrix (module, test and rule table differ in 10 transitions) (from BUG-364 section 3) [source: BUG-364 Specification BUG-364.md] DONE (already decided 2026-11-19, BUG-364 section 4: the rule table decides; the tables of CRP-398 T1 are generated from it; 2026-12-10)
