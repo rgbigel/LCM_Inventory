@@ -9,7 +9,7 @@ Path: LCM_Inventory/tools/lcm_db_store.py
 Authors: Rolf, Claude
 Version: 10.8.4
 Status: Production Engine
-Date: 2026-12-09 20:59:44
+Date: 2026-12-12 18:39:57
 Implementation Choices (CRP-358, operator 2026-12-01 option A): one tool for every store replaces the hand-written
 proposals dump, the separate strategies.sql, the tools.db dump/restore and tools/lcm_db_backup.py (absorbed). The
 projection is generic (every table, index and view of sqlite_master, rows in rowid order, no generation timestamp)
@@ -21,6 +21,8 @@ Implementation Choices (CRP-358 closing part, 2026-12-09): purge deletes only th
 (--items CRP-358,BUG-393: label prefix crp358-, bug393-); untagged backups (automatic ones before a schema change or a
 rebuild at pull) stay and are reported. Before, every COMPLETE deleted every backup, also those of a restructuring
 item that was not completed (CRP-358 dumps deleted by the BUG-395 completion, restored from the baseline).
+Implementation Choices (BUG-401 revision, 2026-12-12): the [PURGE] report line moved into the purge branch; it ran
+after every action and ended dump/check runs (pre-push SQL projection) with UnboundLocalError.
 Caveats: the schema dry run of guarded_schema_setup copies the schema only (no rows); a setup step whose schema
 effect depends on row content would not be detected (none exists today).
 """
@@ -349,7 +351,8 @@ def main():
             print(f)
     elif args.action == "purge":
         deleted, kept = purge_backups(args.items.split(","))
-    print(f"[PURGE] {deleted} restructuring backup(s) of {args.items or 'no item'} deleted from {BACKUP_DIR}; {kept} kept")
+        # BUG-401 revision: the report belongs to the purge branch; outside it every other action ended with UnboundLocalError
+        print(f"[PURGE] {deleted} restructuring backup(s) of {args.items or 'no item'} deleted from {BACKUP_DIR}; {kept} kept")
 
 
 if __name__ == "__main__":

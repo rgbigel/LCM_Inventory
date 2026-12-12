@@ -5,8 +5,8 @@ Purpose: Google Drive mirror diverges from the workspace after GoodNight
 Path: LCM_Inventory/docs/Proposals/401_BUG-Google-Drive-mirror-diverges-from-the-workspace-af/Specification BUG-401.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Completed  
-Date: 2026-12-12 18:02:53
+Status: In Review  
+Date: 2026-12-12 18:42:30
 
 ```yaml
 CRP-ID: BUG-401
@@ -18,9 +18,9 @@ Root-Cause: The mirror copies only and never deletes; its scope and extension li
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-12 17:58:12
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 6
 App-ID: None
 ```
@@ -40,6 +40,8 @@ Causes (measured 2026-12-12, before the fix):
 
 GoodMorning does not touch the mirror; GoodNight (and PUSH) run it through `Update-Gemini.ps1`.
 
+Revision 1 (reinstated 2026-12-12 after the PUBLISH of 18:37, which was the first real run): the empty-folder removal threw `Access denied` on a Google Drive folder still being synced and ended the run FAILED before `MANIFEST.txt`; deletion becomes best-effort (counted, WARN, retried next run). In the same pre-push run `LCM_Inventory/tools/lcm_db_store.py` ended its dump with `UnboundLocalError` (the `[PURGE]` print sat outside the purge branch); fixed here as well (same pre-push pipeline, no new ticket).
+
 ## 2. Gate 0 Contract
 
 ### Target State
@@ -54,6 +56,7 @@ After every `Update-Gemini.ps1` run (GoodNight, PUSH, `updategemini`):
 
 - Files the mirror does not write are never deleted: `INBOX\`, Gemini `.gdoc` files, single-extension exports (`LCM_Rules.txt`, `LCM_Rules_Gemini_Export.md`/`.txt`, `tool_catalog.json`/`.txt`, `MANIFEST.txt`), any other foreign file.
 - A run that mirrors fewer than 100 files does not prune (protection against a wrong `-SourceRoot`).
+- A file or folder the Drive client refuses to delete never fails the run; it is reported and retried (revision 1).
 - A rule file added later is exported even if nobody updates the exporter's section list (WARN).
 - Exit: sandbox tests show prune of orphans only, a second run prunes nothing, target set equals manifest; export holds 21/21 rule files; both scripts parse with zero errors.
 - Gate 2 live test (operator): one real `updategemini` run; it deletes about 18,500 orphaned copies from Google Drive (recoverable from the Drive trash for 30 days).

@@ -5,7 +5,7 @@ Purpose: Path taken and test evidence for BUG-401.
 Path: LCM_Inventory/docs/Proposals/401_BUG-Google-Drive-mirror-diverges-from-the-workspace-af/Walkthrough BUG-401.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Date: 2026-12-12 18:02:53
+Date: 2026-12-12 18:42:30
 
 ---
 
@@ -50,4 +50,18 @@ Seeded before run 1; result after run 1:
 
 ## 3. Not Tested Here
 
-- A run against the real `D:\GDrive\LCM`: it deletes about 18,500 orphaned copies; left to the operator's Gate 2 live test.
+- A run against the real `D:\GDrive\LCM`: it deletes about 18,500 orphaned copies; left to the operator's Gate 2 live test. Done in the PUBLISH of 2026-12-12 18:37 (see section 4).
+
+## 4. Revision 1 (reinstated 2026-12-12)
+
+### 4.1 Path taken
+
+- Operator accepted BUG-401/402 (COMPLETE 18:29) and chose PUBLISH (Q1 A). The pre-push `Update-Gemini.ps1` was the first real run: export `Rules Bundled: 22`; mirror `Files Mirrored: 2729`, `Files Pruned: 18669`, then `Execution Status: FAILED` at the folder removal (`Access to the path 'D:\GDrive\LCM\LCM_Inventory\scratch\BC_Review\RULE-REV-008\...' is denied`); no manifest written. The push itself succeeded (4 repositories, BUG-401/402 `pushed`).
+- Same run: `lcm_db_store.py` (SQL projection) ended with `UnboundLocalError: cannot access local variable 'deleted'` (line 352 outside the purge branch); the projection was still committed (RULE-EFF-002).
+- Reinstated with `-Changes` (RULE-LCM-025); both fixed in DOIT. `lcm_db_store.py` version left at 10.8.4 (LCM core component at the baseline version); date and `Implementation Choices` updated.
+
+### 4.2 Test evidence
+
+- `Sync-LCMResearchSnapshot.ps1`: `Parser::ParseInput` 0 errors. `lcm_db_store.py`: `py_compile` 0, `flake8 --select=E9,F63,F7,F82,F401,F541,F841` 0; `--action check` exit 0 (failed before), `--action purge --items BUG-999` prints the report, exit 0.
+- Sandbox: a file held open and a read-only empty folder -> `Prune Deferred: 2`, WARN line, `Execution Status: COMPLETED`, manifest written; after release, next run removed both (`Prune Deferred: 0`).
+- Real `D:\GDrive\LCM` (2026-12-12 18:42:30): `Files Mirrored: 2731`, `Files Pruned: 0`, `Prune Deferred: 2456` (empty folders the Drive client still syncs after the 18,669 deletions), COMPLETED, manifest written; manifest 2731 = mirror files 2731, 0 differences; 6 `.gdoc` kept, `INBOX` kept; GDrive total 2768 files (was 20,779).
