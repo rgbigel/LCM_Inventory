@@ -3,4 +3,4 @@ CRP-ID: BUG-401
 column_name: bcr_disposition_notes
 title: "Google Drive mirror diverges from the workspace after GoodNight"
 ---
-[BUG-401, BUG-402] BUG-401: Google Drive mirror equals the workspace after every run (prune of orphaned copies, scope LCM_Shared/LCM_Tools, code file types, scratch and data/artifacts excluded) and rule export of all 21 rule files with LCM baseline; BUG-402: todays Macrium image from disk via Get-MacriumBackupStatus (in-use check), mount child output kept out of the BCR result (operator Gate 2 acceptance 2026-12-12)
+BUG-401 revision 1: mirror deletion best-effort (Drive-locked files and folders counted as Prune Deferred, retried next run, manifest always written); lcm_db_store.py [PURGE] report moved into the purge branch (operator Gate 2 acceptance 2026-12-12)
