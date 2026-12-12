@@ -19,7 +19,7 @@ Describe 'Macrium-backed lifecycle BCR review' {
 
   It 'uses the Macrium baseline tool and the operator-owned _LCM profile' {
     $reviewScript | Should -Match ([regex]::Escape("Invoke-MacriumDailyBcrBaseline.ps1"))
-    $reviewScript | Should -Match ([regex]::Escape("ReviewScope = `$CRP"))
+    $reviewScript | Should -Match ([regex]::Escape("ReviewScope = `$reviewName"))
     $reviewScript | Should -Match ([regex]::Escape('Confirm = $false'))
     $reviewScript | Should -Match ([regex]::Escape("Profile = '_LCM'"))
     $reviewScript | Should -Match ([regex]::Escape("BaselineKind = 'MacriumReflect'"))
@@ -32,18 +32,23 @@ Describe 'Macrium-backed lifecycle BCR review' {
     $reviewScript | Should -Not -Match 'Start-Process.*BCompare'
   }
 
-  It 'captures the Macrium detach exit code without assuming LASTEXITCODE exists' {
+  It 'never detaches a mounted baseline and stops with the list when no candidate drive is free (CRP-397 Q2 A)' {
     $baselineScript = (@('tools\Invoke-MacriumDailyBcrBaseline.ps1', 'tools\Invoke-MacriumMountWorker.ps1', 'modules\LcmMacriumAtoms.psm1') | ForEach-Object { Get-Content -LiteralPath (Join-Path $repositoryRoot $_) -Raw -Encoding UTF8 }) -join "`n" # CRP-343: worker moved to the mount atom, helpers to the shared module
 
-    $baselineScript | Should -Match ([regex]::Escape('$detachExitCode = if (Test-Path variable:global:LASTEXITCODE)'))
+    # Replaced (CRP-397): the detach exit code capture ('$detachExitCode = if (Test-Path variable:global:LASTEXITCODE)'); BCR and the worker never detach
+    # (the operator's dismount atom Dismount-MacriumBaseline in the shared module keeps its detach)
+    $mountPath = (@('tools\Invoke-MacriumDailyBcrBaseline.ps1', 'tools\Invoke-MacriumMountWorker.ps1') | ForEach-Object { Get-Content -LiteralPath (Join-Path $repositoryRoot $_) -Raw -Encoding UTF8 }) -join "`n"
+    $mountPath | Should -Not -Match ([regex]::Escape("-ArgumentList @(`"`$letter``:`", '-u')"))
     $baselineScript | Should -Not -Match 'if \(\$LASTEXITCODE -ne 0\)'
+    $baselineScript | Should -Match ([regex]::Escape('Dismount a baseline you no longer need, then retry.'))
+    $baselineScript | Should -Match ([regex]::Escape('BCR does not dismount baselines (operator 2026-12-12)'))
   }
 
   It 'records detach, reappearance, and snapshot corroboration as mount evidence' {
     $baselineScript = (@('tools\Invoke-MacriumDailyBcrBaseline.ps1', 'tools\Invoke-MacriumMountWorker.ps1', 'modules\LcmMacriumAtoms.psm1') | ForEach-Object { Get-Content -LiteralPath (Join-Path $repositoryRoot $_) -Raw -Encoding UTF8 }) -join "`n" # CRP-343: worker moved to the mount atom, helpers to the shared module
 
     $baselineScript | Should -Match ([regex]::Escape('[int]$MountTimeoutSeconds = 120'))
-    $baselineScript | Should -Match ([regex]::Escape('$detachedDrives.Add("$letter`:")'))
+    # Replaced (CRP-397): '$detachedDrives.Add("$letter`:")'; the evidence keeps the (now always empty) detached list
     $baselineScript | Should -Match ([regex]::Escape('Get-MountedBaselineEvidence -MountedBaseline $mountedBaseline -DetachedDrives @($detachedDrives)'))
     $baselineScript | Should -Match ([regex]::Escape('GoodNightObserved'))
     $baselineScript | Should -Match ([regex]::Escape('SnapshotSavedAt'))
@@ -64,7 +69,7 @@ Describe 'Macrium-backed lifecycle BCR review' {
     $baselineScript | Should -Match ([regex]::Escape('Automatic baseline creation is limited to once per local calendar day'))
     $baselineScript | Should -Match ([regex]::Escape('if ($Automatic -and (Test-AutomaticBackupAlreadyStartedToday))'))
     $baselineScript | Should -Match ([regex]::Escape('[switch]$ForceNewBackup'))
-    $baselineScript | Should -Match ([regex]::Escape('$completedImage = Start-MacriumBackupAndWait -Automatic'))
+    $baselineScript | Should -Match ([regex]::Escape('$selectedImage = Start-MacriumBackupAndWait -Automatic'))
   }
 
   It 'honors WhatIf without requiring an interactive confirmation callback' {
@@ -84,13 +89,13 @@ Describe 'Macrium-backed lifecycle BCR review' {
     $baselineScript | Should -Match ([regex]::Escape('ConvertTo-LcmCandidateDrives'))
     $baselineScript | Should -Match ([regex]::Escape('Normalize-LcmCandidateDrives'))
     $baselineScript | Should -Match ([regex]::Escape('VolumeName -ne $ExpectedVolumeLabel'))
-    $baselineScript | Should -Match ([regex]::Escape('Reused writable $($mountedBaseline.MountedDrive) Macrium baseline'))
+    $baselineScript | Should -Match ([regex]::Escape("`$verb = if (`$mountedNow) { 'Mounted' } else { 'Using mounted' }"))
     $baselineScript | Should -Match ([regex]::Escape('function Get-LcmReviewWindows'))
     # CRP-346: the recorded own window is reused (matched by start time), else one legacy window with the _LCM tab
     $baselineScript | Should -Match ([regex]::Escape('function Find-LcmReusableReviewWindow'))
     $baselineScript | Should -Match ([regex]::Escape('Test-LcmSameProcessStart -Recorded $record.StartTime -Actual $window.StartTime'))
     $baselineScript | Should -Match ([regex]::Escape('function Invoke-LcmReviewWindowRefresh'))
-    $baselineScript | Should -Match ([regex]::Escape('$reusedReviewWindow = $windowResult.Reused'))
+    $baselineScript | Should -Match ([regex]::Escape('$reusedReviewWindow = [bool]$windowResult.Reused'))
     $baselineScript | Should -Match ([regex]::Escape('ReusedExistingReviewWindow = $reusedReviewWindow'))
     $baselineScript | Should -Match ([regex]::Escape('function Set-LcmReviewWindowTitle'))
     $baselineScript | Should -Match ([regex]::Escape('$baseTitle = $Window.MainWindowTitle -replace'))
@@ -101,7 +106,8 @@ Describe 'Macrium-backed lifecycle BCR review' {
     $baselineScript | Should -Match ([regex]::Escape('$null -ne $directoryHandlingNode -and $directoryHandling -ne ''dirCompareFilesOnly'''))
     $reviewScript | Should -Match ([regex]::Escape('NewBaseline = $NewBaseline'))
     $reviewScript | Should -Match ([regex]::Escape('[switch]$LifecycleManaged'))
-    $reviewScript | Should -Match ([regex]::Escape('Direct BCR review for $CRP requires lifecycle state ''verified'' or ''in_review'''))
+    # CRP-397: BCR runs at any time; the lifecycle-state refusal is removed
+    $reviewScript | Should -Not -Match ([regex]::Escape('Direct BCR review for $CRP requires lifecycle state ''verified'' or ''in_review'''))
     $reviewScript | Should -Match ([regex]::Escape('Move-LcmProposalLifecycleState -Id $proposal.id -State ''in_review'''))
     $reviewScript | Should -Match ([regex]::Escape('Macrium BCR review reused for $CRP.'))
     $reviewScript | Should -Match ([regex]::Escape('-Store $store -SkipPersist'))
@@ -149,7 +155,7 @@ Describe 'Macrium-backed lifecycle BCR review' {
     $baselineScript | Should -Match 'ActMTimeStamp'
     $baselineScript | Should -Match 'MRMTimeStamp'
     $baselineScript | Should -Match 'MRPushTimeStamp'
-    $baselineScript | Should -Match 'FastPath = \$true'
+    $baselineScript | Should -Match 'Pinned = \$isPinned'
 
     $bcrScript | Should -Match '\[switch\]\$NewBaseline'
     $bcrScript | Should -Match '\[object\]\$CandidateDrives = @\(''F'', ''G'', ''H'', ''I''\)'
@@ -165,9 +171,9 @@ Describe 'Macrium-backed lifecycle BCR review' {
 
     $baselineScript | Should -Match 'MRMImagePath'
     $baselineScript | Should -Match 'MRMImageLeaf'
-    $baselineScript | Should -Match 'ImageFileName = \$resolvedImageLeaf'
-    $baselineScript | Should -Match '\[BASELINE\] Reusing mounted Macrium baseline'
-    $baselineScript | Should -Match '\[BASELINE\] Mounted Macrium baseline image'
+    $baselineScript | Should -Match 'ImageFileName = \$targetImageFile'
+    $baselineScript | Should -Match '\[BASELINE\] \$verb Macrium baseline'
+    $baselineScript | Should -Match 'Full Path: \$targetImagePath'
 
     $bcrScript | Should -Match '\[BCR\] Macrium Baseline Image:'
     $bcrScript | Should -Match 'BaselineImageFileName ='
@@ -175,15 +181,19 @@ Describe 'Macrium-backed lifecycle BCR review' {
     $morningScript | Should -Match 'Baseline image file\s*:'
   }
 
-  It 'decides baseline currency by evidence from the mounted image before the log-date heuristic (BUG-341, BUG-348 item 6)' {
+  It 'decides the baseline by operator pin and content identity read from the drives, not by log currency (CRP-397; replaces BUG-341, BUG-348 item 6)' {
     $baselineScript = Get-Content -LiteralPath (Join-Path $repositoryRoot 'tools\Invoke-MacriumDailyBcrBaseline.ps1') -Raw -Encoding UTF8
 
-    $baselineScript | Should -Match ([regex]::Escape('Test-MountedBaselineCurrency -MountedBaseline $chosen'))
-    $baselineScript | Should -Not -Match ([regex]::Escape("`$mountedImagePath = [string](Get-LcmRegistryValue -KeyPath `$MacriumRegistryKey -Name 'MRMImagePath')"))
-    $identityIndex = $baselineScript.IndexOf('if ($null -ne $currency -and $currency.IsCurrent) {')
-    $heuristicIndex = $baselineScript.IndexOf('} elseif ($null -ne $completedToday -and $null -ne $chosen.NewestLogDate) {')
-    $identityIndex | Should -BeGreaterThan 0
-    $heuristicIndex | Should -BeGreaterThan $identityIndex
+    $baselineScript | Should -Not -Match ([regex]::Escape('Test-MountedBaselineCurrency -MountedBaseline $chosen'))
+    $baselineScript | Should -Match ([regex]::Escape('$mounted = @(Get-LcmMountedBaselines -Drives $normalizedDrives -ExpectedVolumeLabel $ExpectedVolumeLabel)'))
+    $baselineScript | Should -Match ([regex]::Escape('$catalog = Read-LcmBaselineCatalog -Path $catalogPath'))
+    $baselineScript | Should -Match ([regex]::Escape('$newIdentity = Get-LcmBaselineIdentity -WorkspacePath "$newDrive\Git_Repositories"'))
+    $baselineScript | Should -Match ([regex]::Escape('Limit-CatalogToCurrent -Live $liveNow'))
+    $baselineScript | Should -Match ([regex]::Escape("`$ExpectedVolumeLabel = Get-LcmReferenceVolumeLabel -Drive 'D'"))
+    $pinIndex = $baselineScript.IndexOf('} elseif ($null -ne $catalog.Pin) {')
+    $newestIndex = $baselineScript.IndexOf('# Default: the image selected by backup date, newest first')
+    $pinIndex | Should -BeGreaterThan 0
+    $newestIndex | Should -BeGreaterThan $pinIndex
   }
 
   It 'launches exactly one joint BCR for a declared cohort (BUG-341)' {

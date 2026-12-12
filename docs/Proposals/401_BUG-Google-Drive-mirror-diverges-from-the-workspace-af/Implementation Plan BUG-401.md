@@ -5,7 +5,7 @@ Purpose: Concrete changes per file for BUG-401 and their Gate 0 traceability.
 Path: LCM_Inventory/docs/Proposals/401_BUG-Google-Drive-mirror-diverges-from-the-workspace-af/Implementation Plan BUG-401.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Date: 2026-12-12 18:42:30
+Date: 2026-12-12 18:52:24
 
 ---
 
@@ -21,5 +21,7 @@ Revision 1 (2026-12-12):
 |:---|:---|:---|
 | `LCM_Tools/tools/Sync-LCMResearchSnapshot.ps1` (10.2.2 -> 10.2.3) | File and folder deletion in try/catch; refused items counted as `Prune Deferred` (WARN, summary line), the run continues and writes the manifest. | Invariant: refused deletion never fails the run |
 | `LCM_Inventory/tools/lcm_db_store.py` | `[PURGE]` report indented into the purge branch. | Pre-push SQL projection runs clean |
+
+Revision 2 (2026-12-12): `Sync-LCMResearchSnapshot.ps1` (10.2.3 -> 10.2.4) clears `ReadOnly` on a mirror-owned file or folder before deleting it; summary and help version aligned (10.2.2 -> 10.2.4). Serves: invariant "refused deletion never fails the run" and target 1 (no permanent leftovers).
 
 Order: edit, parse gate, sandbox tests (mirror and export), Walkthrough evidence, Gate 2 BCR, operator live run on the real Drive.

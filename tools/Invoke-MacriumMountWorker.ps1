@@ -3,14 +3,15 @@
   Elevated atom: mounts one completed Macrium image as the writable BCR baseline (CRP-343).
 .DESCRIPTION
   Module: tools/Invoke-MacriumMountWorker.ps1
-  Purpose: The only elevated step of the BCR baseline workflow: detach a stale baseline volume,
+  Purpose: The only elevated step of the BCR baseline workflow: mount one image on a free candidate drive
+           (CRP-397: other baselines are never detached; before: detach a stale baseline volume),
            start Reflect.exe -b <image>, complete the Browse Image dialog (AHK atom, UI Automation
            fallback), verify the mounted workspace and write the receipt. Nothing else (no backup,
            no review window, no registry write) runs here.
   Path: LCM_Inventory/tools/Invoke-MacriumMountWorker.ps1
   Authors: Rolf, Claude
-  Version: 10.7.5
-  Date: 2026-11-18
+  Version: 10.7.6
+  Date: 2026-12-12
   Rule: RULE-ELEV-001, RULE-ELEV-007, RULE-PS-025
   Implementation Choices (CRP-343): extracted unchanged from Invoke-MacriumDailyBcrBaseline.ps1
            (Invoke-ElevatedBaselineWorker, -ElevatedWorker mode) so elevation is confined to this
@@ -19,6 +20,10 @@
            through the DO daemon.
   Implementation Choices (CRP-345): the Browse Image dialog runs as the registered elevated AHK atom
            (Invoke-LcmAhkAtom -Intent mount-macriumbrowsedialog), no longer by script path.
+  Implementation Choices (CRP-397, operator 2026-12-12 Q2 A): several baselines stay mounted side by side; a
+           candidate drive that already holds a baseline is kept (never detached, only the operator dismounts).
+           The image goes to a free candidate letter (Reflect assigns the first free letter); when no candidate
+           letter is free the worker stops and names the occupied drives.
 .PARAMETER ImagePath
   Full path of the completed .mrimgx image to mount.
 .PARAMETER CandidateDrives
@@ -136,55 +141,25 @@ public static class LcmMacriumMouse
   $workerDrives = ConvertTo-LcmCandidateDrives -Drives $CandidateDrives
   $detachedDrives = [System.Collections.Generic.List[string]]::new()
   $busyDrives = [System.Collections.Generic.List[string]]::new()
+  # CRP-397: drives that already hold a volume stay as they are (no detach); they are excluded from the result search
   foreach ($letter in $workerDrives) {
     $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$letter`:'" -ErrorAction SilentlyContinue
-    if ($null -eq $disk) {
-      continue
-    }
-    if ($disk.DriveType -ne 3 -or $disk.VolumeName -ne $ExpectedVolumeLabel) {
-      continue
-    }
-    Write-BaselineLog -Level INFO -Message "Detaching existing volume at ${letter}: before mounting '$ImagePath'."
-    $detachProcess = Start-Process -FilePath $reflectPath -ArgumentList @("$letter`:", '-u') -PassThru -Wait
-    $detachExitCode = if (Test-Path variable:global:LASTEXITCODE) {
-      if ($null -ne $detachProcess -and $null -ne $detachProcess.ExitCode) {
-        $detachProcess.ExitCode
-      } else {
-        $global:LASTEXITCODE
-      }
-    } else {
-      if ($null -ne $detachProcess -and $null -ne $detachProcess.ExitCode) { $detachProcess.ExitCode } else { 0 }
-    }
-    $deadline = (Get-Date).AddSeconds([Math]::Min(15, $MountTimeoutSeconds))
-    do {
-      Start-Sleep -Milliseconds 250
-      $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$letter`:'" -ErrorAction SilentlyContinue
-    } while ($null -ne $disk -and (Get-Date) -lt $deadline)
-    if ($null -ne $disk -or $detachExitCode -ne 0) {
-      Write-BaselineLog -Level WARN -Message "Drive ${letter}: could not be detached (likely open in other applications, exitCode=$detachExitCode). Retaining ${letter}: and falling back to alternative candidate drive."
+    if ($null -ne $disk) {
       $busyDrives.Add("$letter`:")
-    } else {
-      $detachedDrives.Add("$letter`:")
     }
   }
 
   # Verify that at least one candidate drive is available for mounting
   $availableCandidateLetters = [System.Collections.Generic.List[string]]::new()
   foreach ($letter in $workerDrives) {
-    if ("$letter`:" -in $busyDrives) {
-      continue
-    }
-    $existingDisk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$letter`:'" -ErrorAction SilentlyContinue
-    if ($null -eq $existingDisk) {
+    if ("$letter`:" -notin $busyDrives) {
       $availableCandidateLetters.Add($letter)
     }
   }
-  if ($availableCandidateLetters.Count -eq 0 -and $busyDrives.Count -gt 0) {
-    throw "All candidate drives ($($workerDrives -join ', ')) are in use, and busy baseline drive(s) ($($busyDrives -join ', ')) could not be detached."
+  if ($availableCandidateLetters.Count -eq 0) {
+    throw "All candidate drives ($($workerDrives -join ', ')) are in use ($($busyDrives -join ', ')). Dismount a baseline you no longer need, then retry."
   }
-  if ($busyDrives.Count -gt 0) {
-    Write-BaselineLog -Level INFO -Message "Fallback drive candidate(s) available for mounting: $($availableCandidateLetters -join ', '). Proceeding with mount."
-  }
+  Write-BaselineLog -Level INFO -Message "Free candidate drive(s): $($availableCandidateLetters -join ', '); kept: $(if ($busyDrives.Count -gt 0) { $busyDrives -join ', ' } else { 'none' }). Mounting '$ImagePath'."
 
   $ahkAutomationScript = Join-Path $inventoryRoot 'tools\automation\Mount-MacriumBrowseDialog.ahk'
   $ahkHandled = $false

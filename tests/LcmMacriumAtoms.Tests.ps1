@@ -7,10 +7,10 @@
   read-only baseline telemetry extraction, and backup status evaluations.
   Path: LCM_Inventory/tests/LcmMacriumAtoms.Tests.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.2.1
-  Date: 2026-12-12 18:11:23
+  Version: 10.2.2
+  Date: 2026-12-12 19:05:36
 .NOTES
-  Part of CRP-308 verification suite; BUG-402 adds the disk-based completed-image cases.
+  Part of CRP-308 verification suite; BUG-402 adds the disk-based completed-image cases; CRP-397 the identity and catalog cases.
 #>
 
 Describe 'LcmMacriumAtoms module' {
@@ -100,6 +100,54 @@ Describe 'LcmMacriumAtoms module' {
     (Get-MacriumBackupStatus -BackupDirectory $dir).CompletedToday | Should -Be $false
   }
 
+  Context 'CRP-397 baseline identity and catalog' {
+    BeforeAll {
+      $script:ws = Join-Path $TestDrive 'Git_Repositories'
+      New-Item -ItemType Directory -Path (Join-Path $script:ws 'LCM_Inventory\logs') -Force | Out-Null
+      $script:catalogPath = Join-Path $TestDrive 'bcr_baselines.json'
+    }
+
+    It 'reads the reference volume label of D: live' {
+      $label = Get-LcmReferenceVolumeLabel -Drive 'D'
+      $label | Should -Be ([string](Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='D:'").VolumeName)
+    }
+
+    It 'identifies a baseline by the last cm_activity.log entry inside it' {
+      $log = Join-Path $script:ws 'LCM_Inventory\logs\cm_activity.log'
+      [IO.File]::WriteAllText($log, "[2026-12-10 13:55:55] GOOD_NIGHT`n[2026-12-09 10:00:00] older`nnot a log line`n")
+      Get-LcmBaselineIdentity -WorkspacePath $script:ws | Should -Be '2026-12-10 13:55:55'
+    }
+
+    It 'gives an empty identity when the log is missing' {
+      Get-LcmBaselineIdentity -WorkspacePath (Join-Path $TestDrive 'nowhere') | Should -Be ''
+    }
+
+    It 'starts with an empty catalog and round-trips pin, mounts and images atomically' {
+      $catalog = Read-LcmBaselineCatalog -Path $script:catalogPath
+      @($catalog.Images).Count | Should -Be 0
+      $catalog.Pin | Should -BeNullOrEmpty
+      Add-LcmBaselineImage -Catalog $catalog -ImagePath 'B:\x\img-07-07.mrimgx' -Identity '2026-12-10 13:55:55'
+      Add-LcmBaselineImage -Catalog $catalog -ImagePath 'B:\x\img-07-07.mrimgx' -Identity '2026-12-10 13:55:55'
+      @($catalog.Images).Count | Should -Be 1
+      $catalog.Pin = [pscustomobject]@{ Identity = '2026-12-10 13:55:55'; ImagePath = 'B:\x\img-07-07.mrimgx'; PinnedAt = '2026-12-12 20:00:00' }
+      $catalog.Mounts = @([pscustomobject]@{ Drive = 'F:'; Identity = '2026-12-10 13:55:55'; ImageFileName = 'img-07-07.mrimgx'; MountedBy = 'LCM'; SeenAt = '2026-12-12 20:00:00' })
+      Save-LcmBaselineCatalog -Catalog $catalog -Path $script:catalogPath
+      Test-Path -LiteralPath "$($script:catalogPath).tmp" | Should -Be $false
+      [IO.File]::ReadAllBytes($script:catalogPath)[0] | Should -Not -Be 0xEF
+      $back = Read-LcmBaselineCatalog -Path $script:catalogPath
+      $back.Pin.Identity | Should -Be '2026-12-10 13:55:55'
+      @($back.Mounts)[0].Drive | Should -Be 'F:'
+      @($back.Images)[0].ImageFileName | Should -Be 'img-07-07.mrimgx'
+    }
+
+    It 'lists the live mounted baselines with their identity' {
+      $label = Get-LcmReferenceVolumeLabel -Drive 'D'
+      foreach ($m in @(Get-LcmMountedBaselines -ExpectedVolumeLabel $label)) {
+        $m.Drive | Should -Match '^[F-I]:$'
+        $m.Identity | Should -Match '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
+      }
+    }
+  }
   It 'exposes Start-MacriumDailyBackup.ps1 as a discrete decoupled backup atom with -Mount option' {
     $backupScriptPath = Join-Path $script:wsRoot 'LCM_Inventory\tools\Start-MacriumDailyBackup.ps1'
     Test-Path -LiteralPath $backupScriptPath | Should -Be $true

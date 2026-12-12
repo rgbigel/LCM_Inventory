@@ -5,8 +5,8 @@ Purpose: Google Drive mirror diverges from the workspace after GoodNight
 Path: LCM_Inventory/docs/Proposals/401_BUG-Google-Drive-mirror-diverges-from-the-workspace-af/Specification BUG-401.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Completed  
-Date: 2026-12-12 18:42:30
+Status: In Review  
+Date: 2026-12-12 18:52:24
 
 ```yaml
 CRP-ID: BUG-401
@@ -18,9 +18,9 @@ Root-Cause: The mirror copies only and never deletes; its scope and extension li
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-12 17:58:12
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 6
 App-ID: None
 ```
@@ -57,6 +57,7 @@ After every `Update-Gemini.ps1` run (GoodNight, PUSH, `updategemini`):
 - Files the mirror does not write are never deleted: `INBOX\`, Gemini `.gdoc` files, single-extension exports (`LCM_Rules.txt`, `LCM_Rules_Gemini_Export.md`/`.txt`, `tool_catalog.json`/`.txt`, `MANIFEST.txt`), any other foreign file.
 - A run that mirrors fewer than 100 files does not prune (protection against a wrong `-SourceRoot`).
 - A file or folder the Drive client refuses to delete never fails the run; it is reported and retried (revision 1).
+- A read-only mirror-owned file or folder is still deleted (ReadOnly cleared first; revision 2).
 - A rule file added later is exported even if nobody updates the exporter's section list (WARN).
 - Exit: sandbox tests show prune of orphans only, a second run prunes nothing, target set equals manifest; export holds 21/21 rule files; both scripts parse with zero errors.
 - Gate 2 live test (operator): one real `updategemini` run; it deletes about 18,500 orphaned copies from Google Drive (recoverable from the Drive trash for 30 days).

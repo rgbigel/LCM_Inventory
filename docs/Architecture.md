@@ -6,7 +6,7 @@ Path: D:/Git_Repositories/LCM_Inventory/docs/Architecture.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 10.2.2
 Status: Authoritative Architecture  
-Date: 2026-11-18 12:51:40
+Date: 2026-12-12 19:38:47
 
 ---
 
@@ -48,8 +48,12 @@ Each proposal bundle retains its operator-authored intake in
 `Original_Proposal.md`. This record is distinct from `Specification.md`,
 `Implementation_Plan.md`, and `Walkthrough.md`: it preserves the original
 proposal wording, while those lifecycle documents capture subsequently approved
-requirements, implementation, and verification. ShowCM's **Edit Original CRP**
-action resolves this file only; it must not substitute a lifecycle document.
+requirements, implementation, and verification. Status (BUG-403, 2026-12-12): ShowCM's **Edit Original CRP** action
+was removed by CRP-354 revision 2; `Original_Proposal.md` remains only in a few legacy bundles (read-only history).
+Since CRP-354 the single document action is **Show CRP**: it opens the bundle's Specification, Implementation Plan
+and Walkthrough as Notepad++ tabs through a direct DO call (the former Show Specification / Plan / Walkthrough /
+Diff actions are removed; the rendered preview stays). Control Hub actions that run tools wait synchronously for the
+DO daemon (up to 590 s) before the display refreshes (BUG-380 B13).
 
 The three lifecycle documents divide the work: the Specification says what and
 why, the Implementation Plan lists the concrete changes, and the Walkthrough

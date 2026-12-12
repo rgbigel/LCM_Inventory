@@ -10,8 +10,11 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.7.10
-    Date: 2026-12-09
+    Version: 10.7.11
+    Date: 2026-12-12
+    Implementation Choices (BUG-403, operator 2026-12-12 Q1 A): before any commit, tools/lcm_doc_check.py gate refuses a
+    repository whose working tree changes functional code without a main-document change, unless a bundle of the
+    completed items states "Documentation impact: none (<reason>)"; -Force continues with a warning (RULE-DOC-011).
     Implementation Choices (BUG-399): -StagedOnly limits the completion to the staged manifest of each repository
              (repositories without staged paths are skipped; per-repository step with -StagedOnly), so pending work of
              other items in a shared worktree stays out of the commit; the bookkeeping commit still covers the
@@ -196,6 +199,23 @@ if ($StagedOnly) {
         $stagedRepoPath = if ('Git_Repositories' -eq $stagedRepo) { $WorkspaceRoot } else { Join-Path $WorkspaceRoot $stagedRepo }
         @(git -C $stagedRepoPath diff --cached --name-only).Count -gt 0
     })
+}
+
+# BUG-403 (operator 2026-12-12 Q1 A): functional code is committed only together with its main documentation
+if ($isProductionSubmit -and -not $Plan -and $repositories.Count -gt 0) {
+    Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
+    $docCheckScript = Join-Path $PSScriptRoot 'lcm_doc_check.py'
+    $docGateArgs = @('-I', $docCheckScript, 'gate', '--items', ($identities -join ','))
+    foreach ($docRepo in $repositories) { $docGateArgs += @('--repo', [string]$docRepo) }
+    $docGateOut = @(& (Get-LcmRuntimePath -Key 'python') @docGateArgs 2>&1)
+    $docGateOut | ForEach-Object { Write-Host $_ }
+    if (1 -eq $LASTEXITCODE) {
+        if ($Force) {
+            Write-Warning 'Main documentation not updated, continued under -Force (BUG-403).'
+        } else {
+            throw 'Not ready for completion (no change made): main documentation not updated (BUG-403, RULE-DOC-011); see [DOC-GATE] lines above.'
+        }
+    }
 }
 
 Write-Host ("Completion plan: members {0}; repositories {1}." -f ($identities -join ', '), $(if ($repositories.Count) { $repositories -join ', ' } else { 'none (lifecycle only)' })) -ForegroundColor Cyan

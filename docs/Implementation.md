@@ -2,11 +2,11 @@
 
 Module: docs/Implementation.md  
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
-Path: D:/Git_Repositories/LCM_Inventory/docs/Implementation.md  
+Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.2.3
+Version: 10.2.4
 Status: Authoritative Implementation  
-Date: 2026-12-01 19:16:30
+Date: 2026-12-12 20:17:03
 
 ---
 
@@ -128,23 +128,73 @@ lifecycle state, stage, commit, or publish.
 
 ---
 
-### 3.4 BCR Baseline Currency And Review Safety (BUG-348 item 6)
+### 3.4 BCR Baseline Selection, Records, Pin And Review Safety (CRP-397; before: BUG-348 item 6)
 
-`Invoke-MacriumDailyBcrBaseline.ps1` decides whether a mounted baseline is current with
-`Test-MountedBaselineCurrency` (`modules/LcmMacriumAtoms.psm1`): the last `cm_activity.log` entry inside the mounted
-image is compared with the append-only live log; the image is current when the live log has no entry after it up to
-the backup completion. The registry values `MRMImagePath` / `MRMdrive` are LCM telemetry only and prove nothing.
+Status (CRP-397, 2026-12-12): the currency decision of BUG-348 item 6 is superseded. Before, `Invoke-MacriumDailyBcrBaseline.ps1`
+decided whether a mounted baseline is current with `Test-MountedBaselineCurrency` (`modules/LcmMacriumAtoms.psm1`): the last
+`cm_activity.log` entry inside the mounted image was compared with the append-only live log, with a 36 h tolerance, and the
+newest-log candidate was chosen; a newer image of the day led to detaching every baseline and remounting. The atom
+`Test-MountedBaselineCurrency` stays in the module; no BCR path calls it. The registry values `MRMImagePath` / `MRMdrive`
+remain LCM telemetry only.
 
-Why the baseline is safe for reviews (operator, 2026-11-20):
+Now the baseline is chosen as follows (Requirements REQ-WINV-015):
 
-- The GoodNight precedes the baseline generation (the backup runs every morning) and is normally solid.
-- As soon as the backup starts, it has established its volume snapshot; work after that start is never in the image,
-  so the image is always exactly what the last night left over. The baseline is therefore never partially out of
-  step and can safely be used for reviews.
-- During BCR the operator intentionally copies every item checked (and commented where needed, but not changed) over
-  to the baseline side. Later changes of the D: version therefore show up as new differences: nothing can slip
-  through.
+- Images are found on disk: `Get-MacriumBackupStatus` returns the newest `*.mrimgx` in the backup directory that no
+  writer holds open (`Test-MacriumImageInUse`); Macrium HTML reports are not read (BUG-402).
+- Identity: `Get-LcmBaselineIdentity` = timestamp of the last entry of `LCM_Inventory\logs\cm_activity.log` in a
+  workspace (`Get-LcmActivityLogTimes`); `Get-LcmMountedBaselines` reads it live from every candidate drive whose label
+  equals `Get-LcmReferenceVolumeLabel` (D:), whoever mounted it.
+- Catalog `LCM_Inventory/bcr_baselines.json` (`Read-` / `Save-LcmBaselineCatalog`, atomic write, `Add-LcmBaselineImage`):
+  `Pin` (identity, image path), `Mounts` (drive, identity, image file, mounted by LCM / outside LCM, seen at) and
+  `Images` (image file -> identity) limited to the baselines mounted now and the pinned one (`Limit-CatalogToCurrent`):
+  current situation only, no history. It never decides what is mounted. First run: seeded from the HKLM telemetry
+  `MRMdrive` / `MRMImagePath`; the per-boot registry store of the first CRP-397 draft is removed.
+- `Invoke-MacriumMountWorker.ps1` (elevated atom) never detaches: occupied candidate letters are kept and excluded
+  from the result search; Reflect mounts on its first free letter; no free candidate letter = failure naming the
+  occupied drives. After a mount the caller reads the new drive's identity and records image -> identity; a second
+  drive with the same identity is reported (mounted outside LCM).
+- `Invoke-MacriumBcrReview.ps1` passes `-Drive`, `-Image`, `-Unpin`, `-ListBaselines`; the item is optional, a bare
+  number resolves to its `CRP-`/`BUG-nnn` identity; only a `verified` item is moved to `in_review`; the review
+  metadata records `BaselineIdentity`.
+- `Mount-MacriumLatestBaseline.ps1` without `-ImagePath` (used by `Start-MacriumDailyBackup.ps1 -Mount`) calls the
+  workflow without `-NewBaseline`; `-NewBaseline` now only mounts the selected image again, nothing is detached.
+- `Invoke-LCM_GoodMorning.ps1` `[BASELINE]` lists the mounted baselines with identity, image file and pin, and reports
+  a pinned baseline that is no longer mounted (read-only).
+- Caveat: the image file of a baseline mounted outside LCM stays unknown until LCM mounts that image itself; a manual
+  mount of the newest image may then be mounted a second time (reported as "also mounted on").
 
+```mermaid
+flowchart TD
+    A(["Invoke-MacriumBcrReview.ps1<br/>-CRP | -Drive | -Image | -Unpin | -ListBaselines"]) --> B["Invoke-MacriumDailyBcrBaseline.ps1"]
+    B --> L["ExpectedVolumeLabel = Get-LcmReferenceVolumeLabel D<br/>catalog = Read-LcmBaselineCatalog<br/>mounted = Get-LcmMountedBaselines (identity per drive)"]
+    L --> SD{"catalog Images empty?"}
+    SD -- "yes" --> SD1["seed from HKLM MRMdrive / MRMImagePath"] --> UP
+    SD -- "no" --> UP{"-Unpin?"}
+    UP -- "yes" --> UP1["catalog.Pin = null"] --> LS
+    UP -- "no" --> LS{"-ListBaselines?"}
+    LS -- "yes" --> LS1["Format-BaselineList; save; return"]
+    LS -- "no" --> DR{"-Drive?"}
+    DR -- "yes" --> DR1{"mounted drive with identity?"}
+    DR1 -- "no" --> X1["throw: list of mounted baselines"]
+    DR1 -- "yes" --> DR2["Pin = identity (+ image if known)"] --> TG
+    DR -- "no" --> IM{"-Image?"}
+    IM -- "yes" --> IM1["Resolve-BaselineImage; target = mounted drive<br/>with the image's known identity; pin after mount"] --> TG
+    IM -- "no" --> PV{"Pin set?"}
+    PV -- "yes" --> PV1{"identity mounted?"}
+    PV1 -- "yes" --> TG
+    PV1 -- "no" --> PV2{"pin image known?"}
+    PV2 -- "yes" --> PV3["selected = pin image (mount again)"] --> TG
+    PV2 -- "no" --> PV4["clear pin, NOTICE"] --> NW
+    PV -- "no" --> NW["Get-MacriumBackupStatus -NotBefore MinValue<br/>(-ForceNewBackup / -StartBackupIfMissing)<br/>NOTICE when not from today"]
+    NW --> NW1["target = mounted drive with the image's known identity<br/>(unless -NewBaseline)"] --> TG
+    TG{"target found?"}
+    TG -- "yes" --> WIN
+    TG -- "no" --> FR{"free letter in CandidateDrives?"}
+    FR -- "no" --> X2["throw: all candidate drives in use + list"]
+    FR -- "yes" --> MT["Mount-MacriumLatestBaseline.ps1 -ImagePath<br/>-> DO daemon -> Invoke-MacriumMountWorker.ps1<br/>(no detach; first free letter; receipt)"]
+    MT --> MT1["Get-LcmBaselineIdentity of the new drive<br/>Add-LcmBaselineImage; twin drive -> NOTICE"] --> WIN
+    WIN["pin after -Image; Mounts = live list; Limit-CatalogToCurrent; Save-LcmBaselineCatalog<br/>push-newer NOTICE; Test-LcmBcrProfile; Open-LcmReviewWindow<br/>HKLM telemetry MRM* (on mount), actM*, ActMTimeStamp = identity"]
+```
 ### 3.5 ADMINMODE State (RULE-REV-011)
 
 The authorization model is described in `Architecture.md` section 6; this section is the implementation.
@@ -175,6 +225,83 @@ State file `data/adminmode.json` (local state, git-ignored since 2026-12-01; rec
 - Rationale (operator 2026-12-01, CRP-358): the file holds machine-local identity data (account, SID) and changes at
   every workspace open; it is local state, not a versioned artifact, and is therefore not committed or pushed.
 
+### 3.6 Module, Asset And DO Daemon Inventory (BUG-403, 2026-12-12)
+
+Functional code that no main document described before BUG-403 (found by `tools/lcm_doc_check.py audit`). One line per
+component, at section level; details stay in each file's header.
+
+| Component | What it does |
+|:---|:---|
+| `modules/AnalysisGovernance.psm1` | Read-only analysis gating (`ANALYZE`), runtime state tracking and circuit breaker (RULE-ANA-001..006). |
+| `modules/BCompareWindowTools.psm1` | Selects and closes stale repository-specific Beyond Compare windows (never operator windows, RULE-REV-012). |
+| `modules/FailureAnalysisHtml.psm1` | Builds the daemon-served failure-analysis snapshot page (`AnalyzeFailures` / `ShowFailureAnalysis`). |
+| `modules/LCM_CM.psm1` | Multi-repository state audit: classification, Git inspection, inventory data for `Invoke-LCM_Audit.ps1`. |
+| `modules/LCM_Context.psm1` | Resolves the authoritative LCM workspace context (workspace root, governed repositories). |
+| `modules/LCM_PushEligibility.psm1` | Resolves and validates the completed-proposal push cohort used by `Invoke-LCM_Push.ps1`. |
+| `modules/LcmAhkAtoms.psm1` | AutoHotkey v2 atoms: discovery and execution of registered AHK intents (e.g. the Macrium browse dialog). |
+| `modules/LcmDaemon/Classes/DaemonActionController.ps1` | Routes and executes the REST operations of the PowerShell desktop daemon. |
+| `modules/LcmDaemon/Classes/DaemonDto.ps1` | Typed data transfer objects of the daemon REST bridge. |
+| `modules/LcmDaemon/Classes/DaemonEnvironment.ps1` | Typed runtime state and structured logging of the daemon. |
+| `modules/LcmDaemon/Classes/LcmSecurityGateway.ps1` | Authorization gateway and audit logger for daemon tool execution. |
+| `modules/LcmDaemon/Classes/LcmTokenVault.ps1` | Single-use, just-in-time ephemeral token vault for privileged daemon actions. |
+| `modules/LcmDependencyIndex.psm1` | Extracts static dependency evidence between LCM tools and builds reverse caller indexes. |
+| `modules/LcmDisplayCoordinator.psm1` | Coordinates non-blocking Standard Display generation and verified publication. |
+| `modules/LcmDisplayDependencies.psm1` | Declares and fingerprints the inputs of each Standard Display (freshness decisions). |
+| `modules/LcmDisplayHttp.psm1` | Serves allowlisted Standard Displays through the port 9876 listener. |
+| `modules/LcmDisplayVersion.psm1` | Reads constructing-script and template versions for display provenance (RULE-DSP-016). |
+| `modules/LcmDoClient.psm1` | Client atoms for PowerShell tools calling the DO daemon directly (daemon key, `Invoke-LcmDaemonCommand`). |
+| `modules/LcmPackageVersion.psm1` | Validates `LCM_AI` package metadata against the highest owned component version (`Assert-LcmPackageVersion`). |
+| `modules/LcmProgressAtom.psm1` | Multi-channel progress tracking and telemetry broadcasting (RULE-DSP-012). |
+| `modules/LcmReviewCompletionAtoms.psm1` | Shared review-completion atoms (changed governed repositories, completion bookkeeping). |
+| `modules/LcmSessionStateAtoms.psm1` | Reads and writes `.agents/ACTIVE_SESSION.md` per the RULE-LCM-030 (5) session schema. |
+| `modules/LcmStandardDisplay.psm1` | Opens Standard Displays only through the local HTTP daemon. |
+| `modules/LcmToolScanLocations.psm1` | Shared catalog discovery locations for catalog generation and display invalidation. |
+| `modules/ToolValidation.psm1` | Reusable validation for temporary PowerShell tools. |
+| `tools/QualityGates/LCM_QualityGates.psm1` | Readiness and stabilization quality gates (tier order per RULE-EFF-005, Pester v5 syntax check). |
+| `tools/QualityGates/RepoQualityGates.psm1`, `WorkspaceQualityGates.psm1` | Compatibility shims forwarding to `LCM_QualityGates.psm1`. |
+| `assets/lcm-table-engine.js` | Universal table and theme engine of the HTML displays (column search, negation, Light Mode). |
+| `assets/lcm-table-print-atom.js` | Table print and PDF export atom of the displays. |
+| `assets/lcm-display-freshness.js` | Standard Display revision delivery over port 9876 and IDE webview hosting. |
+| `assets/lcm-tool-explorer.js` | Client application of the Tool Explorer (`ToolExplorer`). |
+| `assets/LCMToolCatalog.css` | Styles of the tool catalog display (summary cards as filters). |
+| `assets/LCM_INVENTORY_VIEWER.html` | Template of the Workspace Inventory Explorer display. |
+| `assets/CM_CRP_DATES_READONLY.html` | Template of the read-only CRP dates display. |
+| `src/do/auth.go` | DO daemon caller authentication: per-boot key file, key check on state-changing routes (CRP-343). |
+| `src/do/callerid.go` | Slow-path caller identification for the elevation check: loopback connection -> PID -> command line -> parents. |
+| `src/do/guard.go` | Request guard of state-changing routes: refuses foreign browser origins and non-JSON bodies (BUG-347). |
+| `src/do/legacy_routes.go` | Routes still called by pages of the former PowerShell daemon (`/set_priority`, `/print`, `/abort`, ...). |
+| `src/do/serverid.go` | Client-side identity check: the key is sent only to the same `do.exe` binary listening on the port. |
+| `src/do/winutil.go` | Windows utilities: process attributes and Win32 interop. |
+| `tools/Export-LCMRules.ps1`, `tools/Update-Gemini.ps1` | Rule export for Gemini: every `*.md` of `LCM_AI/.agents/rules` in tier sections, unlisted files appended with a warning, header with the LCM baseline from `version.json`; written to `LCM_AI/docs` and `D:\GDrive\LCM`. `Update-Gemini.ps1` runs the export, the Drive mirror (`LCM_Tools`, App 1), the inbox sync and the `.gemini` baseline hashes (BUG-401). |
+| `tools/lcm_doc_check.py` | Documentation check (BUG-403): `audit` lists UNDOCUMENTED / STALE functional code per repository; `gate` (called by `Complete-Review.ps1` before any commit) refuses functional code changes without a main-document change beyond header stamps, unless a bundle states `Documentation impact: none (<reason>)` (RULE-DOC-011 (5)). Not documentation subjects: runtime (`DoT/`), administration data, tests, bundles. |
+### 3.7 DO Route Decision (CRP-361, `src/do/route.go`, `src/do/client.go`)
+
+`routeDecision` (pure function, every row unit-tested) chooses the route of a client call; the first matching row wins:
+
+| Condition | Route | Reason shown by `-explain` |
+|:---|:---|:---|
+| request from a browser page | daemon | request from a browser page |
+| `-daemon` given | daemon | -daemon requested |
+| command names an elevated atom (policy from the tool catalog, CRP-343) | daemon | the daemon decides elevation |
+| `-elevated` given | daemon | the daemon decides elevation |
+| caller runs elevated | daemon | the daemon de-elevates with the explorer token |
+| window needed (asynchronous or `-noexit`) and no desktop (session 0) | daemon | caller without a desktop needs a window |
+| otherwise | local | same rights as the caller, own desktop or no window needed |
+
+`clientRouteInput` collects the facts (named atoms, caller elevation, `-sync` / `-noexit`, session id);
+`runLocal` executes a local route with the caller's own token (CRP-361 T3); `clientCaller` names the caller in the log.
+Client usage: `do <command> [-sync] [-elevated] [-noexit] [-timeout <sec>] [-daemon] [-explain]`.
+
+### 3.8 Completion Gates (`tools/Complete-Review.ps1`)
+
+Order before any commit (Requirements REQ-WINV-017); each gate refuses with "Not ready for completion (no change
+made)", `-Force` continues with a warning:
+
+1. Live review (CRP-386): `tools/lcm_live_review.py check <ID>` for every open member.
+2. Open items passed on (BUG-393): `tools/lcm_open_items.py check <ID>`; `Move-LcmProposalLifecycleState`
+   (`modules/ProposalManager.psm1`) also refuses `verified` while the item's bundle names an open item that is not
+   passed on (exit 2 = item not in the live ledger, e.g. a test store).
+3. Main documentation (BUG-403): `tools/lcm_doc_check.py gate --items <IDs> --repo <each repository>`.
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)

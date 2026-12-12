@@ -10,13 +10,16 @@
   the DO daemon (authenticated with the daemon key) and waits for its receipt.
   Path: LCM_Inventory/tools/Mount-MacriumLatestBaseline.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.2.3
-  Date: 2026-11-17
+  Version: 10.2.4
+  Date: 2026-12-12
   Implementation Choices (CRP-343): this admin tool runs non-elevated; only the atom it
   dispatches runs elevated (non-admin tool -> admin tool -> elevated atom). Without
   -ImagePath the behaviour is unchanged (canonical workflow, which calls back here with
   -ImagePath for the mount step only). Daemon offline: the atom is started with a visible
   UAC prompt (RULE-ELEV-005 transparent arguments).
+  Implementation Choices (CRP-397): without -ImagePath the canonical workflow runs without -NewBaseline: an image
+  already mounted is reused, a new one is mounted on a free drive; no baseline is dismounted (before: -NewBaseline
+  detached every baseline).
 .NOTES
   Elevated Operations:
     - Mount-MacriumBaseline: elevated atom tools/Invoke-MacriumMountWorker.ps1 via the DO daemon.
@@ -68,7 +71,7 @@ if ([string]::IsNullOrWhiteSpace($ImagePath)) {
   if (-not (Test-Path -LiteralPath $baselineTool -PathType Leaf)) {
     throw "Canonical Macrium baseline tool was not found: $baselineTool"
   }
-  & $baselineTool -NewBaseline -CandidateDrives $CandidateDrives -ReviewScope $ReviewScope -MountTimeoutSeconds $MountTimeoutSeconds -NoLaunchReview:$NoLaunchReview -Confirm:$false -WhatIf:$WhatIfPreference
+  & $baselineTool -CandidateDrives $CandidateDrives -ReviewScope $ReviewScope -MountTimeoutSeconds $MountTimeoutSeconds -NoLaunchReview:$NoLaunchReview -Confirm:$false -WhatIf:$WhatIfPreference
   return
 }
 

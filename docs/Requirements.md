@@ -2,11 +2,11 @@
 
 Module: docs/Requirements.md  
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
-Path: D:/Git_Repositories/LCM_Inventory/docs/Requirements.md  
+Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.2.3
+Version: 10.2.4
 Status: Authoritative Requirements  
-Date: 2026-11-18 22:29:49
+Date: 2026-12-12 20:17:03
 
 ---
 
@@ -181,3 +181,68 @@ commit.
   why, the Implementation Plan or the Walkthrough needs review. Without such a
   statement the operator reviews only the Specification.
 - Rule candidate: RULE-LCM-009 (learned advice, accepted 2026-11-18).
+
+### REQ-WINV-015: BCR Baseline Choice, Pin and Side-by-Side Mounts (`RULE-REV-012`, CRP-397)
+
+- A baseline MUST be identified solely by its content: the timestamp of the last entry of
+  `LCM_Inventory/logs/cm_activity.log` inside the image, read from the mounted drive at mount time and whenever it is
+  needed. Mounts and unmounts also happen outside LCM; a baseline mounted outside LCM is recognised by this identity
+  and overrides anything LCM remembered about that drive.
+- The review baseline MUST be the one the operator chose and MUST stay as chosen: a pin set with `bcr -Drive <X:>`
+  (a mounted baseline) or `bcr -Image <file|yyyy-MM-dd>` holds the identity for every BCR, GoodMorning and mount step
+  until `bcr -Unpin`, on whichever drive that baseline is mounted. When the pinned baseline is no longer mounted
+  (restart, unmount), BCR MUST mount its image again if the image is known, otherwise clear the pin and tell the
+  operator.
+- Without a pin the baseline MUST be the newest completed image found on disk (by backup date); when it is not from
+  the current day the operator MUST be told its date and file name (no silent use of an older image).
+- Several baselines MAY be mounted at once on the candidate drives F: .. I:. A new image MUST go to a free candidate
+  drive; tools MUST NOT dismount or remount a baseline (only the operator dismounts, `RULE-REV-013`). When no
+  candidate drive is free, BCR MUST stop and list the mounted baselines. The only drive check is that its volume
+  label equals that of D:.
+- What LCM knows (pin, the baselines mounted now with their image file when known) MUST be kept in one file at the
+  root of LCM_Inventory that states the current situation only and never grows into a log.
+- BCR MAY run at any time, with or without an item (a bare number is accepted); the item only names the review window.
+
+```mermaid
+flowchart TD
+    A(["bcr / GoodMorning / Start-MacriumDailyBackup -Mount"]) --> L["Read every baseline drive F: .. I:<br/>(label of D:): identity = last cm_activity.log entry<br/>(also baselines mounted outside LCM)"]
+    L --> U{"bcr -Unpin?"}
+    U -- "yes" --> U1["Clear the pin"] --> C
+    U -- "no" --> C{"bcr -Drive X: ?"}
+    C -- "yes" --> C1{"Baseline with identity on X:?"}
+    C1 -- "no" --> S1["Stop: list the mounted baselines"]
+    C1 -- "yes" --> C2["Pin its identity"] --> W
+    C -- "no" --> D{"bcr -Image file or date?"}
+    D -- "yes" --> E
+    D -- "no" --> P{"Pin set?"}
+    P -- "yes" --> P1{"Pinned identity mounted<br/>on some drive?"}
+    P1 -- "yes" --> W
+    P1 -- "no" --> P2{"Its image known?"}
+    P2 -- "yes" --> F
+    P2 -- "no" --> P3["Clear the pin; tell the operator"] --> N
+    P -- "no" --> N["Newest completed image on disk"]
+    N --> N1{"From today?"}
+    N1 -- "no" --> N2["Tell the operator date and file"] --> E
+    N1 -- "yes" --> E{"Image's identity known<br/>and mounted?"}
+    E -- "yes" --> W
+    E -- "no" --> F{"Free drive among F: .. I:?"}
+    F -- "no" --> S2["Stop: list the mounted baselines;<br/>the operator dismounts one"]
+    F -- "yes" --> M["Mount on the free drive; keep every other baseline;<br/>read its identity; remember image -> identity"] --> W
+    W["Baseline in use (pinned when chosen with -Drive or -Image)<br/>file states the current situation"] --> R["Open or refresh the own _LCM review window"]
+```
+### REQ-WINV-016: DO Gateway Route: Local Or Daemon (CRP-361)
+
+- `do.exe` MUST run a command locally, with the caller's own rights and desktop, whenever that is enough; it MUST
+  route through the daemon on port 9876 when the request comes from a browser page, when `-daemon` or `-elevated`
+  is given, when the command names an elevated atom (the daemon decides elevation), when an elevated caller starts
+  non-elevated work (de-elevation), or when a caller without a desktop needs a window.
+- `do -explain` MUST show the chosen route and its reason without executing.
+
+### REQ-WINV-017: Completion Gates (CRP-386, BUG-393, BUG-403)
+
+- Before `COMPLETE` commits anything, it MUST refuse (no change made; `-Force` continues with a warning) when:
+  - an item with a live-test script has an incomplete operator live review (CRP-386);
+  - an item's bundle names an open item that is not passed on to a live item or marked DONE / DROPPED (BUG-393);
+    the lifecycle also refuses `verified` for such an item;
+  - a repository's functional code changed without a change of its main documentation beyond header stamps, and no
+    bundle of the items states `Documentation impact: none (<reason>)` (BUG-403, RULE-DOC-011 (5)).

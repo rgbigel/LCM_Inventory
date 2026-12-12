@@ -5,8 +5,8 @@ Purpose: BCR Baseline Drive Allocation And Pinning
 Path: LCM_Inventory/docs/Proposals/397_CRP-BCR-Baseline-Drive-Allocation-And-Pinning/Specification CRP-397.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Suggested  
-Date: 2026-12-10 13:53:12
+Status: Verified  
+Date: 2026-12-12 20:17:25
 
 ```yaml
 CRP-ID: CRP-397
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 21:43:00
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: Verified
+Plan-State: verified
+Progress-State: verification
 Priority: 2
 App-ID: None
 ```
@@ -43,11 +43,34 @@ reallocated (not even at GoodMorning); the only check is that the volume label o
   markers without the operator.
 - Exit: a review baseline chosen by the operator survives every BCR call and every running mount step; several
   baselines can be mounted side by side.
+- Operator decisions 2026-12-12 (after the analysis below): Q1 A - the choice is a stored pin (`bcr -Drive <X:>` or
+  `bcr -Image <file|yyyy-MM-dd>`), kept by every BCR, GoodMorning and mount step until `bcr -Unpin`; RULE-REV-012 (3)
+  gets the explicit-pin wording (rule change line of this CRP; ADMINMODE at commit). Q2 A - only the operator
+  dismounts; BCR lists the mounted baselines and stops when F: .. I: are all in use; a system restart unmounts every
+  image, resume from hibernation does not, and both cases are handled. Q3 A - a record (drive -> image, mount time,
+  boot time) written at each mount identifies the image; the volume label is read live from D:; the log-based
+  currency check (BUG-348 item 6) is retired.
+- Operator correction 2026-12-12 (design gap): mounts and unmounts also happen outside LCM, so the record written at an
+  LCM mount cannot be the authority. Decision: the baseline is identified solely by its log date, a content of the
+  image itself, read from the mounted drive at mount time and whenever needed; no per-mount ID. A mount not done by
+  LCM is acknowledged by its log date and overrides older mount data. Open: which log date exactly, pin behaviour
+  when its baseline is no longer mounted, store of the image-to-log-date knowledge (Q1-Q3 of 2026-12-12).
+  Decided 2026-12-12: Q1 A - identity = timestamp of the last `LCM_Inventory/logs/cm_activity.log` entry inside the
+  image; Q2 A - a pinned baseline no longer mounted is mounted again when its image is known, else the pin is cleared
+  with a notice; Q3 - a JSON file at the root of LCM_Inventory (`bcr_baselines.json`) that states the current
+  situation only and never grows (operator remark: not a log file). This replaces the per-boot record design (Q3 A of
+  the morning) and the boot-time restart handling, which the content identity makes unnecessary.
+- Rule change line (RULE-GOAL-002 / CRP-339 invariant style): RULE-REV-012 (3) and (4) first bullet and the BCR macro
+  in `macro-definitions.md` are revised; learned advice "Baseline currency evaluation" is corrected with a CRP-397
+  citation; `AGENTS.md` and the cross-reference follow (RULE-AUTH-002).
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+- No control of the drive letter Reflect assigns to a new mount (it takes the first free letter); `-Drive` selects a
+  baseline that is already mounted.
+- No automatic dismount; no change of the dismount tools (RULE-REV-013 guard unchanged).
+- DO dispatch of elevated consoles with `NoExit: false` (work list item, RULE-ELEV-005) is not part of this change; it
+  stays recorded in the work list for its own item.
+- Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
 ## Work List (moved from CRP-358, operator 2026-12-09 Q2 A)
 
@@ -71,3 +94,7 @@ than invent or infer, and avoid unnecessary complexity.
   an item. The ID is only a title for the BC window: a bare number (`bcr 398`) is accepted like `CRP-398`, and the
   lifecycle-state refusal ("requires verified or in_review; found suggested", `Invoke-MacriumBcrReview.ps1` line 98)
   is removed; lifecycle bookkeeping applies only where a Gate 2 disposition is recorded.
+
+## Analysis
+
+The analysis of 2026-12-12 is in the Implementation Plan, section "Design considerations" (REQ-WINV-014: design material does not belong in the Specification).

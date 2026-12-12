@@ -25,13 +25,23 @@
   a remount of a newer image on the same drive - refreshes its _LCM tab through the registered AHK tab atom
   instead of launching; a new window is launched only when no reusable window or no _LCM tab exists. Windows
   started before CRP-346 are adopted when exactly one window shows the _LCM tab.
-  Version: 10.2.13
+  Version: 10.2.14
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
   Date: 2026-12-12
   Implementation Choices (BUG-402): today's completed image is taken from the backup directory on disk through the
   atom Get-MacriumBackupStatus; Macrium HTML reports are no longer parsed (their first image path can be a purged file).
   The mount child process output goes to the host (Out-Host); before, its console lines were returned with the result object and
   Invoke-MacriumBcrReview.ps1 failed on $baseline.ImagePath under StrictMode.
+  Implementation Choices (CRP-397, operator 2026-12-12 Q1-Q3 A): the baseline is chosen by the operator and stays as
+  chosen. -Drive <X:> or -Image <path|file|yyyy-MM-dd> pins a baseline until -Unpin; without a pin the image selected
+  by backup date (newest) is used, mounted on a free drive when not mounted yet. A baseline is identified solely by
+  its content: the last cm_activity.log entry inside the mounted image, read live from each drive, so mounts and
+  unmounts outside LCM are recognised; a pinned baseline that is no longer mounted is mounted again when its image is
+  known, else the pin is cleared with a notice (operator Q1 A / Q2 A). What LCM knows (pin, current mounts, image
+  file of those baselines) is in LCM_Inventory/bcr_baselines.json, current situation only (operator Q3). Several
+  baselines stay mounted side by side; BCR never dismounts (only the operator does); when F: .. I: are all in use it
+  stops with the list. The only drive check is the volume label of D:. Replaced: the log-based currency decision
+  (BUG-348 item 6, 36 h tolerance), the newest-log candidate ranking and the detach-all remount.
   Implementation Choices (BUG-367): the check that required directory handling dirCompareFilesOnly in the _LCM profile
   was removed on operator instruction 2026-11-19 ("this check is not rq'd"); the value is only logged. The original
   purpose of the check is not documented. Left path, right path and content comparison stay checked.
@@ -41,6 +51,8 @@
   time out after MountTimeoutSeconds (default: 120s).
   BUG-341: the identity check trusts the registry written by this tool's own mount; an image mounted
   manually on the same drive letter outside this tool is not detected (use -NewBaseline).
+  CRP-397: the identity is read from the drive, so a manual mount or remount is recognised; its image file stays
+  unknown until LCM mounts that image itself (a manual mount of the newest image may then be mounted a second time).
   Elevated Operations:
     - Set-LcmRegistryValue: Persists baseline telemetry to HKLM:\SOFTWARE\LCM\MacriumBaseline.
     - Mount-MacriumBaseline: Mounts completed Macrium backup image via elevated worker or daemon.
@@ -50,7 +62,7 @@
 .PARAMETER BackupDirectory
   Directory containing the completed Macrium .mrimgx backup images.
 .PARAMETER ExpectedVolumeLabel
-  Expected volume label for the mounted baseline partition (default: D4P3-WDB850-D).
+  Expected volume label for the mounted baseline partition (default: read live from D:, CRP-397).
 .PARAMETER CandidateDrives
   List or delimited string of acceptable drive letters for mounting (length >= 1).
 .PARAMETER PollSeconds
@@ -66,7 +78,15 @@
 .PARAMETER ForceNewBackup
   Forces execution of a fresh Macrium backup definition regardless of same-day images.
 .PARAMETER NewBaseline
-  Forces unmounting existing baselines and mounting a new Macrium image (fast-path is default).
+  Mounts the selected image again even when it is already mounted; no other baseline is detached (CRP-397).
+.PARAMETER Drive
+  Uses and pins the baseline mounted on this drive (e.g. G:), CRP-397.
+.PARAMETER Image
+  Uses and pins this image (full path, file name in the backup directory, or backup date yyyy-MM-dd); mounts it on a free drive when needed.
+.PARAMETER Unpin
+  Clears the operator pin before selecting the baseline.
+.PARAMETER ListBaselines
+  Lists the mounted baselines (drive, image, pin) and exits.
 .PARAMETER NoLaunchReview
   Mounts the baseline image and sets registry telemetry without opening Beyond Compare.
 .PARAMETER ElevatedWorker
@@ -88,8 +108,7 @@ param(
   [ValidateNotNullOrEmpty()]
   [string]$BackupDirectory = 'B:\Backups\D4P3+4-WDB850-AD',
 
-  [ValidateNotNullOrEmpty()]
-  [string]$ExpectedVolumeLabel = 'D4P3-WDB850-D',
+  [string]$ExpectedVolumeLabel = '',
 
   [Parameter(Mandatory = $false, HelpMessage = 'List or delimited string of acceptable drive letters (length >= 1)')]
   [object]$CandidateDrives = @('F', 'G', 'H', 'I'),
@@ -110,6 +129,14 @@ param(
   [switch]$ForceNewBackup,
 
   [switch]$NewBaseline,
+
+  [string]$Drive = '',
+
+  [string]$Image = '',
+
+  [switch]$Unpin,
+
+  [switch]$ListBaselines,
 
   [switch]$NoLaunchReview,
 
@@ -704,14 +731,18 @@ if ($Help) {
   Write-Host "  validates candidate drive labels, tracks host registry telemetry, and opens _LCM."
   Write-Host ""
   Write-Host "USAGE:" -ForegroundColor Yellow
-  Write-Host "  pwsh tools/Invoke-MacriumDailyBcrBaseline.ps1 [-CandidateDrives <list>] [-NewBaseline] [-ForceNewBackup] [-StartBackupIfMissing] [-ReviewScope <CRP|BUG>] [-NoLaunchReview] [-h]"
+  Write-Host "  pwsh tools/Invoke-MacriumDailyBcrBaseline.ps1 [-Drive <X:> | -Image <path|file|yyyy-MM-dd>] [-Unpin] [-ListBaselines] [-CandidateDrives <list>] [-NewBaseline] [-ForceNewBackup] [-StartBackupIfMissing] [-ReviewScope <CRP|BUG>] [-NoLaunchReview] [-h]"
   Write-Host ""
   Write-Host "PARAMETERS:" -ForegroundColor Yellow
   Write-Host "  -CandidateDrives <list>   : List/delimited string of drive letters to check (Default: F;G;H;I)."
-  Write-Host "  -NewBaseline              : Forces unmounting and preparing a fresh mount (Fast-path is default)."
+  Write-Host "  -Drive <X:>               : Uses and pins the baseline mounted on this drive (until -Unpin)."
+  Write-Host "  -Image <path|file|date>   : Uses and pins this image; mounts it on a free drive when needed."
+  Write-Host "  -Unpin                    : Clears the pin; then the newest image is used."
+  Write-Host "  -ListBaselines            : Lists mounted baselines (drive, image, pin) and exits."
+  Write-Host "  -NewBaseline              : Mounts the selected image again even if mounted; nothing is dismounted."
   Write-Host "  -ForceNewBackup           : Forces starting a new Macrium backup even if one exists today."
   Write-Host "  -StartBackupIfMissing     : Automatically starts backup if no completed report exists today."
-  Write-Host "  -ExpectedVolumeLabel <str>: Expected volume label on candidate drives (Default: D4P3-WDB850-D)."
+  Write-Host "  -ExpectedVolumeLabel <str>: Expected volume label on candidate drives (Default: label of D:)."
   Write-Host "  -BackupDefinitionPath <str>: Path to Macrium XML backup definition."
   Write-Host "  -BackupDirectory <str>    : Path to backup storage folder containing .mrimgx files."
   Write-Host "  -ReviewScope <CRP|BUG>    : Proposal identifier to stamp into Beyond Compare title."
@@ -728,147 +759,6 @@ if (-not (Test-Path -LiteralPath $reflectPath -PathType Leaf)) {
 
 $normalizedDrives = ConvertTo-LcmCandidateDrives -Drives $CandidateDrives
 
-# 1. Resolve today's completed backup image upfront (RULE-REV-012)
-$completedToday = if ($ForceNewBackup) { $null } else { Get-CompletedTodayImage }
-
-$reuseCandidate = $null
-if ($NewBaseline) {
-  Write-BaselineLog -Level INFO -Message "-NewBaseline specified. Will detach existing baseline and mount fresh image via elevated worker."
-  $candidateList = @()
-} else {
-  $candidateList = @(Find-MountedMacriumBaselineCandidates -Drives $normalizedDrives -ExpectedVolumeLabel $ExpectedVolumeLabel)
-  if ($candidateList.Count -gt 0) {
-    $sortedCandidates = @($candidateList | Sort-Object { if ($null -ne $_.NewestLogDate) { $_.NewestLogDate } else { [datetime]::MinValue } } -Descending)
-    $chosen = $sortedCandidates[0]
-
-    # Verify baseline currency against today's backup
-    $isCandidateCurrent = $false
-    # BUG-348 item 6: evidence from the mounted image itself (its cm_activity.log against the live log) decides
-    # currency; the registry values MRMImagePath / MRMdrive are LCM telemetry only and prove nothing.
-    $currency = if ($null -ne $completedToday) {
-      Test-MountedBaselineCurrency -MountedBaseline $chosen -LiveWorkspacePath (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -CompletionTime $completedToday.CompletionTime
-    } else { $null }
-    if ($null -ne $currency -and $currency.IsCurrent) {
-      $isCandidateCurrent = $true
-      Write-BaselineLog -Level INFO -Message "Mounted image at $($chosen.MountedDrive) holds the state of today's completed backup (last activity entry $($currency.MountedLastEntry.ToString('yyyy-MM-dd HH:mm:ss')), no later live entry before completion); no remount."
-    } elseif ($null -ne $completedToday -and $null -ne $chosen.NewestLogDate) {
-      if ($chosen.NewestLogDate.Date -eq $completedToday.CompletionTime.Date) {
-        $isCandidateCurrent = $true
-      } elseif ($chosen.NewestLogDate -le $completedToday.CompletionTime -and ($completedToday.CompletionTime - $chosen.NewestLogDate).TotalHours -le 36) {
-        $isCandidateCurrent = $true
-      }
-    }
-
-    if ($isCandidateCurrent) {
-      # Candidate is confirmed from today's backup
-      $reuseCandidate = $chosen
-      Write-BaselineLog -Level INFO -Message "Mounted candidate at $($chosen.MountedDrive) ($($chosen.NewestLogTimestamp)) matches today's completed backup ($($completedToday.ImagePath)). Reusing via fast-path."
-    } elseif ($null -ne $completedToday) {
-      # Candidate is stale; newer image exists for today
-      Write-BaselineLog -Level INFO -Message "Found newer completed Macrium image for today: '$($completedToday.ImagePath)' ($($completedToday.CompletionTime.ToString('yyyy-MM-dd HH:mm:ss'))). Mounted baseline at $($chosen.MountedDrive) ($($chosen.NewestLogTimestamp)) is stale. Proceeding to mount today's backup."
-      Write-Host "`n[INFO] Found today's completed Macrium image: $($completedToday.ImagePath)" -ForegroundColor Green
-      Write-Host "       Mounted baseline at $($chosen.MountedDrive) is stale ($($chosen.NewestLogTimestamp)). Refreshing baseline to today's image...`n" -ForegroundColor Cyan
-      $reuseCandidate = $null
-    } else {
-      # No completed backup found for today; reuse prior candidate as fallback with explicit notice
-      $reuseCandidate = $chosen
-      Write-Host "`n[NOTICE] No completed Macrium backup image was found for today ($(Get-Date -Format 'yyyy-MM-dd')). Reusing existing baseline from $($chosen.NewestLogTimestamp) at $($chosen.MountedDrive).`n" -ForegroundColor Yellow
-      Write-BaselineLog -Level WARN -Message "No completed backup for today. Reusing prior mounted baseline at $($chosen.MountedDrive) ($($chosen.NewestLogTimestamp))."
-    }
-
-    if ($null -ne $reuseCandidate) {
-      $mrmTimestampStr = Get-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMTimeStamp'
-      $mrmDate = [datetime]::MinValue
-      $hasMrmDate = (-not [string]::IsNullOrWhiteSpace($mrmTimestampStr)) -and [datetime]::TryParse($mrmTimestampStr, [ref]$mrmDate)
-
-      $mrPushTimestampStr = Get-LcmRegistryValue -KeyPath $LcmRootRegistryKey -Name 'MRPushTimeStamp'
-      if (-not [string]::IsNullOrWhiteSpace($mrPushTimestampStr) -and $hasMrmDate) {
-        $pDate = [datetime]::MinValue
-        if ([datetime]::TryParse($mrPushTimestampStr, [ref]$pDate) -and $pDate -gt $mrmDate) {
-          Write-Host "`n[NOTICE] Live repositories were pushed at $mrPushTimestampStr, which is newer than the mounted baseline ($mrmTimestampStr)." -ForegroundColor Yellow
-          Write-Host "         You can re-run with: bcr -NewBaseline if you wish to refresh the baseline.`n" -ForegroundColor Yellow
-          Write-BaselineLog -Level INFO -Message "Pushed remote state ($mrPushTimestampStr) is newer than mounted baseline ($mrmTimestampStr)."
-        }
-      }
-
-      $mountedBaseline = $reuseCandidate
-      $resolvedImagePath = if ($null -ne $completedToday -and -not [string]::IsNullOrWhiteSpace($completedToday.ImagePath)) {
-        [string]$completedToday.ImagePath
-      } else {
-        $regImg = Get-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImagePath'
-        if (-not [string]::IsNullOrWhiteSpace($regImg)) { $regImg } else { '' }
-      }
-      $resolvedImageLeaf = if (-not [string]::IsNullOrWhiteSpace($resolvedImagePath)) {
-        Split-Path $resolvedImagePath -Leaf
-      } else {
-        $regLeaf = Get-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImageLeaf'
-        if (-not [string]::IsNullOrWhiteSpace($regLeaf)) { $regLeaf } else { 'Unknown' }
-      }
-
-      if ($WhatIfPreference) {
-        Write-BaselineLog -Level INFO -Message "WhatIf: would reuse writable $($mountedBaseline.MountedDrive) Macrium baseline ($resolvedImageLeaf) for '$((Resolve-BaselineReviewScope))' via fast-path."
-        return [pscustomobject]@{
-          ImagePath = $resolvedImagePath
-          ImageFileName = $resolvedImageLeaf
-          CompletionTime = if ($null -ne $completedToday) { $completedToday.CompletionTime } else { $null }
-          MountedDrive = $mountedBaseline.MountedDrive
-          ReviewScope = Resolve-BaselineReviewScope
-          Profile = $null
-          Launched = $false
-          ReusedExistingReviewWindow = $false
-          ReusedMountedBaseline = $true
-          FastPath = $true
-        }
-      }
-
-      Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'ActMTimeStamp' -Value $reuseCandidate.NewestLogTimestamp
-      Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMdrive' -Value $reuseCandidate.MountedDrive
-      if (-not [string]::IsNullOrWhiteSpace($resolvedImagePath)) {
-        Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMImagePath' -Value $resolvedImagePath
-        Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMImageLeaf' -Value $resolvedImageLeaf
-        # Backfill MRMImagePath if absent
-        $currentMrmImg = Get-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImagePath'
-        if ([string]::IsNullOrWhiteSpace($currentMrmImg)) {
-          Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImagePath' -Value $resolvedImagePath
-          Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImageLeaf' -Value $resolvedImageLeaf
-        }
-      }
-
-      Write-Host "`n[BASELINE] Reusing mounted Macrium baseline ($($mountedBaseline.MountedDrive)): $resolvedImageLeaf" -ForegroundColor Green
-      if (-not [string]::IsNullOrWhiteSpace($resolvedImagePath)) {
-        Write-Host "           Full Path: $resolvedImagePath`n" -ForegroundColor Green
-      }
-
-      $profileContract = if ($NoLaunchReview) { $null } else { Test-LcmBcrProfile -MountedDriveLetter $mountedBaseline.DriveLetter }
-      $launchedReviewWindow = $false
-      $reusedReviewWindow = $false
-      if (-not $NoLaunchReview) {
-        if ([string]::IsNullOrWhiteSpace($bcomparePath)) {
-          throw 'Beyond Compare 5 executable was not found.'
-        }
-        # RULE-REV-012 / CRP-346: refresh the own review window; launch only when none is reusable.
-        $windowResult = Open-LcmReviewWindow -BComparePath $bcomparePath -MountedDrive $mountedBaseline.MountedDrive -Scope (Resolve-BaselineReviewScope)
-        $launchedReviewWindow = $windowResult.Launched
-        $reusedReviewWindow = $windowResult.Reused
-      }
-      $windowDisposition = if ($reusedReviewWindow) { 'reused the existing _LCM review window (fast-path)' } elseif ($launchedReviewWindow) { 'opened one _LCM review window (fast-path)' } else { 'did not launch a review window' }
-      Write-BaselineLog -Level INFO -Message "Reused writable $($mountedBaseline.MountedDrive) Macrium baseline for '$((Resolve-BaselineReviewScope))' via fast-path; $windowDisposition."
-      return [pscustomobject]@{
-        ImagePath = $resolvedImagePath
-        ImageFileName = $resolvedImageLeaf
-        CompletionTime = if ($null -ne $completedToday) { $completedToday.CompletionTime } else { $null }
-        MountedDrive = $mountedBaseline.MountedDrive
-        ReviewScope = Resolve-BaselineReviewScope
-        Profile = $profileContract
-        Launched = $launchedReviewWindow
-        ReusedExistingReviewWindow = $reusedReviewWindow
-        ReusedMountedBaseline = $true
-        FastPath = $true
-      }
-    }
-  }
-}
-
 if ($ElevatedWorker) {
   # CRP-343: legacy entry point; the elevated worker is the atom tools/Invoke-MacriumMountWorker.ps1.
   $legacyDrives = (@(ConvertTo-LcmCandidateDrives -Drives $CandidateDrives) -join ';')
@@ -876,106 +766,365 @@ if ($ElevatedWorker) {
   exit $LASTEXITCODE
 }
 
-$completedImage = if ($ForceNewBackup) {
-  Start-MacriumBackupAndWait
-} elseif ($null -ne $completedToday) {
-  $completedToday
-} else {
-  if (-not $StartBackupIfMissing) {
-    throw 'No completed backup for today was found. Re-run with -StartBackupIfMissing to start the configured Macrium definition and poll for completion.'
-  }
-  $completedImage = Start-MacriumBackupAndWait -Automatic
+# CRP-397: the only drive check is "volume label equals that of D:", read live unless given explicitly
+if ([string]::IsNullOrWhiteSpace($ExpectedVolumeLabel)) {
+  $ExpectedVolumeLabel = Get-LcmReferenceVolumeLabel -Drive 'D'
 }
-if ($null -eq $completedImage) {
-  return
+
+function Get-BaselineImageInfo {
+  param([Parameter(Mandatory = $true)][string]$Path)
+  $item = Get-Item -LiteralPath $Path -ErrorAction SilentlyContinue
+  return [pscustomobject]@{
+    ImagePath = $Path
+    CompletionTime = if ($null -ne $item) { $item.LastWriteTime } else { $null }
+  }
+}
+
+function Resolve-BaselineImage {
+  # CRP-397: -Image accepts a full path, a file name in the backup directory, or a backup date (yyyy-MM-dd: newest image of that day)
+  param([Parameter(Mandatory = $true)][string]$Selector)
+  if (Test-Path -LiteralPath $Selector -PathType Leaf) {
+    return Get-BaselineImageInfo -Path (Resolve-Path -LiteralPath $Selector).Path
+  }
+  $inDirectory = Join-Path $BackupDirectory $Selector
+  if (Test-Path -LiteralPath $inDirectory -PathType Leaf) {
+    return Get-BaselineImageInfo -Path $inDirectory
+  }
+  $day = [datetime]::MinValue
+  if ($Selector -match '^\d{4}-\d{2}-\d{2}$' -and [datetime]::TryParseExact($Selector, 'yyyy-MM-dd', [cultureinfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::None, [ref]$day)) {
+    $ofDay = @(Get-ChildItem -LiteralPath $BackupDirectory -Filter '*.mrimgx' -File -ErrorAction SilentlyContinue |
+      Where-Object { $_.LastWriteTime.Date -eq $day.Date -and -not (Test-MacriumImageInUse -ImagePath $_.FullName) } |
+      Sort-Object LastWriteTime -Descending)
+    if ($ofDay.Count -gt 0) {
+      return Get-BaselineImageInfo -Path $ofDay[0].FullName
+    }
+    throw "No completed Macrium image of $Selector was found in $BackupDirectory."
+  }
+  throw "-Image '$Selector' is neither an image path, an image file name in $BackupDirectory, nor a date (yyyy-MM-dd)."
+}
+
+# CRP-397 (operator 2026-12-12): a baseline is identified solely by its content, the last cm_activity.log entry inside
+# the image, read live from each drive; what LCM learned (image -> identity, pin, mounts seen) is in bcr_baselines.json.
+$catalogPath = Join-Path $inventoryRoot 'bcr_baselines.json'
+$catalog = Read-LcmBaselineCatalog -Path $catalogPath
+$mounted = @(Get-LcmMountedBaselines -Drives $normalizedDrives -ExpectedVolumeLabel $ExpectedVolumeLabel)
+$adoptedDrive = ''
+
+function Find-CatalogImageByIdentity {
+  param([string]$Identity)
+  if ([string]::IsNullOrWhiteSpace($Identity)) { return $null }
+  return @($catalog.Images | Where-Object { [string]$_.Identity -eq $Identity -and (Test-Path -LiteralPath ([string]$_.ImagePath) -PathType Leaf) } | Sort-Object { [string]$_.LearnedAt } -Descending) | Select-Object -First 1
+}
+
+function Find-CatalogIdentityByImage {
+  param([string]$Path)
+  $entry = @($catalog.Images | Where-Object { [string]$_.ImagePath -eq $Path }) | Select-Object -First 1
+  if ($null -eq $entry) { return '' }
+  return [string]$entry.Identity
+}
+
+function Format-BaselineList {
+  $lines = [System.Collections.Generic.List[string]]::new()
+  foreach ($m in @(Get-LcmMountedBaselines -Drives $normalizedDrives -ExpectedVolumeLabel $ExpectedVolumeLabel)) {
+    $known = Find-CatalogImageByIdentity -Identity $m.Identity
+    $file = if ($null -ne $known) { [string]$known.ImageFileName } else { 'image unknown' }
+    $mark = if ($null -ne $catalog.Pin -and [string]$catalog.Pin.Identity -eq $m.Identity) { ' [PINNED]' } else { '' }
+    $state = if ([string]::IsNullOrWhiteSpace($m.Identity)) { 'identity unreadable' } else { "state $($m.Identity)" }
+    $lines.Add(('  {0} {1}, {2}{3}' -f $m.Drive, $state, $file, $mark))
+  }
+  if ($lines.Count -eq 0) {
+    $lines.Add('  (no baseline mounted)')
+  }
+  return ($lines -join "`n")
+}
+
+function Limit-CatalogToCurrent {
+  # Operator 2026-12-12: the catalog states the current situation only (no log, no growth): image entries are kept
+  # only for baselines mounted now and for the pinned one
+  param([object[]]$Live = @())
+  $keep = @(@($Live | ForEach-Object { [string]$_.Identity }) + @(if ($null -ne $catalog.Pin) { [string]$catalog.Pin.Identity }) | Where-Object { $_ })
+  $catalog.Images = @($catalog.Images | Where-Object { [string]$_.Identity -in $keep })
+}
+
+if (@($catalog.Images).Count -eq 0) {
+  # One-time seed: the image mounted by the previous design is known from its HKLM telemetry
+  $telemetryDrive = [string](Get-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMdrive')
+  $telemetryImage = [string](Get-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImagePath')
+  $seed = @($mounted | Where-Object { $_.Drive -eq $telemetryDrive -and -not [string]::IsNullOrWhiteSpace($_.Identity) }) | Select-Object -First 1
+  if ($null -ne $seed -and -not [string]::IsNullOrWhiteSpace($telemetryImage) -and (Test-Path -LiteralPath $telemetryImage -PathType Leaf)) {
+    Add-LcmBaselineImage -Catalog $catalog -ImagePath $telemetryImage -Identity $seed.Identity
+    $adoptedDrive = $seed.Drive
+    Write-BaselineLog -Level INFO -Message "Catalog seeded: '$telemetryImage' = identity $($seed.Identity) (mounted on $($seed.Drive) by the previous design)."
+  }
+}
+if (Test-Path -LiteralPath 'HKCU:\Software\LCM\BcrBaselines') {
+  # Retire the per-boot registry store of the first CRP-397 draft (replaced by the content identity)
+  Remove-Item -LiteralPath 'HKCU:\Software\LCM\BcrBaselines' -Recurse -Force
+}
+
+if ($Unpin) {
+  $catalog.Pin = $null
+  Write-BaselineLog -Level INFO -Message 'Baseline pin cleared by the operator (-Unpin).'
+}
+
+if ($ListBaselines) {
+  Write-Host "`n[BASELINES] Mounted BCR baselines (label '$ExpectedVolumeLabel'):" -ForegroundColor Cyan
+  Write-Host (Format-BaselineList)
+  if ($null -ne $catalog.Pin -and -not (@($mounted | Where-Object { $_.Identity -eq [string]$catalog.Pin.Identity }).Count)) {
+    Write-Host "  Pin: state $($catalog.Pin.Identity) (not mounted)" -ForegroundColor Yellow
+  }
+  $catalog.Mounts = @($mounted | ForEach-Object {
+    $m = $_
+    $prev = @($catalog.Mounts | Where-Object { [string]$_.Drive -eq $m.Drive -and [string]$_.Identity -eq $m.Identity }) | Select-Object -First 1
+    $known = Find-CatalogImageByIdentity -Identity $m.Identity
+    [pscustomobject]@{
+      Drive = $m.Drive
+      Identity = $m.Identity
+      ImageFileName = if ($null -ne $known) { [string]$known.ImageFileName } else { '' }
+      MountedBy = if ($m.Drive -eq $adoptedDrive) { 'LCM (adopted)' } elseif ($null -ne $prev) { [string]$prev.MountedBy } else { 'outside LCM' }
+      SeenAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+    }
+  })
+  Limit-CatalogToCurrent -Live $mounted
+  Save-LcmBaselineCatalog -Catalog $catalog -Path $catalogPath
+  return [pscustomobject]@{
+    MountedBaselines = $mounted
+    PinnedIdentity = if ($null -ne $catalog.Pin) { [string]$catalog.Pin.Identity } else { '' }
+  }
+}
+
+$target = $null
+$selectedImage = $null
+$pinAfterMount = $false
+if (-not [string]::IsNullOrWhiteSpace($Drive)) {
+  $wanted = $Drive.TrimEnd(':').ToUpperInvariant() + ':'
+  $target = @($mounted | Where-Object { $_.Drive -eq $wanted -and -not [string]::IsNullOrWhiteSpace($_.Identity) }) | Select-Object -First 1
+  if ($null -eq $target) {
+    throw ("No BCR baseline with a readable identity is mounted on {0}. Mounted baselines:`n{1}" -f $wanted, (Format-BaselineList))
+  }
+  $known = Find-CatalogImageByIdentity -Identity $target.Identity
+  $catalog.Pin = [pscustomobject]@{ Identity = $target.Identity; ImagePath = if ($null -ne $known) { [string]$known.ImagePath } else { '' }; PinnedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') }
+  Write-BaselineLog -Level INFO -Message "Baseline pinned by the operator: state $($target.Identity) on $($target.Drive)."
+} elseif (-not [string]::IsNullOrWhiteSpace($Image)) {
+  $selectedImage = Resolve-BaselineImage -Selector $Image
+  $knownIdentity = Find-CatalogIdentityByImage -Path $selectedImage.ImagePath
+  if (-not [string]::IsNullOrWhiteSpace($knownIdentity) -and -not $NewBaseline) {
+    $target = @($mounted | Where-Object { $_.Identity -eq $knownIdentity }) | Select-Object -First 1
+  }
+  $pinAfterMount = $true
+} elseif ($null -ne $catalog.Pin) {
+  $pinIdentity = [string]$catalog.Pin.Identity
+  $target = @($mounted | Where-Object { $_.Identity -eq $pinIdentity }) | Select-Object -First 1
+  if ($null -ne $target) {
+    Write-BaselineLog -Level INFO -Message "Using the pinned baseline: state $pinIdentity on $($target.Drive)."
+  } else {
+    # Operator Q2 A: a pinned baseline that is no longer mounted is mounted again when its image is known
+    $pinImage = if (-not [string]::IsNullOrWhiteSpace([string]$catalog.Pin.ImagePath) -and (Test-Path -LiteralPath ([string]$catalog.Pin.ImagePath) -PathType Leaf)) { [string]$catalog.Pin.ImagePath } else { $k = Find-CatalogImageByIdentity -Identity $pinIdentity; if ($null -ne $k) { [string]$k.ImagePath } else { '' } }
+    if (-not [string]::IsNullOrWhiteSpace($pinImage)) {
+      Write-Host "`n[NOTICE] The pinned baseline (state $pinIdentity) is no longer mounted; mounting its image again: $(Split-Path $pinImage -Leaf)`n" -ForegroundColor Yellow
+      Write-BaselineLog -Level WARN -Message "Pinned baseline state $pinIdentity not mounted; mounting '$pinImage' again."
+      $selectedImage = Get-BaselineImageInfo -Path $pinImage
+    } else {
+      Write-Host "`n[NOTICE] The pinned baseline (state $pinIdentity) is no longer mounted and its image is unknown; the pin was cleared.`n" -ForegroundColor Yellow
+      Write-BaselineLog -Level WARN -Message "Pin state $pinIdentity cleared: not mounted, image unknown."
+      $catalog.Pin = $null
+    }
+  }
+}
+if ($null -eq $target -and $null -eq $selectedImage) {
+  # Default: the image selected by backup date, newest first (disk evidence, BUG-402)
+  if ($ForceNewBackup) {
+    $selectedImage = Start-MacriumBackupAndWait
+  } else {
+    $newest = Get-MacriumBackupStatus -BackupDefinitionPath $BackupDefinitionPath -BackupDirectory $BackupDirectory -NotBefore ([datetime]::MinValue)
+    $selectedImage = if ($newest.CompletedToday) { Get-BaselineImageInfo -Path $newest.LatestImage } else { $null }
+    if ($StartBackupIfMissing -and ($null -eq $selectedImage -or $selectedImage.CompletionTime.Date -ne (Get-Date).Date)) {
+      $selectedImage = Start-MacriumBackupAndWait -Automatic
+    }
+  }
+  if ($null -eq $selectedImage) {
+    if ($WhatIfPreference) { return }
+    throw "No completed Macrium image was found in $BackupDirectory."
+  }
+  if ($selectedImage.CompletionTime.Date -ne (Get-Date).Date) {
+    # RULE-REV-012: an older image is never used silently
+    Write-Host "`n[NOTICE] The newest completed Macrium image is from $($selectedImage.CompletionTime.ToString('yyyy-MM-dd HH:mm:ss')), not from today: $(Split-Path $selectedImage.ImagePath -Leaf)`n" -ForegroundColor Yellow
+    Write-BaselineLog -Level WARN -Message "Newest completed image is not from today: '$($selectedImage.ImagePath)'."
+  }
+  $knownIdentity = Find-CatalogIdentityByImage -Path $selectedImage.ImagePath
+  if (-not [string]::IsNullOrWhiteSpace($knownIdentity) -and -not $NewBaseline) {
+    $target = @($mounted | Where-Object { $_.Identity -eq $knownIdentity }) | Select-Object -First 1
+  }
 }
 
 $reviewIdentity = Resolve-BaselineReviewScope
-if ($WhatIfPreference) {
-  Write-BaselineLog -Level INFO -Message "WhatIf: would mount '$($completedImage.ImagePath)' at a Macrium-selected F:-I: drive and launch _LCM for '$reviewIdentity'."
+$mountedNow = $false
+$mountEvidence = $null
+if ($null -eq $target) {
+  $freeLetters = @($normalizedDrives | Where-Object { $null -eq (Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$_`:'" -ErrorAction SilentlyContinue) })
+  if ($freeLetters.Count -eq 0) {
+    throw ("All candidate drives ({0}) are in use; BCR does not dismount baselines (operator 2026-12-12). Mounted baselines:`n{1}`nDismount one you no longer need, then retry." -f (($normalizedDrives | ForEach-Object { "$_`:" }) -join ', '), (Format-BaselineList))
+  }
+  if ($WhatIfPreference) {
+    Write-BaselineLog -Level INFO -Message "WhatIf: would mount '$($selectedImage.ImagePath)' on a free drive ($($freeLetters -join ', ')) and launch _LCM for '$reviewIdentity'."
+    return [pscustomobject]@{
+      ImagePath = $selectedImage.ImagePath
+      CompletionTime = $selectedImage.CompletionTime
+      PlannedMountDrive = "first free of $($freeLetters -join ', ')"
+      ReviewScope = $reviewIdentity
+      Launched = $false
+    }
+  }
+
+  Close-MountedImageReview
+  $receiptPath = Join-Path $env:TEMP ('{0}-{1}.json' -f $toolName, [guid]::NewGuid().ToString('N'))
+  try {
+    $pwshPath = (Get-Command pwsh -ErrorAction Stop).Source
+    # CRP-343: the elevated mount runs only in the atom Invoke-MacriumMountWorker.ps1, dispatched through
+    # the DO daemon by the admin tool Mount-MacriumLatestBaseline.ps1, started here as a child process
+    # (non-admin tool -> admin tool -> elevated atom). This tool and Beyond Compare stay non-elevated.
+    $mountTool = Join-Path $PSScriptRoot 'Mount-MacriumLatestBaseline.ps1'
+    Write-BaselineLog -Level INFO -Message "Mounting '$($selectedImage.ImagePath)' through $mountTool (elevated atom Invoke-MacriumMountWorker.ps1)."
+    & $pwshPath -NoProfile -ExecutionPolicy Bypass -File $mountTool -ConfirmMount -ImagePath $selectedImage.ImagePath -CandidateDrives ($normalizedDrives -join ';') -ExpectedVolumeLabel $ExpectedVolumeLabel -MountTimeoutSeconds $MountTimeoutSeconds -ReceiptPath $receiptPath | Out-Host  # BUG-402: child console output must not become this tool's return value
+    $mountExit = $LASTEXITCODE
+    if (-not (Test-Path -LiteralPath $receiptPath)) {
+      throw "The Macrium mount atom exited with code $mountExit without a receipt."
+    }
+    $receipt = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
+    if (-not $receipt.Succeeded) {
+      throw "The elevated Macrium worker failed: $($receipt.Message)"
+    }
+  }
+  finally {
+    if (Test-Path -LiteralPath $receiptPath) {
+      Remove-Item -LiteralPath $receiptPath -Force
+    }
+  }
+  $newDrive = [string]$receipt.MountedDrive
+  $newIdentity = Get-LcmBaselineIdentity -WorkspacePath "$newDrive\Git_Repositories"
+  if ([string]::IsNullOrWhiteSpace($newIdentity)) {
+    Write-BaselineLog -Level WARN -Message "The identity of the baseline mounted on $newDrive could not be read (no cm_activity.log entries)."
+  } else {
+    Add-LcmBaselineImage -Catalog $catalog -ImagePath $selectedImage.ImagePath -Identity $newIdentity
+    $twin = @($mounted | Where-Object { $_.Identity -eq $newIdentity }) | Select-Object -First 1
+    if ($null -ne $twin) {
+      Write-Host "`n[NOTICE] The same baseline (state $newIdentity) is also mounted on $($twin.Drive), mounted outside LCM; its image is now known.`n" -ForegroundColor Yellow
+    }
+  }
+  $target = [pscustomobject]@{
+    Drive = $newDrive
+    DriveLetter = $newDrive.TrimEnd(':')
+    WorkspacePath = "$newDrive\Git_Repositories"
+    Identity = $newIdentity
+  }
+  $mountedNow = $true
+  $mountEvidence = $receipt.MountEvidence
+  Write-BaselineLog -Level INFO -Message "Mounted '$($selectedImage.ImagePath)' at $newDrive (state $newIdentity); other baselines kept mounted."
+}
+if ($pinAfterMount -and -not [string]::IsNullOrWhiteSpace($target.Identity)) {
+  $catalog.Pin = [pscustomobject]@{ Identity = $target.Identity; ImagePath = [string]$selectedImage.ImagePath; PinnedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') }
+  Write-BaselineLog -Level INFO -Message "Baseline pinned by the operator: state $($target.Identity) ('$($selectedImage.ImagePath)')."
+}
+
+$knownImage = Find-CatalogImageByIdentity -Identity $target.Identity
+$targetImagePath = if ($null -ne $knownImage) { [string]$knownImage.ImagePath } elseif ($mountedNow) { [string]$selectedImage.ImagePath } else { '' }
+$targetImageFile = if (-not [string]::IsNullOrWhiteSpace($targetImagePath)) { Split-Path $targetImagePath -Leaf } else { 'image unknown' }
+$isPinned = ($null -ne $catalog.Pin -and [string]$catalog.Pin.Identity -eq $target.Identity -and -not [string]::IsNullOrWhiteSpace($target.Identity))
+
+# Mounts seen at this run (informational); the drives decide, the catalog only remembers
+$liveNow = @(Get-LcmMountedBaselines -Drives $normalizedDrives -ExpectedVolumeLabel $ExpectedVolumeLabel)
+$catalog.Mounts = @($liveNow | ForEach-Object {
+  $m = $_
+  $prev = @($catalog.Mounts | Where-Object { [string]$_.Drive -eq $m.Drive -and [string]$_.Identity -eq $m.Identity }) | Select-Object -First 1
+  $known = Find-CatalogImageByIdentity -Identity $m.Identity
   [pscustomobject]@{
-    ImagePath = $completedImage.ImagePath
-    CompletionTime = $completedImage.CompletionTime
-    PlannedMountDrive = 'Macrium-selected (F:-I:)'
-    ReviewScope = $reviewIdentity
-    Launched = $false
+    Drive = $m.Drive
+    Identity = $m.Identity
+    ImageFileName = if ($null -ne $known) { [string]$known.ImageFileName } else { '' }
+    MountedBy = if ($mountedNow -and $m.Drive -eq $target.Drive) { 'LCM' } elseif ($m.Drive -eq $adoptedDrive) { 'LCM (adopted)' } elseif ($null -ne $prev) { [string]$prev.MountedBy } else { 'outside LCM' }
+    SeenAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
   }
-  return
+})
+Limit-CatalogToCurrent -Live $liveNow
+Save-LcmBaselineCatalog -Catalog $catalog -Path $catalogPath
+
+$verb = if ($mountedNow) { 'Mounted' } else { 'Using mounted' }
+$pinText = if ($isPinned) { ' [PINNED]' } else { '' }
+Write-Host "`n[BASELINE] $verb Macrium baseline ($($target.Drive))${pinText}: state $($target.Identity), $targetImageFile" -ForegroundColor Green
+if (-not [string]::IsNullOrWhiteSpace($targetImagePath)) {
+  Write-Host "           Full Path: $targetImagePath`n" -ForegroundColor Green
 }
 
-Close-MountedImageReview
-$receiptPath = Join-Path $env:TEMP ('{0}-{1}.json' -f $toolName, [guid]::NewGuid().ToString('N'))
-try {
-  $pwshPath = (Get-Command pwsh -ErrorAction Stop).Source
-  # CRP-343: the elevated mount runs only in the atom Invoke-MacriumMountWorker.ps1, dispatched through
-  # the DO daemon by the admin tool Mount-MacriumLatestBaseline.ps1, started here as a child process
-  # (non-admin tool -> admin tool -> elevated atom). This tool and Beyond Compare stay non-elevated.
-  $mountTool = Join-Path $PSScriptRoot 'Mount-MacriumLatestBaseline.ps1'
-  Write-BaselineLog -Level INFO -Message "Mounting '$($completedImage.ImagePath)' through $mountTool (elevated atom Invoke-MacriumMountWorker.ps1)."
-  & $pwshPath -NoProfile -ExecutionPolicy Bypass -File $mountTool -ConfirmMount -ImagePath $completedImage.ImagePath -CandidateDrives ($normalizedDrives -join ';') -ExpectedVolumeLabel $ExpectedVolumeLabel -MountTimeoutSeconds $MountTimeoutSeconds -ReceiptPath $receiptPath | Out-Host  # BUG-402: child console output must not become this tool's return value
-  $mountExit = $LASTEXITCODE
-  if (-not (Test-Path -LiteralPath $receiptPath)) {
-    throw "The Macrium mount atom exited with code $mountExit without a receipt."
-  }
-  $receipt = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
-  if (-not $receipt.Succeeded) {
-    throw "The elevated Macrium worker failed: $($receipt.Message)"
-  }
-}
-finally {
-  if (Test-Path -LiteralPath $receiptPath) {
-    Remove-Item -LiteralPath $receiptPath -Force
-  }
+# Notice when the live repositories were pushed after the baseline state in use (registry telemetry MRPushTimeStamp)
+$stateTime = [datetime]::MinValue
+$hasState = [datetime]::TryParseExact([string]$target.Identity, 'yyyy-MM-dd HH:mm:ss', [cultureinfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::None, [ref]$stateTime)
+$mrPushTimestampStr = Get-LcmRegistryValue -KeyPath $LcmRootRegistryKey -Name 'MRPushTimeStamp'
+$pushDate = [datetime]::MinValue
+if ($hasState -and -not [string]::IsNullOrWhiteSpace([string]$mrPushTimestampStr) -and [datetime]::TryParse([string]$mrPushTimestampStr, [ref]$pushDate) -and $pushDate -gt $stateTime) {
+  Write-Host "`n[NOTICE] Live repositories were pushed at $mrPushTimestampStr, after the baseline state in use ($($target.Identity)). Use bcr -Unpin or -Image to change the baseline.`n" -ForegroundColor Yellow
+  Write-BaselineLog -Level INFO -Message "Pushed state ($mrPushTimestampStr) is newer than the baseline state in use ($($target.Identity))."
 }
 
+$profileContract = $null
+$launchedReviewWindow = $false
+$reusedReviewWindow = $false
 if (-not $NoLaunchReview) {
   if ([string]::IsNullOrWhiteSpace($bcomparePath)) {
     throw 'Beyond Compare 5 executable was not found.'
   }
   # Strict allocation gate: Verify the baseline drive and repository container are fully ready before launching BCR
-  $baselineWorkspacePath = "$($receipt.MountedDrive)\Git_Repositories"
+  $baselineWorkspacePath = "$($target.Drive)\Git_Repositories"
   if (-not (Test-Path -LiteralPath $baselineWorkspacePath -PathType Container)) {
-    throw "Mounted baseline at $($receipt.MountedDrive) does not contain a verified Git_Repositories container. Aborting Beyond Compare launch to prevent review locks."
+    throw "Mounted baseline at $($target.Drive) does not contain a verified Git_Repositories container. Aborting Beyond Compare launch to prevent review locks."
   }
-  # RULE-REV-012 / CRP-346 R6: after a remount the own review window is refreshed; launch only when none is reusable.
-  $profileContract = Test-LcmBcrProfile -MountedDriveLetter $receipt.MountedDrive.TrimEnd(':')
-  $freshWindowResult = Open-LcmReviewWindow -BComparePath $bcomparePath -MountedDrive $receipt.MountedDrive -Scope $reviewIdentity
+  # RULE-REV-012 / CRP-346: refresh the own review window; launch only when none is reusable.
+  $profileContract = Test-LcmBcrProfile -MountedDriveLetter $target.DriveLetter
+  $windowResult = Open-LcmReviewWindow -BComparePath $bcomparePath -MountedDrive $target.Drive -Scope $reviewIdentity
+  $launchedReviewWindow = [bool]$windowResult.Launched
+  $reusedReviewWindow = [bool]$windowResult.Reused
 }
 
-$mountEvidence = $receipt.MountEvidence
-$evidenceSummary = if ($null -eq $mountEvidence) {
-  'No worker mount evidence was returned.'
-} else {
-  "detached=$(@($mountEvidence.DetachedDrives) -join ','); reappeared=$($mountEvidence.ReappearedDrive); snapshotSaved=$($mountEvidence.SnapshotSavedAt); goodNightObserved=$($mountEvidence.GoodNightObserved)"
+# Telemetry (HKLM:\SOFTWARE\LCM\MacriumBaseline): MRM* = last mount by this tool, actM* = baseline in use
+$imageInfo = if (-not [string]::IsNullOrWhiteSpace($targetImagePath)) { Get-BaselineImageInfo -Path $targetImagePath } else { $null }
+if ($mountedNow) {
+  if ($null -ne $imageInfo -and $null -ne $imageInfo.CompletionTime) {
+    Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMTimeStamp' -Value ($imageInfo.CompletionTime.ToString('yyyy-MM-dd HH:mm:ss'))
+  }
+  Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMdrive' -Value $target.Drive
+  Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImagePath' -Value $targetImagePath
+  Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImageLeaf' -Value $targetImageFile
 }
-$completedLeaf = Split-Path $completedImage.ImagePath -Leaf
-Write-Host "`n[BASELINE] Mounted Macrium baseline image: $completedLeaf" -ForegroundColor Green
-Write-Host "           Full Path: $($completedImage.ImagePath)" -ForegroundColor Green
-Write-Host "           Drive    : $($receipt.MountedDrive)`n" -ForegroundColor Green
-
-Write-BaselineLog -Level INFO -Message "Mounted '$($completedImage.ImagePath)' ($completedLeaf) at $($receipt.MountedDrive); $evidenceSummary; selected RHS review scope '$reviewIdentity' without rewriting the _LCM profile."
-
-Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMTimeStamp' -Value ($completedImage.CompletionTime.ToString('yyyy-MM-dd HH:mm:ss'))
-Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMdrive' -Value $receipt.MountedDrive
-Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImagePath' -Value $completedImage.ImagePath
-Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'MRMImageLeaf' -Value $completedLeaf
-Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMImagePath' -Value $completedImage.ImagePath
-Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMImageLeaf' -Value $completedLeaf
-
-$freshCandidates = @(Find-MountedMacriumBaselineCandidates -Drives @($receipt.MountedDrive.TrimEnd(':')) -ExpectedVolumeLabel $ExpectedVolumeLabel)
-if ($freshCandidates.Count -gt 0 -and -not [string]::IsNullOrWhiteSpace($freshCandidates[0].NewestLogTimestamp)) {
-  Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'ActMTimeStamp' -Value $freshCandidates[0].NewestLogTimestamp
-  Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMdrive' -Value $freshCandidates[0].MountedDrive
+Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMdrive' -Value $target.Drive
+Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMImagePath' -Value $targetImagePath
+Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMImageLeaf' -Value $targetImageFile
+if (-not [string]::IsNullOrWhiteSpace($target.Identity)) {
+  Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'ActMTimeStamp' -Value $target.Identity
 }
+
+$windowDisposition = if ($reusedReviewWindow) { 'reused the existing _LCM review window' } elseif ($launchedReviewWindow) { 'opened one _LCM review window' } else { 'did not launch a review window' }
+Write-BaselineLog -Level INFO -Message "Baseline $($target.Drive) (state $($target.Identity), $targetImageFile, pinned=$isPinned) for '$reviewIdentity'; $windowDisposition."
 
 [pscustomobject]@{
-  ImagePath = $completedImage.ImagePath
-  ImageFileName = $completedLeaf
-  CompletionTime = $completedImage.CompletionTime
-  MountedDrive = $receipt.MountedDrive
+  ImagePath = $targetImagePath
+  ImageFileName = $targetImageFile
+  CompletionTime = if ($null -ne $imageInfo) { $imageInfo.CompletionTime } else { $null }
+  BaselineIdentity = [string]$target.Identity
+  MountedDrive = $target.Drive
   ReviewScope = $reviewIdentity
-  Profile = if ($NoLaunchReview) { $null } else { $profileContract }
-  Launched = if ($NoLaunchReview) { $false } else { [bool]$freshWindowResult.Launched }
-  ReusedExistingReviewWindow = if ($NoLaunchReview) { $false } else { [bool]$freshWindowResult.Reused }
+  Profile = $profileContract
+  Launched = $launchedReviewWindow
+  ReusedExistingReviewWindow = $reusedReviewWindow
+  ReusedMountedBaseline = (-not $mountedNow)
+  Pinned = $isPinned
   MountEvidence = $mountEvidence
 }
+
+# Superseded comments (CRP-397; preserved per RULE-DOC-009, their code was replaced by the identity/catalog selection above):
+# 1. Resolve today's completed backup image upfront (RULE-REV-012)
+# Verify baseline currency against today's backup
+# BUG-348 item 6: evidence from the mounted image itself (its cm_activity.log against the live log) decides
+# currency; the registry values MRMImagePath / MRMdrive are LCM telemetry only and prove nothing.
+# Candidate is confirmed from today's backup
+# Candidate is stale; newer image exists for today
+# No completed backup found for today; reuse prior candidate as fallback with explicit notice
+# Backfill MRMImagePath if absent

@@ -6,7 +6,7 @@ Path: LCM_Inventory/install/Installation.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 10.2.1  
 Status: Authoritative Standard  
-Date: 2026-11-18 14:17:57  
+Date: 2026-12-12 19:38:47
 
 ---
 
@@ -59,7 +59,7 @@ Third-party and LCM tools:
 | `gh.exe` | `C:\Program Files\GitHub CLI\gh.exe` | current | GitHub CLI |
 | `PsExec.exe` | `D:\WSCC4\SysInternals Suite\PsExec.exe` | 2.43 | Sysinternals |
 | `accesschk.exe` | `D:\WSCC4\SysInternals Suite\accesschk.exe` | 6.15 | Sysinternals, ACL checks |
-| `do.exe` | `LCM_Inventory\DoT\do.exe` | LCM build | DO gateway client and daemon (port 9876) |
+| `do.exe` | `LCM_Inventory\DoT\do.exe` | LCM build | DO gateway client and daemon (port 9876); the client runs a command locally or routes it to the daemon (CRP-361, `do -explain` shows the route) |
 
 Windows components (part of Windows 11, no separate installation):
 

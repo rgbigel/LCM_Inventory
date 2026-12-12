@@ -5,7 +5,7 @@ Purpose: Path taken and test evidence for BUG-401.
 Path: LCM_Inventory/docs/Proposals/401_BUG-Google-Drive-mirror-diverges-from-the-workspace-af/Walkthrough BUG-401.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Date: 2026-12-12 18:42:30
+Date: 2026-12-12 18:52:24
 
 ---
 
@@ -65,3 +65,8 @@ Seeded before run 1; result after run 1:
 - `Sync-LCMResearchSnapshot.ps1`: `Parser::ParseInput` 0 errors. `lcm_db_store.py`: `py_compile` 0, `flake8 --select=E9,F63,F7,F82,F401,F541,F841` 0; `--action check` exit 0 (failed before), `--action purge --items BUG-999` prints the report, exit 0.
 - Sandbox: a file held open and a read-only empty folder -> `Prune Deferred: 2`, WARN line, `Execution Status: COMPLETED`, manifest written; after release, next run removed both (`Prune Deferred: 0`).
 - Real `D:\GDrive\LCM` (2026-12-12 18:42:30): `Files Mirrored: 2731`, `Files Pruned: 0`, `Prune Deferred: 2456` (empty folders the Drive client still syncs after the 18,669 deletions), COMPLETED, manifest written; manifest 2731 = mirror files 2731, 0 differences; 6 `.gdoc` kept, `INBOX` kept; GDrive total 2768 files (was 20,779).
+
+## 5. Revision 2 (reinstated 2026-12-12)
+
+- PUBLISH of BUG-401 revision 1 (operator Q1 B): pushed 4 repositories, SQL projection without traceback, mirror COMPLETED with `Prune Deferred: 2456` unchanged after about 25 minutes. Diagnosis: the folders carry `ReadOnly, Directory` (copied read-only BC_Review baseline exports); `Directory.Delete` refuses them (ACL full control for the user, so not a lock). Revision 1 did not touch the summary `Version` line (left at 10.2.2); aligned now.
+- Evidence: parse 0; sandbox read-only folder pair with a read-only file -> `Pruned 1 orphaned files and 2 empty folders`, `Prune Deferred: 0`; real `D:\GDrive\LCM` (2026-12-12 18:52:24): `Files Mirrored: 2734`, `Pruned 0 orphaned files and 2954 empty folders`, `Prune Deferred: 0`, COMPLETED.

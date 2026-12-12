@@ -18,9 +18,12 @@
               learned advice; guardrail scan.
            5. Prints the confirmation the AI must give before working.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1
-  Authors: Rolf, LCM_AI Engine
-  Version: 10.2.7
-  Date: 2026-11-20 16:18:50
+  Authors: Rolf, LCM_AI Engine, Claude
+  Version: 10.2.8
+  Date: 2026-12-12 19:06:20
+  Implementation Choices (CRP-397): [BASELINE] lists the mounted BCR baselines with their identity (last cm_activity.log
+  entry inside the image, read from the drive) and image file when known, and the pin; a pinned baseline that is no
+  longer mounted (restart, unmount outside LCM) is reported. Read-only: bcr acts on it.
   Rule: RULE-CTX-006, RULE-LCM-030 (4)-(6)
   Implementation Choices (CRP-350): one GoodNight source (section 1 GoodNight Timestamp) for every host;
            host blocks parsed with the full field list by LcmSessionStateAtoms.psm1 and checked against the
@@ -272,8 +275,25 @@ if ($null -ne $baselineState) {
 } else {
     Write-Host '  Baseline telemetry module unavailable.' -ForegroundColor DarkYellow
 }
-
-# --- 2. Work in between --------------------------------------------------------
+# CRP-397: BCR baselines identified by their content (read-only report; bcr acts on it)
+if (Get-Command -Name Get-LcmMountedBaselines -ErrorAction SilentlyContinue) {
+    try {
+        $bcrLabel = Get-LcmReferenceVolumeLabel -Drive 'D'
+        $bcrMounted = @(Get-LcmMountedBaselines -ExpectedVolumeLabel $bcrLabel)
+        $bcrCatalog = Read-LcmBaselineCatalog
+        foreach ($m in $bcrMounted) {
+            $known = @($bcrCatalog.Images | Where-Object { [string]$_.Identity -eq $m.Identity }) | Select-Object -First 1
+            $file = if ($null -ne $known) { [string]$known.ImageFileName } else { 'image unknown' }
+            $pinMark = if ($null -ne $bcrCatalog.Pin -and [string]$bcrCatalog.Pin.Identity -eq $m.Identity) { ' [PINNED]' } else { '' }
+            Write-Host ("  BCR baseline           : {0} state {1}, {2}{3}" -f $m.Drive, $m.Identity, $file, $pinMark) -ForegroundColor Green
+        }
+        if ($null -ne $bcrCatalog.Pin -and -not (@($bcrMounted | Where-Object { $_.Identity -eq [string]$bcrCatalog.Pin.Identity }).Count)) {
+            Write-Host ("  BCR pin                : state {0} not mounted (restart or unmount); the next bcr mounts its image again if known" -f $bcrCatalog.Pin.Identity) -ForegroundColor DarkYellow
+        }
+    } catch {
+        Write-Host ("  BCR baselines          : not readable ({0})" -f $_.Exception.Message) -ForegroundColor DarkYellow
+    }
+}# --- 2. Work in between --------------------------------------------------------
 Write-Host "`n[WORK IN BETWEEN] since the last saved snapshot" -ForegroundColor Yellow
 $snap = @{}
 foreach ($m in [regex]::Matches($ctx, '(?m)^\| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \| (.+?) \|\s*$')) {

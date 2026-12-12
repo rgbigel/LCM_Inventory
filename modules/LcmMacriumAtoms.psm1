@@ -7,11 +7,16 @@
   automation atoms for inspection, status querying, backup launching, mounting, and dismounting.
   Path: LCM_Inventory/modules/LcmMacriumAtoms.psm1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.2.5
-  Date: 2026-12-12 18:11:23
+  Version: 10.2.6
+  Date: 2026-12-12 20:12:12
   Implementation Choices (BUG-402): Get-MacriumBackupStatus is the disk-based authority for today's completed
   image: the newest .mrimgx not older than the cutoff that no writer holds open (Test-MacriumImageInUse); an image
   still being written is reported as InProgressImage. Macrium HTML reports are not consulted.
+  Implementation Choices (CRP-397, operator 2026-12-12): a baseline is identified solely by its content, the last
+  entry of LCM_Inventory/logs/cm_activity.log inside the mounted image (Get-LcmBaselineIdentity), read live from the
+  drive; mounts and unmounts outside LCM are therefore recognised. What LCM learns (image file -> identity, the pin,
+  the mounts last seen) is kept in the JSON catalog LCM_Inventory/bcr_baselines.json (operator choice); it states the
+  current situation only and never grows into a log; it never decides what is mounted. The only drive check is the volume label of D:.
 .NOTES
   Caveats: Drive mounting and dismounting require administrative elevation and Session 1
   interactive desktop access when automated through Macrium UI Automation. Telemetry and
@@ -641,7 +646,148 @@ function Test-MountedBaselineCurrency {
   }
 }
 
+# --- BCR baseline identity and catalog (CRP-397) ---
+$script:LcmBaselineCatalogPath = Join-Path (Split-Path $PSScriptRoot -Parent) 'bcr_baselines.json'
+
+function Get-LcmReferenceVolumeLabel {
+  # CRP-397: the only drive check is "volume label equals that of D:" (read live, never hard-coded)
+  [CmdletBinding()]
+  param(
+    [string]$Drive = 'D'
+  )
+  $letter = $Drive.TrimEnd(':').ToUpperInvariant()
+  $disk = Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID='$letter`:'" -ErrorAction SilentlyContinue
+  if ($null -eq $disk -or [string]::IsNullOrWhiteSpace([string]$disk.VolumeName)) {
+    throw "The volume label of ${letter}: could not be read."
+  }
+  return [string]$disk.VolumeName
+}
+
+function Get-LcmBaselineIdentity {
+  <#
+  .SYNOPSIS
+    Baseline identity (CRP-397): timestamp of the last cm_activity.log entry inside a workspace ('' when unreadable).
+  #>
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$WorkspacePath
+  )
+  $times = @(Get-LcmActivityLogTimes -LogPath (Join-Path $WorkspacePath 'LCM_Inventory\logs\cm_activity.log'))
+  if ($times.Count -eq 0) {
+    return ''
+  }
+  return ($times | Measure-Object -Maximum).Maximum.ToString('yyyy-MM-dd HH:mm:ss')
+}
+
+function Get-LcmMountedBaselines {
+  <#
+  .SYNOPSIS
+    Live list of mounted baselines (CRP-397): every candidate drive with the expected label and a Git_Repositories
+    folder, with the identity read from the drive itself (whoever mounted it).
+  #>
+  [CmdletBinding()]
+  param(
+    [string[]]$Drives = @('F', 'G', 'H', 'I'),
+
+    [Parameter(Mandatory = $true)]
+    [string]$ExpectedVolumeLabel
+  )
+  $result = [System.Collections.Generic.List[pscustomobject]]::new()
+  foreach ($c in @(Find-MountedMacriumBaselineCandidates -Drives $Drives -ExpectedVolumeLabel $ExpectedVolumeLabel)) {
+    $result.Add([pscustomobject]@{
+      Drive = $c.MountedDrive
+      DriveLetter = $c.DriveLetter
+      WorkspacePath = $c.WorkspacePath
+      Identity = Get-LcmBaselineIdentity -WorkspacePath $c.WorkspacePath
+    })
+  }
+  return @($result)
+}
+
+function Read-LcmBaselineCatalog {
+  <#
+  .SYNOPSIS
+    Reads the BCR baseline catalog (CRP-397); a missing file gives an empty catalog.
+  #>
+  [CmdletBinding()]
+  param(
+    [string]$Path = $script:LcmBaselineCatalogPath
+  )
+  $catalog = [pscustomobject]@{
+    _comment = 'BCR baseline catalog (CRP-397). Identity = last cm_activity.log entry inside a baseline image. Current situation only, no history: Pin = the baseline chosen by the operator (bcr -Drive / -Image) until bcr -Unpin; Mounts = baselines mounted at the last BCR run; Images = image file -> identity for those mounted baselines and the pinned one. Written by tools/Invoke-MacriumDailyBcrBaseline.ps1; the drives decide, this file only remembers.'
+    Images = @()
+    Pin = $null
+    Mounts = @()
+    UpdatedAt = ''
+  }
+  if (Test-Path -LiteralPath $Path -PathType Leaf) {
+    $stored = Get-Content -LiteralPath $Path -Raw -Encoding utf8 | ConvertFrom-Json
+    if ($stored.PSObject.Properties['Images']) { $catalog.Images = @($stored.Images) }
+    if ($stored.PSObject.Properties['Pin']) { $catalog.Pin = $stored.Pin }
+    if ($stored.PSObject.Properties['Mounts']) { $catalog.Mounts = @($stored.Mounts) }
+    if ($stored.PSObject.Properties['UpdatedAt']) { $catalog.UpdatedAt = [string]$stored.UpdatedAt }
+  }
+  return $catalog
+}
+
+function Save-LcmBaselineCatalog {
+  <#
+  .SYNOPSIS
+    Writes the BCR baseline catalog atomically (.tmp + move, RULE-PS-017), UTF-8 without BOM.
+  #>
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory = $true)]
+    [pscustomobject]$Catalog,
+
+    [string]$Path = $script:LcmBaselineCatalogPath
+  )
+  $Catalog.UpdatedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+  $ordered = [ordered]@{
+    _comment = $Catalog._comment
+    UpdatedAt = $Catalog.UpdatedAt
+    Pin = $Catalog.Pin
+    Mounts = @($Catalog.Mounts)
+    Images = @($Catalog.Images | Sort-Object { [string]$_.Identity } -Descending)
+  }
+  $json = ($ordered | ConvertTo-Json -Depth 6) -replace "`r`n", "`n"
+  $tmp = "$Path.tmp"
+  [System.IO.File]::WriteAllText($tmp, $json + "`n", [System.Text.UTF8Encoding]::new($false))
+  [System.IO.File]::Move($tmp, $Path, $true)
+}
+
+function Add-LcmBaselineImage {
+  <#
+  .SYNOPSIS
+    Records the fact "image file -> identity" in the catalog (learned when LCM mounted the image).
+  #>
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory = $true)]
+    [pscustomobject]$Catalog,
+
+    [Parameter(Mandatory = $true)]
+    [string]$ImagePath,
+
+    [Parameter(Mandatory = $true)]
+    [string]$Identity
+  )
+  $others = @($Catalog.Images | Where-Object { [string]$_.ImagePath -ne $ImagePath })
+  $Catalog.Images = @($others) + @([pscustomobject]@{
+    ImageFileName = Split-Path $ImagePath -Leaf
+    ImagePath = $ImagePath
+    Identity = $Identity
+    LearnedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+  })
+}
 Export-ModuleMember -Function @(
+  'Get-LcmReferenceVolumeLabel',
+  'Get-LcmBaselineIdentity',
+  'Get-LcmMountedBaselines',
+  'Read-LcmBaselineCatalog',
+  'Save-LcmBaselineCatalog',
+  'Add-LcmBaselineImage',
   'Find-MountedMacriumBaselineCandidates',
   'Find-MountedMacriumBaseline',
   'Get-MountedBaselineEvidence',
