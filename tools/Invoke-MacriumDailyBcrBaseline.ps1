@@ -25,9 +25,13 @@
   a remount of a newer image on the same drive - refreshes its _LCM tab through the registered AHK tab atom
   instead of launching; a new window is launched only when no reusable window or no _LCM tab exists. Windows
   started before CRP-346 are adopted when exactly one window shows the _LCM tab.
-  Version: 10.2.12
+  Version: 10.2.13
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-  Date: 2026-12-01
+  Date: 2026-12-12
+  Implementation Choices (BUG-402): today's completed image is taken from the backup directory on disk through the
+  atom Get-MacriumBackupStatus; Macrium HTML reports are no longer parsed (their first image path can be a purged file).
+  The mount child process output goes to the host (Out-Host); before, its console lines were returned with the result object and
+  Invoke-MacriumBcrReview.ps1 failed on $baseline.ImagePath under StrictMode.
   Implementation Choices (BUG-367): the check that required directory handling dirCompareFilesOnly in the _LCM profile
   was removed on operator instruction 2026-11-19 ("this check is not rq'd"); the value is only logged. The original
   purpose of the check is not documented. Left path, right path and content comparison stay checked.
@@ -235,49 +239,30 @@ public static class LcmBcrWindowTitle
 }
 
 function Get-CompletedTodayImage {
+  # BUG-402: the disk decides. The newest .mrimgx of today in the backup directory that no writer holds open is the
+  # completed image (atom Get-MacriumBackupStatus). Macrium HTML reports are not read: a report lists purged images
+  # ("Delete Diff File: ...") before the new one, so its first image path is not the produced image.
   param(
     [datetime]$NotBefore = [datetime]::MinValue
   )
 
-  $reportDirectory = 'C:\ProgramData\Macrium\Reflect'
-  if (-not (Test-Path -LiteralPath $reportDirectory)) {
-    throw "Macrium report directory was not found: $reportDirectory"
-  }
   if (-not (Test-Path -LiteralPath $BackupDirectory)) {
     Write-BaselineLog -Level WARN -Message "Macrium backup directory is unavailable: $BackupDirectory"
     return $null
   }
-
-  $today = (Get-Date).Date
-  $reports = @(Get-ChildItem -LiteralPath $reportDirectory -Filter '*.html' -File |
-    Where-Object { $_.LastWriteTime.Date -eq $today } |
-    Sort-Object LastWriteTime -Descending)
-  foreach ($report in $reports) {
-    if ($report.LastWriteTime -lt $NotBefore) {
-      continue
+  $cutoff = if ($NotBefore -gt (Get-Date).Date) { $NotBefore } else { (Get-Date).Date }
+  $status = Get-MacriumBackupStatus -BackupDefinitionPath $BackupDefinitionPath -BackupDirectory $BackupDirectory -NotBefore $cutoff
+  if (-not $status.CompletedToday) {
+    if ($null -ne $status.InProgressImage) {
+      Write-BaselineLog -Level INFO -Message "Backup image still being written: $($status.InProgressImage)"
     }
-    $content = Get-Content -LiteralPath $report.FullName -Raw
-    if ([string]::IsNullOrWhiteSpace($content) -or $content -notmatch [regex]::Escape($BackupDefinitionPath)) {
-      continue
-    }
-    $match = [regex]::Match($content, '(?i)[A-Z]:\\[^<>"'']+\.mrimgx')
-    if (-not $match.Success) {
-      continue
-    }
-    $imagePath = $match.Value
-    if (-not $imagePath.StartsWith($BackupDirectory, [System.StringComparison]::OrdinalIgnoreCase)) {
-      continue
-    }
-    if (-not (Test-Path -LiteralPath $imagePath -PathType Leaf)) {
-      continue
-    }
-    return [pscustomobject]@{
-      ImagePath = $imagePath
-      ReportPath = $report.FullName
-      CompletionTime = $report.LastWriteTime
-    }
+    return $null
   }
-  return $null
+  return [pscustomobject]@{
+    ImagePath = $status.LatestImage
+    ReportPath = ''
+    CompletionTime = $status.CompletionTime
+  }
 }
 
 function Get-AutomaticBackupStartReceiptPath {
@@ -927,7 +912,7 @@ try {
   # (non-admin tool -> admin tool -> elevated atom). This tool and Beyond Compare stay non-elevated.
   $mountTool = Join-Path $PSScriptRoot 'Mount-MacriumLatestBaseline.ps1'
   Write-BaselineLog -Level INFO -Message "Mounting '$($completedImage.ImagePath)' through $mountTool (elevated atom Invoke-MacriumMountWorker.ps1)."
-  & $pwshPath -NoProfile -ExecutionPolicy Bypass -File $mountTool -ConfirmMount -ImagePath $completedImage.ImagePath -CandidateDrives ($normalizedDrives -join ';') -ExpectedVolumeLabel $ExpectedVolumeLabel -MountTimeoutSeconds $MountTimeoutSeconds -ReceiptPath $receiptPath
+  & $pwshPath -NoProfile -ExecutionPolicy Bypass -File $mountTool -ConfirmMount -ImagePath $completedImage.ImagePath -CandidateDrives ($normalizedDrives -join ';') -ExpectedVolumeLabel $ExpectedVolumeLabel -MountTimeoutSeconds $MountTimeoutSeconds -ReceiptPath $receiptPath | Out-Host  # BUG-402: child console output must not become this tool's return value
   $mountExit = $LASTEXITCODE
   if (-not (Test-Path -LiteralPath $receiptPath)) {
     throw "The Macrium mount atom exited with code $mountExit without a receipt."

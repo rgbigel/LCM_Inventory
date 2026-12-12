@@ -6,11 +6,11 @@
   Purpose: Verifies the exported automation atoms, candidate drive normalization,
   read-only baseline telemetry extraction, and backup status evaluations.
   Path: LCM_Inventory/tests/LcmMacriumAtoms.Tests.ps1
-  Authors: Rolf, LCM_AI Engine
-  Version: 10.2.0
-  Date: 2026-11-08 16:53:00
+  Authors: Rolf, LCM_AI Engine, Claude
+  Version: 10.2.1
+  Date: 2026-12-12 18:11:23
 .NOTES
-  Part of CRP-308 verification suite.
+  Part of CRP-308 verification suite; BUG-402 adds the disk-based completed-image cases.
 #>
 
 Describe 'LcmMacriumAtoms module' {
@@ -62,6 +62,42 @@ Describe 'LcmMacriumAtoms module' {
     $status | Should -Not -BeNullOrEmpty
     $status.CompletedToday | Should -Be $false
     $status.LatestImage | Should -BeNullOrEmpty
+  }
+
+  It 'BUG-402: takes the newest image from disk and skips an image a writer still holds open' {
+    $dir = Join-Path $TestDrive 'backups'
+    New-Item -ItemType Directory -Path $dir | Out-Null
+    $older = Join-Path $dir 'A-@B_Test-01-01.mrimgx'
+    $newer = Join-Path $dir 'A-@B_Test-02-02.mrimgx'
+    [IO.File]::WriteAllText($older, 'older')
+    [IO.File]::WriteAllText($newer, 'newer')
+    (Get-Item -LiteralPath $older).LastWriteTime = (Get-Date).Date.AddHours(1)
+    (Get-Item -LiteralPath $newer).LastWriteTime = (Get-Date).Date.AddHours(2)
+
+    $status = Get-MacriumBackupStatus -BackupDirectory $dir
+    $status.CompletedToday | Should -Be $true
+    $status.LatestImage | Should -Be $newer
+    $status.InProgressImage | Should -BeNullOrEmpty
+
+    $writer = [IO.File]::Open($newer, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::Read)
+    try {
+      Test-MacriumImageInUse -ImagePath $newer | Should -Be $true
+      $busy = Get-MacriumBackupStatus -BackupDirectory $dir
+      $busy.LatestImage | Should -Be $older
+      $busy.InProgressImage | Should -Be $newer
+    } finally {
+      $writer.Dispose()
+    }
+    Test-MacriumImageInUse -ImagePath $newer | Should -Be $false
+  }
+
+  It 'BUG-402: ignores images older than the cutoff' {
+    $dir = Join-Path $TestDrive 'old'
+    New-Item -ItemType Directory -Path $dir | Out-Null
+    $img = Join-Path $dir 'A-@B_Test-03-03.mrimgx'
+    [IO.File]::WriteAllText($img, 'x')
+    (Get-Item -LiteralPath $img).LastWriteTime = (Get-Date).Date.AddDays(-1)
+    (Get-MacriumBackupStatus -BackupDirectory $dir).CompletedToday | Should -Be $false
   }
 
   It 'exposes Start-MacriumDailyBackup.ps1 as a discrete decoupled backup atom with -Mount option' {

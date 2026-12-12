@@ -9,9 +9,13 @@
            Supports 1-click clipboard export (-ToClipboard) and multi-destination saving.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Export-LCMRules.ps1
-  Authors: Rolf, LCM_AI Governance
-  Version: 10.2.1
-  Date: 2026-11-20
+  Implementation Choices (BUG-401): every canonical rule file is exported. The ordered section list names all
+  21 files; any further *.md in .agents/rules is appended in section 5 with a WARN, so a new rule file can
+  never be dropped silently (RULE-LCM-013). The export header states the LCM baseline from
+  LCM_AI/.agents/version.json next to the exporter version.
+  Authors: Rolf, LCM_AI Governance, Claude
+  Version: 10.2.2
+  Date: 2026-12-12
 .PARAMETER OutputPath
   Target file path for the consolidated markdown artifact. Defaults to LCM_AI/docs/LCM_Rules_Gemini_Export.md.
 .PARAMETER ToClipboard
@@ -48,7 +52,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = "10.0.0"
+$scriptVersion = "10.2.2"
 $scriptName = "Export-LCMRules"
 
 # ------------------------------------------------------------------------------
@@ -59,7 +63,7 @@ if ($Help) {
   Write-Host " LCM RULES CONSOLIDATION & GEMINI EXPORTER (v$($scriptVersion))" -ForegroundColor Cyan
   Write-Host "==========================================================================" -ForegroundColor Cyan
   Write-Host "SYNOPSIS:" -ForegroundColor Yellow
-  Write-Host "  Consolidates all 16 canonical LCM governance rules, AGENTS.md, and GEMINI.md"
+  Write-Host "  Consolidates every canonical LCM rule file (.agents/rules/*.md), AGENTS.md, and GEMINI.md"
   Write-Host "  into a clean, unified markdown artifact for Gemini Gems and cloud sync."
   Write-Host ""
   Write-Host "USAGE:" -ForegroundColor Yellow
@@ -158,6 +162,7 @@ if (-not (Test-Path -Path $rulesDir)) {
 $orderedRuleFiles = @(
   # Tier 1: Core Authority, Invariants & Security
   @{ Section = "1. Core Governance, Invariants & Security"; File = "RuleAuthority.md" },
+  @{ Section = "1. Core Governance, Invariants & Security"; File = "GoalFirstDesignPolicy.md" },
   @{ Section = "1. Core Governance, Invariants & Security"; File = "InvariantRules.md" },
   @{ Section = "1. Core Governance, Invariants & Security"; File = "ElevationPolicy.md" },
   @{ Section = "1. Core Governance, Invariants & Security"; File = "LanguagePolicy.md" },
@@ -167,6 +172,8 @@ $orderedRuleFiles = @(
   @{ Section = "2. Proposal, Review & Commit Lifecycle"; File = "ProposalReviewFlowPolicy.md" },
   @{ Section = "2. Proposal, Review & Commit Lifecycle"; File = "ReviewCommitGovernancePolicy.md" },
   @{ Section = "2. Proposal, Review & Commit Lifecycle"; File = "MethodEfficiencyPolicy.md" },
+  @{ Section = "2. Proposal, Review & Commit Lifecycle"; File = "AnalysisGovernancePolicy.md" },
+  @{ Section = "2. Proposal, Review & Commit Lifecycle"; File = "DecisionCascadeGovernancePolicy.md" },
 
   # Tier 3: Code & Scripting Standards
   @{ Section = "3. Language & Coding Standards"; File = "PowerShellStandardsPolicy.md" },
@@ -174,12 +181,29 @@ $orderedRuleFiles = @(
   @{ Section = "3. Language & Coding Standards"; File = "PythonRules.md" },
   @{ Section = "3. Language & Coding Standards"; File = "CMDRules.md" },
   @{ Section = "3. Language & Coding Standards"; File = "JsonRules.md" },
+  @{ Section = "3. Language & Coding Standards"; File = "GoRules.md" },
+  @{ Section = "3. Language & Coding Standards"; File = "DisplayStandardsPolicy.md" },
 
   # Tier 4: Documentation & Subsystem Architecture
   @{ Section = "4. Documentation & Subsystem Architecture"; File = "DocumentationStandardsPolicy.md" },
   @{ Section = "4. Documentation & Subsystem Architecture"; File = "SubsystemGovernancePolicy.md" },
   @{ Section = "4. Documentation & Subsystem Architecture"; File = "macro-definitions.md" }
 )
+
+# BUG-401: completeness guard - a canonical rule file missing from the list above is still exported
+$listedRuleFiles = @($orderedRuleFiles | ForEach-Object { $_.File })
+$unlistedRuleFiles = @(Get-ChildItem -LiteralPath $rulesDir -Filter '*.md' -File | Where-Object { $listedRuleFiles -notcontains $_.Name } | Sort-Object Name)
+foreach ($ur in $unlistedRuleFiles) {
+  Write-ToolLog -Message "Rule file not in the ordered section list, appended to section 5: $($ur.Name)" -Level WARN
+  $orderedRuleFiles += @{ Section = "5. Additional Canonical Rules"; File = $ur.Name }
+}
+
+# BUG-401: LCM baseline for the export header (authority: LCM_AI/.agents/version.json)
+$lcmBaseline = 'unknown'
+$versionJsonPath = Join-Path $workspaceRoot 'LCM_AI\.agents\version.json'
+if (Test-Path -LiteralPath $versionJsonPath) {
+  try { $lcmBaseline = [string](Get-Content -LiteralPath $versionJsonPath -Raw | ConvertFrom-Json).version } catch { $lcmBaseline = 'unknown' }
+}
 
 function Clean-MarkdownContent {
   param([string]$RawText)
@@ -206,7 +230,7 @@ $sb = [System.Text.StringBuilder]::new()
 
 $sb.AppendLine("# Lifecycle Model (LCM) Authoritative Governance Framework") | Out-Null
 $sb.AppendLine("> **Consolidated Master Specification for Gemini AI, Google Drive & Subagents**") | Out-Null
-$sb.AppendLine("> *Exported on: $exportTimestamp | Host: $env:COMPUTERNAME | Version: $scriptVersion*") | Out-Null
+$sb.AppendLine("> *Exported on: $exportTimestamp | Host: $env:COMPUTERNAME | LCM Baseline: $lcmBaseline | Exporter: $scriptVersion*") | Out-Null
 $sb.AppendLine("") | Out-Null
 $sb.AppendLine("---") | Out-Null
 $sb.AppendLine("") | Out-Null

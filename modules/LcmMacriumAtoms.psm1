@@ -6,9 +6,12 @@
   Purpose: Decomposes monolithic Macrium baseline operations into discrete, reusable
   automation atoms for inspection, status querying, backup launching, mounting, and dismounting.
   Path: LCM_Inventory/modules/LcmMacriumAtoms.psm1
-  Authors: Rolf, LCM_AI Engine
-  Version: 10.2.4
-  Date: 2026-11-20 17:29:46
+  Authors: Rolf, LCM_AI Engine, Claude
+  Version: 10.2.5
+  Date: 2026-12-12 18:11:23
+  Implementation Choices (BUG-402): Get-MacriumBackupStatus is the disk-based authority for today's completed
+  image: the newest .mrimgx not older than the cutoff that no writer holds open (Test-MacriumImageInUse); an image
+  still being written is reported as InProgressImage. Macrium HTML reports are not consulted.
 .NOTES
   Caveats: Drive mounting and dismounting require administrative elevation and Session 1
   interactive desktop access when automated through Macrium UI Automation. Telemetry and
@@ -198,6 +201,29 @@ function Get-MacriumBaselineState {
   }
 }
 
+function Test-MacriumImageInUse {
+  <#
+  .SYNOPSIS
+    Tests whether a Macrium image file is still held open for writing (backup running).
+  .PARAMETER ImagePath
+    Full path of the .mrimgx file.
+  .NOTES
+    Part of LcmMacriumAtoms (BUG-402). Opening with FileShare.Read fails while a writer has the file open.
+  #>
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory = $true, HelpMessage = 'Full path of the .mrimgx file')]
+    [string]$ImagePath
+  )
+  try {
+    $stream = [System.IO.File]::Open($ImagePath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
+    $stream.Dispose()
+    return $false
+  } catch [System.IO.IOException] {
+    return $true
+  }
+}
+
 function Get-MacriumBackupStatus {
   <#
   .SYNOPSIS
@@ -234,6 +260,7 @@ function Get-MacriumBackupStatus {
 
   $latestImage = $null
   $latestTime = $null
+  $inProgressImage = $null
 
   if (Test-Path -LiteralPath $BackupDirectory -PathType Container) {
     try {
@@ -241,9 +268,15 @@ function Get-MacriumBackupStatus {
         Where-Object { $_.LastWriteTime -ge $NotBefore } |
         Sort-Object -Property LastWriteTime -Descending)
 
-      if ($images.Count -gt 0) {
-        $latestImage = $images[0].FullName
-        $latestTime = $images[0].LastWriteTime
+      # BUG-402: an image a writer still holds open is not completed; the newest closed image is the result
+      foreach ($image in $images) {
+        if (Test-MacriumImageInUse -ImagePath $image.FullName) {
+          if ($null -eq $inProgressImage) { $inProgressImage = $image.FullName }
+          continue
+        }
+        $latestImage = $image.FullName
+        $latestTime = $image.LastWriteTime
+        break
       }
     } catch { }
   }
@@ -252,6 +285,7 @@ function Get-MacriumBackupStatus {
     CompletedToday = ($null -ne $latestImage)
     LatestImage = $latestImage
     CompletionTime = $latestTime
+    InProgressImage = $inProgressImage
     ActiveBackupRunning = $reflectRunning
   }
 }
@@ -616,6 +650,7 @@ Export-ModuleMember -Function @(
   'ConvertTo-LcmCandidateDrives',
   'Get-MacriumBaselineState',
   'Get-MacriumBackupStatus',
+  'Test-MacriumImageInUse',
   'Start-MacriumBackup',
   'Mount-MacriumBaseline',
   'Dismount-MacriumBaseline',

@@ -9,8 +9,10 @@
   baseline mounting atom (-Mount) to mount the newly generated backup as the writable BCR baseline.
   Path: LCM_Inventory/tools/Start-MacriumDailyBackup.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.2.2
-  Date: 2026-11-18
+  Version: 10.2.3
+  Date: 2026-12-12
+  Implementation Choices (BUG-402): today's completed image is taken from the backup directory on disk through the
+  atom Get-MacriumBackupStatus (modules/LcmMacriumAtoms.psm1); Macrium HTML reports are no longer parsed.
   Implementation Choices (CRP-362): -BackupType Full|Diff|Inc (default Inc, operator 2026-11-19) is passed to Reflect as -full / -diff / -inc;
   before, no type was passed and Reflect made a full backup (many hours).
 .NOTES
@@ -112,6 +114,7 @@ if ($Help) {
 }
 
 $inventoryRoot = Split-Path $PSScriptRoot -Parent
+Import-Module -Name (Join-Path $inventoryRoot 'modules\LcmMacriumAtoms.psm1') -Force
 $reflectPath = 'C:\Program Files\Macrium\Reflect\Reflect.exe'
 $MacriumRegistryKey = 'HKLM:\SOFTWARE\LCM\MacriumBaseline'
 
@@ -132,47 +135,21 @@ function Write-BackupLog {
 }
 
 function Get-CompletedTodayImage {
+  # BUG-402: the disk decides (atom Get-MacriumBackupStatus); Macrium HTML reports are not read.
   param([datetime]$NotBefore = (Get-Date).Date)
 
-  $reportDir = 'C:\ProgramData\Macrium\Reflect'
-  if (-not (Test-Path -LiteralPath $reportDir -PathType Container)) {
+  $status = Get-MacriumBackupStatus -BackupDefinitionPath $BackupDefinitionPath -BackupDirectory $BackupDirectory -NotBefore $NotBefore
+  if (-not $status.CompletedToday) {
+    if ($null -ne $status.InProgressImage) {
+      Write-BackupLog -Level INFO -Message "Backup image still being written: $($status.InProgressImage)"
+    }
     return $null
   }
-
-  $reports = @(Get-ChildItem -LiteralPath $reportDir -Filter '*.html' -File |
-    Where-Object { $_.LastWriteTime -ge $NotBefore } |
-    Sort-Object -Property LastWriteTime -Descending)
-
-  foreach ($report in $reports) {
-    if (-not (Test-Path -LiteralPath $report.FullName -PathType Leaf)) {
-      continue
-    }
-    try {
-      $content = Get-Content -LiteralPath $report.FullName -Raw -ErrorAction Stop
-    } catch {
-      continue
-    }
-    if ($content -notmatch [regex]::Escape($BackupDefinitionPath)) {
-      continue
-    }
-    $match = [regex]::Match($content, '(?i)[A-Z]:\\[^<>"'']+\.mrimgx')
-    if (-not $match.Success) {
-      continue
-    }
-    $imagePath = $match.Value
-    if (-not $imagePath.StartsWith($BackupDirectory, [System.StringComparison]::OrdinalIgnoreCase)) {
-      continue
-    }
-    if (-not (Test-Path -LiteralPath $imagePath -PathType Leaf)) {
-      continue
-    }
-    return [pscustomobject]@{
-      ImagePath = $imagePath
-      ReportPath = $report.FullName
-      CompletionTime = $report.LastWriteTime
-    }
+  return [pscustomobject]@{
+    ImagePath = $status.LatestImage
+    ReportPath = ''
+    CompletionTime = $status.CompletionTime
   }
-  return $null
 }
 
 function Set-BaselineRegistryTelemetry {
