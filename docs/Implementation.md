@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Implementation.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 10.2.4
 Status: Authoritative Implementation  
-Date: 2026-12-12 20:17:03
+Date: 2026-12-13 15:23:12
 
 ---
 
@@ -204,7 +204,7 @@ The authorization model is described in `Architecture.md` section 6; this sectio
 | `AdminMode.psm1` | `modules/AdminMode.psm1` | `Get-AdminModeActor` (current Windows identity, SID, membership of `S-1-5-32-544`, `whoami /groups` fallback), `Get-AdminModeState`, `Initialize-AdminMode`, `Set-AdminMode`, `Get-RuleChangePaths` (`.agents/rules`, `.copilot/Rules`), `Assert-AdminModeForRuleChange` |
 | `Initialize-AdminMode.ps1` | `tools/Initialize-AdminMode.ps1` | Writes the state at workspace open |
 | `Make-Admin.ps1` | `tools/Make-Admin.ps1` | `Make-Admin -Mode On\|Off` through `Set-AdminMode`; a non-administrator request leaves the state unchanged |
-| VS Code task "Initialize ADMINMODE" | `.vscode/tasks.json` (workspace root) | Runs `Initialize-AdminMode.ps1` on `folderOpen`, hidden panel |
+| VS Code task "Initialize ADMINMODE" | `.vscode/tasks.json` (workspace root; physically `LCM_AI/.vscode/tasks.json` through the root junction, BUG-404) | Runs `Initialize-AdminMode.ps1` on `folderOpen`, hidden panel |
 | Rule gate | review submission (`Submit-ReviewResult.ps1`) | Calls `Assert-AdminModeForRuleChange` for staged rule paths |
 
 State file `data/adminmode.json` (local state, git-ignored since 2026-12-01; recreated at every workspace open):
