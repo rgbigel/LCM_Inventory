@@ -5,7 +5,7 @@ Purpose: BCR Baseline Drive Allocation And Pinning
 Path: LCM_Inventory/docs/Proposals/397_CRP-BCR-Baseline-Drive-Allocation-And-Pinning/Specification CRP-397.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Verified  
+Status: Completed  
 Date: 2026-12-12 20:17:25
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 21:43:00
-Status: Verified
-Plan-State: verified
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 2
 App-ID: None
 ```
