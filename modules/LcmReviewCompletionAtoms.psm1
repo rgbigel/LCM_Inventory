@@ -7,8 +7,10 @@
            (generated data, logs, scratch, virtual environments, build output, temporary files).
   Path: LCM_Inventory/modules/LcmReviewCompletionAtoms.psm1
   Authors: Rolf, Claude
-  Version: 10.8.7
-  Date: 2026-12-09
+  Version: 10.8.8
+  Date: 2026-12-13
+  Implementation Choices (CRP-406, operator 2026-12-13): Get-LcmCommitPathSet takes the commit paths from the disk state;
+           the Git index is never a state of its own (index leftovers of a failed attempt neither block nor leak).
   Implementation Choices (BUG-395, operator 2026-12-09): administrative data MUST be committed with every commit.
            Test-LcmAdministrativePath is the single list of administrative paths (also used by the commit gate
            Test-ReviewCommitGate.ps1); Invoke-LcmBookkeepingCommit commits the administrative data and the members'
@@ -187,4 +189,30 @@ function Invoke-LcmBookkeepingCommit {
   return (git -C $repoPath rev-parse --short HEAD).Trim()
 }
 
-Export-ModuleMember -Function 'Test-LcmBcrExcludedPath', 'Get-LcmChangedGovernedRepositories', 'Test-LcmAdministrativePath', 'Invoke-LcmBookkeepingCommit'
+function Get-LcmCommitPathSet {
+  <#
+  .SYNOPSIS
+    Returns the paths a review completion commits, taken from the disk state (CRP-406).
+  .DESCRIPTION
+    Committable = every changed, new or deleted path on disk plus anything the index already holds, minus the BCR
+    exclusion rule. Stale = index leftovers on excluded, non-administrative paths; the caller takes them back out.
+    The prior index content is never required: a run after a failed attempt (everything already staged) yields the
+    same committable set as a clean run.
+  .PARAMETER RepositoryPath
+    Repository root.
+  #>
+  [CmdletBinding()]
+  param([Parameter(Mandatory = $true)][string]$RepositoryPath)
+  $staged = @(git -C $RepositoryPath diff --cached --name-only)
+  $all = @(
+    $staged
+    git -C $RepositoryPath diff --name-only
+    git -C $RepositoryPath ls-files --others --exclude-standard
+  ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object -Unique
+  [pscustomobject]@{
+    Committable = @($all | Where-Object { -not (Test-LcmBcrExcludedPath -RelativePath $_) })
+    Stale       = @($staged | Where-Object { (Test-LcmBcrExcludedPath -RelativePath $_) -and -not (Test-LcmAdministrativePath -RelativePath $_) })
+    StagedCount = $staged.Count
+  }
+}
+Export-ModuleMember -Function 'Test-LcmBcrExcludedPath', 'Get-LcmChangedGovernedRepositories', 'Test-LcmAdministrativePath', 'Invoke-LcmBookkeepingCommit', 'Get-LcmCommitPathSet'

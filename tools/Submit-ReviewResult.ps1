@@ -31,9 +31,6 @@ param(
     [Parameter(Mandatory = $false, HelpMessage = 'Explicitly include durable unreviewed paths disclosed by the current BCR staging manifest')]
     [switch]$IncludeUnreviewed,
 
-    [Parameter(Mandatory = $false, HelpMessage = 'Commit only the existing staged review manifest; do not stage other live worktree paths')]
-    [switch]$StagedOnly,
-
     [Alias('h', '?')]
     [switch]$Help
 )
@@ -50,7 +47,10 @@ param(
     Implementation Choices (CRP-400): an LCM_AI commit whose staged manifest touches .agents/rules/, .claude/rules/ or
     the adapter hash table runs tools/lcm_rule_drift.py first; any drift refuses the commit (staged manifest kept).
     All other commits skip it: drift can only arise where rule files change.
-    Implementation Choices (BUG-399): a staged-only manifest may contain LCM administrative data
+    Implementation Choices (CRP-406, operator 2026-12-13): the disk is the only state; the commit stages every committable
+    path on disk itself (staged, changed, new, deleted), index leftovers of a failed attempt are neither required nor
+    trusted (an excluded non-administrative leftover is taken back out); -StagedOnly is retired.
+    Implementation Choices (BUG-399, staged-only part retired by CRP-406): a staged-only manifest may contain LCM administrative data
     (Test-LcmAdministrativePath, BUG-395 / RULE-EFF-002: committed with every commit); only the other review-excluded
     paths (virtual environments, build output, temporary files) still refuse the manifest. A completed item with
     -SkipLifecycleSynchronization commits a remaining repository without a lifecycle change (CRP-346 R1), also its
@@ -58,11 +58,11 @@ param(
     Implementation Choices (BUG-360): a tracked path under an ignored directory counts as staged when git add exits 1
     but leaves no unstaged change for it; an untracked ignored path still fails.
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
-    Version: 10.8.11
+    Version: 10.8.12
     Implementation Choices (CRP-405): the version gate (LcmPackageVersion.psm1) runs for every LCM core repository
       (LCM_AI, LCM_Inventory, LCM_Shared, LCM_Supervision, LCM_Tools): each component declares the method version M.m.
     Implementation Choices (CRP-366): the line-ending tool runs on the registered interpreter (RULE-PY-010).
-    Date: 2026-12-01
+    Date: 2026-12-13
     Implementation Choices (CRP-358 step 5): no staging exception for data/proposals/proposals.json (retired).
 
     Implementation Choices (CRP-332): before staging, every committable or already staged path is normalized to the
@@ -127,14 +127,13 @@ if ($Help) {
     Write-Host "  Records an accepted Beyond Compare review and commits the reviewed live worktree."
     Write-Host ""
     Write-Host "USAGE:" -ForegroundColor Yellow
-    Write-Host "  pwsh LCM_Inventory/tools/Submit-ReviewResult.ps1 -CRP <CRP-ID> -RepositoryPath <str> [-Result <str>] [-Notes <str>] [-All] [-StagedOnly] [-MinimalTests] [-Force] [-h]"
+    Write-Host "  pwsh LCM_Inventory/tools/Submit-ReviewResult.ps1 -CRP <CRP-ID> -RepositoryPath <str> [-Result <str>] [-Notes <str>] [-All] [-MinimalTests] [-Force] [-h]"
     Write-Host ""
     Write-Host "PARAMETERS:" -ForegroundColor Yellow
     Write-Host "  -RepositoryPath  : Name or path of the repository (required; root = 'root')"
     Write-Host "  -Result          : Review disposition (Completed, CompleteAll, CompleteWithEdits, Rejected, Deferred)"
     Write-Host "  -Notes           : Review notes or rationale"
     Write-Host "  -All             : Legacy compatibility switch; accepted reviews commit the live worktree"
-    Write-Host "  -StagedOnly      : Preserve the reviewed staged manifest; do not add other live worktree paths"
     Write-Host "  -MinimalTests    : Single-cycle minimal testing scope: fast syntax and AST validation only"
     Write-Host "  -Force           : Visual-review confirmation exception only; lifecycle and preflight rules still apply"
     Write-Host "  -CRP             : Exact CRP or BUG identifier required for completion"
@@ -246,11 +245,9 @@ $actionsExecuted.Add("Accepted live worktree through BCR disposition '$Result'."
 # ------------------------------------------------------------------------------
 # Git Staging & Commit
 # ------------------------------------------------------------------------------
+# CRP-406 (operator 2026-12-13): the disk is the only state. The commit takes every committable path on disk; whatever the
+# Git index already held (leftovers of a failed attempt, manual git add) is neither required nor trusted.
 $existingStagedPaths = @(git -C $targetRepoPath diff --cached --name-only)
-if ($existingStagedPaths.Count -gt 0) {
-    Write-Host "Continuing reviewed manifest with $($existingStagedPaths.Count) existing staged path(s) in '$repoName'." -ForegroundColor DarkYellow
-}
-
 # CRP-332 / BUG-365: completion-time line-ending normalization of the live files that this completion commits.
 $eolCandidatePaths = @(
     $existingStagedPaths
@@ -282,39 +279,29 @@ if ($eolConverted -gt 0) {
     $actionsExecuted.Add("Normalized line endings of $eolConverted file(s) before staging (BUG-365).")
 }
 
-if ($StagedOnly) {
-    if ($existingStagedPaths.Count -eq 0) {
-        throw "Staged-only review completion for '$repoName' requires an existing staged review manifest."
-    }
-    $excludedStagedPaths = @(
-        $existingStagedPaths | Where-Object {
-            # CRP-358: proposals.json retired (no exception); BUG-399: administrative data is committable
-            (Test-LcmBcrExcludedPath -RelativePath $_) -and -not (Test-LcmAdministrativePath -RelativePath $_)
-        }
-    )
-    if ($excludedStagedPaths.Count -gt 0) {
-        throw "Staged-only review manifest contains excluded path(s): $($excludedStagedPaths -join ', ')."
-    }
-    $actionsExecuted.Add("Preserved the existing staged review manifest with $($existingStagedPaths.Count) path(s).")
-} else {
-    $rhsPaths = @(
-        git -C $targetRepoPath diff --name-only
-        git -C $targetRepoPath ls-files --others --exclude-standard
-    ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object -Unique
-    $committablePaths = @($rhsPaths | Where-Object { -not (Test-LcmBcrExcludedPath -RelativePath $_) })
-    if ($committablePaths.Count -eq 0 -and $null -eq $crossRepositoryObligation) {
-        throw "The accepted review for '$repoName' has no committable RHS worktree changes."
-    }
-    foreach ($relativePath in $committablePaths) {
-        git -C $targetRepoPath add -A -- $relativePath 2>$null
-        if ($LASTEXITCODE -ne 0) {
-            # BUG-360: git exits 1 for a tracked path under an ignored directory (e.g. "logs/" matching docs/Logs
-            # case-insensitively) although it staged the change; accept when nothing unstaged is left for the path.
-            $unstaged = @(git -C $targetRepoPath diff --name-only -- $relativePath)
-            $tracked = @(git -C $targetRepoPath ls-files -- $relativePath)
-            if ($unstaged.Count -gt 0 -or $tracked.Count -eq 0) { throw "Unable to stage reviewed RHS path '$relativePath'." }
-            $actionsExecuted.Add("Staged tracked path '$relativePath' under an ignored directory (git add exit 1 tolerated, BUG-360).")
-        }
+$commitPathSet = Get-LcmCommitPathSet -RepositoryPath $targetRepoPath
+$committablePaths = @($commitPathSet.Committable)
+# CRP-406: an index leftover on an excluded path is taken back out of the commit (administrative data stays, BUG-395)
+$staleStagedPaths = @($commitPathSet.Stale)
+foreach ($stalePath in $staleStagedPaths) {
+    git -C $targetRepoPath reset -q -- $stalePath 2>$null
+    $actionsExecuted.Add("Removed index leftover '$stalePath' (excluded path) from the commit (CRP-406).")
+}
+if ($committablePaths.Count -eq 0 -and $null -eq $crossRepositoryObligation) {
+    throw "The accepted review for '$repoName' has no committable changes on disk."
+}
+if ($existingStagedPaths.Count -gt 0) {
+    $actionsExecuted.Add("Index held $($existingStagedPaths.Count) path(s) before the commit; the disk state decides (CRP-406).")
+}
+foreach ($relativePath in $committablePaths) {
+    git -C $targetRepoPath add -A -- $relativePath 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        # BUG-360: git exits 1 for a tracked path under an ignored directory (e.g. "logs/" matching docs/Logs
+        # case-insensitively) although it staged the change; accept when nothing unstaged is left for the path.
+        $unstaged = @(git -C $targetRepoPath diff --name-only -- $relativePath)
+        $tracked = @(git -C $targetRepoPath ls-files -- $relativePath)
+        if ($unstaged.Count -gt 0 -or $tracked.Count -eq 0) { throw "Unable to stage reviewed RHS path '$relativePath'." }
+        $actionsExecuted.Add("Staged tracked path '$relativePath' under an ignored directory (git add exit 1 tolerated, BUG-360).")
     }
 }
 

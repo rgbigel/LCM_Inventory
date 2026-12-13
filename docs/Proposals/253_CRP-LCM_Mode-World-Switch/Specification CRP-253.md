@@ -192,3 +192,9 @@ Two exported functions back the script: `Disable-LcmGovernance` and
 
 - junction guard residual gap: whole-tree restore from an old commit still writes through a junction (from BUG-395 open item 1) [source: BUG-395 Specification BUG-395.md]
 - onboarding: lcm_junction_guard.py --apply and --install-hooks for new repositories and fresh clones (from BUG-395 open item 2) [source: BUG-395 Specification BUG-395.md]
+
+## Operator Remark 2026-12-13 (recorded by Claude during CRP-406 review)
+
+- "crp 371 and preliminary ideas for a sandbox must be considered. when we chose to have a macrium mount as sandbox, i want to minimize the number of places that require changes to altering junctions and as few textual references."
+- Findings 2026-12-13: 56 top-level junctions (root 8; `.agents` 23, `.githooks` 23, `.vscode` 6 incl. root), all with absolute `D:\Git_Repositories\LCM_AI\...` targets - NTFS junctions cannot be relative, so on a Macrium mount (e.g. `F:\Git_Repositories`) every one of them still points into the live `D:` tree. Relative directory symbolic links (`mklink /D .vscode LCM_AI\.vscode`) would resolve inside the mount without change (untested on a mounted image; needs the symlink privilege; Git and BC5 FollowSymLinks behaviour to be checked).
+- Textual references: `LCM_AI/.vscode/settings.json` holds 5 absolute in-root paths (interpreter `D:\Git_Repositories\.venv\...`, 4 `python.analysis.extraPaths`, one of them to the non-existent `SharedModules`); `tasks.json` is already root-relative (``) but names `LCM_Inventory` 6 times. The `.venv` launchers embed the absolute interpreter path by design (regenerated, not repaired).- Operator decision 2026-12-13 (Q1 B): junctions stay; the sandbox tool redirects every junction when it mounts a Macrium image as sandbox (and back). Text references in `.vscode` were made root-relative under CRP-406 (Q2 A).

@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.5
+Version: 10.8.6
 Status: Authoritative Implementation  
-Date: 2026-12-13 16:43:03
+Date: 2026-12-13 16:59:04
 
 ---
 
@@ -113,6 +113,12 @@ commit succeeds. This makes an IDE commit attempt visible as a review-gate
 failure instead of silently allowing an unreviewed change. The required sequence
 is: launch BCompare, obtain operator acceptance, run
 `Submit-ReviewResult.ps1`, then let that command create the commit and receipt.
+
+The commit content is the disk state (CRP-406): `Submit-ReviewResult.ps1` takes the commit paths from
+`Get-LcmCommitPathSet` (`modules/LcmReviewCompletionAtoms.psm1`) - every changed, new and deleted path on disk
+plus anything already in the Git index, minus the BCR exclusion rule - and stages them itself. Index leftovers
+of a failed attempt neither block a rerun nor leak excluded paths (an excluded, non-administrative leftover is
+taken back out). The index is never a state of its own; `-StagedOnly` (BUG-399) is retired.
 
 ### 3.3 IDE Canvas Read-Only Work Queue Projection
 
@@ -252,7 +258,7 @@ component, at section level; details stay in each file's header.
 | `modules/LcmDoClient.psm1` | Client atoms for PowerShell tools calling the DO daemon directly (daemon key, `Invoke-LcmDaemonCommand`). |
 | `modules/LcmPackageVersion.psm1` | LCM method version gate (CRP-405): `Assert-LcmPackageVersion` blocks the commit of an LCM core repository while a component declares another major.minor than `.agents/version.json`; `Get-LcmComponentVersion`, `Get-LcmMethodVersion`, `Test-LcmCoreRepository`. |
 | `modules/LcmProgressAtom.psm1` | Multi-channel progress tracking and telemetry broadcasting (RULE-DSP-012). |
-| `modules/LcmReviewCompletionAtoms.psm1` | Shared review-completion atoms (changed governed repositories, completion bookkeeping). |
+| `modules/LcmReviewCompletionAtoms.psm1` | Shared review-completion atoms (changed governed repositories, completion bookkeeping, disk-state commit path set `Get-LcmCommitPathSet`, CRP-406). |
 | `modules/LcmSessionStateAtoms.psm1` | Reads and writes `.agents/ACTIVE_SESSION.md` per the RULE-LCM-030 (5) session schema. |
 | `modules/LcmStandardDisplay.psm1` | Opens Standard Displays only through the local HTTP daemon. |
 | `modules/LcmToolScanLocations.psm1` | Shared catalog discovery locations for catalog generation and display invalidation. |

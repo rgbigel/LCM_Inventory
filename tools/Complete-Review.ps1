@@ -10,12 +10,14 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.11
-    Date: 2026-12-12
+    Version: 10.8.12
+    Date: 2026-12-13
     Implementation Choices (BUG-403, operator 2026-12-12 Q1 A): before any commit, tools/lcm_doc_check.py gate refuses a
     repository whose working tree changes functional code without a main-document change, unless a bundle of the
     completed items states "Documentation impact: none (<reason>)"; -Force continues with a warning (RULE-DOC-011).
-    Implementation Choices (BUG-399): -StagedOnly limits the completion to the staged manifest of each repository
+    Implementation Choices (CRP-406, operator 2026-12-13): -StagedOnly is retired; every repository is committed with its
+             disk state (Submit-ReviewResult.ps1 stages it itself), index leftovers never block a rerun.
+    Implementation Choices (BUG-399, retired by CRP-406): -StagedOnly limited the completion to the staged manifest of each repository
              (repositories without staged paths are skipped; per-repository step with -StagedOnly), so pending work of
              other items in a shared worktree stays out of the commit; the bookkeeping commit still covers the
              administrative data. Without -StagedOnly the behaviour is unchanged.
@@ -41,8 +43,6 @@
     One or more item IDs (CRP-346, BUG-356, 346) or one cohort ID (COH-nnn).
 .PARAMETER Details
     Commit message text (the member IDs are prefixed when there is more than one member).
-.PARAMETER StagedOnly
-    Commit only the paths already staged in each repository (BUG-399); repositories without staged paths are skipped.
 .PARAMETER Plan
     Prints the resolved members and repositories and changes nothing.
 .PARAMETER SubmitScriptPath
@@ -67,8 +67,6 @@ param(
 
     [switch]$Plan,
 
-    [switch]$StagedOnly,
-
     [string]$SubmitScriptPath = (Join-Path $PSScriptRoot 'Submit-ReviewResult.ps1'),
 
     [string]$WorkspaceRoot = (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent),
@@ -85,13 +83,12 @@ if ($Help -or $null -eq $Target -or @($Target).Count -eq 0) {
     Write-Host ' COMPLETE REVIEW (Complete-Review)'
     Write-Host '=========================================================================='
     Write-Host 'USAGE:'
-    Write-Host '  pwsh LCM_Inventory/tools/Complete-Review.ps1 <CRP-nnn|BUG-nnn|nnn>... [-Details <text>] [-Plan] [-StagedOnly] [-MinimalTests] [-h]'
+    Write-Host '  pwsh LCM_Inventory/tools/Complete-Review.ps1 <CRP-nnn|BUG-nnn|nnn>... [-Details <text>] [-Plan] [-MinimalTests] [-h]'
     Write-Host '  pwsh LCM_Inventory/tools/Complete-Review.ps1 COH-nnn [-Details <text>] [-Plan]'
     Write-Host 'PARAMETERS:'
     Write-Host '  <targets>      : Items to complete together, or one cohort'
     Write-Host '  -Details       : Commit message text'
     Write-Host '  -Plan          : Show members and repositories only'
-    Write-Host '  -StagedOnly    : Commit only the staged paths of each repository (BUG-399)'
     Write-Host '  -MinimalTests  : Record test_scope minimal'
     Write-Host '  -Help          : Displays this help screen'
     Write-Host '=========================================================================='
@@ -192,14 +189,6 @@ if ($isProductionSubmit) {
 $changed = @(Get-LcmChangedGovernedRepositories -WorkspaceRoot $WorkspaceRoot)
 $obligationRepos = @($members | ForEach-Object { Get-LcmProposalReviewObligations -Proposal $_ -UnresolvedOnly } | ForEach-Object { [string]$_.repository })
 $repositories = @(@($obligationRepos) + @($changed) | Where-Object { $_ } | Select-Object -Unique)
-if ($StagedOnly) {
-    # BUG-399: only repositories with a staged manifest take part; their unstaged pending work stays untouched
-    $repositories = @($repositories | Where-Object {
-        $stagedRepo = [string]$_
-        $stagedRepoPath = if ('Git_Repositories' -eq $stagedRepo) { $WorkspaceRoot } else { Join-Path $WorkspaceRoot $stagedRepo }
-        @(git -C $stagedRepoPath diff --cached --name-only).Count -gt 0
-    })
-}
 
 # BUG-403 (operator 2026-12-12 Q1 A): functional code is committed only together with its main documentation
 if ($isProductionSubmit -and -not $Plan -and $repositories.Count -gt 0) {
@@ -236,7 +225,6 @@ foreach ($repository in $repositories) {
     $submitArgs = @{ RepositoryPath = $repository; Result = $Result; Notes = $message }
     if ($MinimalTests) { $submitArgs.MinimalTests = $true }
     if ($Force) { $submitArgs.Force = $true }
-    if ($StagedOnly) { $submitArgs.StagedOnly = $true }
     if ($open.Count -gt 0) {
         $submitArgs.CRP = [string]$open[0].crp_id
         $submitArgs.SkipLifecycleSynchronization = $true

@@ -25,7 +25,7 @@ Date: 2026-12-13 16:44:27
 
 | Check | Result |
 |:---|:---|
-| `LcmPackageVersion.Tests.ps1` (9 tests: patch digits within M.m, outside M.m named, three-digit authority, staged vs working tree, exempt paths / line 30 / top-level JSON, JSON meta version, JSDoc / hash / SemVer suffix, malformed, core list) | 10 passed |
+| `LcmPackageVersion.Tests.ps1` (10 tests: relative repository path, patch digits within M.m, outside M.m named, three-digit authority, staged vs working tree, exempt paths / line 30 / top-level JSON, JSON meta version, JSDoc / hash / SemVer suffix, malformed, core list) | 10 passed |
 | `Assert-LcmPackageVersion -WorkingTree` | LCM_AI 112, LCM_Inventory 222, LCM_Shared 16, LCM_Supervision 5, LCM_Tools 39 components, all within 10.8 |
 | Syntax gate over every changed file (181 ps1, 42 psm1, 12 py, 4 json, 127 md, js/css/html) | 0 errors except 2 daemon class files with type-resolution messages identical at HEAD (RULE-PS-020) |
 | Version-related suites (LcmDisplayVersion, LcmMajorCleanup, ProposalScaffold, FailureModeAnalysis, ShowFailureAnalysis) | 47 passed, 3 failed - all three pre-existing stale expectations of `10.0.1` (FailureModeAnalysis 2 known; ShowFailureAnalysis template title expected v10.0.1, was v10.2.1 before, v10.8.1 now) |
