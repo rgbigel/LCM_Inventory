@@ -8,7 +8,7 @@
            and automated proposal state upgrades per RULE-DEC-005.
   Path: LCM_Inventory/modules/LcmPushRequalification.psm1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.3
+  Version: 10.8.3
   Implementation Choices (CRP-358 step 4): the ledger is read and written through Read-/Write-LcmProposalDocument (live path = proposals.db).
   Date: 2026-12-01
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).

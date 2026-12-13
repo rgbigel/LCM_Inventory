@@ -4,7 +4,7 @@ Purpose: Tests of the Claude PostToolUse line-ending hook (LCM_AI/.claude/hooks/
          converts, exits 0 in every case, and logs failures instead of swallowing them (BUG-370).
 Path: LCM_Inventory/tests/test_claude_eol_hook.py
 Authors: Rolf, Claude
-Version: 10.7.4
+Version: 10.8.4
 Date: 2026-11-19
 """
 

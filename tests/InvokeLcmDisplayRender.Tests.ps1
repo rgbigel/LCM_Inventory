@@ -3,7 +3,7 @@ Module: InvokeLcmDisplayRender.Tests
 Purpose: Verify worker completion reflects renderer failures and preserves audit output.
 Path: tests/InvokeLcmDisplayRender.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.2.2
+Version: 10.8.2
 Date: 2026-11-20
 #>
 BeforeAll {

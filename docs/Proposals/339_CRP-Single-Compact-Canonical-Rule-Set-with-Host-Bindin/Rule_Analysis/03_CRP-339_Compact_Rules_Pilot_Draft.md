@@ -16,6 +16,8 @@ Date: 2026-12-12 17:44:14
 
 Sources compared: canonical `LCM_AI/.agents/rules/` (ProposalReviewFlowPolicy 10.3.5, ReviewCommitGovernancePolicy 10.3.2, MethodEfficiencyPolicy 10.2.3) and the Claude adapter projections of the same versions.
 
+Update 2026-12-13 (Claude): RULE-REV-007 follows CRP-405 (LCM method version `M.m`, patch digit per component, release resets the patch digit; canonical ReviewCommitGovernancePolicy 10.8.4).
+
 ### 0.1 Normative losses and errors corrected
 
 | Rule | Gemini pilot | Canonical meaning | Fix in section 1-3 |
@@ -142,7 +144,7 @@ Date: 2026-12-12 17:44:14
 - **RULE-REV-004**: `RULE-REV-001` .. `003` override any general "all commands permitted", auto-execute or background policy, including host permission allowlists.
 - **RULE-REV-005**: Each disposition MUST be recorded (timestamp, reviewer, HEAD SHA, notes) in `LCM_Inventory/logs/cm_activity.log`, `LCM_Inventory/data/reviews/REVIEW-<Repo>-<Timestamp>.json`, the CR record `LCM_Inventory/data/change_requests.json` and, for structural changes, against the Gate 0 exit criteria.
 - **RULE-REV-006**: On reaching Gate 2 the agent MUST launch BCR and end its turn without further tool calls; `Proceed` then = `in_review` -> `completed` with local commit and version per `RULE-REV-007`; `PUSH` is the only remote push.
-- **RULE-REV-007**: Every committed change MUST increment the repo version once: major `+1.0.0` resets minor and patch for all components, minor `+0.1.0` at release keeps the patch, patch `+0.0.1` only for changed components; update DOX headers, specs, README/manifests, `inventory.json`; version in commit message and receipt; routine `LCM_Inventory` accounting does not bump; (4) version alignment corrections MUST NOT be registered as CRP/BUG and ride with the change set that needs them.
+- **RULE-REV-007**: The LCM method version is `M.m` (authority `LCM_AI/.agents/version.json`, now `10.8`); every versioned component of the LCM core (`LCM_AI`, `LCM_Inventory`, `LCM_Shared`, `LCM_Supervision`, `LCM_Tools`, tools included) MUST declare `M.m.p`, `p` per component; a commit raises `p` once only for changed components and never changes `M.m`; a release (`+0.1.0`) moves every component to `M.m+1.0`, a major (`+1.0.0`) to `M+1.0.0`; exempt: scratch, administrative data, temporary tests and prototypes, proposal bundles, templates, top-level format versions; non-core repos per `RULE-DOC-013`; enforced by `Assert-LcmPackageVersion`; update DOX headers, specs, README/manifests; version in commit message and receipt; (4) version alignment corrections MUST NOT be registered as CRP/BUG and ride with the change set that needs them.
 - **RULE-REV-008**: BC5 sessions MUST use `<FollowSymLinks Value="True"/>` in a single window; primary baseline = BCR, live `Git_Repositories` vs mounted Macrium image `<MountedDrive>:\Git_Repositories` (`_LCM` profile); fallback only where Macrium is unavailable = left pane from the explicit local `BaseCommit` with junction paths replaced by a recorded rules snapshot (repo, path, SHA, selection source); filters MUST NOT exclude `.agents\rules\`.
 - **RULE-REV-009**: A finding that changes the durable review contract MUST be told to the operator before claiming completion, and this policy, `AGENTS.md` and the cross-reference updated in the same change set (`RULE-AUTH-002`).
 - **RULE-REV-010**: No Gate 2 review or commit gating without prior mechanical parsing (`InvariantRules.md` syntax gate, incl. Go) and unit tests recorded in `Walkthrough <ID>.md`.

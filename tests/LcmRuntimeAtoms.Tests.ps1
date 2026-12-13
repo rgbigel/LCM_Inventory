@@ -6,7 +6,7 @@
   Purpose: Verifies registry resolution of the python runtime and the fail-closed behaviour for unknown keys.
   Path: LCM_Inventory/tests/LcmRuntimeAtoms.Tests.ps1
   Authors: Rolf, Claude (Anthropic)
-  Version: 10.7.5
+  Version: 10.8.5
   Date: 2026-11-19
 .NOTES
   Part of the CRP-366 verification suite; reads tools.db read-only through tools/Get-LcmRuntime.py.

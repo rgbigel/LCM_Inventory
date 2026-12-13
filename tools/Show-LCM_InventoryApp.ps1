@@ -11,7 +11,7 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-LCM_InventoryApp.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.2
+  Version: 10.8.2
   Date: 2026-11-20
   Implementation Choices (BUG-380 B1): the repositories whose documents the viewer embeds come from the
   inventory (RepositoryName of every entry, plus the workspace root), no longer from a fixed list in code.

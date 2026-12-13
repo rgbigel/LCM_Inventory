@@ -6,7 +6,7 @@
   Purpose: The one way PowerShell code obtains the executable that runs LCM Python code (RULE-PY-010).
   Path: LCM_Inventory/modules/LcmRuntimeAtoms.psm1
   Authors: Rolf, Claude (Anthropic)
-  Version: 10.7.5
+  Version: 10.8.5
   Date: 2026-11-19
 
   Implementation Choices (CRP-366):

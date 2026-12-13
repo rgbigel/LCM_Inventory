@@ -7,7 +7,7 @@
              Diff and accepts only Full, Diff, Inc.
     Path: LCM_Inventory/tests/MacriumBackupType.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.7.5
+    Version: 10.8.5
     Date: 2026-11-18
 #>
 

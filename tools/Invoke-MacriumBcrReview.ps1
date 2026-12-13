@@ -9,7 +9,7 @@
     Purpose: Opens or reuses the governed Macrium BCR window and records the exact lifecycle review state.
     Path: LCM_Inventory/tools/Invoke-MacriumBcrReview.ps1
     Authors: Rolf, LCM_AI Engine, Claude
-    Version: 10.2.8
+    Version: 10.8.8
     Date: 2026-12-12 19:03:34
     Implementation Choices (CRP-397): BCR runs at any time, with or without an item; the ID is only the window
     title (a bare number is accepted like CRP-/BUG-nnn); the refusal of items outside verified/in_review is removed

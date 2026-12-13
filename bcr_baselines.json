@@ -1,6 +1,6 @@
 {
   "_comment": "BCR baseline catalog (CRP-397). Identity = last cm_activity.log entry inside a baseline image. Current situation only, no history: Pin = the baseline chosen by the operator (bcr -Drive / -Image) until bcr -Unpin; Mounts = baselines mounted at the last BCR run; Images = image file -> identity for those mounted baselines and the pinned one. Written by tools/Invoke-MacriumDailyBcrBaseline.ps1; the drives decide, this file only remembers.",
-  "UpdatedAt": "2026-12-13 15:25:14",
+  "UpdatedAt": "2026-12-13 16:44:40",
   "Pin": null,
   "Mounts": [
     {
@@ -8,7 +8,7 @@
       "Identity": "2026-12-10 13:55:55",
       "ImageFileName": "D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-07-07.mrimgx",
       "MountedBy": "LCM (adopted)",
-      "SeenAt": "2026-12-13 15:25:14"
+      "SeenAt": "2026-12-13 16:44:40"
     }
   ],
   "Images": [

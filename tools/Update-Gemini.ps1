@@ -11,7 +11,7 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Update-Gemini.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.0
+  Version: 10.8.0
   Date: 2026-11-19
 .PARAMETER Force
   Forces a full clean export of knowledge base files.

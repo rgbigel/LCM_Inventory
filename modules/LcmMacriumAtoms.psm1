@@ -7,7 +7,7 @@
   automation atoms for inspection, status querying, backup launching, mounting, and dismounting.
   Path: LCM_Inventory/modules/LcmMacriumAtoms.psm1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.2.6
+  Version: 10.8.6
   Date: 2026-12-12 20:12:12
   Implementation Choices (BUG-402): Get-MacriumBackupStatus is the disk-based authority for today's completed
   image: the newest .mrimgx not older than the cutoff that no writer holds open (Test-MacriumImageInUse); an image

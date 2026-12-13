@@ -4,7 +4,7 @@ Purpose: Reads (and on operator instruction sets) the interpreter registry, tabl
          LCM_Inventory/data/tools/tools.db: the one place that names which executable runs LCM code.
 Path: LCM_Inventory/tools/Get-LcmRuntime.py
 Authors: Rolf, Claude
-Version: 10.7.5
+Version: 10.8.5
 Date: 2026-11-19
 Rule: RULE-PY-010 (CRP-366)
 Implementation Choices (CRP-366):

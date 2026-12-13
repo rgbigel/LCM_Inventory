@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.2.4
+Version: 10.8.5
 Status: Authoritative Implementation  
-Date: 2026-12-13 15:23:12
+Date: 2026-12-13 16:43:03
 
 ---
 
@@ -250,7 +250,7 @@ component, at section level; details stay in each file's header.
 | `modules/LcmDisplayHttp.psm1` | Serves allowlisted Standard Displays through the port 9876 listener. |
 | `modules/LcmDisplayVersion.psm1` | Reads constructing-script and template versions for display provenance (RULE-DSP-016). |
 | `modules/LcmDoClient.psm1` | Client atoms for PowerShell tools calling the DO daemon directly (daemon key, `Invoke-LcmDaemonCommand`). |
-| `modules/LcmPackageVersion.psm1` | Validates `LCM_AI` package metadata against the highest owned component version (`Assert-LcmPackageVersion`). |
+| `modules/LcmPackageVersion.psm1` | LCM method version gate (CRP-405): `Assert-LcmPackageVersion` blocks the commit of an LCM core repository while a component declares another major.minor than `.agents/version.json`; `Get-LcmComponentVersion`, `Get-LcmMethodVersion`, `Test-LcmCoreRepository`. |
 | `modules/LcmProgressAtom.psm1` | Multi-channel progress tracking and telemetry broadcasting (RULE-DSP-012). |
 | `modules/LcmReviewCompletionAtoms.psm1` | Shared review-completion atoms (changed governed repositories, completion bookkeeping). |
 | `modules/LcmSessionStateAtoms.psm1` | Reads and writes `.agents/ACTIVE_SESSION.md` per the RULE-LCM-030 (5) session schema. |

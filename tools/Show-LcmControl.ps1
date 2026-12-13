@@ -8,7 +8,7 @@
              Absorbs and consolidates Show-CmControlHub and Show-CrpDates into a single canonical tool.
     Path: tools/Show-LcmControl.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.2.4
+    Version: 10.8.4
     Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
     Date: 2026-12-01 19:00:00
 .PARAMETER ReviewMode

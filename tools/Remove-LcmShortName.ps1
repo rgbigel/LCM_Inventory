@@ -11,7 +11,7 @@
            Conforms to RULE-PS-001 through RULE-PS-014.
   Path: LCM_Inventory/tools/Remove-LcmShortName.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.2
+  Version: 10.8.2
   Date: 2026-11-20
 
 .PARAMETER ShortName

@@ -10,7 +10,7 @@
            Supports execution across Git_root, Repo, Folder, and Document scopes.
   Path: LCM_Inventory/tools/Format-LcmMarkdownDiagrams.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-12
 
 .PARAMETER Scope

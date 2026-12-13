@@ -7,7 +7,7 @@
            (generated data, logs, scratch, virtual environments, build output, temporary files).
   Path: LCM_Inventory/modules/LcmReviewCompletionAtoms.psm1
   Authors: Rolf, Claude
-  Version: 10.7.7
+  Version: 10.8.7
   Date: 2026-12-09
   Implementation Choices (BUG-395, operator 2026-12-09): administrative data MUST be committed with every commit.
            Test-LcmAdministrativePath is the single list of administrative paths (also used by the commit gate

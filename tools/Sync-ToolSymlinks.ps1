@@ -10,7 +10,7 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: D:\Git_Repositories\LCM_Tools\Sync-ToolSymlinks.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-20
 .PARAMETER Force
   Overwrites or replaces existing symbolic links without confirmation.

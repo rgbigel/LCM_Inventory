@@ -6,7 +6,7 @@
   Purpose: Share canonical discovery locations between generation and invalidation.
   Path: modules/LcmToolScanLocations.psm1
   Authors: Rolf, Copilot
-  Version: 10.2.2
+  Version: 10.8.2
   Date: 2026-11-18
 #>
 Set-StrictMode -Version Latest

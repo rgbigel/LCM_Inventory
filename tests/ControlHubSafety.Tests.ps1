@@ -8,7 +8,7 @@
   Purpose: Protect Control Hub and Standard Display integration invariants.
   Path: tests/ControlHubSafety.Tests.ps1
   Authors: Rolf, Copilot
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-19
   Implementation Choices (BUG-364): expectations follow the operator-accepted template (daemon endpoint /api/action, -Pane on Open-LcmStandardDisplay, Proceed via the ITEM selector); live-ledger checks accept completed or pushed.
 #>

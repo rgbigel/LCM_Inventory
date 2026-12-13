@@ -4,7 +4,7 @@ Purpose: Window-placement atom (CRP-361 T6): places a visible top-level window i
          work area, e.g. Notepad++ beside VS Code.
 Path: LCM_Inventory/tools/Set-LcmWindowZone.py
 Authors: Rolf, Claude
-Version: 10.7.4
+Version: 10.8.4
 Date: 2026-11-19
 Rule: RULE-PY-010 (registered interpreter), CRP-361 T6
 Implementation Choices (CRP-361):

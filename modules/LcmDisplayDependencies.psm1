@@ -6,7 +6,7 @@
   Purpose: Declare and fingerprint the inputs of each live Standard Display.
   Path: modules/LcmDisplayDependencies.psm1
   Authors: Rolf, Copilot
-  Version: 10.2.3
+  Version: 10.8.3
   Date: 2026-12-01
   Implementation Choices (CRP-358 step 4): the ledger input of hub and dates is proposals.db (every ledger write and its
   item texts change it); proposals.json is no longer an input.

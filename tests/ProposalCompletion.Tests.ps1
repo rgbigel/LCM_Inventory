@@ -8,7 +8,7 @@
              plan mode, refusal before any change, remaining repositories of completed items; merged BUG findings.
     Path: LCM_Inventory/tests/ProposalCompletion.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.7.5
+    Version: 10.8.5
     Date: 2026-11-18
     Implementation Choices (CRP-357): the former Invoke-LcmItemReviewCompletion tests became Complete-Review tests.
 #>

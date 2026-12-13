@@ -10,7 +10,7 @@
   the DO daemon (authenticated with the daemon key) and waits for its receipt.
   Path: LCM_Inventory/tools/Mount-MacriumLatestBaseline.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.2.4
+  Version: 10.8.4
   Date: 2026-12-12
   Implementation Choices (CRP-343): this admin tool runs non-elevated; only the atom it
   dispatches runs elevated (non-admin tool -> admin tool -> elevated atom). Without

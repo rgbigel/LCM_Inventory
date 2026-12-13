@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/339_CRP-Single-Compact-Canonical-Rule-Set-wit
 Authors: Rolf, Claude (Anthropic)  
 Version: 10.7.4  
 Status: In Progress  
-Date: 2026-12-10 13:00:17
+Date: 2026-12-13 16:38:35
 
 ```yaml
 CRP-ID: CRP-339
@@ -78,6 +78,10 @@ See `Implementation_Plan.md` (moved there 2026-11-16; the Specification states w
   binding. Cases today: `.claude/hooks/invoke_claude_eol_hook.py` (line endings), `.claude/hooks/
   invoke_claude_session_title_hook.py` (BUG-384; the session title is a Claude Code feature, Antigravity has no
   known equivalent). Whether Antigravity offers hook points is checked in this CRP.
+
+- Changes to carry into the compact rule set (Claude, 2026-12-13):
+  - CRP-405 (operator 2026-12-13): `RULE-REV-007` item 1, `RULE-DOC-005` item 2 and the `single-commit-version-increment-invariant` now define the LCM method version `M.m` (patch digit per component, release resets it); the pilot line `RULE-REV-007` and the cross-reference rows (`Rule_Analysis/02`, `03`) are updated.
+  - BUG-404 (operator 2026-12-13): every dot-folder of `LCM_AI` exists in another repository only as a directory junction to it, never as a physical copy; `.git` and `.github` belong technically to their own repository and are exempt. Today stated in `LCM_AI/docs/LCM-Onboarding-Architecture.md` (Phase 2) and `docs/Architecture.md` section 5, not yet in a rule; the compact set codifies it next to `RULE-AUTH-001` (single physical source, junction projection).
 
 ## 5. Acceptance
 

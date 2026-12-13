@@ -17,6 +17,8 @@ param(
   (RULE-EFF-001 / RULE-EFF-002: ledger projections, logs, review receipts, inventory, baselines,
   artifacts, scratch, proposal blobs) needs no review authorization; bookkeeping never aborts a commit.
   Operator 2026-12-09: administrative data must always be committable.
+
+  Implementation Choices (CRP-405): the version gate runs for every LCM core repository, not only LCM_AI.
 #>
 
 Set-StrictMode -Version Latest
@@ -46,8 +48,8 @@ if (-not (Test-Path -LiteralPath $workspaceRoot)) {
 
 $resolvedRepositoryPath = (Resolve-Path -LiteralPath $RepositoryPath).Path
 $repositoryName = Split-Path $resolvedRepositoryPath -Leaf
-if ($repositoryName -eq 'LCM_AI') {
-  Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmPackageVersion.psm1') -Force
+Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmPackageVersion.psm1') -Force
+if (Test-LcmCoreRepository -RepositoryName $repositoryName) {
   Assert-LcmPackageVersion -RepositoryPath $resolvedRepositoryPath | Out-Null
 }
 # BUG-395 (RULE-EFF-001 / RULE-EFF-002): administrative data alone never needs a review authorization;

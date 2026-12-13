@@ -8,7 +8,7 @@
            CRP's Specification.md under '## Absorbed Operator Remarks', and immediately removed from ACTIVE_CONTEXT.md.
   Path: LCM_Inventory/tools/Absorb-LcmContextRemark.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.2
+  Version: 10.8.2
   Date: 2026-12-01 19:20:00
   Implementation Choices (BUG-364): bundle_dir is LCM_Inventory-relative; the bundle folder is resolved (workspace root, else LCM_Inventory) before the document name, so legacy bundles keep Specification.md.
   Rule: RULE-LCM-031, RULE-DOC-003, RULE-PS-001 - RULE-PS-025

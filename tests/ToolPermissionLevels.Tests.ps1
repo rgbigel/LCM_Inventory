@@ -8,7 +8,7 @@
              granted tools against a fixture tools.db; the live catalog carries the Macrium BCR levels and atom lists.
     Path: LCM_Inventory/tests/ToolPermissionLevels.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.7.7
+    Version: 10.8.7
     Date: 2026-11-20
     Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 #>

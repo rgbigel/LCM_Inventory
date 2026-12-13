@@ -22,7 +22,7 @@ param(
            Exit code 0 when every name is covered, 1 when undocumented names remain.
   Path: LCM_Inventory/tools/Test-LcmExternalToolDocumentation.ps1
   Authors: Rolf, Claude
-  Version: 10.7.6
+  Version: 10.8.6
   Date: 2026-11-20
   Implementation Choices (BUG-368): an intent executable is compared by its file name (the registered Python
            interpreter is recorded as a full path).

@@ -7,7 +7,7 @@
              requests are refused, an elevation mismatch is refused, and inline AHK code is no longer accepted.
     Path: LCM_Inventory/tests/LcmAhkAtoms.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.2.2
+    Version: 10.8.2
     Date: 2026-11-20
 #>
 

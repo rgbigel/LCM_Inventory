@@ -10,7 +10,7 @@
            preventing Session 0 hangs and silent invariant failures.
   Path: LCM_Inventory/tools/Invoke-PrivilegedTool.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.2
+  Version: 10.8.2
   Date: 2026-11-20
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 .PARAMETER Tool

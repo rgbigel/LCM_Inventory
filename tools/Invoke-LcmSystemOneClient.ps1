@@ -8,7 +8,7 @@
            and flags whether fallback to System-2 evaluation is required.
   Path: LCM_AI/tools/Invoke-LcmSystemOneClient.ps1
   Authors: rgbig, LCM_AI Engine
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-12 08:50:00
 #>
 

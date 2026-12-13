@@ -10,7 +10,7 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.7.11
+    Version: 10.8.11
     Date: 2026-12-12
     Implementation Choices (BUG-403, operator 2026-12-12 Q1 A): before any commit, tools/lcm_doc_check.py gate refuses a
     repository whose working tree changes functional code without a main-document change, unless a bundle of the

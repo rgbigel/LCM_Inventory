@@ -6,7 +6,7 @@
     Authors: Rolf, LCM_AI Engine
     Implementation Choices (BUG-348): a child repository whose .agents folder is a junction to LCM_AI\.agents (BUG-338)
     counts as validly linked; its .agents\rules is no static copy.
-    Version: 10.2.1
+    Version: 10.8.1
     Date: 2026-11-18
 #>
 

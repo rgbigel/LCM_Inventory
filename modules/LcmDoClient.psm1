@@ -8,7 +8,7 @@
            LCM_Inventory\DoT\do.exe daemon (port-squatting guard).
   Path: LCM_Inventory/modules/LcmDoClient.psm1
   Authors: Rolf, Claude
-  Version: 10.7.4
+  Version: 10.8.4
   Date: 2026-11-17
   Rule: RULE-ELEV-006, RULE-PS-025 (CRP-343 D2)
   Implementation Choices (CRP-343): the key is never logged or returned to callers; a listener

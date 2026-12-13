@@ -10,7 +10,7 @@
            no review window, no registry write) runs here.
   Path: LCM_Inventory/tools/Invoke-MacriumMountWorker.ps1
   Authors: Rolf, Claude
-  Version: 10.7.6
+  Version: 10.8.6
   Date: 2026-12-12
   Rule: RULE-ELEV-001, RULE-ELEV-007, RULE-PS-025
   Implementation Choices (CRP-343): extracted unchanged from Invoke-MacriumDailyBcrBaseline.ps1

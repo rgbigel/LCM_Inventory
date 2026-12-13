@@ -6,7 +6,7 @@
   Purpose: Run an internal allowlisted display renderer with auditable completion.
   Path: tools/Invoke-LcmDisplayRender.ps1
   Authors: Rolf, Copilot
-  Version: 10.2.2
+  Version: 10.8.2
   Date: 2026-11-20
   Implementation Choices (CRP-358, live review 2026-11-20): the tools display renders from the tool store
   (tools.db) and no longer regenerates the catalog first; the generator runs when tools change (Update-ToolCatalog,

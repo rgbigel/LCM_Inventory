@@ -10,7 +10,7 @@
   origin_repo / affected_repos" encoded the retired eligibility rule; they are replaced by cases derived from
   the operator rule of 2026-11-20 (everything changed and committed is pushed, governed or not).
   Authors: GitHub Copilot, Claude
-  Version: 10.2.4
+  Version: 10.8.4
   Date: 2026-11-20
 #>
 

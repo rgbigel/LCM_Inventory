@@ -22,7 +22,7 @@
   default; the audited CurrentLCMVersion is no convergence evidence (the audit stamps the shared baseline on every
   governed repository). A release needs an explicit convergence record, introduced with the first convergence CRP.
   Authors: GitHub Copilot, Claude
-  Version: 10.2.2
+  Version: 10.8.2
   Date: 2026-11-20
 #>
 

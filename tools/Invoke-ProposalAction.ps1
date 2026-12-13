@@ -22,7 +22,7 @@
     repositories as obligations without a lifecycle change (R1).
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Implementation Choices (CRP-359): bundle Specification paths come from Resolve-LcmBundleDocumentPath.
-    Version: 10.2.10
+    Version: 10.8.10
     Date: 2026-12-01
     Implementation Choices (CRP-358 step 5): after Set-ProposalStore no JSON sync and no .sql dump (the store writes
     proposals.db; the projection is written only at push).

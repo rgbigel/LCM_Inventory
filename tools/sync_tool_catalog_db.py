@@ -6,7 +6,7 @@ Purpose: High-speed SQLite synchronization, canonical SQL text projection, and q
          for LCM Tool Catalog and Tool Intents under Dual-State Projection architecture.
 Path: LCM_Inventory/tools/sync_tool_catalog_db.py
 Authors: Rolf, LCM_AI Engine, Claude
-Version: 10.2.11
+Version: 10.8.11
 Status: Production Engine
 Date: 2026-12-01 18:22:00
 Implementation Choices (CRP-343 segment 2): tools.admin is a level 0 = TBD, 1 = granted, 2 = controlled, 3 = admin

@@ -9,7 +9,7 @@
            milestones for single and multi-item operations (PROCEED, COMPLETE, PUSH, do #n-#m).
   Path: LCM_Inventory/tools/Set-LcmActionProgress.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-12
 
 .PARAMETER Action

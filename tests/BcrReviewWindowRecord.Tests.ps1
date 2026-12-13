@@ -7,7 +7,7 @@
              time read back through ConvertFrom-Json (DateTime) and as an ISO string, and rejects another instant.
     Path: LCM_Inventory/tests/BcrReviewWindowRecord.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.7.5
+    Version: 10.8.5
     Date: 2026-11-18
 #>
 

@@ -1,55 +1,101 @@
 <#
 Module: LcmPackageVersion.Tests
-Purpose: Verify commit-index maximum component version enforcement.
+Purpose: Verify the LCM method version gate (major.minor for every component of an LCM core repository, CRP-405).
 Path: tests/LcmPackageVersion.Tests.ps1
-Authors: Rolf, Copilot
-Version: 10.2.1
-Date: 2026-10-21
+Authors: Rolf, Copilot, Claude
+Version: 10.8.2
+Date: 2026-12-13
 #>
 BeforeAll {
   Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmPackageVersion.psm1') -Force
-  function Set-TestPackageVersion {
-    param($Root, $Version)
-    foreach ($doc in @('Architecture','Requirements','Implementation')) {
-      [IO.File]::WriteAllText((Join-Path $Root "docs\$doc.md"), "# $doc`r`nVersion: $Version`r`n")
-    }
-    [IO.File]::WriteAllText((Join-Path $Root 'README.md'), ('- **LCM Governance Baseline**: `' + $Version + '` (Active Baseline)'))
+  function Write-Fixture {
+    param([string]$Path, [string]$Text)
+    $null = New-Item -ItemType Directory -Force -Path (Split-Path $Path -Parent)
+    [IO.File]::WriteAllText($Path, $Text)
   }
 }
-Describe 'LCM_AI commit package version' {
+
+Describe 'LCM method version gate (CRP-405)' {
   BeforeEach {
-    $repo = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))
-    $null = New-Item -ItemType Directory -Path (Join-Path $repo 'docs'), (Join-Path $repo '.agents\rules'), (Join-Path $repo 'docs\Optimizations')
+    $root = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))
+    Write-Fixture (Join-Path $root 'LCM_AI\.agents\version.json') '{ "version": "10.8" }'
+    $repo = Join-Path $root 'LCM_Inventory'
+    $null = New-Item -ItemType Directory -Force -Path $repo
     git -C $repo init --quiet
-    Set-TestPackageVersion $repo '10.0.1'
-    [IO.File]::WriteAllText((Join-Path $repo '.agents\rules\Test.md'), "# Rule`r`nVersion: 10.0.1`r`n")
+    Write-Fixture (Join-Path $repo 'docs\Architecture.md') "# Architecture`nVersion: 10.8.5`n"
+    Write-Fixture (Join-Path $repo 'tools\Tool.ps1') "<#`nVersion: 10.8.0`n#>`n"
     git -C $repo add -A
     if ($LASTEXITCODE -ne 0) { throw 'Unable to stage fixture' }
   }
-  It 'uses numeric rather than lexical maximum ordering and blocks a stale package' {
-    [IO.File]::WriteAllText((Join-Path $repo '.agents\rules\Test.md'), "Version: 10.0.10`r`n")
-    git -C $repo add -A
-    { Assert-LcmPackageVersion $repo } | Should -Throw '*must declare 10.0.10*'
-    Set-TestPackageVersion $repo '10.0.10'
-    git -C $repo add -A
-    (Assert-LcmPackageVersion $repo).Version | Should -Be '10.0.10'
+
+  It 'accepts components with different patch digits within the method version' {
+    $result = Assert-LcmPackageVersion $repo
+    $result.MethodVersion | Should -Be '10.8'
+    $result.Version | Should -Be '10.8.5'
+    $result.ComponentCount | Should -Be 2
   }
-  It 'validates staged bytes rather than an unstaged correction' {
-    [IO.File]::WriteAllText((Join-Path $repo '.agents\rules\Test.md'), "Version: 10.1.0`r`n")
+
+  It 'blocks a component outside the method version and names it' {
+    Write-Fixture (Join-Path $repo 'tools\Old.ps1') "# Version: 10.2.4`n"
     git -C $repo add -A
-    Set-TestPackageVersion $repo '10.1.0'
-    { Assert-LcmPackageVersion $repo } | Should -Throw '*must declare 10.1.0*'
-    (Assert-LcmPackageVersion $repo -WorkingTree).Version | Should -Be '10.1.0'
+    { Assert-LcmPackageVersion $repo } | Should -Throw '*method version 10.8*tools/Old.ps1:1 (10.2.4)*'
   }
-  It 'ignores historical snapshots and prose version mentions' {
-    [IO.File]::WriteAllText((Join-Path $repo 'docs\Optimizations\old.md'), "Version: 99.0.0`r`n")
-    Add-Content -LiteralPath (Join-Path $repo '.agents\rules\Test.md') -Value 'Example version 99.9.9 is not metadata.'
+
+  It 'reads the method version from a three-digit authority as major.minor' {
+    Write-Fixture (Join-Path $root 'LCM_AI\.agents\version.json') '{ "version": "10.8.5" }'
+    Get-LcmMethodVersion -WorkspaceRoot $root | Should -Be '10.8'
+  }
+
+  It 'validates staged bytes, the working tree only on request' {
+    Write-Fixture (Join-Path $repo 'tools\Tool.ps1') "<#`nVersion: 10.9.0`n#>`n"
+    { Assert-LcmPackageVersion $repo -WorkingTree } | Should -Throw '*Tool.ps1*'
+    (Assert-LcmPackageVersion $repo).ComponentCount | Should -Be 2
+  }
+
+  It 'ignores exempt paths, lines after 30 and top-level JSON format versions' {
+    Write-Fixture (Join-Path $repo 'scratch\x.md') "Version: 1.0.0`n"
+    Write-Fixture (Join-Path $repo 'docs\Proposals\1_CRP-X\Specification.md') "Version: 9.0.0`n"
+    Write-Fixture (Join-Path $repo 'templates\t.md') "Version: 1.0.0`n"
+    Write-Fixture (Join-Path $repo '.vscode\tasks.json') "{`n  ""meta"": {`n    ""version"": ""10.8.1""`n  },`n  ""version"": ""2.0.0""`n}`n"
+    Write-Fixture (Join-Path $repo 'docs\Long.md') ((1..31 | ForEach-Object { 'line' }) -join "`n") + "`nVersion: 1.0.0`n"
     git -C $repo add -A
-    (Assert-LcmPackageVersion $repo).Version | Should -Be '10.0.1'
+    $result = Assert-LcmPackageVersion $repo
+    $result.ComponentCount | Should -Be 3
   }
-  It 'fails malformed owned metadata explicitly' {
-    [IO.File]::WriteAllText((Join-Path $repo '.agents\rules\Test.md'), "Version: broken`r`n")
+
+  It 'checks the meta version of a JSON component' {
+    Write-Fixture (Join-Path $repo 'config\c.json') "{`n  ""meta"": {`n    ""version"": ""8.1.2""`n  }`n}`n"
+    git -C $repo add -A
+    { Assert-LcmPackageVersion $repo } | Should -Throw '*config/c.json:3 (8.1.2)*'
+  }
+
+  It 'accepts JSDoc and hash comment header lines and a SemVer suffix' {
+    Write-Fixture (Join-Path $repo 'assets\a.js') "/**
+ * Version: 10.8.3
+ */
+"
+    Write-Fixture (Join-Path $repo 'tools\b.ps1') "#  Version:     10.8.1
+"
+    git -C $repo add -A
+    Write-Fixture (Join-Path $repo 'tools\c.ps1') "    Version: 10.8.0-DEPRECATED
+"
+    git -C $repo add -A
+    (Assert-LcmPackageVersion $repo).ComponentCount | Should -Be 5
+  }
+
+  It 'fails malformed component metadata explicitly' {
+    Write-Fixture (Join-Path $repo 'tools\Tool.ps1') "Version: broken`n"
     git -C $repo add -A
     { Assert-LcmPackageVersion $repo } | Should -Throw '*Invalid component version*'
+  }
+
+  It 'resolves a relative repository path as Submit-ReviewResult passes it' {
+    Push-Location $root
+    try { (Assert-LcmPackageVersion 'LCM_Inventory').MethodVersion | Should -Be '10.8' } finally { Pop-Location }
+  }
+
+  It 'knows the LCM core repositories' {
+    Test-LcmCoreRepository -RepositoryName 'LCM_Tools' | Should -BeTrue
+    Test-LcmCoreRepository -RepositoryName 'BootEntryManager' | Should -BeFalse
   }
 }

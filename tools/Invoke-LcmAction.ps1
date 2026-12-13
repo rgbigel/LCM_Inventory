@@ -7,7 +7,7 @@
            Elevated Desktop Daemon and Security Authorization Gateway per CRP-309 Clause 9.
   Path: LCM_Inventory/tools/Invoke-LcmAction.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.3
+  Version: 10.8.3
   Date: 2026-11-20 17:29:46
 .NOTES
   Implementation Choices (CRP-309):

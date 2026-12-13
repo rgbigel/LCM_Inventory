@@ -25,7 +25,7 @@
   a remount of a newer image on the same drive - refreshes its _LCM tab through the registered AHK tab atom
   instead of launching; a new window is launched only when no reusable window or no _LCM tab exists. Windows
   started before CRP-346 are adopted when exactly one window shows the _LCM tab.
-  Version: 10.2.14
+  Version: 10.8.14
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
   Date: 2026-12-12
   Implementation Choices (BUG-402): today's completed image is taken from the backup directory on disk through the

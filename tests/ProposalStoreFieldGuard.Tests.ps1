@@ -7,7 +7,7 @@
              adding fields, new rows and removing the transient status_note stay allowed.
     Path: LCM_Inventory/tests/ProposalStoreFieldGuard.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.7.5
+    Version: 10.8.5
     Date: 2026-11-18
 #>
 

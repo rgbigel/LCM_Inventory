@@ -10,7 +10,7 @@ Purpose: Canonical client wrapper for the LCM Desktop Daemon (Port 9876).
          Eliminates silent Session 0 failures and avoids slow recursive filesystem fallbacks.
 Path: LCM_Inventory/tools/Invoke-LcmDo.ps1
 Authors: Rolf, Antigravity
-Version: 1.0.0
+Version: 10.8.0
 Date: 2026-11-11
 
 .PARAMETER Command

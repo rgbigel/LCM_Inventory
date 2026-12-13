@@ -10,7 +10,7 @@
   command line copying to Windows clipboard with toast notifications.
   Path: LCM_Inventory/tools/Show-ToolIntents.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-20 17:29:46
 .PARAMETER Filter
   Initial search keyword to filter intents upon launch.

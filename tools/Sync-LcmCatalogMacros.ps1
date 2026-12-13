@@ -9,7 +9,7 @@
            macro lifecycle management conforming to CRP-280, RULE-PS-001 - 025, and RULE-LCM-021.
   Path: LCM_Inventory/tools/Sync-LcmCatalogMacros.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-20
 .PARAMETER CatalogPath
   Optional catalog document (test fixture). Default: the tool catalog in LCM_Inventory/data/tools/tools.db.

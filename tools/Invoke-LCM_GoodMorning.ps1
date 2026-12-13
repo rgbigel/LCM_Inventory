@@ -19,7 +19,7 @@
            5. Prints the confirmation the AI must give before working.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.2.8
+  Version: 10.8.8
   Date: 2026-12-12 19:06:20
   Implementation Choices (CRP-397): [BASELINE] lists the mounted BCR baselines with their identity (last cm_activity.log
   entry inside the image, read from the drive) and image file when known, and the pin; a pinned baseline that is no

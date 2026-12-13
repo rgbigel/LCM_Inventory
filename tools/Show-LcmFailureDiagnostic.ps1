@@ -8,7 +8,7 @@
            report. It never applies a valid lifecycle action.
   Path: LCM_Inventory/tools/Show-LcmFailureDiagnostic.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.0
+  Version: 10.8.0
   Date: 2026-10-15
 #>
 

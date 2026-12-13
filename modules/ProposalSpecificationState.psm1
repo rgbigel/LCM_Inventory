@@ -3,7 +3,7 @@ Module: ProposalSpecificationState
 Purpose: Prepare specification-header mirrors for persisted lifecycle changes.
 Path: modules/ProposalSpecificationState.psm1
 Authors: Rolf, Copilot, Claude
-Version: 10.2.6
+Version: 10.8.6
 Date: 2026-12-01
 Implementation Choices (CRP-358 step 4): the previous ledger state comes from -PreviousStore when given (the export of
 proposals.db); the JSON file at -StorePath is read only when no previous document is passed (test fixtures).

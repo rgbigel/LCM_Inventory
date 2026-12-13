@@ -13,7 +13,7 @@
            4. Synchronizes the tool catalog (tools.db), README.md, and SHOW_TOOLS.html automatically.
   Path: tools/Create-LcmTool.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-20
 .PARAMETER Name
   The canonical tool file name or base name (e.g. 'Test-NetworkAdapter.ps1' or 'Test-NetworkAdapter').

@@ -5,7 +5,7 @@ Purpose: Reads LCM_Inventory/data/tools/tools.db read-only and (1) exports the a
          (2) checks the CRP-343 consistency invariant and reports violations.
 Path: LCM_Inventory/tools/Export-LcmElevationPolicy.py
 Authors: Rolf, Claude
-Version: 10.7.5
+Version: 10.8.5
 Date: 2026-11-19
 Rule: RULE-ELEV-001, RULE-ELEV-003, RULE-ELEV-006 (CRP-343)
 Implementation Choices (CRP-343):

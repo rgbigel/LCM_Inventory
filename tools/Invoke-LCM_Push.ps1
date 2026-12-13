@@ -13,7 +13,7 @@
     Implementation Choices (BUG-348): -DryRun skips every mutating pre-push step (Update-Gemini export commit,
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
-    Version: 10.2.10
+    Version: 10.8.10
     Date: 2026-12-01
     Implementation Choices (CRP-358 proposals step, operator 2026-12-01): one generic dump of every store
     (tools/lcm_db_store.py --action dump), then the row/text-file link check (warning only, RULE-EFF-002); the item

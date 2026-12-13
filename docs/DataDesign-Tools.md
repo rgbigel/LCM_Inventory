@@ -4,7 +4,7 @@ Module: docs/DataDesign-Tools.md
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Tool Catalog.  
 Path: D:/Git_Repositories/LCM_Inventory/docs/DataDesign-Tools.md  
 Authors: Rolf, LCM_AI Governance  
-Version: 10.2.7  
+Version: 10.8.7  
 Status: Authoritative Data Specification  
 Date: 2026-12-09 21:42:52  
 

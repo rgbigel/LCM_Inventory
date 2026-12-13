@@ -7,7 +7,7 @@
            optionally pushes those commits without staging unrelated changes.
   Path: LCM_Inventory/tools/Publish-LCM_ProposalBundles.ps1
   Authors: GitHub Copilot
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-12-01
   Implementation Choices (CRP-358): proposals.json is retired; only docs/Proposals is published here.
 #>

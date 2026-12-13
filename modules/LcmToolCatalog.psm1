@@ -10,7 +10,7 @@
   Purpose: Loads the governed tool catalog and generates the HTTP-backed Tool Explorer.
   Path: tools/modules/LcmToolCatalog.psm1
   Authors: Rolf, Copilot
-  Version: 10.2.7
+  Version: 10.8.7
   Date: 2026-11-20 17:22:18
   Implementation Choices (BUG-375, superseded by CRP-358): Update-LcmToolIntentCall writes to an isolated store when
   the test redirect is set (now LCM_TOOLS_DB_PATH), never to the live store.

@@ -6,7 +6,7 @@
   Purpose: Recover the existing daemon and open verified HTTP displays without file fallbacks.
   Path: modules/LcmStandardDisplay.psm1
   Authors: Rolf, Copilot
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-08 17:34:00
 #>
 Set-StrictMode -Version Latest

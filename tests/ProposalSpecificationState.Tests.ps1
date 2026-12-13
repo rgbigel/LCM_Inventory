@@ -3,7 +3,7 @@ Module: ProposalSpecificationState.Tests
 Purpose: Verify automatic lifecycle metadata mirroring and failed-write safeguards.
 Path: tests/ProposalSpecificationState.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.2.2
+Version: 10.8.2
 Date: 2026-11-20
 Implementation Choices (BUG-376): a case with a DOX header above the YAML fence checks the header Status mirror.
 Implementation Choices (BUG-380 B16): a priority change without a state change reaches the YAML Priority.

@@ -3,7 +3,7 @@ Module: LcmDisplayVersion.Tests
 Purpose: Verify authoritative display provenance across all Standard Display renderers.
 Path: tests/LcmDisplayVersion.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.2.2
+Version: 10.8.2
 Date: 2026-11-11 15:32:00
 #>
 BeforeAll {

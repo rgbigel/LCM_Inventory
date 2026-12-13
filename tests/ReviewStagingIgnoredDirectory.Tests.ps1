@@ -8,7 +8,7 @@
              file is not staged. Also checks that the tolerance is present in the tool.
     Path: LCM_Inventory/tests/ReviewStagingIgnoredDirectory.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.7.4
+    Version: 10.8.4
     Date: 2026-11-18
 #>
 

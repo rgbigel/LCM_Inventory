@@ -13,7 +13,7 @@
            When relief mode is OFF (standard / strict), full testing and tight review gating apply.
   Path: LCM_Inventory/tools/Set-LcmReliefMode.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.2.1
+  Version: 10.8.1
   Date: 2026-11-12 09:40:00
 .PARAMETER State
   Target state for relief mode: 'On', 'Off', 'Toggle', or 'Status' (Default: 'Status').

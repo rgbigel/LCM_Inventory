@@ -11,7 +11,7 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-Rules.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.2.3
+  Version: 10.8.3
   Date: 2026-11-18
   Implementation Choices (BUG-356): toolbar button "Refresh" calls refreshRules() (re-render through the display
   daemon, same as F5); RULE-DSP-003 refresh control.

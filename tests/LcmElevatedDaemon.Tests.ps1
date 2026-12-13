@@ -3,7 +3,7 @@ Module: LcmElevatedDaemon.Tests
 Purpose: Automated verification test suite for CRP-309 Unified Elevated Desktop Daemon, Universal Back Channel, and Security Gateway.
 Path: LCM_Inventory/tests/LcmElevatedDaemon.Tests.ps1
 Authors: Rolf, LCM_AI Engine
-Version: 10.2.4
+Version: 10.8.4
 Date: 2026-11-20 17:29:46
 Implementation Choices (BUG-375): the controller records intent statistics into an isolated copy
 (LCM_TOOLS_DB_PATH, a copy of tools.db in TestDrive; CRP-358), never into the live store.
