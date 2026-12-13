@@ -5,7 +5,7 @@ Purpose: LCM method version is major.minor; patch digit per component within the
 Path: LCM_Inventory/docs/Proposals/405_CRP-LCM-method-version-is-major-minor-patch-digit-per/Specification CRP-405.md  
 Authors: Rolf, Claude  
 Version: 10.8.5  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-13 16:29:20
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_AI
 Baseline-Version: 10.8.5
 Author: Rolf, Claude
 Date: 2026-12-13 16:29:20
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 7
 App-ID: None
 ```
