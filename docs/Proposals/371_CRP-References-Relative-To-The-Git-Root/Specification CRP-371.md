@@ -5,7 +5,7 @@ Purpose: References Relative To The Git Root
 Path: LCM_Inventory/docs/Proposals/371_CRP-References-Relative-To-The-Git-Root/Specification CRP-371.md  
 Authors: Rolf  
 Version: 10.7.4  
-Status: In Review  
+Status: Completed  
 Date: 2026-12-14 18:33:24
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-12-14 18:33:24
-Status: In Review
-Plan-State: in_review
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 5
 App-ID: None
 ```
