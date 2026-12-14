@@ -10,8 +10,10 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.13
+    Version: 10.8.14
     Date: 2026-12-14
+    Implementation Choices (CRP-371 completion): for an item already completed, each remaining repository's review
+             obligation is resolved right after its commit (before: only for open items, after the loop).
     Implementation Choices (CRP-398 T1): the completable states (in_progress through completed) come from the lifecycle
     tables (main path of the rule table); before any commit the lifecycle check (tools/lcm_lifecycle_tables.py check)
     refuses when the rule table, the other rules in place, the lifecycle tables and the code disagree; -Force continues
@@ -260,6 +262,11 @@ foreach ($repository in $repositories) {
     $receipt = @($out | Where-Object { $_ -is [psobject] -and $_.PSObject.Properties['CommitSha'] })
     $commits[$repository] = if ($receipt.Count) { [string]$receipt[-1].CommitSha } else { '' }
     $receipts[$repository] = if ($receipt.Count -and $receipt[-1].PSObject.Properties['ReviewReceiptPath']) { [string]$receipt[-1].ReviewReceiptPath } else { 'none (no receipt returned)' }
+    # CRP-371 completion: the obligation of a remaining repository of a completed item is resolved right after its commit;
+    # left open, the next repository's step refused ("blocking 1 - REVIEW component(s) remain")
+    if (0 -eq $open.Count -and $commits[$repository]) {
+        $null = Complete-LcmCrossRepositoryReviewObligation -Id $members[0].id -Repository $repository -ReviewReceiptPath $receipts[$repository] -CommitSha $commits[$repository]
+    }
 }
 
 $shaText = @($commits.Keys | ForEach-Object { if ($commits[$_]) { '{0} {1}' -f $_, $commits[$_] } else { $_ } }) -join ', '

@@ -75,6 +75,10 @@ Source: `git diff --numstat HEAD` and `git status --porcelain` per repository (a
 | VolumeInventory | 8 | 14 | 14 | 2 | 0 | 4 | 1 | 1 |
 | **Total** | 410 | 1928 | 1843 | | | | | |
 
+### Repositories outside the LCM core
+
+Documentation impact: none (repositories outside the LCM core: code takes the git root from the machine variable Git_Root instead of a literal path, behaviour unchanged, no documented interface changed; their documents were converted where they named the root).
+
 ### How to re-measure
 
 - `python -I LCM_Inventory/tools/Test-LcmGitRootPaths.py --list` (from the git root): 0 findings expected; a mounted baseline or sandbox copy runs the same check against its own root.
