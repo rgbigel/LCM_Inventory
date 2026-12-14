@@ -6,7 +6,7 @@
 #          batch operations, review granularity ('coarse' | 'tight'), repo review queue inspection,
 #          and persistent ledger storage in LCM_Inventory.
 # Authors: Rolf, Claude, LCM_AI Engine
-# Version: 10.8.17
+# Version: 10.8.18
 # Implementation Choices (CRP-358 step 4): the live ledger is proposals.db. Get-ProposalStore returns the export of the
 #          tables and item texts (lcm_proposal_store.py; export text cached per database write time); Set-ProposalStore
 #          imports into it. Step 5 (2026-12-01): proposals.json no longer exists in the live store; Get-ProposalStorePath
@@ -99,7 +99,7 @@ function Get-ProposalStorePath {
     } elseif ($item -and $item.Name -eq 'Git_Repositories') {
         Join-Path $item.FullName 'LCM_Inventory'
     } else {
-        'D:\Git_Repositories\LCM_Inventory'
+        (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory')
     }
 
     $proposalsDir = Join-Path $wiRoot 'data\proposals'
@@ -429,7 +429,7 @@ function New-LCM_Proposal {
         [string[]]$AffectedApps = @(),
         [ValidateRange(0, 10)]
         [int]$Priority,  # default: item_kinds.default_priority of the kind (CRP-398 T2)
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     $store = Get-ProposalStore
@@ -943,7 +943,7 @@ function Get-LcmProposalPlaceholderDocuments {
         [Parameter(Mandatory = $true)]
         [psobject]$Proposal,
 
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     # BUG-340: bundle documents that still carry the scaffold text 'Not written yet:' (since 2026-12-01 the marker; Plan and
@@ -2640,7 +2640,7 @@ function Get-LcmProposalDocument {
         [string]$DocumentType = 'Specification',
 
         [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     $store = Get-ProposalStore
@@ -2768,7 +2768,7 @@ function Remove-LcmProposalBundle {
         [string]$CommitSha = '',
 
         [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     $store = Get-ProposalStore
@@ -2850,7 +2850,7 @@ function Assert-LcmProposalImplementationEligibility {
         [ValidatePattern('^[A-Za-z0-9_.-]+$')]
         [string]$Repository,
 
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     $store = Get-ProposalStore
@@ -3106,7 +3106,7 @@ function New-ChildRegressionProposal {
 function Get-ReposUnderReview {
     [CmdletBinding()]
     param(
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     $openProposals = Get-WorkspaceProposals -OpenOnly

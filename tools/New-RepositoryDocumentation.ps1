@@ -8,12 +8,12 @@
            runbooks (install/Installation.md per RULE-DOC-004) on demand.
   Path: LCM_Inventory/tools/New-RepositoryDocumentation.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-11-10
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER RepositoryName
   Name or folder path of the target repository.
 .PARAMETER WorkspaceRoot
-  Root directory containing repositories. Defaults to 'D:\Git_Repositories'.
+  Root directory containing repositories. Defaults to 'Git_Repositories'.
 .PARAMETER Authors
   Document authors string for DOX metadata headers. Defaults to 'Rolf, LCM_AI Engine'.
 .PARAMETER Version
@@ -35,7 +35,7 @@ param(
   [string]$RepositoryName,
 
   [Parameter(Mandatory = $false)]
-  [string]$WorkspaceRoot = 'D:\Git_Repositories',
+  [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
   [Parameter(Mandatory = $false)]
   [string]$Authors = 'Rolf, LCM_AI Engine',
@@ -70,7 +70,7 @@ if ($Help) {
   Write-Host ""
   Write-Host "PARAMETERS:" -ForegroundColor Yellow
   Write-Host "  -RepositoryName <name>  : Target repository name or directory."
-  Write-Host "  -WorkspaceRoot <dir>    : Workspace root path (Default: 'D:\Git_Repositories')."
+  Write-Host "  -WorkspaceRoot <dir>    : Workspace root path (Default: '$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))')."
   Write-Host "  -Authors <string>       : Authors metadata header value."
   Write-Host "  -Version <string>       : Baseline version (Default: '10.0.0')."
   Write-Host "  -IncludeInstall         : Scaffolds install/Installation.md with 7-phase lifecycle."
@@ -246,7 +246,7 @@ Date: $today
 2. Verify git availability and working tree cleanliness.
 
 ## Phase 4: Step-by-Step Deployment & Configuration
-1. Payload staging and junction linking.
+1. Payload staging and link linking.
 2. Permission hardening.
 
 ## Phase 5: Post-Deployment Verification & Smoke Tests

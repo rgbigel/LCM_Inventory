@@ -4,11 +4,11 @@
 .DESCRIPTION
     Module: tools/Test-LCMRuleHealth.ps1
     Authors: Rolf, LCM_AI Engine
-    Implementation Choices (BUG-348): a child repository whose .agents folder is a junction to LCM_AI\.agents (BUG-338)
+    Implementation Choices (BUG-348): a child repository whose .agents folder is a link to LCM_AI\.agents (BUG-338)
     counts as validly linked; its .agents\rules is no static copy.
-    Implementation Choices (BUG-407): the rule link is a relative directory symlink (a junction is still recognised);
+    Implementation Choices (BUG-407): the rule link is a relative directory symlink (a link is still recognised);
     link targets are resolved against the link's folder before the comparison with LCM_AI\.agents. States say 'Link'.
-    Version: 10.8.2
+    Version: 10.8.3
     Date: 2026-12-14
 #>
 
@@ -18,7 +18,7 @@ param(
     [string]$TargetRepository,
 
     [Parameter(Mandatory = $false, HelpMessage = 'Root workspace directory containing repositories to test')]
-    [string]$WorkspaceRoot = 'D:\Git_Repositories',
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
     [Parameter(Mandatory = $false, HelpMessage = 'Include standalone / non-governed utility repositories (defaults to Governed repositories only)')]
     [Alias('Ungoverned', 'All')]
@@ -41,7 +41,7 @@ if ($Help) {
     Write-Host " TEST LCM RULE HEALTH (Test-LCMRuleHealth 10.0.0)" -ForegroundColor Cyan
     Write-Host "==========================================================================" -ForegroundColor Cyan
     Write-Host "SYNOPSIS:" -ForegroundColor Yellow
-    Write-Host "  Diagnoses LCM rule health, junction validity, static duplicates, and versions."
+    Write-Host "  Diagnoses LCM rule health, link validity, static duplicates, and versions."
     Write-Host ""
     Write-Host "USAGE:" -ForegroundColor Yellow
     Write-Host "  pwsh LCM_Inventory/tools/Test-LCMRuleHealth.ps1 [[-TargetRepository] <str>] [-IncludeUngoverned] [-WorkspaceRoot <str>] [-Detailed] [-h]"
@@ -49,7 +49,7 @@ if ($Help) {
     Write-Host "PARAMETERS:" -ForegroundColor Yellow
     Write-Host "  -TargetRepository    : Target repository name to diagnose"
     Write-Host "  -IncludeUngoverned   : Include standalone / non-governed utility repositories (default: Tier 1 Governed only)"
-    Write-Host "  -WorkspaceRoot       : Root workspace directory (default: D:\Git_Repositories)"
+    Write-Host "  -WorkspaceRoot       : Root workspace directory (default: $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))"
     Write-Host "  -Detailed            : Show detailed diagnostic messages"
     Write-Host "  -Help (-h, -?)       : Displays this help screen"
     Write-Host "==========================================================================" -ForegroundColor Cyan
@@ -141,7 +141,7 @@ foreach ($dir in $childDirs) {
                 $junctionTarget = 'Canonical Hub'
             }
         } else {
-            # BUG-348: since BUG-338 the junction is <repo>\.agents itself; .agents\rules is then a plain folder
+            # BUG-348: since BUG-338 the link is <repo>\.agents itself; .agents\rules is then a plain folder
             # inside the canonical LCM_AI\.agents and must not count as a static copy.
             $agentsItem = Get-Item -LiteralPath (Join-Path $repoPath '.agents') -Force
             $canonicalAgents = (Get-Item -LiteralPath (Join-Path $WorkspaceRoot 'LCM_AI\.agents') -Force).FullName.TrimEnd('\')

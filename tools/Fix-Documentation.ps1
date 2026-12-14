@@ -11,7 +11,7 @@ param(
     [string]$TargetRepo = 'LCM_AI',
 
     [Parameter(Mandatory = $false, HelpMessage = 'Workspace root path')]
-    [string]$WorkspaceRoot = 'D:\Git_Repositories',
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
     [Parameter(Mandatory = $false, HelpMessage = 'Optional path for the reconciliation manifest')]
     [string]$OutputPath,
@@ -32,7 +32,7 @@ param(
     Reconciles explicit CRP and BUG documentation payloads into tripartite LCM documents.
 .DESCRIPTION
     Module: tools/Fix-Documentation.ps1
-    Version: 10.2.2
+    Version: 10.8.3
     Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
     Purpose: Provides the review-gated FixDocumentation <crp-scope> workflow.
     Caller Contract: Bundles must declare updates in a Documentation Updates section.

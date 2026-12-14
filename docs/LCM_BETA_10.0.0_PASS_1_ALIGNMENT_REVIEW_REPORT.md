@@ -2,11 +2,11 @@
 
 Module: docs/LCM_BETA_10.0.0_PASS_1_ALIGNMENT_REVIEW_REPORT.md  
 Purpose: Durable record of issues encountered and controls established while completing the LCM Beta 10.0.0 Pass 1 alignment and review.  
-Path: D:\Git_Repositories\LCM_Inventory\docs\LCM_BETA_10.0.0_PASS_1_ALIGNMENT_REVIEW_REPORT.md  
+Path: LCM_Inventory\docs\LCM_BETA_10.0.0_PASS_1_ALIGNMENT_REVIEW_REPORT.md  
 Authors: Rolf, LCM_AI Engine  
-Version: 10.8.0  
+Version: 10.8.1  
 Status: Historical Review Report  
-Date: 2026-10-13
+Date: 2026-12-14
 
 ---
 
@@ -34,7 +34,7 @@ applicable CM policies.
 | Field | Record |
 | :--- | :--- |
 | **Symptom** | A command launched from the workspace root could resolve a repository-relative target differently from the same command launched in its repository, risking review, baseline, or action scope errors. |
-| **Root cause** | The workspace contains a root container and multiple sibling repositories; relative paths alone do not identify whether the intended base is `D:\Git_Repositories` or a repository root. |
+| **Root cause** | The workspace contains a root container and multiple sibling repositories; relative paths alone do not identify whether the intended base is `Git_Repositories` or a repository root. |
 | **Workaround/fix applied** | Use explicit repository identity and canonical paths for review and CM operations. Review tooling resolves the selected repository against its `HEAD` baseline rather than relying on an incidental current directory. |
 | **Present status** | Addressed for the reviewed workflow; explicit target identity remains required for operator commands and automation. |
 | **Resolution strategy** | Preserve canonical-path resolution at tool boundaries and reject ambiguous repository-only or current-directory inference when an exact target is required. |

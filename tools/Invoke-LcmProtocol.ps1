@@ -9,8 +9,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Invoke-LcmProtocol.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-11-20
+  Version: 10.8.3
+  Date: 2026-12-14
   Implementation Choices (CRP-366): .py targets start on the registered interpreter (RULE-PY-010).
 .PARAMETER Uri
   The incoming lcm:// URI string (e.g. lcm://run?tool=Kill-LogitechUpdate.ps1&elevated=true).
@@ -41,7 +41,7 @@ if ($Help) {
   return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools'
 $logDir = Join-Path $lcdRoot 'data\logs\lcm'

@@ -7,8 +7,8 @@
 #          Phase 2 terminal outcome ACK (success with proposal ID or failure with error reason).
 # Path: LCM_Inventory/modules/InboxWatcher.psm1
 # Authors: Rolf, LCM_AI Engine
-# Version: 10.8.0
-# Date: 2026-11-10
+# Version: 10.8.1
+# Date: 2026-12-14
 # =====================================================================
 
 Set-StrictMode -Version Latest
@@ -67,7 +67,7 @@ function Save-InboxAcknowledgement {
     [string]$InboxPath = 'D:\GDrive\LCM\INBOX',
 
     [Parameter(Mandatory = $false)]
-    [string]$AckLedgerPath = 'D:\Git_Repositories\LCM_Inventory\data\inbox\acks'
+    [string]$AckLedgerPath = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\data\inbox\acks')
   )
 
   $ackRecord = [ordered]@{
@@ -115,7 +115,7 @@ function Get-InboxAcknowledgement {
     [string]$InboxPath = 'D:\GDrive\LCM\INBOX',
 
     [Parameter(Mandatory = $false)]
-    [string]$AckLedgerPath = 'D:\Git_Repositories\LCM_Inventory\data\inbox\acks'
+    [string]$AckLedgerPath = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\data\inbox\acks')
   )
 
   $candidates = @()
@@ -147,7 +147,7 @@ function Test-InboxItemProcessed {
     [string]$InboxPath = 'D:\GDrive\LCM\INBOX',
 
     [Parameter(Mandatory = $false)]
-    [string]$AckLedgerPath = 'D:\Git_Repositories\LCM_Inventory\data\inbox\acks'
+    [string]$AckLedgerPath = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\data\inbox\acks')
   )
 
   $ack = Get-InboxAcknowledgement -CorrelationId $CorrelationId -InboxPath $InboxPath -AckLedgerPath $AckLedgerPath
@@ -248,10 +248,10 @@ function Invoke-TwoPhaseInboxIntake {
     [string]$AckPath = '',
 
     [Parameter(Mandatory = $false)]
-    [string]$AckLedgerPath = 'D:\Git_Repositories\LCM_Inventory\data\inbox\acks',
+    [string]$AckLedgerPath = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\data\inbox\acks'),
 
     [Parameter(Mandatory = $false)]
-    [string]$WorkspaceRoot = 'D:\Git_Repositories',
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
     [switch]$DryRun,
 

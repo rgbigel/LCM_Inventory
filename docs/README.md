@@ -4,9 +4,9 @@ Module: LCM_Inventory/docs/README.md
 Purpose: Authoritative index of all Lifecycle Model (LCM) and Subsystem tools with Role, ShortName, and User vs Developer classification.  
 Path: LCM_Inventory/docs/README.md  
 Authors: Rolf, LCM_AI Engine  
-Version: 10.8.1  
+Version: 10.8.2  
 Status: Authoritative Reference  
-Updated: 2026-12-14 17:44:09  
+Updated: 2026-12-14 18:33:24  
 
 ---
 
@@ -26,7 +26,7 @@ TestWorkspaceReadiness
 | **ShowHaAuthDialog** | [Show-HaAuthDialog.ps1](file:///HaSSD06/tools/subsystem/Show-HaAuthDialog.ps1) | Auth | HaSSD06 | PowerShell | JIT Authentication | WPF desktop dialog for secure ephemeral credentials with password reveal (RULE-SUB-003). | ShowHaAuthDialog |
 | **ApplyAllCustomizations** | [Apply-AllCustomizations.ps1](file:///SystemConfiguration/Source/Apply-AllCustomizations.ps1) | Customization | SystemConfiguration | PowerShell | System Customization | Executes all @00- to @21- system customization scripts in numerical order. | ApplyAllCustomizations |
 | **AutorunRenderLockScreen** | [@07-Autorun_Entry_for_RenderLockScreen.cmd](file:///SystemConfiguration/Source/@07-Autorun_Entry_for_RenderLockScreen.cmd) | Customization | SystemConfiguration | Batch | Desktop Personalization | Configures autorun startup registry entry for lock screen rendering runner. | AutorunRenderLockScreen |
-| **DefineSecureD** | [@19-DefineSecureD.ps1](file:///SystemConfiguration/Source/@19-DefineSecureD.ps1) | Customization | SystemConfiguration | PowerShell | Volume Security | Sets secure NTFS ACLs, volume labels, and junction permissions on D: drive. | DefineSecureD |
+| **DefineSecureD** | [@19-DefineSecureD.ps1](file:///SystemConfiguration/Source/@19-DefineSecureD.ps1) | Customization | SystemConfiguration | PowerShell | Volume Security | Sets secure NTFS ACLs, volume labels, and link permissions on D: drive. | DefineSecureD |
 | **DisableEncryptionGuide** | [@01-Use_GPEDIT.msc_to_disable_Encryption.txt](file:///SystemConfiguration/Source/@01-Use_GPEDIT.msc_to_disable_Encryption.txt) | Customization | SystemConfiguration | Instruction | System Security | Reference guide and instructions for disabling BitLocker and drive encryption via Group Policy. | DisableEncryptionGuide |
 | **FileMenuTools** | [@11-FileMenuTools.lnk](file:///SystemConfiguration/Source/@11-FileMenuTools.lnk) | Customization | SystemConfiguration | Shortcut | Context Menus | Shortcut launcher for FileMenuTools context menu extension. | FileMenuTools |
 | **FiraFonts** | [@17-FiraFonts.ps1](file:///SystemConfiguration/Source/@17-FiraFonts.ps1) | Customization | SystemConfiguration | PowerShell | System Fonts | Installs and registers Fira Code and Fira Sans fonts system-wide in Windows Font Table. | FiraFonts |
@@ -40,7 +40,7 @@ TestWorkspaceReadiness
 | **SecureDesktopOff** | [@14-SecureDesktopOff.ps1](file:///SystemConfiguration/Source/@14-SecureDesktopOff.ps1) | Customization | SystemConfiguration | PowerShell | Security Tweaks | Disables UAC secure desktop dimming switch (PromptOnSecureDesktop=0) for automation workflows. | SecureDesktopOff |
 | **SetDateTimeFormatAdm** | [@02-Set_the_date_and_time_format_(ADM_systemwide).ps1](file:///SystemConfiguration/Source/@02-Set_the_date_and_time_format_(ADM_systemwide).ps1) | Customization | SystemConfiguration | PowerShell | Regional Settings | Configures ISO-standard date/time format (yyyy-MM-dd HH:mm:ss) system-wide across all user profiles. | SetDateTimeFormatAdm |
 | **SetDateTimeFormatHkcu** | [@03-Set_the_date_and_time_format_(HKCU_and_Current).reg](file:///SystemConfiguration/Source/@03-Set_the_date_and_time_format_(HKCU_and_Current).reg) | Customization | SystemConfiguration | Registry | Regional Settings | Applies ISO date/time format registry overrides for current user (HKCU). | SetDateTimeFormatHkcu |
-| **SetSecureD** | [Set-SecureDVolume.ps1](file:///SystemConfiguration/Source/Set-SecureDVolume.ps1) | Customization | SystemConfiguration | PowerShell | Volume Security | Configures and locks secure volume attributes and junctions for D: drive. | SetSecureD |
+| **SetSecureD** | [Set-SecureDVolume.ps1](file:///SystemConfiguration/Source/Set-SecureDVolume.ps1) | Customization | SystemConfiguration | PowerShell | Volume Security | Configures and locks secure volume attributes and links for D: drive. | SetSecureD |
 | **SetSystemFontVerdana** | [@00-Set_System_Font_Verdana.reg](file:///SystemConfiguration/Source/@00-Set_System_Font_Verdana.reg) | Customization | SystemConfiguration | Registry | System Fonts | Sets system UI font to Verdana across all Windows desktop interface elements. | SetSystemFontVerdana |
 | **SetSystemFontVerdanaMedion** | [@00-Set_System_Font_Verdana-MedionPC.reg](file:///SystemConfiguration/Source/@00-Set_System_Font_Verdana-MedionPC.reg) | Customization | SystemConfiguration | Registry | System Fonts | Sets system UI font to Verdana (Medion PC hardware profile). | SetSystemFontVerdanaMedion |
 | **ShellNewPS1** | [@18-ShellNewPS1.ps1](file:///SystemConfiguration/Source/@18-ShellNewPS1.ps1) | Customization | SystemConfiguration | PowerShell | Explorer Tweaks | Registers PowerShell (.ps1) script creation entry in Windows Explorer 'New' context menu. | ShellNewPS1 |

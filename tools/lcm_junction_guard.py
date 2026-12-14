@@ -1,43 +1,43 @@
-"""Keep git from writing or deleting through junctions into LCM_AI (BUG-395).
+"""Keep git from writing or deleting through links into LCM_AI (BUG-395).
 
 Module: LCM_Inventory/tools/lcm_junction_guard.py
-Purpose: Apply and check the per-repository junction guard (non-cone sparse-checkout exclusion of
-    every junctioned path), check single-branch state, and raise the git hook alarm.
+Purpose: Apply and check the per-repository link guard (non-cone sparse-checkout exclusion of
+    every linked path), check single-branch state, and raise the git hook alarm.
 Path: LCM_Inventory/tools/lcm_junction_guard.py
 Authors: Rolf, Claude
-Version: 10.8.5
+Version: 10.8.6
 Date: 2026-12-14
 
 Implementation Choices (BUG-407):
     - Workspace links are relative directory symlinks (a mounted Macrium baseline then resolves them inside
-      the image; absolute junction targets pointed back to the live workspace). Every check treats a
-      junction or a symlink as a link; --install-hooks creates a relative symlink '.githooks ->
+      the image; absolute link targets pointed back to the live workspace). Every check treats a
+      link or a symlink as a link; --install-hooks creates a relative symlink '.githooks ->
       ../LCM_AI/.githooks'. The exclude entry is '/.githooks' without trailing slash, because a
       trailing-slash pattern matches only directories and git sees a symlink as a file.
 
 Implementation Choices (BUG-395):
     - The guard is git's own sparse-checkout in non-cone mode with the patterns '/*' plus one
-      '!/<junction>/' per junctioned path. It is local repository configuration
+      '!/<link>/' per linked path. It is local repository configuration
       (.git/info/sparse-checkout), not tracked, so it changes no methodology or tool behaviour.
       Scratch replay of the 2026-12-08 incident: with the guard, branch switch, fast-forward merge,
-      reset --hard and stash leave the junction target intact (git refuses the switch or merge
-      instead of writing through the junction).
-    - Applying refuses a repository that still tracks files under a junctioned path: setting the
+      reset --hard and stash leave the link target intact (git refuses the switch or merge
+      instead of writing through the link).
+    - Applying refuses a repository that still tracks files under a linked path: setting the
       exclusion would make git delete those files from the working tree, i.e. in LCM_AI.
     - Hook mode is an alarm only: it prints warnings and always exits 0, so it never blocks work.
     - One physical hook set (operator 2026-12-09): LCM_AI/.githooks (post-checkout, post-merge,
       pre-push, pre-commit, lcm-hook-lib.sh, lcm-preflight.ps1). --install-hooks gives every other
-      repository a .githooks junction to it (excluded locally in .git/info/exclude) and sets
+      repository a .githooks link to it (excluded locally in .git/info/exclude) and sets
       core.hooksPath=.githooks everywhere; it refuses a repository that still tracks .githooks or
       holds a real .githooks folder, and removes the former per-repository alarm hooks in
-      .git/hooks. --apply then covers the .githooks junction like every other junction.
+      .git/hooks. --apply then covers the .githooks link like every other link.
 
 Caveats:
     - Not covered by the guard: an explicit whole-tree restore from an old commit
-      ('git restore --source <old> .', 'git checkout <old> -- .') still writes through a junction,
+      ('git restore --source <old> .', 'git checkout <old> -- .') still writes through a link,
       because the old paths are not in the current index. The hook alarm detects deleted files in
-      the LCM_AI junction targets after checkout and merge; git restore runs no hook.
-    - Junctions are discovered up to three directory levels below each repository root; the
+      the LCM_AI link targets after checkout and merge; git restore runs no hook.
+    - Links are discovered up to three directory levels below each repository root; the
       workspace root skips its nested child repositories.
 """
 
@@ -82,7 +82,7 @@ def list_repositories(root: Path) -> list[Path]:
 
 
 def find_junctions(repo: Path, child_repos: set[Path]) -> list[str]:
-    """Return the junctioned paths of a repository, relative and with forward slashes."""
+    """Return the linked paths of a repository, relative and with forward slashes."""
     found: list[str] = []
 
     def walk(folder: Path, depth: int) -> None:
@@ -109,7 +109,7 @@ def find_junctions(repo: Path, child_repos: set[Path]) -> list[str]:
 
 
 def guard_patterns(junctions: list[str]) -> list[str]:
-    """Return the sparse-checkout patterns that exclude every junctioned path."""
+    """Return the sparse-checkout patterns that exclude every linked path."""
     return ['/*'] + ['!/{0}/'.format(j) for j in junctions]
 
 
@@ -138,12 +138,12 @@ def repo_status(repo: Path, junctions: list[str]) -> list[str]:
         tracked = git(repo, 'ls-files', '--', junction + '/').stdout.split('\n')
         count = len([t for t in tracked if t.strip()])
         if count:
-            findings.append('{0} files tracked under junction {1}/'.format(count, junction))
+            findings.append('{0} files tracked under link {1}/'.format(count, junction))
     return findings
 
 
 def lcm_ai_deletions(root: Path) -> list[str]:
-    """Return tracked LCM_AI files under junction targets that are missing on disk."""
+    """Return tracked LCM_AI files under link targets that are missing on disk."""
     lcm_ai = root / 'LCM_AI'
     if not (lcm_ai / '.git').exists():
         return []
@@ -152,14 +152,14 @@ def lcm_ai_deletions(root: Path) -> list[str]:
 
 
 def inventory(root: Path) -> list[tuple[Path, list[str]]]:
-    """Return every repository with its junctioned paths."""
+    """Return every repository with its linked paths."""
     repos = list_repositories(root)
     children = {r for r in repos if r != root}
     return [(r, find_junctions(r, children if r == root else set())) for r in repos]
 
 
 def cmd_apply(root: Path) -> int:
-    """Set the guard in every repository that has junctions."""
+    """Set the guard in every repository that has links."""
     failures = 0
     for repo, junctions in inventory(root):
         if not junctions:
@@ -195,7 +195,7 @@ def cmd_check(root: Path) -> int:
     for path in deleted:
         print('[ALARM] LCM_AI file missing on disk: {0}'.format(path))
     if not problems and not deleted:
-        print('[OK] Junction guard active, single branch main, LCM_AI junction targets complete.')
+        print('[OK] Link guard active, single branch main, LCM_AI link targets complete.')
     return 1 if (problems or deleted) else 0
 
 
@@ -211,7 +211,7 @@ def cmd_hook(root: Path, hook: str) -> int:
     if lines:
         bar = '=' * 74
         print(bar, file=sys.stderr)
-        print(' LCM JUNCTION GUARD ALARM ({0}, BUG-395)'.format(hook), file=sys.stderr)
+        print(' LCM LINK GUARD ALARM ({0}, BUG-395)'.format(hook), file=sys.stderr)
         for line in lines:
             print('  ' + line, file=sys.stderr)
         print(' Stop and tell the operator before any further git command.', file=sys.stderr)
@@ -219,7 +219,7 @@ def cmd_hook(root: Path, hook: str) -> int:
     return 0
 
 
-FORMER_ALARM_MARK = '# >>> LCM junction alarm (BUG-395) >>>'
+FORMER_ALARM_MARK = '# >>> LCM link alarm (BUG-395) >>>'
 FORMER_HOOK_NAMES = ('post-checkout', 'post-merge', 'pre-push')
 EXCLUDE_LINE = '/.githooks'
 
@@ -293,9 +293,9 @@ def cmd_install_hooks(root: Path) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description='LCM junction guard (BUG-395): keep git from writing through junctions into LCM_AI.')
+        description='LCM link guard (BUG-395): keep git from writing through links into LCM_AI.')
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument('--apply', action='store_true', help='set the guard in every repository with junctions')
+    group.add_argument('--apply', action='store_true', help='set the guard in every repository with links')
     group.add_argument('--install-hooks', action='store_true',
                        help='link every repository to the shared hook set LCM_AI/.githooks (relative symlink, core.hooksPath)')
     group.add_argument('--check', action='store_true', help='report guard, branch and LCM_AI integrity (exit 1 on findings)')

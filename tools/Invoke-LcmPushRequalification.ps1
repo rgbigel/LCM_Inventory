@@ -9,9 +9,9 @@
            and records an audit receipt.
   Path: LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
+  Version: 10.8.3
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-  Date: 2026-12-01 19:00:00
+  Date: 2026-12-14 18:17:27
 #>
 
 [CmdletBinding()]
@@ -44,7 +44,7 @@ if ($Help) {
   return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $proposalsFile = Join-Path $workspaceRoot 'LCM_Inventory\data\proposals\proposals.db'
 $eligibilityModule = Join-Path $workspaceRoot 'LCM_Inventory\modules\LCM_PushEligibility.psm1'
 $requalModule = Join-Path $workspaceRoot 'LCM_Inventory\modules\LcmPushRequalification.psm1'

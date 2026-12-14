@@ -2,11 +2,11 @@
 
 Module: docs/AnalysisOperations.md  
 Purpose: Operator runbook for executing, viewing, retaining, and cleaning CON consistency analysis evidence.  
-Path: D:/Git_Repositories/LCM_Inventory/docs/AnalysisOperations.md  
+Path: LCM_Inventory/docs/AnalysisOperations.md  
 Authors: Rolf, LCM_AI Engine  
-Version: 10.8.0
+Version: 10.8.1
 Status: Operational Runbook  
-Date: 2026-10-13
+Date: 2026-12-14
 
 ---
 

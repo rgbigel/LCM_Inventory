@@ -11,8 +11,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Show-LastLog.ps1
   Authors: Rolf, LCM Workspace Automation
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER ToolName
   Optional filter to locate the latest log for a specific tool (e.g. 'Start-RemoteBridge', 'Update-HaInventory', 'Diagnose-OneDriveSync').
 .PARAMETER Subsystem
@@ -109,7 +109,7 @@ if ($Help) {
   return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools\internal'
 $primaryLogDir = Join-Path $toolsDir 'logs'

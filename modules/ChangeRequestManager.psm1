@@ -5,7 +5,7 @@
 # Purpose: Manages 1-file-per-CR Markdown documents mirrored via relative directory symlinks,
 #          CR bundling for batch test sequences, querying, and dashboard export.
 # Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
-# Version: 10.8.1
+# Version: 10.8.2
 # Date: 2026-12-14
 # Implementation Choices (BUG-407): Update-CRJunctions links change_requests/<repo> to the repository's proposals folder
 #          as a relative directory symlink; a junction or a link with another target is replaced (a mounted image then
@@ -38,7 +38,7 @@ function Get-CRMirrorRoot {
         }
     }
     
-    return 'D:\Git_Repositories\LCM_Inventory\change_requests'
+    return (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\change_requests')
 }
 
 function Get-BundlesDir {
@@ -57,7 +57,7 @@ function Get-BundlesDir {
 function Update-CRJunctions {
     [CmdletBinding()]
     param(
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
     
     $crRoot = Get-CRMirrorRoot
@@ -238,7 +238,7 @@ function New-ChangeRequest {
     $timestamp = (Get-Date).ToString('yyyyMMdd_HHmmss')
     $crId = "CR-$timestamp"
     
-    $targetProposals = "D:\Git_Repositories\$OriginRepo\Docs\Methods\Proposals"
+    $targetProposals = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\$OriginRepo\Docs\Methods\Proposals"
     if (-not (Test-Path $targetProposals)) {
         New-Item -ItemType Directory -Path $targetProposals -Force | Out-Null
     }
@@ -369,7 +369,7 @@ function Export-ChangeRequestDashboard {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine("Module: docs/CHANGE_REQUEST_INDEX.md")
     [void]$sb.AppendLine("Updated: $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))")
-    [void]$sb.AppendLine("Storage Architecture: **NTFS Junction Mirrored (1 File per CR)**")
+    [void]$sb.AppendLine("Storage Architecture: **Link Mirrored (1 File per CR)**")
     [void]$sb.AppendLine("Total Tracked CRs: **$(@($records).Count)** | Bundles: **$(@($bundles).Count)**")
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('---')

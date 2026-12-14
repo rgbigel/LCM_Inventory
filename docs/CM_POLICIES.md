@@ -2,28 +2,28 @@
 
 Module: docs/CM_POLICIES.md
 Purpose: Formal rules, policies, and invariants governing Configuration Management across the multi-repo workspace.
-Path: D:\Git_Repositories\LCM_Inventory\docs\CM_POLICIES.md
+Path: LCM_Inventory\docs\CM_POLICIES.md
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.0
-Date: 2026-10-13
+Version: 10.8.1
+Date: 2026-12-14
 
 ---
 
 ## 1. Scope & Authority
 
-This document defines the binding Configuration Management (CM) invariants for all repositories and directories located under `D:\Git_Repositories\`.
+This document defines the binding Configuration Management (CM) invariants for all repositories and directories located under `Git_Repositories\`.
 
 1. **CM Authority**: `LCM_Inventory` is the authoritative CM catalog, auditing authority, and proposals ledger repository.
-2. **LCM Governance Authority**: Canonical governance rules reside in `.agents/rules/` and are inherited across all child repositories via NTFS directory junctions.
+2. **LCM Governance Authority**: Canonical governance rules reside in `.agents/rules/` and are inherited across all child repositories via directory links.
 3. **Repository Autonomy**: Component repositories own their source code, tests, and target-local tripartite documentation (`Architecture.md`, `Requirements.md`, `Implementation.md`, `install/Installation.md`).
 
 ---
 
 ## 2. Repository Classification Policy
 
-Every directory under `D:\Git_Repositories\` must have an explicit classification:
+Every directory under `Git_Repositories\` must have an explicit classification:
 
-* **`lcm-governed`**: A software repository onboarded into LCM, possessing valid directory junctions to `.agents/rules/`, root agent instructions, and tripartite documentation.
+* **`lcm-governed`**: A software repository onboarded into LCM, possessing valid directory links to `.agents/rules/`, root agent instructions, and tripartite documentation.
 * **`active-design-workshop`**: Incubation workshops for development (`LCM_AI`, `LCM_Inventory`).
 * **`standard-git`**: A Git repository currently un-onboarded to LCM.
 * **`non-git`**: A component directory lacking a `.git` database, listed in `git.ignoredRepositories`.
@@ -142,8 +142,8 @@ synchronization outcome, BCR result, and every refusal reason.
 ## 7. Canonical Governance Tracking Architecture (Approach 1)
 
 1. **Physical Tracking Anchor**: Version control tracks canonical governance rules, hook configurations, and session context strictly under the physical directory `LCM_Inventory/.agents/`.
-2. **NTFS Directory Junction Exemption**: Root container junction `/.agents/` is excluded in root `.gitignore` to prevent Windows NTFS reparse point collision and duplicate index tracking.
-3. **Single Source of Truth**: Sibling and child repositories link `.agents/rules/` to `LCM_Inventory\.agents\rules` via NTFS directory junctions. Modifying rules in any child updates the canonical physical store immediately.
+2. **directory link Exemption**: Root container link `/.agents/` is excluded in root `.gitignore` to prevent Windows NTFS reparse point collision and duplicate index tracking.
+3. **Single Source of Truth**: Sibling and child repositories link `.agents/rules/` to `LCM_Inventory\.agents\rules` via directory links. Modifying rules in any child updates the canonical physical store immediately.
 
 ---
 
@@ -172,4 +172,4 @@ synchronization outcome, BCR result, and every refusal reason.
 2. **Prohibition of Direct Sandbox Egress**: Client-side JavaScript running in web views or browsers must never attempt direct OS execution or silent fallback popups. If the daemon is unreachable, the UI must prompt the user to start `LcmDesktopDaemon.ps1`.
 3. **Shared Asset Reuse**: Display tables must utilize the shared LCM atom modules (`LCM_Inventory/assets/lcm-table-print-atom.js`, `LCM_Inventory/assets/lcm-table-core.js`) to guarantee uniform behavior and telemetry logging.
 
-See authoritative methodology specification in [`docs/LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md`](file:///D:/Git_Repositories/LCM_Inventory/docs/LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md).
+See authoritative methodology specification in [`docs/LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md`](LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md).

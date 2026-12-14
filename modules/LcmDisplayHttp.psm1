@@ -6,8 +6,8 @@
   Purpose: Serve allowlisted display pages, revisions and retained evidence on port 9876.
   Path: modules/LcmDisplayHttp.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.1
-  Date: 2026-11-08 15:07:36
+  Version: 10.8.2
+  Date: 2026-12-14 18:17:27
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -38,7 +38,7 @@ function Send-LcmDisplayResponse {
 
 function Invoke-LcmDisplayHttpRequest {
   [CmdletBinding()]
-  param([object]$Request, [object]$Response, [string]$WorkspaceRoot = 'D:\Git_Repositories')
+  param([object]$Request, [object]$Response, [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))
   $path = $Request.Url.AbsolutePath.ToLowerInvariant().TrimEnd('/')
   $method = $Request.HttpMethod
   $root = Join-Path $WorkspaceRoot 'LCM_Inventory'

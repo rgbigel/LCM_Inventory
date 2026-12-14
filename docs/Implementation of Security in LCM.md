@@ -2,11 +2,11 @@
 
 Module: docs/Implementation of Security in LCM.md  
 Purpose: Comprehensive technical specification of the Atomic Elevation Architecture, Security Gateway, privilege boundaries, and access controls in the Lifecycle Model (LCM).  
-Path: D:/Git_Repositories/LCM_Inventory/docs/Implementation of Security in LCM.md  
+Path: LCM_Inventory/docs/Implementation of Security in LCM.md  
 Authors: Rolf, LCM_AI Engine  
-Version: 10.8.0  
+Version: 10.8.1  
 Status: Authoritative Implementation Specification  
-Date: 2026-11-09 12:55:00  
+Date: 2026-12-14 18:17:27  
 
 ---
 
@@ -167,15 +167,15 @@ sequenceDiagram
 
 | Security Function | Implementation File | Architectural Role & Governing Rule |
 | :--- | :--- | :--- |
-| **Immutable Allowlist Declaration** | [`tools/Invoke-MacriumDailyBcrBaseline.ps1`](file:///d:/Git_Repositories/LCM_Inventory/tools/Invoke-MacriumDailyBcrBaseline.ps1#L26-L35) | Declares `$script:ElevatedOperations` with `-Option ReadOnly -Scope Script`. Prevents runtime tampering (`RULE-ELEV-007`). |
-| **Namespace Legitimacy Gate** | [`tools/Invoke-MacriumDailyBcrBaseline.ps1`](file:///d:/Git_Repositories/LCM_Inventory/tools/Invoke-MacriumDailyBcrBaseline.ps1#L110-L125) | Validates `HKLM:\SOFTWARE\LCM\*` regex pattern; rejects any external target hive. |
-| **Redundant Write Elision** | [`tools/Invoke-MacriumDailyBcrBaseline.ps1`](file:///d:/Git_Repositories/LCM_Inventory/tools/Invoke-MacriumDailyBcrBaseline.ps1#L126-L132) | Compares current registry value against desired value; skips elevation entirely if identical. |
-| **REST Security Gateway** | [`modules/LcmDaemon/Classes/LcmSecurityGateway.ps1`](file:///d:/Git_Repositories/LCM_Inventory/modules/LcmDaemon/Classes/LcmSecurityGateway.ps1) | Evaluates token credentials, origin IP (127.0.0.1 only), target tool existence in `tool_catalog.json`, and records audit receipts. |
-| **In-Process Atomic Execution** | [`modules/LcmDaemon/Classes/DaemonActionController.ps1`](file:///d:/Git_Repositories/LCM_Inventory/modules/LcmDaemon/Classes/DaemonActionController.ps1#L318-L380) | Directly modifies `HKLM:\SOFTWARE\LCM\*` when running elevated; rejects un-elevated writes without opaque subprocess spawning. |
-| **Transparent UAC Dispatch** | [`modules/LcmDaemon/Classes/DaemonActionController.ps1`](file:///d:/Git_Repositories/LCM_Inventory/modules/LcmDaemon/Classes/DaemonActionController.ps1#L286-L310) | Strictly forbids `-EncodedCommand` with `-Verb RunAs`. Formats transparent `-File` argument lists (`RULE-ELEV-005`). |
-| **Standalone Atomic Registry Atom** | [`tools/Set-LcmMachineRegistry.ps1`](file:///d:/Git_Repositories/LCM_Inventory/tools/Set-LcmMachineRegistry.ps1) | Self-contained, elevated worker script with structured CLI parameters, namespace validation, and pre-launch notification banner. |
-| **Elevated Daemon Task Registration** | [`tools/Register-LcmDesktopDaemon.ps1`](file:///d:/Git_Repositories/LCM_Inventory/tools/Register-LcmDesktopDaemon.ps1#L168-L230) | Registers `LCM_DesktopDaemon_rgbig` Scheduled Task with `<RunLevel>HighestAvailable</RunLevel>`, elevating transparently if needed. |
-| **Quality Gate Verification (Gate 6/6)** | [`tools/Test-GeneralReadiness.ps1`](file:///d:/Git_Repositories/LCM_Inventory/tools/Test-GeneralReadiness.ps1#L180-L245) | Static AST analysis certifying immutability (`-Option ReadOnly`), `.NOTES` documentation, anti-GUI poisoning, and catalog synchronization. |
+| **Immutable Allowlist Declaration** | [`tools/Invoke-MacriumDailyBcrBaseline.ps1`](../tools/Invoke-MacriumDailyBcrBaseline.ps1#L26-L35) | Declares `$script:ElevatedOperations` with `-Option ReadOnly -Scope Script`. Prevents runtime tampering (`RULE-ELEV-007`). |
+| **Namespace Legitimacy Gate** | [`tools/Invoke-MacriumDailyBcrBaseline.ps1`](../tools/Invoke-MacriumDailyBcrBaseline.ps1#L110-L125) | Validates `HKLM:\SOFTWARE\LCM\*` regex pattern; rejects any external target hive. |
+| **Redundant Write Elision** | [`tools/Invoke-MacriumDailyBcrBaseline.ps1`](../tools/Invoke-MacriumDailyBcrBaseline.ps1#L126-L132) | Compares current registry value against desired value; skips elevation entirely if identical. |
+| **REST Security Gateway** | [`modules/LcmDaemon/Classes/LcmSecurityGateway.ps1`](../modules/LcmDaemon/Classes/LcmSecurityGateway.ps1) | Evaluates token credentials, origin IP (127.0.0.1 only), target tool existence in `tool_catalog.json`, and records audit receipts. |
+| **In-Process Atomic Execution** | [`modules/LcmDaemon/Classes/DaemonActionController.ps1`](../modules/LcmDaemon/Classes/DaemonActionController.ps1#L318-L380) | Directly modifies `HKLM:\SOFTWARE\LCM\*` when running elevated; rejects un-elevated writes without opaque subprocess spawning. |
+| **Transparent UAC Dispatch** | [`modules/LcmDaemon/Classes/DaemonActionController.ps1`](../modules/LcmDaemon/Classes/DaemonActionController.ps1#L286-L310) | Strictly forbids `-EncodedCommand` with `-Verb RunAs`. Formats transparent `-File` argument lists (`RULE-ELEV-005`). |
+| **Standalone Atomic Registry Atom** | [`tools/Set-LcmMachineRegistry.ps1`](../tools/Set-LcmMachineRegistry.ps1) | Self-contained, elevated worker script with structured CLI parameters, namespace validation, and pre-launch notification banner. |
+| **Elevated Daemon Task Registration** | [`tools/Register-LcmDesktopDaemon.ps1`](../tools/Register-LcmDesktopDaemon.ps1#L168-L230) | Registers `LCM_DesktopDaemon_rgbig` Scheduled Task with `<RunLevel>HighestAvailable</RunLevel>`, elevating transparently if needed. |
+| **Quality Gate Verification (Gate 6/6)** | [`tools/Test-GeneralReadiness.ps1`](../tools/Test-GeneralReadiness.ps1#L180-L245) | Static AST analysis certifying immutability (`-Option ReadOnly`), `.NOTES` documentation, anti-GUI poisoning, and catalog synchronization. |
 
 ---
 

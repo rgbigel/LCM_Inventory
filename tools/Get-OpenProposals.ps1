@@ -4,8 +4,8 @@
 .DESCRIPTION
     Module: tools/Get-OpenProposals.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.8.0
-    Date: 2026-10-13
+    Version: 10.8.1
+    Date: 2026-12-14
 #>
 
 [CmdletBinding()]
@@ -45,7 +45,7 @@ if ($Help) {
     return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $moduleCandidates = @(
     (Join-Path $workspaceRoot 'LCM_Inventory\modules\ProposalManager.psm1'),
     (Join-Path $PSScriptRoot '..\LCM_Inventory\modules\ProposalManager.psm1'),

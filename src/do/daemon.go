@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and telemetry.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-09
-VERSION        : 10.2.11
+LAST MODIFIED  : 2026-12-14
+VERSION        : 10.2.12
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -27,6 +27,10 @@ CHANGE LOG:
 2026-12-01 - 10.2.10: CRP-358 step 5 GET /proposals.json serves the export of proposals.db (launcher
                       lcmproposalstore.cmd, explorer token); proposals.json is no longer read; a failed
                       export answers 500 instead of an empty ledger.
+2026-12-14 - 10.2.12: BUG-409 asynchronous dispatch runs a first word that resolves to an .exe directly (as the
+                      synchronous path does), not only words ending in .exe; a cmd.exe /c|/k fallback gets its
+                      command line raw (cmdShellCommandLine): escaping the command as one argument turned its
+                      quotes into \" (notepad++ "<file>" reached Notepad++ as "<file>\", a folder).
 2026-12-09 - 10.2.11: CRP-358 closing part (BUG-348 item 1): /set_priority, /query_all_short_names, /print
                       and /abort served (legacy_routes.go); synchronous executions register their process so
                       /abort can end them (own-token path here, explorer-token path in elevation.go).
@@ -224,7 +228,7 @@ func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
 		StandardDisplays: 1,
 		User:             GetCurrentUsername(),
 		WorkingSetMB:     workingSetMB,
-		Version:          "10.2.11",
+		Version:          "10.2.12",
 		SessionID:        GetCurrentSessionID(),
 		LogFile:          logPath,
 		Port:             GetDaemonPort(),
@@ -432,6 +436,9 @@ func executeSynchronous(ctx context.Context, cmdStr string, wsRoot string, ownTo
 	cmd.SysProcAttr = &syscall.SysProcAttr{
 		CreationFlags: createNoWindow,
 	}
+	if isCmdShell(program, args) { // BUG-409: cmd.exe gets its command line raw
+		cmd.SysProcAttr.CmdLine = buildCommandLine(program, args)
+	}
 
 	var stdoutBuf, stderrBuf bytes.Buffer
 	cmd.Stdout = &stdoutBuf
@@ -469,9 +476,14 @@ func executeAsynchronous(cmdStr string, ownToken bool, noExit bool, windowStyle 
 	var args []string
 	directExe := ""
 	tokens := splitCommandLine(trimmed)
-	if len(tokens) > 0 && strings.HasSuffix(strings.ToLower(tokens[0]), ".exe") && !noExit {
-		if exePath, err := exec.LookPath(tokens[0]); err == nil {
-			program, args, directExe = exePath, tokens[1:], exePath
+	if len(tokens) > 0 && !noExit {
+		// BUG-409: a first word that resolves to an .exe runs directly also without the .exe suffix
+		// (e.g. notepad++), unless the command uses shell operators that need cmd.exe
+		explicitExe := strings.HasSuffix(strings.ToLower(tokens[0]), ".exe")
+		if explicitExe || !strings.ContainsAny(trimmed, "|&><") {
+			if exePath, err := exec.LookPath(tokens[0]); err == nil && strings.HasSuffix(strings.ToLower(exePath), ".exe") {
+				program, args, directExe = exePath, tokens[1:], exePath
+			}
 		}
 	}
 	if program == "" {
@@ -512,6 +524,9 @@ func executeAsynchronous(cmdStr string, ownToken bool, noExit bool, windowStyle 
 	cmd := exec.Command(program, args...)
 	cmd.Dir = wsRoot
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: flags}
+	if isCmdShell(program, args) { // BUG-409: cmd.exe gets its command line raw
+		cmd.SysProcAttr.CmdLine = buildCommandLine(program, args)
+	}
 	if err := cmd.Start(); err != nil {
 		return "", fmt.Errorf("failed asynchronous dispatch: %w", err)
 	}

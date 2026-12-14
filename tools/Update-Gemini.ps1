@@ -11,8 +11,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Update-Gemini.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-11-19
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER Force
   Forces a full clean export of knowledge base files.
 .PARAMETER ToClipboard
@@ -43,7 +43,7 @@ $ErrorActionPreference = 'Stop'
 
 $scriptVersion = "10.0.0"
 $scriptName = "Update-Gemini"
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdInternal = Join-Path $workspaceRoot 'LCM_Inventory\tools'
 
 if ($Help) {

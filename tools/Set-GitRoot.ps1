@@ -3,17 +3,17 @@
   Configures the Git_Root environment variable and system PATH for LCM command trampolines.
 .DESCRIPTION
   Module: Set-GitRoot
-  Purpose: Establishes the Git_Root environment variable (D:\Git_Repositories) at User,
-           Process, and Machine scopes, and ensures D:\Git_Repositories\LCM_Inventory\DoT is present
+  Purpose: Establishes the Git_Root environment variable (Git_Repositories) at User,
+           Process, and Machine scopes, and ensures LCM_Inventory\DoT is present
            in the Environment PATH ahead of legacy D:\OneDrive\cmd.
            Scrubs obsolete and deprecated tool paths from PATH.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Set-GitRoot.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER RootPath
-  Container root directory for Git repositories. Defaults to D:\Git_Repositories.
+  Container root directory for Git repositories. Defaults to Git_Repositories.
 .PARAMETER Force
   Forces re-application of environment variables and PATH ordering even if already present.
 .PARAMETER ShowAll
@@ -32,7 +32,7 @@
 
 [CmdletBinding()]
 param(
-  [string]$RootPath = 'D:\Git_Repositories',
+  [string]$RootPath = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
   [switch]$Force,
   [switch]$ShowAll,
   [string]$LogFile = "",
@@ -62,7 +62,7 @@ if ($Help) {
   Write-Host "  SetGitRoot"
   Write-Host ""
   Write-Host "PARAMETERS:" -ForegroundColor Yellow
-  Write-Host "  -RootPath <str> : Git repositories root container (Default: D:\Git_Repositories)."
+  Write-Host "  -RootPath <str> : Git repositories root container (Default: $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))."
   Write-Host "  -Force          : Re-applies and re-broadcasts configuration."
   Write-Host "  -ShowAll        : Exposes granular registry evaluation logs."
   Write-Host "  -LogFile <str>  : Custom log file destination."
@@ -165,16 +165,16 @@ try {
     Write-ToolLog -Message "Scrubbing obsolete LCM/tools paths from User Environment PATH..." -Level INFO
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     $legacyPaths = @(
-      'D:\Git_Repositories\LCM_Inventory\Cmd',
-      'D:\Git_Repositories\LCM_Tools\Cmd',
-      'D:\Git_Repositories\LCM_Tools',
-      'D:\Git_Repositories\.tools\Cmd',
-      'D:\Git_Repositories\.tools',
-      'D:\Git_Repositories\.lcm\tools\cmd',
-      'D:\Git_Repositories\.lcm\tools\Cmd',
-      'D:\Git_Repositories\.lcm\Cmd',
-      'D:\Git_Repositories\LCM_AI\tools',
-      'D:\Git_Repositories\.lcd\Cmd'
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\Cmd'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Tools\Cmd'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Tools'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\.tools\Cmd'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\.tools'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\.lcm\tools\cmd'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\.lcm\tools\Cmd'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\.lcm\Cmd'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_AI\tools'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\.lcd\Cmd')
     )
     $allPathsToRemove = $allLcmPaths + $legacyPaths
 

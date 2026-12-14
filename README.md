@@ -1,17 +1,17 @@
 # LCM_Inventory (Configuration Management System)
 
 Module: LCM_Inventory  
-Purpose: Authoritative Configuration Management (CM), multi-repository state tracking, LCM version lifecycle management, commit/push audit logging, and centralized Change Request (CR) management across `D:\Git_Repositories\`.  
+Purpose: Authoritative Configuration Management (CM), multi-repository state tracking, LCM version lifecycle management, commit/push audit logging, and centralized Change Request (CR) management across `Git_Repositories\`.  
 Path: LCM_Inventory/README.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.5  
+Version: 10.8.6  
 Date: 2026-12-14
 
 ---
 
 ## 0. Authoritative Tripartite Specifications
 
-In compliance with [`DocumentationStandardsPolicy.md`](file:///D:/Git_Repositories/.agents/rules/DocumentationStandardsPolicy.md) (`RULE-DOC-001` - `003`), `LCM_Inventory` maintains three formal tripartite specifications:
+In compliance with [`DocumentationStandardsPolicy.md`](../LCM_AI/.agents/rules/DocumentationStandardsPolicy.md) (`RULE-DOC-001` - `003`), `LCM_Inventory` maintains three formal tripartite specifications:
 
 1. **[Architecture Specification](docs/Architecture.md)**: End-user view, system topology diagrams, proposal lifecycle progression, and Beyond Compare review gate architecture.
 2. **[Requirements Specification](docs/Requirements.md)**: Normative technical constraints, prerequisites, CM governance invariants (`RULE-REV-001` - `008`), and display standards compliance.
@@ -22,11 +22,11 @@ In compliance with [`DocumentationStandardsPolicy.md`](file:///D:/Git_Repositori
 
 ## 1. System Overview
 
-`LCM_Inventory` serves as the operational Configuration Management (CM) system governing all sibling repositories and directories in `D:\Git_Repositories\` managed by `D:\VSCode-Workspaces\Solution.code-workspace`.
+`LCM_Inventory` serves as the operational Configuration Management (CM) system governing all sibling repositories and directories in `Git_Repositories\` managed by `D:\VSCode-Workspaces\Solution.code-workspace`.
 
 ```mermaid
 graph TB
-    subgraph Solution["Solution Workspace (D:/Git_Repositories/)"]
+    subgraph Solution["Solution Workspace (Git_Repositories/)"]
         direction TB
         WI["LCM_Inventory (CM Engine)"]
         WAI["LCM_AI (LCM Design Workshop)"]
@@ -53,7 +53,7 @@ modules); and `LSP` = **LCM_Supervision** (supervision subsystem).
 ## 2. Key Responsibilities
 
 1. **Repository Inventory & State Auditing**:
-   - Discovers, categorizes, and tracks every child directory under `D:\Git_Repositories\`.
+   - Discovers, categorizes, and tracks every child directory under `Git_Repositories\`.
    - Distinguishes between `active-design-workshop`, `lcm-governed`, `standard-git`, `non-git`, `legacy-retired`, and `parent-infra`.
    - Records both `absorbed_lcm_version` (when onboarded) and `current_lcm_version`.
 
@@ -120,7 +120,7 @@ You can wire the **`RR`** review result command directly into Beyond Compare 5 s
 1. In Beyond Compare 5, navigate to **Tools** ➔ **Options** ➔ **Open With**.
 2. Click **Add...** and configure:
    * **Description**: `LCM Review Result (RR)`
-   * **Command**: `pwsh.exe -ExecutionPolicy Bypass -NoExit -File D:\Git_Repositories\RR.ps1 %p`
+   * **Command**: `pwsh.exe -ExecutionPolicy Bypass -NoExit -File RR.ps1 %p`
    * **Shortcut**: `Ctrl+Shift+R` (or your choice)
 3. Now, while reviewing in Beyond Compare, pressing the shortcut opens the interactive review outcome menu directly.
 

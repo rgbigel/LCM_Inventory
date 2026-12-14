@@ -19,8 +19,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/LcmDesktopDaemon.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
-  Date: 2026-12-01 19:05:00
+  Version: 10.8.4
+  Date: 2026-12-14 18:17:27
   Implementation Choices (CRP-358 step 4): /proposals reads the export of proposals.db, /set_priority writes
   through Set-LCM_ProposalPriority (no direct proposals.json access).
 .NOTES
@@ -84,7 +84,7 @@ if ($Port -le 0) {
   }
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $manifestPath = Join-Path $env:TEMP 'lcm_desktop_daemon.json'
 

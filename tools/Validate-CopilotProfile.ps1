@@ -28,7 +28,7 @@ Module: Validate-CopilotProfile.ps1
 Purpose: Validate the active LCM_AI .copilot profile structure.
 Path: tools/Validate-CopilotProfile.ps1
 Authors: LCM_AI Engine
-Version: 10.2.0
+Version: 10.8.1
 Caller Contract: Called from the LCM_AI repository root or tools folder; performs read-only file existence and version checks.
 Changelog:
 - 2026-10-13: Bumped to LCM pre-release Version 4.1.0.
@@ -99,7 +99,7 @@ Write-Host 'RESULT: PASS'
 Write-Host ''
 
 Write-Host 'CHECK: workspace-location'
-$expectedRoot = 'D:\Git_Repositories\LCM_AI\.copilot'
+$expectedRoot = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_AI\.copilot')
 if (-not ([System.IO.Path]::GetFullPath($copilotRoot).TrimEnd('\').Equals($expectedRoot, [System.StringComparison]::OrdinalIgnoreCase))) {
     Write-Host 'RESULT: FAIL'
     Write-Host ('Expected: {0}' -f $expectedRoot)

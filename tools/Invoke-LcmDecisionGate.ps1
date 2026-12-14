@@ -8,8 +8,8 @@
            Normalizes result contracts, emits structured telemetry, and manages diagnostic routing.
   Path: LCM_AI/tools/Invoke-LcmDecisionGate.ps1
   Authors: rgbig, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-12 08:50:00
+  Version: 10.8.2
+  Date: 2026-12-14 18:17:27
 #>
 
 [CmdletBinding()]
@@ -53,7 +53,7 @@ if ($Help) {
 }
 
 $scriptDir = $PSScriptRoot
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $timestamp = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss')
 
 # ------------------------------------------------------------------------------

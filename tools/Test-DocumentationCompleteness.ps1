@@ -8,10 +8,10 @@
            all LCM-governed workspace repositories. Emits structured compliance diagnostics and summary.
   Path: LCM_Inventory/tools/Test-DocumentationCompleteness.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-11-10
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER WorkspaceRoot
-  Path to the root container of repositories. Defaults to 'D:\Git_Repositories'.
+  Path to the root container of repositories. Defaults to 'Git_Repositories'.
 .PARAMETER Repositories
   Optional list of specific repository folder names to audit. If omitted, audits all discovered repositories.
 .PARAMETER RequireInstall
@@ -33,7 +33,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $false)]
-  [string]$WorkspaceRoot = 'D:\Git_Repositories',
+  [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
   [Parameter(Mandatory = $false)]
   [string[]]$Repositories = @(),
@@ -70,7 +70,7 @@ if ($Help) {
   Write-Host "  pwsh LCM_Inventory/tools/Test-DocumentationCompleteness.ps1 [-Repositories <names>] [-RequireInstall] [-AsJson] [-h]"
   Write-Host ""
   Write-Host "PARAMETERS:" -ForegroundColor Yellow
-  Write-Host "  -WorkspaceRoot <dir>    : Root repositories directory (Default: 'D:\Git_Repositories')."
+  Write-Host "  -WorkspaceRoot <dir>    : Root repositories directory (Default: '$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))')."
   Write-Host "  -Repositories <array>   : Filter audit to specific repositories."
   Write-Host "  -RequireInstall         : Enforce install/Installation.md as mandatory."
   Write-Host "  -AsJson                 : Output structured JSON result."

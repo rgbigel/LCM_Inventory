@@ -3,8 +3,8 @@ Module: AdminMode.psm1
 Purpose: Provides non-elevation administrator authorization for governed rule changes.
 Path: modules/AdminMode.psm1
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.0
-Date: 2026-10-13
+Version: 10.8.1
+Date: 2026-12-14
 #>
 
 Set-StrictMode -Version Latest
@@ -15,7 +15,7 @@ $script:AdministratorsSid = 'S-1-5-32-544'
 function Get-AdminMode-LCM_Root {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   return [System.IO.Path]::GetFullPath($WorkspaceRoot).TrimEnd('\')
@@ -24,7 +24,7 @@ function Get-AdminMode-LCM_Root {
 function Get-AdminModeStatePath {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   return Join-Path (Get-AdminMode-LCM_Root -WorkspaceRoot $WorkspaceRoot) 'LCM_Inventory\data\adminmode.json'
@@ -60,7 +60,7 @@ function Write-AdminModeAudit {
 
     [string]$CRP = '',
 
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $actor = Get-AdminModeActor
@@ -76,7 +76,7 @@ function Write-AdminModeAudit {
 function Get-AdminModeState {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $statePath = Get-AdminModeStatePath -WorkspaceRoot $WorkspaceRoot
@@ -90,7 +90,7 @@ function Get-AdminModeState {
 function Initialize-AdminMode {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $root = Get-AdminMode-LCM_Root -WorkspaceRoot $WorkspaceRoot
@@ -117,7 +117,7 @@ function Set-AdminMode {
     [Parameter(Mandatory = $true)]
     [bool]$Enabled,
 
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $root = Get-AdminMode-LCM_Root -WorkspaceRoot $WorkspaceRoot
@@ -164,7 +164,7 @@ function Assert-AdminModeForRuleChange {
 
     [string]$CRP = '',
 
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $rulePaths = @(Get-RuleChangePaths -Paths $Paths)

@@ -3,10 +3,10 @@
   Root workspace wrapper for AuthorizeMasterUser Quad-Principal security engine.
 .DESCRIPTION
   Module: AuthorizeMasterUser Wrapper
-  Path: D:\Git_Repositories\LCM_Tools\AuthorizeMasterUser.ps1
+  Path: LCM_Tools\AuthorizeMasterUser.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
 #>
 
 [CmdletBinding()]
@@ -37,7 +37,7 @@ param(
   [switch]$Help
 )
 
-$canonicalScript = "D:\Git_Repositories\AuthorizeMasterUser\Source\AuthorizeMasterUser.ps1"
+$canonicalScript = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\AuthorizeMasterUser\Source\AuthorizeMasterUser.ps1"
 if (-not (Test-Path -LiteralPath $canonicalScript)) {
   Write-Error "Canonical script not found: $canonicalScript"
   return

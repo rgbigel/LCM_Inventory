@@ -7,8 +7,8 @@
            READ_ONLY_ANALYSIS, GOVERNED_IMPLEMENTATION, and CIRCUIT_BREAKER_HALT.
   Path: LCM_Inventory/modules/AnalysisGovernance.psm1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
 #>
 
 Set-StrictMode -Version Latest
@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 function Get-LcmSessionStatePath {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   if (-not [string]::IsNullOrWhiteSpace($env:LCM_ANALYSIS_STATE_PATH)) {
@@ -35,7 +35,7 @@ function Get-LcmSessionStatePath {
 function Get-LcmAnalysisState {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $path = Get-LcmSessionStatePath -WorkspaceRoot $WorkspaceRoot
@@ -102,7 +102,7 @@ function Set-LcmAnalysisState {
     [Parameter(Mandatory = $true)]
     [psobject]$State,
 
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $path = Get-LcmSessionStatePath -WorkspaceRoot $WorkspaceRoot
@@ -126,7 +126,7 @@ function Set-LcmAnalysisState {
 function Get-LcmOperatingMode {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $state = Get-LcmAnalysisState -WorkspaceRoot $WorkspaceRoot
@@ -140,7 +140,7 @@ function Set-LcmOperatingMode {
     [ValidateSet('READ_ONLY_ANALYSIS', 'GOVERNED_IMPLEMENTATION', 'CIRCUIT_BREAKER_HALT')]
     [string]$Mode,
 
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $state = Get-LcmAnalysisState -WorkspaceRoot $WorkspaceRoot
@@ -157,7 +157,7 @@ function Set-LcmOperatingMode {
 function Assert-LcmImplementationAllowed {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $mode = Get-LcmOperatingMode -WorkspaceRoot $WorkspaceRoot
@@ -175,7 +175,7 @@ function Invoke-LcmCircuitBreaker {
     [Parameter(Mandatory = $true)]
     [string]$Reason,
 
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $state = Get-LcmAnalysisState -WorkspaceRoot $WorkspaceRoot
@@ -191,7 +191,7 @@ function Reset-LcmCircuitBreaker {
   [CmdletBinding()]
   param(
     [string]$TargetMode = 'READ_ONLY_ANALYSIS',
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $state = Get-LcmAnalysisState -WorkspaceRoot $WorkspaceRoot

@@ -1,8 +1,8 @@
 # Master Change Request (CR) & Bundle Index
 
 Module: docs/CHANGE_REQUEST_INDEX.md
-Updated: 2026-10-13 15:22:57
-Storage Architecture: **NTFS Junction Mirrored (1 File per CR)**
+Updated: 2026-12-14 18:33:24
+Storage Architecture: **Link Mirrored (1 File per CR)**
 Total Tracked CRs: **16** | Bundles: **2**
 
 ---
@@ -29,7 +29,7 @@ Total Tracked CRs: **16** | Bundles: **2**
 | **`CR-2026-006`** | `LCM_AI` | `BUNDLE-2026-01` | Codify Working scratchpad and .agents/skills standard | **closed** | 10.0.0 | Rolf | 2026-10-13 |
 | **`CR-2026-007`** | `LCM_AI` | `BUNDLE-2026-01` | Implement DryRun simulation and Update mode in LCMOnboarding | **closed** | 10.0.0 | Rolf | 2026-10-13 |
 | **`CR-2026-008`** | `LCM_AI` | `BUNDLE-2026-01` | Reconcile authority order in Workspace-Rules.md and whitelist docs/Logs | **closed** | 10.0.0 | Rolf | 2026-10-13 |
-| **`CR-2026-009`** | `LCM_AI` | `BUNDLE-2026-01` | Codify Junction Link Magic visual GUI and cross-volume link standard | **closed** | 10.0.0 | Rolf | 2026-10-13 |
+| **`CR-2026-009`** | `LCM_AI` | `BUNDLE-2026-01` | Codify Link Link Magic visual GUI and cross-volume link standard | **closed** | 10.0.0 | Rolf | 2026-10-13 |
 | **`CR-2026-010`** | `LCM_AI` | `BUNDLE-2026-01` | Bump to LCM pre-release Version 10.0.0 and create repository inventory matrix | **closed** | 10.0.0 | Rolf | 2026-10-13 |
 | **`CR-2026-011`** | `LCM_Inventory` | `BUNDLE-2026-02` | Establish LCM_Inventory as authoritative CM system | **implemented** | 10.0.0 | Rolf | 2026-10-13 |
 | **`CR-2026-012`** | `LCM_Inventory` | `BUNDLE-2026-03` | Implement LCM Two-Tier Proposal and Review Governance Engine | **implemented** | 10.0.0 | Rolf | 2026-10-13 15:20:00 |

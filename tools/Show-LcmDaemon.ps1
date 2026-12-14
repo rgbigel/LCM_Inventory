@@ -12,8 +12,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Show-LcmDaemon.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER Port
   Target TCP port to inspect (Default: 9876). Configurable via $env:LCM_DAEMON_PORT.
 .PARAMETER Log
@@ -94,7 +94,7 @@ if ($Port -le 0) {
   }
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools\internal'
 $daemonScript = Join-Path $toolsDir 'LcmDesktopDaemon.ps1'

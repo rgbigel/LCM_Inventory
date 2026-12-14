@@ -11,8 +11,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-Rules.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.3
-  Date: 2026-11-18
+  Version: 10.8.4
+  Date: 2026-12-14
   Implementation Choices (BUG-356): toolbar button "Refresh" calls refreshRules() (re-render through the display
   daemon, same as F5); RULE-DSP-003 refresh control.
 .PARAMETER Domain
@@ -105,7 +105,7 @@ $workspaceRoot = if (-not [string]::IsNullOrWhiteSpace($env:LCM_WORKSPACE_ROOT))
 } elseif (-not [string]::IsNullOrWhiteSpace($env:Git_Root)) {
   $env:Git_Root.TrimEnd('\', '/')
 } else {
-  'D:\Git_Repositories'
+  ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 }
 $lcmRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $logDir = Join-Path $workspaceRoot 'LCM_Inventory\data\logs\lcm'
@@ -211,7 +211,7 @@ if (Test-Path -LiteralPath $rulesHubDir) {
 $governanceFiles = @(
   @{ Path = $agentsMdPath; Name = 'AGENTS.md'; Domain = 'Core Governance'; Scope = 'Workspace Container'; Ids = 'ROOT-GOVERNANCE'; Inv = 'Authoritative LCM multi-repository governance root directive, quick reference index, and system troubleshooting invariants.' },
   @{ Path = $geminiMdPath; Name = 'GEMINI.md'; Domain = 'Directive'; Scope = 'Workspace Container'; Ids = 'DIRECTIVE'; Inv = 'Authoritative LCM governance directive linking to AGENTS.md, .agents/rules/, and cross-reference matrix.' },
-  @{ Path = $crossRefPath; Name = 'LCM-Rules-Cross-Reference.md'; Domain = 'Rules Matrix'; Scope = 'All Repositories'; Ids = 'RULE-MATRIX'; Inv = 'Comprehensive matrix cross-referencing all 16 canonical rule policies, child repository junctions, and enforcement scripts.' }
+  @{ Path = $crossRefPath; Name = 'LCM-Rules-Cross-Reference.md'; Domain = 'Rules Matrix'; Scope = 'All Repositories'; Ids = 'RULE-MATRIX'; Inv = 'Comprehensive matrix cross-referencing all 16 canonical rule policies, child repository links, and enforcement scripts.' }
 )
 
 foreach ($gf in $governanceFiles) {
@@ -244,7 +244,7 @@ if ($NoBrowser) {
   Write-Host ""
   Write-Host "==========================================================================" -ForegroundColor Cyan
   Write-Host " LCM AUTHORITATIVE RULES EXPLORER (Total: $($ruleEntries.Count))" -ForegroundColor Cyan
-  Write-Host " Hub: D:\Git_Repositories\.agents\rules\" -ForegroundColor DarkGray
+  Write-Host " Hub: $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\.agents\rules\" -ForegroundColor DarkGray
   Write-Host "==========================================================================" -ForegroundColor Cyan
 
   $filtered = @($ruleEntries | Where-Object {
@@ -1144,7 +1144,7 @@ $htmlTemplate = @'
       <div class="brand-icon">📜</div>
       <div class="brand-titles">
         <h1>LCM Authoritative Rules Explorer <small>{{DISPLAY_VERSION}}</small></h1>
-        <div class="subtitle">Canonical Hub: D:\Git_Repositories\.agents\rules\ | Single Source of Truth</div>
+        <div class="subtitle">Canonical Hub: LCM_AI\.agents\rules\ | Single Source of Truth</div>
       </div>
     </div>
     <div class="header-badges">
@@ -1591,7 +1591,7 @@ $htmlTemplate = @'
           showActionResults(
             '✏️ Editor Dispatched (Notepad++)',
             `<span>📄 Opened in Notepad++: <strong>${cleanPath}</strong></span> <button class="action-result-btn" onclick="copyPathText('${escapedForJs}')">📋 Copy Path</button>`,
-            `<span>⚠️ <strong>Governance Notice</strong>: Modifying authoritative rules requires an explicit Change Request Proposal (CRP) per RULE-LCM-012.</span>`
+            `<span>⚠️ <strong>Governance Notice</strong>: Modifying authoritative rules requires a registered item - CRP or BUG (RULE-LCM-001) - and ADMINMODE for the commit (RULE-REV-011).</span>`
           );
           return;
         }
@@ -1608,7 +1608,7 @@ $htmlTemplate = @'
           showActionResults(
             '✏️ Editor Dispatched',
             `<span>📄 Opened: <strong>${cleanPath}</strong></span> <button class="action-result-btn" onclick="copyPathText('${escapedForJs}')">📋 Copy Path</button>`,
-            `<span>⚠️ <strong>Governance Notice</strong>: Modifying authoritative rules requires a formal CRP per RULE-LCM-012.</span>`
+            `<span>⚠️ <strong>Governance Notice</strong>: Modifying authoritative rules requires a registered item - CRP or BUG (RULE-LCM-001) - and ADMINMODE for the commit (RULE-REV-011).</span>`
           );
           return;
         }
@@ -1619,7 +1619,7 @@ $htmlTemplate = @'
       showActionResults(
         '📋 Copied Path (REST Daemon Offline)',
         `<span>📄 File: <strong>${cleanPath}</strong> (Copied to Clipboard)</span>`,
-        `<span>Command: <code>notepad++ "${cleanPath}"</code> • Note: Rule changes require a formal CRP.</span>`
+        `<span>Command: <code>notepad++ "${cleanPath}"</code> • Note: rule changes require a registered CRP or BUG (RULE-LCM-001).</span>`
       );
     }
 
@@ -1645,8 +1645,8 @@ $htmlTemplate = @'
         await navigator.clipboard.writeText(md);
       } catch (e) {}
 
-      const exportMd = 'D:\\Git_Repositories\\LCM_AI\\docs\\LCM_Rules_Gemini_Export.md';
-      const crossRefMd = 'D:\\Git_Repositories\\LCM_AI\\docs\\LCM-Rules-Cross-Reference.md';
+      const exportMd = '{{GIT_ROOT_JS}}\\LCM_AI\\docs\\LCM_Rules_Gemini_Export.md';
+      const crossRefMd = '{{GIT_ROOT_JS}}\\LCM_AI\\docs\\LCM-Rules-Cross-Reference.md';
       const exportMdEsc = exportMd.replace(/\\/g, '\\\\');
       const crossRefMdEsc = crossRefMd.replace(/\\/g, '\\\\');
 
@@ -1803,6 +1803,8 @@ $safeDomainJson = $Domain | ConvertTo-Json -Compress
 $safeFilterJson = $Filter | ConvertTo-Json -Compress
 
 $htmlContent = $htmlTemplate.Replace('{{DISPLAY_VERSION}}', $provenance.Label)
+# CRP-371: the git root is resolved at run time (JS string: backslashes doubled)
+$htmlContent = $htmlContent.Replace('{{GIT_ROOT_JS}}', ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))).TrimEnd('\').Replace('\', '\\'))
 $htmlContent = $htmlContent.Replace('/*__RULES_JSON__*/', $rulesJson)
 $htmlContent = $htmlContent.Replace('/*__INITIAL_DOMAIN__*/', $safeDomainJson)
 $htmlContent = $htmlContent.Replace('/*__INITIAL_FILTER__*/', $safeFilterJson)

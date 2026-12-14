@@ -10,8 +10,8 @@
            with actionable diagnostics.
   Path: LCM_Inventory/tools/Process-LcmInbox.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-11-10
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER InboxPath
   Path to the source inbox folder. Defaults to 'D:\GDrive\LCM\INBOX'.
 .PARAMETER ArchivePath
@@ -97,7 +97,7 @@ if ($Help) {
 }
 
 # Resolve paths
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $logDir = Join-Path $workspaceRoot 'LCM_Inventory\data\logs\lcm'
 if (-not (Test-Path -LiteralPath $logDir)) {
   New-Item -ItemType Directory -Force -Path $logDir | Out-Null

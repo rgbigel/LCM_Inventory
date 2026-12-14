@@ -13,8 +13,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Register-LcmDesktopDaemon.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-11-11 21:44:00
+  Version: 10.8.3
+  Date: 2026-12-14 18:17:27
 .PARAMETER Install
   Installs the user scheduled task for automatic launch at user logon.
 .PARAMETER Uninstall
@@ -87,7 +87,7 @@ if ($Help -or (-not $Install -and -not $Uninstall -and -not $Status -and -not $S
   return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools'
 $daemonScript = Join-Path $toolsDir 'LcmDesktopDaemon.ps1'

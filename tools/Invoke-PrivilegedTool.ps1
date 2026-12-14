@@ -10,8 +10,8 @@
            preventing Session 0 hangs and silent invariant failures.
   Path: LCM_Inventory/tools/Invoke-PrivilegedTool.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-11-20
+  Version: 10.8.3
+  Date: 2026-12-14
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 .PARAMETER Tool
   The tool Name, ShortName, or relative path to execute (e.g., 'RestoreSettings', 'Restore-SystemSettings.ps1', 'SetGitRoot').
@@ -88,7 +88,7 @@ if ($Help -or [string]::IsNullOrWhiteSpace($Tool)) {
   Write-Host ""
   Write-Host "EXAMPLES:" -ForegroundColor Yellow
   Write-Host "  pwsh LCM_Inventory/tools/Invoke-PrivilegedTool.ps1 -Tool RestoreSettings"
-  Write-Host "  pwsh LCM_Inventory/tools/Invoke-PrivilegedTool.ps1 -Tool SetGitRoot -Arguments '-TargetPath D:\Git_Repositories'"
+  Write-Host "  pwsh LCM_Inventory/tools/Invoke-PrivilegedTool.ps1 -Tool SetGitRoot -Arguments '-TargetPath $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))'"
   Write-Host "  pwsh LCM_Inventory/tools/Invoke-PrivilegedTool.ps1 -Tool ShowRules -DryRun"
   Write-Host "==========================================================================" -ForegroundColor Cyan
   return
@@ -97,7 +97,7 @@ if ($Help -or [string]::IsNullOrWhiteSpace($Tool)) {
 # ------------------------------------------------------------------------------
 # 1. Resolve Workspace Root & Catalog
 # ------------------------------------------------------------------------------
-$workspaceRoot = "D:\Git_Repositories"
+$workspaceRoot = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))"
 if (-not (Test-Path -LiteralPath $workspaceRoot)) {
   $workspaceRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 }

@@ -4,8 +4,8 @@
 # Module: Test-DocumentationCompleteness.Tests
 # Purpose: Pester tests for Durable Documentation Completeness for LCM and Governed Repositories
 # Authors: Rolf, LCM_AI Engine
-# Version: 10.8.0
-# Date: 2026-11-10
+# Version: 10.8.1
+# Date: 2026-12-14
 # =====================================================================
 
 Set-StrictMode -Version Latest
@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 
 Describe 'Test-DocumentationCompleteness (CRP-267)' {
   BeforeAll {
-    $scriptRoot = 'D:\Git_Repositories'
+    $scriptRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     $toolScript = Join-Path $scriptRoot 'LCM_Inventory\tools\Test-DocumentationCompleteness.ps1'
     $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
     New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null

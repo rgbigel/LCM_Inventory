@@ -4,14 +4,14 @@ Module: docs/LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md
 Purpose: Authoritative architectural memory anchor, governance methodology, and operational principles for the multi-repo LCM platform.  
 Path: LCM_Inventory/docs/LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md  
 Authors: Rolf, LCM_AI Engine  
-Version: 10.8.0
-Date: 2026-10-13
+Version: 10.8.1
+Date: 2026-12-14
 
 ---
 
 ## 1. Executive Summary & Core Methodology
 
-The **Lifecycle Model (LCM)** architecture is anchored upon deterministic reproducibility, unambiguous governance, and an unbroken audit ledger. This document codifies the operational insights and core invariants governing the platform across all repositories in `D:\Git_Repositories\`.
+The **Lifecycle Model (LCM)** architecture is anchored upon deterministic reproducibility, unambiguous governance, and an unbroken audit ledger. This document codifies the operational insights and core invariants governing the platform across all repositories in `Git_Repositories\`.
 
 ```
 ==========================================================================
@@ -20,7 +20,7 @@ The **Lifecycle Model (LCM)** architecture is anchored upon deterministic reprod
   1. DOX Invariant        : All documenting & code assets are binding.
   2. Ledger Invariant     : Historical logs & receipts are precious memory.
   3. Review Gate Separation: BCR is human visual review; not .gitignore.
-  4. Approach 1 Governance: Physical tracking in LCM_Inventory/.agents; junctions on disk.
+  4. Approach 1 Governance: Physical tracking in LCM_Inventory/.agents; links on disk.
   5. Snapshot Push Pipeline: Pre-push validation ensures restorable disaster recovery.
   6. Display Table Channel: Port 9876 REST bridge for all LCD browser tables.
 ==========================================================================
@@ -76,27 +76,27 @@ A critical failure mode identified in platform evolution was the conflation of t
 ## 5. Canonical Governance Tracking Architecture (Approach 1)
 
 ### 5.1 Physical vs. Virtual Repositories
-The workspace operates under the NTFS Directory Junction pattern to ensure single-source-of-truth rule discovery:
+The workspace operates under the directory link pattern to ensure single-source-of-truth rule discovery:
 
 ```
 Physical Storage (Canonical):
-  D:\Git_Repositories\LCM_Inventory\.agents\
+  LCM_Inventory\.agents\
     ├── rules\                    (17 Authoritative LCM Rules)
     ├── hooks.json                (Global Antigravity Hook Bindings)
     ├── mcp_config.json           (Model Context Protocol Server Config)
     ├── ACTIVE_SESSION.md         (Live Session Memory State)
     └── ACTIVE_CONTEXT.md         (Active Task Context)
 
-Virtual Junctions (NTFS Reparse Points):
-  D:\Git_Repositories\.agents                  ───►  LCM_Inventory\.agents
-  D:\Git_Repositories\LCM_Inventory\.agents ───►  LCM_Inventory\.agents
-  D:\Git_Repositories\HaSSD06\.agents\rules       ───►  LCM_Inventory\.agents\rules
-  D:\Git_Repositories\<ChildRepo>\.agents\rules   ───►  LCM_Inventory\.agents\rules
+Virtual Links (NTFS Reparse Points):
+  .agents                  ───►  LCM_Inventory\.agents
+  LCM_Inventory\.agents ───►  LCM_Inventory\.agents
+  HaSSD06\.agents\rules       ───►  LCM_Inventory\.agents\rules
+  <ChildRepo>\.agents\rules   ───►  LCM_Inventory\.agents\rules
 ```
 
 ### 5.2 Approach 1 Git Tracking Invariant
 1. **Git Tracks Physical Path**: Version control tracks files strictly under `LCM_Inventory/.agents/*`.
-2. **Root Junction Excluded in Git**: The root virtual path `/.agents/` is excluded in root `.gitignore` to prevent Windows NTFS junction collision and duplicate index tracking.
+2. **Root Link Excluded in Git**: The root virtual path `/.agents/` is excluded in root `.gitignore` to prevent Windows link collision and duplicate index tracking.
 3. **Disaster Recovery Bootstrapping**: A clean `git clone` restores `LCM_Inventory/.agents/` with 100% fidelity. Workspace bootstrap utilities (`Sync-ToolSymlinks.ps1` / `Invoke-LcmSessionAudit.ps1`) verify and recreate the root junction automatically.
 
 ---
@@ -158,9 +158,9 @@ Any new table, viewer, or dashboard created in LCM must satisfy:
 
 | Principle | Authoritative Specification | Primary Enforcement Tool / Hook |
 |:---|:---|:---|
-| **DOX Invariant** | [`AGENTS.md`](file:///D:/Git_Repositories/AGENTS.md), [`CM_POLICIES.md`](file:///D:/Git_Repositories/LCM_Inventory/docs/CM_POLICIES.md) | `LCM_Inventory/tools/Sync-GeminiInbox.ps1` |
+| **DOX Invariant** | [`AGENTS.md`](../../AGENTS.md), [`CM_POLICIES.md`](CM_POLICIES.md) | `LCM_Inventory/tools/Sync-GeminiInbox.ps1` |
 | **Ledger Invariant** | `LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md` | `.gitignore`, `logs/cm_activity.log`, `data/reviews/` |
-| **Review Gate Separation** | [`ProposalReviewFlowPolicy.md`](file:///D:/Git_Repositories/LCM_Inventory/.agents/rules/ProposalReviewFlowPolicy.md) | `LCM_Inventory/tools/Invoke-MacriumBcrReview.ps1` |
+| **Review Gate Separation** | [`ProposalReviewFlowPolicy.md`](../../LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md) | `LCM_Inventory/tools/Invoke-MacriumBcrReview.ps1` |
 | **Approach 1 Governance** | `LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md` | `LCM_Inventory/.agents/`, root `.gitignore` |
-| **Snapshot Push Pipeline** | [`ReviewCommitGovernancePolicy.md`](file:///D:/Git_Repositories/LCM_Inventory/.agents/rules/ReviewCommitGovernancePolicy.md) | `LCM_Inventory/tools/Invoke-WorkspacePush.ps1` |
+| **Snapshot Push Pipeline** | [`ReviewCommitGovernancePolicy.md`](../../LCM_AI/.agents/rules/ReviewCommitGovernancePolicy.md) | `LCM_Inventory/tools/Invoke-WorkspacePush.ps1` |
 | **Port 9876 REST Bridge** | `CRP-2026-021`, `CM_POLICIES.md` | `LCM_Inventory/tools/LcmDesktopDaemon.ps1` |

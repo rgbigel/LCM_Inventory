@@ -7,8 +7,8 @@
            WIUD call evidence and inverting accepted production edges into WUD data.
   Path: modules/LcmDependencyIndex.psm1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-10-18
+  Version: 10.8.2
+  Date: 2026-12-14
 #>
 
 Set-StrictMode -Version Latest
@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 function Get-LcmDependencySourceFiles {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $sourceRoots = @(
@@ -221,7 +221,7 @@ function Get-LcmTextDependencyEdges {
 function New-LcmForwardDependencyIndex {
   [CmdletBinding()]
   param(
-    [string]$WorkspaceRoot = 'D:\Git_Repositories'
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   )
 
   $sourceFiles = Get-LcmDependencySourceFiles -WorkspaceRoot $WorkspaceRoot

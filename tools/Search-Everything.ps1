@@ -13,7 +13,7 @@
 .PARAMETER Content
   Search term for full-text content indexing (uses content: filter).
 .PARAMETER Path
-  Restrict search scope to a specific directory or drive (e.g. D:\Git_Repositories).
+  Restrict search scope to a specific directory or drive (e.g. Git_Repositories).
 .PARAMETER Extension
   Filter results by file extension (e.g. ps1, md, json).
 .PARAMETER Regex
@@ -29,13 +29,13 @@
 .EXAMPLE
   pwsh tools/Search-Everything.ps1 -Query "AGENTS.md"
 .EXAMPLE
-  pwsh tools/Search-Everything.ps1 -Content "OverlayTestMode" -Path "D:\Git_Repositories"
+  pwsh tools/Search-Everything.ps1 -Content "OverlayTestMode" -Path "Git_Repositories"
 .EXAMPLE
   pwsh tools/Search-Everything.ps1 -Query "Test-*" -Extension "ps1" -MaxResults 20
 .NOTES
   Author: Rolf + Antigravity
-  Date: 2026-11-12 14:35:00
-  Version: 10.2.2
+  Date: 2026-12-14 18:17:27
+  Version: 10.8.3
 #>
 
 [CmdletBinding(DefaultParameterSetName = 'Structured')]
@@ -46,7 +46,7 @@ param(
   [Parameter(ParameterSetName = 'Structured', HelpMessage = 'Search term for full-text content indexing (uses content: filter)')]
   [string]$Content = '',
 
-  [Parameter(ParameterSetName = 'Structured', HelpMessage = 'Restrict search scope to a specific directory or drive (e.g. D:\Git_Repositories)')]
+  [Parameter(ParameterSetName = 'Structured', HelpMessage = 'Restrict search scope to a specific directory or drive (e.g. a repository folder)')]
   [string]$Path = '',
 
   [Parameter(ParameterSetName = 'Structured', HelpMessage = 'Filter results by file extension (e.g. ps1, md, json)')]

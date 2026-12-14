@@ -1,23 +1,23 @@
 <#
 .SYNOPSIS
-  Synchronizes in-process NTFS symbolic links for all LCM tools into D:\Git_Repositories\LCM_Tools dynamically from the tool catalog.
+  Synchronizes in-process NTFS symbolic links for all LCM tools into LCM_Tools dynamically from the tool catalog.
 .DESCRIPTION
   Module: Sync-ToolSymlinks
   Purpose: Dynamically discovers all child repository tools via the tool catalog in tools.db (and tools/modules/LcmToolCatalog.psm1),
-           and creates/maintains direct NTFS symbolic links in D:\Git_Repositories\LCM_Tools pointing to their canonical locations.
+           and creates/maintains direct NTFS symbolic links in LCM_Tools pointing to their canonical locations.
            Automatically purges orphaned or stale symlinks, and keeps LCM_Inventory/Cmd/ trampolines synchronized.
            Zero static precompiled tables — fully dynamic, self-healing, and 100% catalog-driven.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
-  Path: D:\Git_Repositories\LCM_Tools\Sync-ToolSymlinks.ps1
+  Path: LCM_Tools\Sync-ToolSymlinks.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-20
+  Version: 10.8.2
+  Date: 2026-12-14
 .PARAMETER Force
   Overwrites or replaces existing symbolic links without confirmation.
 .PARAMETER ShowAll
   Displays detailed diagnostic inspection for every evaluated link.
 .PARAMETER LogFile
-  Custom log file destination. Defaults to D:\Git_Repositories\LCM_Tools\logs\Sync-ToolSymlinks-yyyyMMdd_HHmmss.log.
+  Custom log file destination. Defaults to LCM_Tools\logs\Sync-ToolSymlinks-yyyyMMdd_HHmmss.log.
 .PARAMETER Help
   Displays comprehensive parameter reference and usage instructions (Aliases: -h, -?).
 .EXAMPLE
@@ -52,7 +52,7 @@ if ($Help) {
   Write-Host "==========================================================================" -ForegroundColor Cyan
   Write-Host "SYNOPSIS:" -ForegroundColor Yellow
   Write-Host "  Dynamically discovers child repository tools via the tool catalog (tools.db) and synchronizes"
-  Write-Host "  NTFS symbolic links directly into D:\Git_Repositories\LCM_Tools for instant shell access."
+  Write-Host "  NTFS symbolic links directly into $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\LCM_Tools for instant shell access."
   Write-Host ""
   Write-Host "USAGE:" -ForegroundColor Yellow
   Write-Host "  SyncSymlinks [-Force] [-ShowAll] [-h]"
@@ -74,7 +74,7 @@ if ($Help) {
 # ------------------------------------------------------------------------------
 # 1. Initialize Logging Context per RULE-PS-009
 # ------------------------------------------------------------------------------
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $inventoryRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $internalDir = Join-Path $inventoryRoot 'tools'
 $linksDir = Join-Path $inventoryRoot 'tools'

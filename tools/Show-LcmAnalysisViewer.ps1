@@ -7,8 +7,8 @@
            and sortable LCM-standard HTML viewer, and optionally opens it.
   Path: tools/Show-LcmAnalysisViewer.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-08 17:34:00
+  Version: 10.8.2
+  Date: 2026-12-14 18:17:27
 .PARAMETER ReportPath
   Path to the Level 1 JSON evidence report.
 .PARAMETER OutputPath
@@ -192,7 +192,7 @@ if ($reconciliation) {
 
 $check0 = if ($report.PSObject.Properties['step0_rule_baseline']) { $report.step0_rule_baseline } else { $null }
 $check0Status = if ($check0) { Get-PropertyValue -Object $check0 -Name 'check0' -Default 'Check 0: not found' } else { 'Check 0: not found' }
-$workspaceRoot = 'D:\Git_Repositories\'
+$workspaceRoot = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\')
 $refinementSummary = if ($report.PSObject.Properties['refinement_summary']) { $report.refinement_summary } else { $null }
 $undocumentedParameterGateCount = if ($refinementSummary) { [int]$refinementSummary.undocumented_parameter_gates } else { 0 }
 $directDocumentedCount = if ($refinementSummary) { [int]$refinementSummary.documented_parameter_gates } else { 0 }

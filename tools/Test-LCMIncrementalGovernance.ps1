@@ -14,8 +14,8 @@
            Audits ALL sources against universal-header-modification-timestamp-invariant and single-commit-version-increment-invariant.
   Path: LCM_Inventory/tools/Test-LCMIncrementalGovernance.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-08 15:41:00
+  Version: 10.8.2
+  Date: 2026-12-14 18:17:27
 .PARAMETER Path
   Explicit file or directory path(s) to audit.
 .PARAMETER RepositoryPath
@@ -77,7 +77,7 @@ if ($Help) {
   return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if (-not (Test-Path -LiteralPath $workspaceRoot)) {
   $workspaceRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 }

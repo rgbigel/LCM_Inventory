@@ -3,7 +3,7 @@ Module: LCM_QualityGates.psm1
 Purpose: Provide reusable LCM readiness and stabilization quality gates.
 Path: tools/QualityGates/LCM_QualityGates.psm1
 Authors: LCM_AI Engine
-Version: 10.8.0
+Version: 10.8.1
 Caller Contract: Imported by native governance scripts; validates LCM state without writing to external repositories.
 Changelog:
 - 2026-11-06: Renamed from WorkspaceQualityGates to LCM_QualityGates per operator directive. Integrated Assert-LCMIncrementalGovernance and Repair-LCMIncrementalGovernance.
@@ -74,7 +74,7 @@ function Assert-IgnoredRepositories {
   param(
     [string]$SettingsPath,
 
-    [string]$WorkspaceParent = 'D:\Git_Repositories',
+    [string]$WorkspaceParent = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))),
 
     [string]$WorkspaceRoot
   )
@@ -136,7 +136,7 @@ function Assert-StabilizationPolicy {
 
   $stabilizationState = Get-Content -Raw -Path $StabilizationPath | ConvertFrom-Json
   $realRepoPlan = Get-Content -Raw -Path $RealRepoTestPlanPath | ConvertFrom-Json
-  $requiredOffLimits = @('D:\Git_Repositories\Workspace_AC', 'B:\Backups\Base_WS_AC')
+  $requiredOffLimits = @((([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))) + '\Workspace_AC'), 'B:\Backups\Base_WS_AC')
 
   foreach ($requiredOffLimit in $requiredOffLimits) {
     if (@($stabilizationState.off_limits_paths) -notcontains $requiredOffLimit) {
@@ -559,12 +559,12 @@ function Assert-StaleAuthorityReferences {
     'Workspace_GC Engine',
     'Workspace_AC fix-module execution',
     'Workspace_GC fix-module execution',
-    'Path: D:/Git_Repositories/Workspace_AC',
-    'Path: D:/Git_Repositories/Workspace_GC',
-    'Canonical workspace root:\s*D:\\Git_Repositories\\Workspace_AC',
-    'Canonical workspace root:\s*D:\\Git_Repositories\\Workspace_GC',
-    'authoritative path:\s*D:\\Git_Repositories\\Workspace_GC',
-    'authoritative path:\s*D:\\Git_Repositories\\Workspace_AC'
+    ('Path: ' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))) + '\Workspace_AC'),
+    ('Path: ' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))) + '\Workspace_GC'),
+    ('Canonical workspace root:\s*' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))) + '\Workspace_AC'),
+    ('Canonical workspace root:\s*' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))) + '\Workspace_GC'),
+    ('authoritative path:\s*' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))) + '\Workspace_GC'),
+    ('authoritative path:\s*' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))) + '\Workspace_AC')
   )
 
   $matchedRecords = @()

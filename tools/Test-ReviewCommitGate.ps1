@@ -41,7 +41,7 @@ function Get-CommitDiffFingerprint {
   return [Convert]::ToHexString($hash).ToLowerInvariant()
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if (-not (Test-Path -LiteralPath $workspaceRoot)) {
   $workspaceRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 }

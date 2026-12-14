@@ -13,8 +13,8 @@
            4. Synchronizes the tool catalog (tools.db), README.md, and SHOW_TOOLS.html automatically.
   Path: tools/Create-LcmTool.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-20
+  Version: 10.8.2
+  Date: 2026-12-14
 .PARAMETER Name
   The canonical tool file name or base name (e.g. 'Test-NetworkAdapter.ps1' or 'Test-NetworkAdapter').
 .PARAMETER ShortName
@@ -140,7 +140,7 @@ if ([string]::IsNullOrWhiteSpace($ShortName)) {
   }
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools'
 $cmdDir = Join-Path $lcdRoot 'DoT'
@@ -262,7 +262,7 @@ if (`$Help) {
 # ------------------------------------------------------------------------------
 # 1. Logging Context per RULE-PS-009
 # ------------------------------------------------------------------------------
-`$workspaceRoot = 'D:\Git_Repositories'
+`$workspaceRoot = '$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))'
 `$logDir = Join-Path `$workspaceRoot 'tools\logs'
 if (-not (Test-Path -Path `$logDir)) { New-Item -Path `$logDir -ItemType Directory -Force | Out-Null }
 `$dateStamp = (Get-Date).ToString("yyyyMMdd")

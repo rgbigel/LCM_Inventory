@@ -26,7 +26,7 @@
   Grant lifetime.
 .EXAMPLE
   pwsh -File Test-Guardrail.ps1 -Scan
-  pwsh -File Test-Guardrail.ps1 -TestPath D:\Git_Repositories\.lcm\x.ps1
+  pwsh -File Test-Guardrail.ps1 -TestPath .lcm\x.ps1
   pwsh -File Test-Guardrail.ps1 -Grant G-030-destructive -Minutes 15
   $env:LCM_GUARDRAIL_MODE = 'warn'   # session-wide softening
 #>

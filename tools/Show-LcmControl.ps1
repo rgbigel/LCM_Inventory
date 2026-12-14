@@ -8,11 +8,11 @@
              Absorbs and consolidates Show-CmControlHub and Show-CrpDates into a single canonical tool.
     Path: tools/Show-LcmControl.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.8.5
+    Version: 10.8.6
     Implementation Choices (CRP-398 T4): the App catalog of the payload is the export of the catalog tables of proposals.db
     (tools/lcm_catalog_tables.py export-apps; data/catalog/apps.json retired), same shape as before.
     Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-    Date: 2026-12-14 13:40:00
+    Date: 2026-12-14 18:17:27
 .PARAMETER ReviewMode
     Opens the Control Hub filtered directly to pending visual reviews requiring Beyond Compare action.
 .PARAMETER DatesMode
@@ -185,7 +185,7 @@ if ($Lifecycle) {
     $Detail = $true
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if (-not (Test-Path -LiteralPath $workspaceRoot)) {
     $workspaceRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 }

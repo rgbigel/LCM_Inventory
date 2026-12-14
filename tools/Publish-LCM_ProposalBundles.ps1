@@ -7,14 +7,14 @@
            optionally pushes those commits without staging unrelated changes.
   Path: LCM_Inventory/tools/Publish-LCM_ProposalBundles.ps1
   Authors: GitHub Copilot
-  Version: 10.8.1
-  Date: 2026-12-01
+  Version: 10.8.2
+  Date: 2026-12-14
   Implementation Choices (CRP-358): proposals.json is retired; only docs/Proposals is published here.
 #>
 
 [CmdletBinding()]
 param(
-  [string]$WorkspaceRoot = 'D:\Git_Repositories',
+  [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
   [string[]]$Repositories = @(),
 

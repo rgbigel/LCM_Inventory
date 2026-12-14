@@ -7,12 +7,14 @@
   Purpose: Repository readiness gate of LCM_Inventory (CM engine): two-step readiness per CRP-310.
     Step 1: Universal general LCM readiness (tools/Test-GeneralReadiness.ps1).
     Step 2: LCM_Inventory domain gates: tripartite documentation, CM engine structure
-            (rules junction, tool catalog and intents, inventory, SQLite stores, DO gateway), unit tests.
+            (rules link, tool catalog and intents, inventory, SQLite stores, DO gateway), unit tests.
   Writes data/readiness/latest_readiness.json (CRP-152), read by Show-LCM_Readiness.ps1.
   Path: LCM_Inventory/tools/Test-RepoReadiness.ps1
   Authors: Rolf, Claude
-  Version: 10.7.6
-  Date: 2026-11-20
+  Version: 10.8.7
+  Date: 2026-12-14
+  Implementation Choices (CRP-371 T3): gate 3 fails on an absolute git-root path anywhere below the git root
+           (Test-LcmGitRootPaths.py, whole root since CRP-371 final); it warned only until the repair sweep.
   Implementation Choices (CRP-343, operator 2026-11-19 option 2A): replaces a content copy of
     HaSSD06/tools/Test-RepoReadiness.ps1 (HaSSD06 labels and gates, ingestion left-over); keeps the
     CRP-310 two-step layout and the CRP-152 receipt; the HaSSD06 subsystem identity gate does not apply
@@ -52,7 +54,7 @@ if ($Help) {
   Write-Host 'GATES:'
   Write-Host '  1 Universal general LCM readiness (Test-GeneralReadiness.ps1)'
   Write-Host '  2 Tripartite documentation (Architecture, Requirements, Implementation)'
-  Write-Host '  3 CM engine structure (rules junction, catalog, intents, inventory, tools.db, proposals.db, do.exe)'
+  Write-Host '  3 CM engine structure (rules link, catalog, intents, inventory, tools.db, proposals.db, do.exe)'
   Write-Host '  4 Unit tests (tests/*.Tests.ps1; skipped with -MinimalTests)'
   Write-Host 'USAGE:'
   Write-Host '  pwsh LCM_Inventory/tools/Test-RepoReadiness.ps1 [-MinimalTests] [-h]'
@@ -106,7 +108,7 @@ try {
   $generalScript = Join-Path $PSScriptRoot 'Test-GeneralReadiness.ps1'
   & pwsh -NoProfile -File $generalScript -RepositoryPath $repoRoot
   if (0 -ne $LASTEXITCODE) { throw ('Test-GeneralReadiness.ps1 exit code ' + $LASTEXITCODE) }
-  Add-GateResult -Id 1 -Name 'Universal General LCM Readiness' -Status 'PASSED' -Details 'Junction, UTF-8 without BOM, AST syntax and secrets verified via Test-GeneralReadiness.ps1' -Timer $t
+  Add-GateResult -Id 1 -Name 'Universal General LCM Readiness' -Status 'PASSED' -Details 'Link, UTF-8 without BOM, AST syntax and secrets verified via Test-GeneralReadiness.ps1' -Timer $t
 } catch {
   Add-GateResult -Id 1 -Name 'Universal General LCM Readiness' -Status 'FAILED' -Details 'General readiness failed' -Timer $t -FailureReason $_.Exception.Message
 }
@@ -129,7 +131,7 @@ Write-Host "`n[Gate 3/4] CM engine structure..." -ForegroundColor Yellow
 $t = [System.Diagnostics.Stopwatch]::StartNew()
 try {
   $problems = [System.Collections.Generic.List[string]]::new()
-  if (-not (Test-Path -LiteralPath (Join-Path $repoRoot '.agents\rules'))) { $problems.Add('.agents/rules junction missing') }
+  if (-not (Test-Path -LiteralPath (Join-Path $repoRoot '.agents\rules'))) { $problems.Add('.agents/rules link missing') }
   foreach ($rel in @('data\inventory.json')) {  # CRP-358: tool catalog and intents live in tools.db (checked below)
     $p = Join-Path $repoRoot $rel
     if (-not (Test-Path -LiteralPath $p)) { $problems.Add($rel + ' missing'); continue }
@@ -144,13 +146,13 @@ try {
     if ('SQLite format 3' -ne [System.Text.Encoding]::ASCII.GetString($head, 0, 15)) { $problems.Add($rel + ' is not an SQLite database') }
   }
   if (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'DoT\do.exe'))) { $problems.Add('DoT/do.exe missing') }
-  # CRP-371 T3: absolute git-root paths; warning only until the T2 repair sweep has brought the count to zero
+  # CRP-371 T3: absolute git-root paths below the git root fail the gate (documented exceptions in the check)
   Import-Module -Name (Join-Path $repoRoot 'modules\LcmRuntimeAtoms.psm1')
-  $rootPathReport = @(& (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'Test-LcmGitRootPaths.py') --warn 2>&1)
+  $rootPathReport = @(& (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'Test-LcmGitRootPaths.py') 2>&1)
   $rootPathSummary = [string]($rootPathReport | Select-Object -Last 1)
-  if ($rootPathSummary -match '^\[WARN\]') { Write-Warning ('CRP-371: ' + $rootPathSummary) }
+  if ($rootPathSummary -match '^\[FAIL\]') { $problems.Add('CRP-371: ' + $rootPathSummary) }
   if (0 -lt $problems.Count) { throw ($problems -join '; ') }
-  Add-GateResult -Id 3 -Name 'CM Engine Structure' -Status 'PASSED' -Details 'Rules junction, catalog, intents, inventory, tools.db, proposals.db and do.exe verified' -Timer $t
+  Add-GateResult -Id 3 -Name 'CM Engine Structure' -Status 'PASSED' -Details 'Rules link, catalog, intents, inventory, tools.db, proposals.db and do.exe verified' -Timer $t
 } catch {
   Add-GateResult -Id 3 -Name 'CM Engine Structure' -Status 'FAILED' -Details 'CM engine structure check failed' -Timer $t -FailureReason $_.Exception.Message
 }

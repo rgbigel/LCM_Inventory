@@ -20,10 +20,10 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $false, HelpMessage = 'Parent directory containing workspace repositories.')]
-  [string]$WorkspaceParent = 'D:\Git_Repositories',
+  [string]$WorkspaceParent = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
   [Parameter(Mandatory = $false, HelpMessage = 'Path to currently active repository to optionally exclude.')]
-  [string]$ActiveRepository = 'D:\Git_Repositories\LCM_AI',
+  [string]$ActiveRepository = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_AI'),
 
   [Parameter(Mandatory = $false, HelpMessage = 'Include active repository in discovery results.')]
   [switch]$IncludeActiveRepository,
@@ -43,7 +43,7 @@ if ($Help) {
   Write-Host "  pwsh -File Get-LCM_Repositories.ps1 [-WorkspaceParent <path>] [-ActiveRepository <path>] [-IncludeActiveRepository] [-AsJson] [-Help]"
   Write-Host ""
   Write-Host "Parameters:"
-  Write-Host "  -WorkspaceParent          Parent folder (default: D:\Git_Repositories)."
+  Write-Host "  -WorkspaceParent          Parent folder (default: $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))."
   Write-Host "  -ActiveRepository         Active repository path."
   Write-Host "  -IncludeActiveRepository  Include the active repo in results."
   Write-Host "  -AsJson                   Output as JSON."

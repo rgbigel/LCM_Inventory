@@ -10,8 +10,8 @@
            and localStorage priority persistence with automatic sorting.
   Path: tools/Show-CmdFolderAnalysis.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER Path
   Target directory to analyze (default: D:\OneDrive\cmd). Supports D:\@cmd, D:\OneDrive\cmd\@Repair, etc.
 .PARAMETER NoLaunch
@@ -57,7 +57,7 @@ if ($Help) {
   return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $cmdDir = $Path
 $scratchDir = Join-Path $workspaceRoot 'tools\scratch'
 if (-not (Test-Path -LiteralPath $scratchDir)) { New-Item -ItemType Directory -Force -Path $scratchDir | Out-Null }
@@ -200,7 +200,7 @@ $analysisData = @(
     Recommendation = "Archived to LCM_Inventory/data/archives/cmd_archived/.";
     Snippet = "gh repo list rgbigel --limit 100 --json name,url | ConvertFrom-Json | ForEach-Object { git clone `$_.url }...";
     Parameters = @(
-      @{ Name = "TargetRoot"; Type = "String"; Mandatory = $false; Default = "D:\Git_Repositories"; Description = "Local workspace root directory for cloned repositories." }
+      @{ Name = "TargetRoot"; Type = "String"; Mandatory = $false; Default = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))"; Description = "Local workspace root directory for cloned repositories." }
     )
   },
   @{
@@ -1239,9 +1239,9 @@ $htmlContent = @"
             
             let cmdStr = '';
             if (item.Type === 'PS1') {
-                cmdStr = 'pwsh -File "D:\\Git_Repositories\\LCM_Inventory\\tools\\internal\\' + item.Name + '"';
+                cmdStr = 'pwsh -File "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\LCM_Inventory\\tools\\internal\\' + item.Name + '"';
             } else {
-                cmdStr = '"D:\\Git_Repositories\\LCM_Inventory\\tools\\internal\\' + item.Name + '"';
+                cmdStr = '"$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\LCM_Inventory\\tools\\internal\\' + item.Name + '"';
             }
 
             params.forEach(p => {

@@ -12,13 +12,13 @@
               - NT AUTHORITY\SYSTEM (Universal SID S-1-5-18)
               - $env:USERNAME (Active user account)
            4. Re-enables clean inheritance across all user subdirectories and files.
-           5. Safely identifies directory junctions / reparse points and applies /L without descending across links.
+           5. Safely identifies directory links / reparse points and applies /L without descending across links.
            6. Strictly protects OS partitions (C:, W:, X:, Y:, Z:) and system-reserved folders.
            7. Conforms to RULE-PS-001 through RULE-PS-012, RULE-ELEV-002, and LCM structured logging.
-  Path: D:\Git_Repositories\LCM_Tools\Repair-VolumeAcl.ps1
+  Path: LCM_Tools\Repair-VolumeAcl.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER TargetVolume
   The drive letter or root path to repair (e.g. 'D:', 'A:', 'E:'). Defaults to 'D:'.
 .PARAMETER SkipFolders
@@ -73,7 +73,7 @@ if ($Help) {
   Write-Host "SYNOPSIS:" -ForegroundColor Yellow
   Write-Host "  Strips DENY ACEs and enforces the Quad-Principal AuthorizeMasterUser standard"
   Write-Host "  (Authenticated Users + Administrators + SYSTEM + Active User: FullControl)"
-  Write-Host "  across non-OS data volumes while safely preserving junctions and OS boundaries."
+  Write-Host "  across non-OS data volumes while safely preserving links and OS boundaries."
   Write-Host ""
   Write-Host "USAGE:" -ForegroundColor Yellow
   Write-Host "  pwsh tools/Repair-VolumeAcl.ps1 [-TargetVolume <Drive:>] [-SkipFolders <array>] [-ShowAll] [-h]"
@@ -129,7 +129,7 @@ $protectedFolders = @(
 # ------------------------------------------------------------------------------
 # 3. Initialize Logging Context per RULE-PS-009
 # ------------------------------------------------------------------------------
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools'
 $logDir = Join-Path $lcdRoot 'data\logs\lcm'
@@ -265,10 +265,10 @@ foreach ($item in $topItems) {
     continue
   }
 
-  # Detect directory junction / reparse point
+  # Detect directory link / reparse point
   $isReparse = $item.Attributes.HasFlag([System.IO.FileAttributes]::ReparsePoint)
 
-  Write-ToolLog -Message "Repairing permissions on: $itemName $(if ($isReparse) { '[Junction/ReparsePoint]' })" -Level INFO
+  Write-ToolLog -Message "Repairing permissions on: $itemName $(if ($isReparse) { '[Link/ReparsePoint]' })" -Level INFO
 
   try {
     if ($isReparse) {
@@ -314,7 +314,7 @@ Write-ToolLog -Message "========================================================
 Write-ToolLog -Message " [SUMMARY] Tool: $scriptName | Version: $scriptVersion | Status: COMPLETED" -Level SUMMARY
 Write-ToolLog -Message " Target Volume     : $($rootPath)" -Level SUMMARY
 Write-ToolLog -Message " Processed Items   : $($processedCount)" -Level SUMMARY
-Write-ToolLog -Message " Junctions Repaired: $($reparseCount)" -Level SUMMARY
+Write-ToolLog -Message " Links Repaired: $($reparseCount)" -Level SUMMARY
 Write-ToolLog -Message " Skipped Items     : $($skippedCount)" -Level SUMMARY
 Write-ToolLog -Message " Execution Log     : $($LogFile)" -Level SUMMARY
 Write-ToolLog -Message "==========================================================================" -Level INFO

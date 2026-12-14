@@ -2,11 +2,11 @@
 
 Module: docs/Architecture.md  
 Purpose: Authoritative architectural specification for LCM_Inventory, the central Configuration Management (CM), proposal ledger, and review-gating engine of the Lifecycle Model (LCM).  
-Path: D:/Git_Repositories/LCM_Inventory/docs/Architecture.md  
+Path: LCM_Inventory/docs/Architecture.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.3
+Version: 10.8.4
 Status: Authoritative Architecture  
-Date: 2026-12-14 17:44:09
+Date: 2026-12-14 18:17:27
 
 ---
 
@@ -224,7 +224,7 @@ methodology source.
 
 ## 3. Macrium BCR Review Gate Architecture
 
-Per `RULE-REV-001` - `008` ([`ReviewCommitGovernancePolicy.md`](file:///D:/Git_Repositories/.agents/rules/ReviewCommitGovernancePolicy.md)), direct un-reviewed commits are prohibited. The review gating pipeline isolates changes, performs side-by-side verification, and audits all approvals:
+Per `RULE-REV-001` - `008` ([`ReviewCommitGovernancePolicy.md`](../../LCM_AI/.agents/rules/ReviewCommitGovernancePolicy.md)), direct un-reviewed commits are prohibited. The review gating pipeline isolates changes, performs side-by-side verification, and audits all approvals:
 
 ```mermaid
 sequenceDiagram

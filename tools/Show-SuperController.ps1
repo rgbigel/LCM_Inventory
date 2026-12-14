@@ -7,8 +7,8 @@
              scoped cleanly to a specific workspace subsystem.
     Path: tools/Show-SuperController.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.8.0
-    Date: 2026-10-13
+    Version: 10.8.1
+    Date: 2026-12-14
 .PARAMETER Subsystem
     Workspace subsystem to scope tools and proposals to (e.g. LCM, LCM_Inventory, LCM_AI, HaSSD06, SystemConfiguration, LCM_Supervision, or ALL).
 .PARAMETER Tool
@@ -62,7 +62,7 @@ if ($Help) {
     return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if (-not (Test-Path -LiteralPath $workspaceRoot)) {
     $workspaceRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 }

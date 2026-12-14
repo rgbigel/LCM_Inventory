@@ -8,7 +8,7 @@
            Designed to run standalone or as part of the pre-push pipeline in Invoke-LCM_Push.ps1.
   Path: LCM_Inventory/tools/Invoke-LCM_Maintenance.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.3
+  Version: 10.8.4
   Date: 2026-12-14
   Implementation Choices (CRP-398 T1): step 4 reports, read-only, whether the lifecycle rule table, the other rules in
   place, the lifecycle tables of proposals.db and the code agree (tools/lcm_lifecycle_tables.py check --report); it
@@ -62,7 +62,7 @@ if ($Help) {
     return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if (-not (Test-Path -LiteralPath $workspaceRoot)) {
     $workspaceRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 }
@@ -202,7 +202,7 @@ Write-Host "`n[Step 3/3] Pruning Temporary Workspace Junk (*.tmp, *~)..." -Foreg
 $scratchDir = Join-Path $workspaceRoot "LCM_Inventory\scratch"
 if (Test-Path -LiteralPath $scratchDir) {
     $junkCutoff = (Get-Date).AddHours(-24)
-    # Search for non-junction loose temp files
+    # Search for non-link loose temp files
     $junkFiles = @(Get-ChildItem -Path $scratchDir -File -ErrorAction SilentlyContinue | Where-Object {
         ($_.Extension -in @('.tmp', '.bak') -or $_.Name -like '*~*') -and
         $_.LastWriteTime -lt $junkCutoff -and

@@ -2,11 +2,11 @@
 
 Module: docs/DataDesign-Proposals.md  
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Proposals ledger.  
-Path: D:/Git_Repositories/LCM_Inventory/docs/DataDesign-Proposals.md  
+Path: LCM_Inventory/docs/DataDesign-Proposals.md  
 Authors: Rolf, LCM_AI Governance, Claude  
-Version: 10.8.9  
+Version: 10.8.10  
 Status: Authoritative Data Specification  
-Date: 2026-12-14 13:20:00
+Date: 2026-12-14 18:17:27
 
 ---
 
@@ -563,11 +563,11 @@ ORDER BY lcm_version DESC;
 
 | Tool | Path | Responsibility |
 | :--- | :--- | :--- |
-| **`sync_proposals_db.py`** | [`tools/sync_proposals_db.py`](file:///D:/Git_Repositories/LCM_Inventory/tools/sync_proposals_db.py) | High-speed synchronization between `proposals.json`, `proposals.db`, and `proposals.sql`. |
+| **`sync_proposals_db.py`** | [`tools/sync_proposals_db.py`](../tools/sync_proposals_db.py) | High-speed synchronization between `proposals.json`, `proposals.db`, and `proposals.sql`. |
 | **`lcm_proposal_store.py`** | `tools/lcm_proposal_store.py` | Blob-free ledger: import of the document into columns, child tables and text files; export; round-trip verify (CRP-358). |
 | **`lcm_db_store.py`** | `tools/lcm_db_store.py` | Generic store engine of proposals.db and tools.db: publish projection (dump at push), rebuild (restore at pull), restructuring backups, row/text-file check (CRP-358; absorbed `lcm_db_backup.py`). |
 | **`lcm_lifecycle_tables.py`** | `tools/lcm_lifecycle_tables.py` | Lifecycle tables generated from the rule table; export for `LcmLifecycleData.psm1`; consistency check at COMPLETE (CRP-398, section 2.5.1). |
 | **`lcm_catalog_tables.py`** | `tools/lcm_catalog_tables.py` | Item kinds, document templates (two-way links) and App catalog tables; export / import / check (CRP-398, sections 2.5.2-2.5.4). |
-| **`Sync-LcmProposalsDb.ps1`** | [`tools/Sync-LcmProposalsDb.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tools/Sync-LcmProposalsDb.ps1) | PowerShell wrapper and CI/CD quality gate validation script. |
-| **`Invoke-ProposalAction.ps1`** | [`tools/Invoke-ProposalAction.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tools/Invoke-ProposalAction.ps1) | Primary CLI dispatcher mutating proposal states, cohorts, and triggering database sync. |
-| **`Test-LcmProposalsDb.Tests.ps1`** | [`tests/Test-LcmProposalsDb.Tests.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tests/Test-LcmProposalsDb.Tests.ps1) | Pester verification suite validating schema, constraints, and dual-state sync parity. |
+| **`Sync-LcmProposalsDb.ps1`** | [`tools/Sync-LcmProposalsDb.ps1`](../tools/Sync-LcmProposalsDb.ps1) | PowerShell wrapper and CI/CD quality gate validation script. |
+| **`Invoke-ProposalAction.ps1`** | [`tools/Invoke-ProposalAction.ps1`](../tools/Invoke-ProposalAction.ps1) | Primary CLI dispatcher mutating proposal states, cohorts, and triggering database sync. |
+| **`Test-LcmProposalsDb.Tests.ps1`** | [`tests/Test-LcmProposalsDb.Tests.ps1`](../tests/Test-LcmProposalsDb.Tests.ps1) | Pester verification suite validating schema, constraints, and dual-state sync parity. |

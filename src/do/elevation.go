@@ -335,7 +335,17 @@ func explorerPrimaryToken() (syscall.Token, error) {
 }
 
 // buildCommandLine quotes a program and its arguments for CreateProcess.
+// isCmdShell reports a cmd.exe /c or /k invocation (BUG-409).
+func isCmdShell(program string, args []string) bool {
+	base := strings.ToLower(filepath.Base(program))
+	return (base == "cmd.exe" || base == "cmd") && len(args) >= 2 && (strings.EqualFold(args[0], "/c") || strings.EqualFold(args[0], "/k"))
+}
+
 func buildCommandLine(program string, args []string) string {
+	// BUG-409: cmd.exe parses the text after /c or /k itself; escaping it as one argument turned its quotes into \"
+	if isCmdShell(program, args) {
+		return syscall.EscapeArg(program) + " " + args[0] + " " + strings.Join(args[1:], " ")
+	}
 	parts := make([]string, 0, len(args)+1)
 	parts = append(parts, syscall.EscapeArg(program))
 	for _, a := range args {

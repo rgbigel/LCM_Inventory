@@ -10,8 +10,8 @@
                     AND verifiable test evidence (Pester test, rule codification) is provided.
   Path: LCM_Inventory/tools/Link-LcmLearnedAdvice.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-01 19:20:00
+  Version: 10.8.3
+  Date: 2026-12-14 18:17:27
   Implementation Choices (BUG-364): bundle_dir is LCM_Inventory-relative; the bundle folder is resolved (workspace root, else LCM_Inventory) before the document name, so legacy bundles keep Specification.md.
   Rule: RULE-LCM-031, RULE-CTX-005, RULE-PS-001 - RULE-PS-025
 .PARAMETER Id
@@ -70,7 +70,7 @@ if ($Help) {
 # ------------------------------------------------------------------------------
 # 1. Resolve Workspace Paths & Proposal
 # ------------------------------------------------------------------------------
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $learnFile = Join-Path $workspaceRoot '.agents\LEARNED_ADVICE.md'
 if (-not (Test-Path -LiteralPath $learnFile)) {
   $learnFile = Join-Path $workspaceRoot 'LCM_AI\.agents\LEARNED_ADVICE.md'

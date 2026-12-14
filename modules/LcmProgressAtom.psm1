@@ -10,8 +10,8 @@
            (Port 9876) for real-time web dashboard row mutations and console streaming.
   Path: LCM_Inventory/modules/LcmProgressAtom.psm1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.1
-  Date: 2026-11-12
+  Version: 10.8.2
+  Date: 2026-12-14
 #>
 
 Set-StrictMode -Version Latest
@@ -24,7 +24,7 @@ $script:WorkspaceRoot = if (-not [string]::IsNullOrWhiteSpace($env:LCM_WORKSPACE
 } elseif (-not [string]::IsNullOrWhiteSpace($env:Git_Root)) {
   $env:Git_Root.TrimEnd('\', '/')
 } else {
-  'D:\Git_Repositories'
+  ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 }
 $script:ScratchDir = Join-Path ([System.IO.Path]::GetTempPath()) 'lcm'
 $script:ProgressFile = Join-Path $script:ScratchDir 'active_progress.json'

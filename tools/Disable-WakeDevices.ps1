@@ -2,10 +2,10 @@
 .SYNOPSIS
     Disables Wake-on-LAN and Mouse wake triggers in Windows.
 .DESCRIPTION
-    Path: D:\Git_Repositories\LCM_Inventory\tools\Disable-WakeDevices.ps1
+    Path: LCM_Inventory\tools\Disable-WakeDevices.ps1
     Authors: Rolf, Antigravity
-    Version: 10.8.0
-    Date: 2026-10-13
+    Version: 10.8.1
+    Date: 2026-12-14
 #>
 
 [CmdletBinding()]

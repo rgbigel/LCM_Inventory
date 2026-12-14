@@ -124,7 +124,7 @@ Describe 'Invoke-ReasoningAnalysis transcript selection and host providers' {
     $normalizedPath = Join-Path $TestDrive 'ag-normalized.jsonl'
     @'
 {"id":"step-0","timestamp":"2026-10-10T13:50:12Z","role":"user","type":"message","content":"please run the good morning routine now"}
-{"id":"step-4","timestamp":"2026-10-10T13:50:15Z","role":"tool","type":"tool_call","tool_name":"view_file","content":"Tool execution started: view_file","arguments":{"AbsolutePath":"D:\\Git_Repositories\\.mcp.json"}}
+{"id":"step-4","timestamp":"2026-10-10T13:50:15Z","role":"tool","type":"tool_call","tool_name":"view_file","content":"Tool execution started: view_file","arguments":{"AbsolutePath":".mcp.json"}}
 {"id":"step-63","timestamp":"2026-10-10T13:52:00Z","role":"assistant","type":"message","content":"# LCM GoodMorning Routine Report"}
 '@ | Set-Content -LiteralPath $agLogPath -Encoding UTF8
 

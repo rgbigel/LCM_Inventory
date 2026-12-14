@@ -5,5 +5,5 @@ if %errorlevel% neq 0 (
   call "%~dp0do.cmd" -Command "%~nx0 %*" -Elevated
   exit /b
 )
-echo # [LCM Launcher] %~nx0 - Goal: Sets secure NTFS ACLs, volume labels, and junction permissions on D: drive.
+echo # [LCM Launcher] %~nx0 - Goal: Sets secure NTFS ACLs, volume labels, and link permissions on D: drive.
 pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\Source\@19-DefineSecureD.ps1" %*

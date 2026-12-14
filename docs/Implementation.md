@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.7
+Version: 10.8.8
 Status: Authoritative Implementation  
-Date: 2026-12-14 17:44:09
+Date: 2026-12-14 18:17:27
 
 ---
 
@@ -47,12 +47,12 @@ LCM_Inventory/
 
 ## 2. Core Module Architecture (`WorkspaceCM.psm1`)
 
-The central PowerShell module [`modules/WorkspaceCM.psm1`](file:///D:/Git_Repositories/LCM_Inventory/modules/WorkspaceCM.psm1) exports the foundational CM cmdlets:
+The central PowerShell module [`modules/WorkspaceCM.psm1`](../modules/WorkspaceCM.psm1) exports the foundational CM cmdlets:
 
 | Exported Cmdlet | Purpose & Contract | Key Parameters |
 |:---|:---|:---|
 | **`Get-WorkspaceInventory`** | Reads and returns the parsed object model from `data/inventory.json`. | `-Path <string>` |
-| **`Update-WorkspaceInventory`** | Scans all child directories under `D:\Git_Repositories`, evaluates Git dirty state and LCM versions, and updates `data/inventory.json` and `docs/INVENTORY_DASHBOARD.md`. | `-WorkspaceRoot <string>` |
+| **`Update-WorkspaceInventory`** | Scans all child directories under `Git_Repositories`, evaluates Git dirty state and LCM versions, and updates `data/inventory.json` and `docs/INVENTORY_DASHBOARD.md`. | `-WorkspaceRoot <string>` |
 | **`Test-WorkspaceDrift`** | Evaluates workspace state against LCM governance baselines and returns drift diagnostic objects. | `-WorkspaceRoot <string>` |
 | **`Get-ProposalLedger`** | Parses and validates `data/proposals/proposals.json`. | `-Path <string>` |
 | **`Save-ProposalLedger`** | Atomically serializes proposal updates back to `proposals.json` with UTF-8 encoding. | `-Ledger <PSCustomObject>` |
@@ -303,6 +303,8 @@ component, at section level; details stay in each file's header.
 `runLocal` executes a local route with the caller's own token (CRP-361 T3); `clientCaller` names the caller in the log.
 Client usage: `do <command> [-sync] [-elevated] [-noexit] [-timeout <sec>] [-daemon] [-explain]`.
 
+Program resolution (`src/do/daemon.go`, BUG-409): a command whose first word resolves to an `.exe` on the PATH runs that program directly with the remaining words as arguments (quotes stripped by `splitCommandLine`, each argument escaped once), in the synchronous and the asynchronous path; shell operators (`| & > <`) and everything else go to `cmd.exe /c` (or `/k`), whose command line is passed raw (`isCmdShell`, `buildCommandLine`): escaping the command as one argument turned its quotes into `\"`, so `notepad++ "<file>"` reached Notepad++ as `"<file>\"`.
+
 ### 3.8 Completion Gates (`tools/Complete-Review.ps1`)
 
 Order before any commit (Requirements REQ-WINV-017); each gate refuses with "Not ready for completion (no change
@@ -327,7 +329,7 @@ Every link of the workspace is a directory symbolic link whose target is relativ
 | `tools/Initialize-GitWorld.ps1` | Creates the Git World rules link as relative symlink (absolute across drives); resolves relative targets before comparing. |
 | `modules/ChangeRequestManager.psm1` (`Update-CRJunctions`) | Mirrors proposal folders as relative symlinks; replaces junctions. |
 | `tools/Test-LCMRuleHealth.ps1` | Resolves relative link targets; states `Link Valid`, `Link Invalid Target`, `Missing Link`. |
-| `tools/Test-LcmDeterministicGate.ps1` | Checks `<repo>\.agents` as link to `LCM_AI\.agents` (junction: warning). |
+| `tools/Test-LcmDeterministicGate.ps1` | Checks `<repo>\.agents` as link to `LCM_AI\.agents` (link: warning). |
 | `tools/Test-Guardrail.ps1` (`-Scan`) | An ignored path that is itself a link counts as reached through a link (git lists a symlink as one ignored file). |
 | `tools/Clear-BCReviewTemp.ps1` | Treats symlinks like junctions (never review folders, unlinked before a tree is deleted). |
 | LCM_Tools link utilities (`ReplaceByJunction.ps1`, `RelocateJunctions.ps1`, `Copy-JunctionsOnly.psm1`, `LcmJunctionFixer.ps1`, migration scripts) | Create symlinks (`ConvertTo-LcmLinkTarget`: relative on the same drive, absolute across drives); `Resolve-LcmLinkTarget` resolves relative targets; checks accept both kinds. |
@@ -335,6 +337,22 @@ Every link of the workspace is a directory symbolic link whose target is relativ
 Git sees a symlink as a file: ignore entries for links carry no trailing slash (`.agents`, `.copilot/Rules`, `.venv`); `.githooks` stays in the local `.git/info/exclude` (BUG-395).
 
 BUG reclassification (`Set-LcmProposalBugIdentity`, used by `-Immediately`): `identity_history` is one event object (the ledger column kind); an existing bundle `<nnn>_CRP-<Slug>` becomes `<nnn>_BUG-<Slug>` with its documents `<Prefix> BUG-<nnn>.md` (`Rename-LcmProposalBundleToBug`; identity and folder replaced inside, `bundle_dir`, `docs`, `plan_path`, `walkthrough_path` updated). `New-LCM_Proposal` registers a title starting with `BUG:` (intake syntax, RULE-LCM-015) as BUG; the intake prefix does not enter the bundle slug.
+### 3.10 Git-Root-Relative References (CRP-371, RULE-ENV-003)
+
+No file below the git root names the root by its absolute path (drive and root folder); paths outside the root (machine tools, `D:\Tools\...`) stay absolute.
+
+| Kind | Form |
+|:---|:---|
+| PowerShell in the LCM core and HaSSD06 / HaSSD06_Inventory | `[System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))` (one `..` per folder level below the root); in double-quoted strings `$(...)` |
+| PowerShell in the other repositories (payloads may run installed outside the tree) | `$env:Git_Root` (machine variable, set by `Set-GitRoot`; a sandbox overrides it per process) |
+| Python | `_GIT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', ...))`, paths via `os.path.join(_GIT_ROOT, ...)` |
+| CMD | `%~dp0..\..` |
+| Commands through the DO daemon (`assets/lcm-tool-explorer.js`) | root-relative; the daemon runs every command with the root as working folder |
+| Claude Code `.mcp.json` | `${Git_Root}/...` (variable expansion of Claude Code) |
+| Markdown / text | root-relative paths (`LCM_Inventory/tools/<Tool>.ps1`); links relative to the document, computed between the real (link-resolved) locations, so links inside a linked tree (`.agents`, `.claude`) work in every view |
+| JSON data and configuration | root-relative values; `Test-ExternalTools.ps1` resolves `includeFolderMustCover` (`.` = the root) against its git root |
+
+`tools/Test-LcmGitRootPaths.py` scans every repository below the root and the files of the root container (excluded: `data/`, `logs/`, `scratch/`, `out/`, `docs/Proposals/`, `.copilot/History/`, `testResults.xml`, binaries) and fails on a finding; `Test-RepoReadiness.ps1` gate 3 runs it. Documented exceptions (`EXCEPTIONS` in the check): `LCM_AI/.claude/settings.json` (Claude Code hook commands; the project folder is not always the git root) and `LCM_AI/.agents/mcp_config.json` (Antigravity; no documented variable expansion).
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)
@@ -555,7 +573,7 @@ separate; `DOIT` may automate flow to, but never through, the latter.
   "repositories": [
     {
       "RepositoryName": "LCM_Inventory",
-      "Path": "D:\\Git_Repositories\\LCM_Inventory",
+      "Path": "LCM_Inventory",
       "Classification": "governed",
       "GitStatus": "Git",
       "Branch": "main",

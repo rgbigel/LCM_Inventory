@@ -9,8 +9,8 @@
            macro lifecycle management conforming to CRP-280, RULE-PS-001 - 025, and RULE-LCM-021.
   Path: LCM_Inventory/tools/Sync-LcmCatalogMacros.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-20
+  Version: 10.8.2
+  Date: 2026-12-14
 .PARAMETER CatalogPath
   Optional catalog document (test fixture). Default: the tool catalog in LCM_Inventory/data/tools/tools.db.
 .PARAMETER MacroFilePath
@@ -121,7 +121,7 @@ if ($Help) {
 }
 
 # Resolve workspace root and file paths
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if ([string]::IsNullOrWhiteSpace($CatalogPath)) {
   # CRP-358: empty = the tool store (tools.db); an explicit path is a test fixture document
 }

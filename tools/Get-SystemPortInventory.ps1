@@ -10,8 +10,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Get-SystemPortInventory.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER Port
   Filters results to a specific port number to inspect owning process and availability.
 .PARAMETER CheckConflict
@@ -178,7 +178,7 @@ Write-Host "====================================================================
 # 3. Export JSON if Requested
 # ------------------------------------------------------------------------------
 if ($ExportJson) {
-  $exportDir = 'D:\Git_Repositories\LCM_Inventory\data'
+  $exportDir = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\data')
   if (-not (Test-Path $exportDir)) { New-Item -ItemType Directory -Path $exportDir -Force | Out-Null }
   $exportFile = Join-Path $exportDir 'system_port_inventory.json'
   $jsonObj = [PSCustomObject]@{

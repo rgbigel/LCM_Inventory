@@ -8,8 +8,8 @@
            acknowledgements by correlation ID or lists recent submissions.
   Path: LCM_Inventory/tools/Get-GeminiInboxStatus.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-11-10
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER CorrelationId
   The exact correlation identifier of the inbox submission (e.g. INBOX-BUG-20261110-12345).
 .PARAMETER InboxPath
@@ -41,7 +41,7 @@ param(
   [string]$InboxPath = 'D:\GDrive\LCM\INBOX',
 
   [Parameter(Mandatory = $false)]
-  [string]$AckLedgerPath = 'D:\Git_Repositories\LCM_Inventory\data\inbox\acks',
+  [string]$AckLedgerPath = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\data\inbox\acks'),
 
   [Parameter(Mandatory = $false)]
   [int]$Latest = 10,

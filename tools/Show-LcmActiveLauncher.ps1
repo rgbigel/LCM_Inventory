@@ -4,8 +4,8 @@ Purpose: Interactive Desktop GUI & Active Help Launcher for all LCM and Subsyste
 Governance Invariant (RULE-EFF-001): Direct interactive tool orchestration.
 Path: tools/Show-LcmActiveLauncher.ps1
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.0
-Date: 2026-10-13
+Version: 10.8.1
+Date: 2026-12-14
 #>
 
 [CmdletBinding()]
@@ -41,82 +41,82 @@ $toolCatalog = @(
         Name        = "Update-HaInventory.ps1"
         Category    = "Subsystem Telemetry"
         Domain      = "HaSSD06_Inventory"
-        ScriptPath  = "D:\Git_Repositories\HaSSD06_Inventory\tools\Update-HaInventory.ps1"
+        ScriptPath  = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\HaSSD06_Inventory\tools\Update-HaInventory.ps1"
         Description = "Queries live Home Assistant OS via WebSocket Central Registry & REST API. Reconciles 159 devices, 74 integrations, and 937 live entities into JSON & Markdown."
         Risk        = "Low (Read-Only Observer)"
-        Command     = 'pwsh -NoProfile -NoExit -File "D:\Git_Repositories\HaSSD06_Inventory\tools\Update-HaInventory.ps1"'
+        Command     = ('pwsh -NoProfile -NoExit -File "' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\HaSSD06_Inventory\tools\Update-HaInventory.ps1"')
     },
     [ordered]@{
         Name        = "Show-HaInventoryApp.ps1"
         Category    = "Subsystem GUI"
         Domain      = "HaSSD06_Inventory"
-        ScriptPath  = "D:\Git_Repositories\HaSSD06_Inventory\tools\Show-HaInventoryApp.ps1"
+        ScriptPath  = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\HaSSD06_Inventory\tools\Show-HaInventoryApp.ps1"
         Description = "Generates and opens the dark-mode interactive HTML browser dashboard displaying 937 live entities, 159 devices, add-ons, and automations."
         Risk        = "Zero (Viewer)"
-        Command     = 'pwsh -NoProfile -File "D:\Git_Repositories\HaSSD06_Inventory\tools\Show-HaInventoryApp.ps1"'
+        Command     = ('pwsh -NoProfile -File "' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\HaSSD06_Inventory\tools\Show-HaInventoryApp.ps1"')
     },
     [ordered]@{
         Name        = "Show-HaInventoryGrid.ps1"
         Category    = "Subsystem GridView"
         Domain      = "HaSSD06_Inventory"
-        ScriptPath  = "D:\Git_Repositories\HaSSD06_Inventory\tools\Show-HaInventoryGrid.ps1"
+        ScriptPath  = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\HaSSD06_Inventory\tools\Show-HaInventoryGrid.ps1"
         Description = "Opens native Windows Out-GridView interactive table with real-time multi-column sorting and filtering across all entities and devices."
         Risk        = "Zero (Viewer)"
-        Command     = 'pwsh -NoProfile -File "D:\Git_Repositories\HaSSD06_Inventory\tools\Show-HaInventoryGrid.ps1" -View All'
+        Command     = ('pwsh -NoProfile -File "' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\HaSSD06_Inventory\tools\Show-HaInventoryGrid.ps1" -View All')
     },
     [ordered]@{
         Name        = "Invoke-HaUpdateGate.ps1"
         Category    = "Subsystem Governance"
         Domain      = "HaSSD06_Inventory"
-        ScriptPath  = "D:\Git_Repositories\HaSSD06_Inventory\tools\Invoke-HaUpdateGate.ps1"
+        ScriptPath  = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\HaSSD06_Inventory\tools\Invoke-HaUpdateGate.ps1"
         Description = "5-stage external update runner (RULE-SUB-006). Ingests release notes, parses breaking changes into CRPs, verifies pre-backup, and dispatches updates."
         Risk        = "Gated (Visual Auth + Pre-Backup)"
-        Command     = 'pwsh -NoProfile -NoExit -File "D:\Git_Repositories\HaSSD06_Inventory\tools\Invoke-HaUpdateGate.ps1"'
+        Command     = ('pwsh -NoProfile -NoExit -File "' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\HaSSD06_Inventory\tools\Invoke-HaUpdateGate.ps1"')
     },
     [ordered]@{
         Name        = "Test-RepoReadiness.ps1 (HaSSD06)"
         Category    = "Quality Gate"
         Domain      = "HaSSD06"
-        ScriptPath  = "D:\Git_Repositories\HaSSD06\tools\Test-RepoReadiness.ps1"
+        ScriptPath  = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\HaSSD06\tools\Test-RepoReadiness.ps1"
         Description = "Executes 5-stage quality gate verification: Tripartite docs, schema conformance, reparse points, Python syntax, and PowerShell standards."
         Risk        = "Zero (Verification)"
-        Command     = 'pwsh -NoProfile -NoExit -File "D:\Git_Repositories\HaSSD06\tools\Test-RepoReadiness.ps1"'
+        Command     = ('pwsh -NoProfile -NoExit -File "' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\HaSSD06\tools\Test-RepoReadiness.ps1"')
     },
     [ordered]@{
         Name        = "Test-RepoReadiness.ps1 (HaSSD06_Inventory)"
         Category    = "Quality Gate"
         Domain      = "HaSSD06_Inventory"
-        ScriptPath  = "D:\Git_Repositories\HaSSD06_Inventory\tools\Test-RepoReadiness.ps1"
+        ScriptPath  = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\HaSSD06_Inventory\tools\Test-RepoReadiness.ps1"
         Description = "Executes 5-stage subsystem CM quality gate including Gate 5 Secrets Isolation (asserts secrets.json and tokens are untracked)."
         Risk        = "Zero (Verification)"
-        Command     = 'pwsh -NoProfile -NoExit -File "D:\Git_Repositories\HaSSD06_Inventory\tools\Test-RepoReadiness.ps1"'
+        Command     = ('pwsh -NoProfile -NoExit -File "' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\HaSSD06_Inventory\tools\Test-RepoReadiness.ps1"')
     },
     [ordered]@{
         Name        = "Invoke-LCM_Audit.ps1"
         Category    = "Workspace Parent CM"
         Domain      = "LCM_Inventory"
-        ScriptPath  = "D:\Git_Repositories\LCM_Inventory\tools\Invoke-LCM_Audit.ps1"
-        Description = "Audits all 35+ repositories under D:\Git_Repositories, detects drift, evaluates LCM 10.0.0 alignment, and refreshes the master workspace dashboard."
+        ScriptPath  = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\LCM_Inventory\tools\Invoke-LCM_Audit.ps1"
+        Description = "Audits all 35+ repositories under $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))), detects drift, evaluates LCM 10.0.0 alignment, and refreshes the master workspace dashboard."
         Risk        = "Low (Telemetry Audit)"
-        Command     = 'pwsh -NoProfile -NoExit -File "D:\Git_Repositories\LCM_Inventory\tools\Invoke-LCM_Audit.ps1"'
+        Command     = ('pwsh -NoProfile -NoExit -File "' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\tools\Invoke-LCM_Audit.ps1"')
     },
     [ordered]@{
         Name        = "Show-LCM_InventoryApp.ps1"
         Category    = "Workspace GUI"
         Domain      = "LCM_Inventory"
-        ScriptPath  = "D:\Git_Repositories\LCM_Inventory\tools\Show-LCM_InventoryApp.ps1"
+        ScriptPath  = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\LCM_Inventory\tools\Show-LCM_InventoryApp.ps1"
         Description = "Generates and opens the dark-mode interactive HTML browser dashboard displaying the 35+ repository master ledger and governance rule matrix."
         Risk        = "Zero (Viewer)"
-        Command     = 'pwsh -NoProfile -File "D:\Git_Repositories\LCM_Inventory\tools\Show-LCM_InventoryApp.ps1"'
+        Command     = ('pwsh -NoProfile -File "' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\tools\Show-LCM_InventoryApp.ps1"')
     },
     [ordered]@{
         Name        = "Test-LCMRuleHealth.ps1"
         Category    = "Governance Health"
         Domain      = "LCM_Inventory"
-        ScriptPath  = "D:\Git_Repositories\LCM_Inventory\tools\Test-LCMRuleHealth.ps1"
-        Description = "Scans all child repositories to verify NTFS reparse point junctions to .agents/rules and validates rule discovery integrity."
+        ScriptPath  = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\LCM_Inventory\tools\Test-LCMRuleHealth.ps1"
+        Description = "Scans all child repositories to verify NTFS reparse point links to .agents/rules and validates rule discovery integrity."
         Risk        = "Zero (Audit)"
-        Command     = 'pwsh -NoProfile -NoExit -File "D:\Git_Repositories\LCM_Inventory\tools\Test-LCMRuleHealth.ps1"'
+        Command     = ('pwsh -NoProfile -NoExit -File "' + ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\tools\Test-LCMRuleHealth.ps1"')
     }
 )
 

@@ -11,8 +11,8 @@
            Conforms to RULE-PS-001 through RULE-PS-014.
   Path: LCM_Inventory/tools/Remove-LcmShortName.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-11-20
+  Version: 10.8.3
+  Date: 2026-12-14
 
 .PARAMETER ShortName
   The short-name command alias to remove (with or without .cmd extension).
@@ -85,7 +85,7 @@ $workspaceRoot = if (-not [string]::IsNullOrWhiteSpace($env:LCM_WORKSPACE_ROOT))
 } elseif (-not [string]::IsNullOrWhiteSpace($env:Git_Root)) {
   $env:Git_Root.TrimEnd('\', '/')
 } else {
-  'D:\Git_Repositories'
+  ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 }
 $cmdDir = Join-Path $workspaceRoot 'LCM_Inventory\DoT'
 $logDir = Join-Path $workspaceRoot 'LCM_Inventory\data\logs\lcm'

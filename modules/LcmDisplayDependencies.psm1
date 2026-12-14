@@ -6,7 +6,7 @@
   Purpose: Declare and fingerprint the inputs of each live Standard Display.
   Path: modules/LcmDisplayDependencies.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.4
+  Version: 10.8.5
   Date: 2026-12-14
   Implementation Choices (CRP-398 T4): the App catalog of the hub is part of proposals.db (apps.json retired), so the
   ledger input covers it.
@@ -19,7 +19,7 @@ Import-Module -Name (Join-Path $PSScriptRoot 'LcmToolScanLocations.psm1')
 
 function Get-LcmDisplayDefinitions {
   [CmdletBinding()]
-  param([string]$WorkspaceRoot = 'D:\Git_Repositories')
+  param([string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))
   $root = Join-Path $WorkspaceRoot 'LCM_Inventory'
   $assets = Join-Path $root 'assets'
   $common = @(

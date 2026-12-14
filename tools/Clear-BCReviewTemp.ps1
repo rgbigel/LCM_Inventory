@@ -4,12 +4,12 @@
 .DESCRIPTION
     Module: tools/Clear-BCReviewTemp.ps1
     Purpose: User command and automated lifecycle hook to inspect and clean up Beyond Compare temp review directories in BC_Review scratch.
-             Safely preserves and unlinks Approach A directory junctions (ACTIVE_BASELINE and ACTIVE_LIVE) per RULE-PS-018.
+             Safely preserves and unlinks Approach A directory links (ACTIVE_BASELINE and ACTIVE_LIVE) per RULE-PS-018.
     Path: tools/Clear-BCReviewTemp.ps1
     Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
-    Version: 10.8.1
+    Version: 10.8.2
     Date: 2026-12-14
-    Implementation Choices (BUG-407): directory symlinks are treated like junctions (never listed as review folders,
+    Implementation Choices (BUG-407): directory symlinks are treated like links (never listed as review folders,
              unlinked before a tree is deleted), since workspace links are relative symlinks.
 #>
 
@@ -75,7 +75,7 @@ if ($Purge -and $hasOlderThan) {
     throw "Invalid Parameter Combination: Please choose either '-Purge' (-p) OR '-OlderThanHours' (-o), not both."
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if (-not (Test-Path -LiteralPath $workspaceRoot)) {
     $workspaceRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 }
@@ -91,7 +91,7 @@ if ($searchDirs.Count -eq 0) {
     return
 }
 
-# Safely filter out permanent junction bridges (ACTIVE_BASELINE and ACTIVE_LIVE) per RULE-PS-018
+# Safely filter out permanent link bridges (ACTIVE_BASELINE and ACTIVE_LIVE) per RULE-PS-018
 $rawDirs = @()
 foreach ($sd in $searchDirs) {
     $found = @(Get-ChildItem -Path $sd -Directory -ErrorAction SilentlyContinue | Where-Object {
@@ -169,20 +169,20 @@ if ($toDelete.Count -gt 0) {
     $deletedCount = 0
     foreach ($target in $toDelete) {
         try {
-            # If ACTIVE_BASELINE or ACTIVE_LIVE currently points to this target, safely unlink junction first
+            # If ACTIVE_BASELINE or ACTIVE_LIVE currently points to this target, safely unlink link first
             foreach ($jPath in @($activeBaselineJunction, $activeLiveJunction)) {
                 if (Test-Path -LiteralPath $jPath) {
                     try {
                         $jItem = Get-Item -LiteralPath $jPath -Force -ErrorAction SilentlyContinue
                         if ($jItem -and $jItem.Target -eq $target.FullName) {
                             [System.IO.Directory]::Delete($jPath, $false)
-                            Write-Host "Safely unlinked junction $($jItem.Name) (target being deleted)" -ForegroundColor DarkCyan
+                            Write-Host "Safely unlinked link $($jItem.Name) (target being deleted)" -ForegroundColor DarkCyan
                         }
                     } catch {}
                 }
             }
 
-            # Safely unlink any nested directory junctions before deleting directory tree (RULE-PS-018)
+            # Safely unlink any nested directory links before deleting directory tree (RULE-PS-018)
             $nestedJunctions = @(Get-ChildItem -Path $target.FullName -Directory -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LinkType -in @('Junction', 'SymbolicLink') })
             foreach ($nj in $nestedJunctions) {
                 try { [System.IO.Directory]::Delete($nj.FullName, $false) } catch {}
@@ -204,7 +204,7 @@ if ($toDelete.Count -gt 0) {
             if (Test-Path -LiteralPath $jPath) {
                 try {
                     [System.IO.Directory]::Delete($jPath, $false)
-                    Write-Host "Safely unlinked junction $(Split-Path $jPath -Leaf)" -ForegroundColor DarkCyan
+                    Write-Host "Safely unlinked link $(Split-Path $jPath -Leaf)" -ForegroundColor DarkCyan
                 } catch {}
             }
         }

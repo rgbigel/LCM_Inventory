@@ -9,8 +9,8 @@
            milestones for single and multi-item operations (PROCEED, COMPLETE, PUSH, do #n-#m).
   Path: LCM_Inventory/tools/Set-LcmActionProgress.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.1
-  Date: 2026-11-12
+  Version: 10.8.2
+  Date: 2026-12-14
 
 .PARAMETER Action
   Operation to execute: 'Start', 'Update', 'Complete', 'Stop', or 'Get'. Defaults to 'Get'.
@@ -121,7 +121,7 @@ $workspaceRoot = if (-not [string]::IsNullOrWhiteSpace($env:LCM_WORKSPACE_ROOT))
 } elseif (-not [string]::IsNullOrWhiteSpace($env:Git_Root)) {
   $env:Git_Root.TrimEnd('\', '/')
 } else {
-  'D:\Git_Repositories'
+  ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 }
 $modulePath = Join-Path $workspaceRoot 'LCM_Inventory\modules\LcmProgressAtom.psm1'
 

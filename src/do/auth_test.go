@@ -107,15 +107,15 @@ func TestStripCORS(t *testing.T) {
 }
 
 func TestElevationDecision(t *testing.T) {
-	root := `D:\Git_Repositories`
+	root := `X:\Sample_Root`
 	policy := map[string]string{"lcm_inventory/tools/mount-macriumlatestbaseline.ps1": "mount"}
 	cases := []struct {
 		cmd  string
 		want bool
 	}{
-		{`& pwsh -File "D:\Git_Repositories\LCM_Inventory\tools\Mount-MacriumLatestBaseline.ps1" -Drive F:`, true},
+		{`& pwsh -File "X:\Sample_Root\LCM_Inventory\tools\Mount-MacriumLatestBaseline.ps1" -Drive F:`, true},
 		{`pwsh -File LCM_Inventory\tools\Mount-MacriumLatestBaseline.ps1`, true},
-		{`pwsh -File D:\Git_Repositories\LCM_Inventory\tools\Invoke-MacriumDailyBcrBaseline.ps1 -ElevatedWorker`, false},
+		{`pwsh -File X:\Sample_Root\LCM_Inventory\tools\Invoke-MacriumDailyBcrBaseline.ps1 -ElevatedWorker`, false},
 		{`whoami /groups`, false},
 		{`pwsh -File C:\Elsewhere\LCM_Inventory\tools\Mount-MacriumLatestBaseline.ps1`, false},
 	}

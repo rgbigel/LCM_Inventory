@@ -12,11 +12,11 @@
            Does NOT alter or replace existing repositories in Git Root.
   Path: LCM_Inventory/tools/Initialize-GitWorld.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
+  Version: 10.8.2
   Date: 2026-12-14
   Rule: RULE-PS-001 - RULE-PS-021, RULE-LCM-020
   Implementation Choices (BUG-407): the rules link is a directory symlink with a target relative to the link's
-           folder (absolute only when Git World and the rule hub are on different drives), no NTFS junction: a
+           folder (absolute only when Git World and the rule hub are on different drives), no Link: a
            mounted image resolves a relative link inside the image.
   Caveats: creating a symlink needs Windows Developer Mode or the SeCreateSymbolicLinkPrivilege.
 #>
@@ -32,10 +32,10 @@ param(
     [Parameter(Mandatory = $false, HelpMessage = 'Configure Git global safe.directory for Git World')]
     [switch]$ConfigureGitSafeDirectory = $true,
 
-    [Parameter(Mandatory = $false, HelpMessage = 'Force recreation of existing junctions')]
+    [Parameter(Mandatory = $false, HelpMessage = 'Force recreation of existing links')]
     [switch]$Force,
 
-    [Parameter(Mandatory = $false, HelpMessage = 'Simulate actions without modifying files or junctions')]
+    [Parameter(Mandatory = $false, HelpMessage = 'Simulate actions without modifying files or links')]
     [switch]$DryRun,
 
     [Alias('h', '?')]
@@ -67,7 +67,7 @@ if ($Help) {
     Write-Host '  -GitWorldRoot                : Root containing child repositories (default: D:\Git_World)'
     Write-Host '  -CanonicalRulesHub           : Canonical rules directory in Git Root'
     Write-Host '  -ConfigureGitSafeDirectory   : Ensure git config --global safe.directory includes Git World (default: true)'
-    Write-Host '  -Force                       : Recreate existing junctions if present'
+    Write-Host '  -Force                       : Recreate existing links if present'
     Write-Host '  -DryRun                      : Report proposed adjustments without executing changes'
     Write-Host '  -h, -Help, -?                : Displays this parameter reference'
     Write-Host '==========================================================================' -ForegroundColor Cyan
@@ -83,7 +83,7 @@ if ([string]::IsNullOrWhiteSpace($CanonicalRulesHub)) {
         Import-Module -Name $contextModule -Force
         $gitRoot = Get-LcmMachineGitRoot
     } else {
-        $gitRoot = 'D:\Git_Repositories'
+        $gitRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     }
     $CanonicalRulesHub = Join-Path $gitRoot 'LCM_AI\.agents\rules'
 }
@@ -160,7 +160,7 @@ foreach ($repoDir in $childEntries) {
         }
     }
 
-    # Step B: Manage .agents/rules junction
+    # Step B: Manage .agents/rules link
     $needsJunction = $true
     if (Test-Path -LiteralPath $agentRulesPath) {
         $item = Get-Item -LiteralPath $agentRulesPath -Force
@@ -168,13 +168,13 @@ foreach ($repoDir in $childEntries) {
         if ($isJunction) {
             $target = [System.IO.Path]::GetFullPath([string](@($item.Target)[0]), $agentDir).TrimEnd('\')  # BUG-407: relative symlink targets
             if ($target -ieq $CanonicalRulesHub.TrimEnd('\') -or $target -ieq (Get-Item -LiteralPath $CanonicalRulesHub).FullName.TrimEnd('\')) {
-                Write-Host '    [OK] .agents/rules junction already valid' -ForegroundColor Green
+                Write-Host '    [OK] .agents/rules link already valid' -ForegroundColor Green
                 $needsJunction = $false
             } else {
-                Write-Host "    [!] Existing junction points to mismatched target: $($target)" -ForegroundColor DarkYellow
+                Write-Host "    [!] Existing link points to mismatched target: $($target)" -ForegroundColor DarkYellow
                 if ($Force) {
                     if ($DryRun) {
-                        Write-Host "    [DRY RUN] Would remove invalid junction: $($agentRulesPath)" -ForegroundColor Yellow
+                        Write-Host "    [DRY RUN] Would remove invalid link: $($agentRulesPath)" -ForegroundColor Yellow
                     } else {
                         $item.Delete()
                         Write-Host '    [-] Removed invalid link' -ForegroundColor DarkYellow
@@ -184,7 +184,7 @@ foreach ($repoDir in $childEntries) {
                 }
             }
         } else {
-            Write-Warning "    [!] Physical directory exists at $($agentRulesPath). Use -Force to replace with junction."
+            Write-Warning "    [!] Physical directory exists at $($agentRulesPath). Use -Force to replace with link."
             $needsJunction = $false
         }
     }
@@ -234,7 +234,7 @@ foreach ($repoDir in $childEntries) {
 Write-Host "`n==========================================================================" -ForegroundColor Cyan
 Write-Host " GIT WORLD ADJUSTMENT COMPLETE" -ForegroundColor Green
 Write-Host " Repositories Checked   : $($adjustedCount)" -ForegroundColor Cyan
-Write-Host " Junctions Created      : $($junctionsCreated)" -ForegroundColor Cyan
+Write-Host " Links Created      : $($junctionsCreated)" -ForegroundColor Cyan
 Write-Host " Gitignores Updated     : $($gitignoresUpdated)" -ForegroundColor Cyan
 Write-Host ' Live Git Root was untouched and remains operational as is.' -ForegroundColor Green
 Write-Host '==========================================================================' -ForegroundColor Cyan

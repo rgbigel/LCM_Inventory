@@ -7,15 +7,15 @@ Purpose: Documentation check of the governed repositories (BUG-403): finds every
          no matching main-documentation change (gate, called by Complete-Review.ps1).
 Path: LCM_Inventory/tools/lcm_doc_check.py
 Authors: Rolf, Claude
-Version: 10.8.4
+Version: 10.8.5
 Status: Production Engine
-Date: 2026-12-12 19:32:13
+Date: 2026-12-14 18:33:24
 Implementation Choices (BUG-403, operator 2026-12-12 Q1 A / Q2 A and scope remark): main documentation =
 Architecture.md, Requirements.md, Implementation.md, README.md, Installation.md and DataDesign*.md of a repository
 (App sub-folders included, docs/Proposals excluded). Functional code = scripts, modules and assets under tools/,
 modules/, assets/, src/, Source/, cmd/, hooks/, .githooks/ (and top-level scripts), tests excluded (*_test.go,
 *.Tests.ps1, test_*.py). Not documentation subjects:
-runtime (DoT/ launchers), administration data (data/, logs/, scratch/), tests/ and proposal bundles. Junctions
+runtime (DoT/ launchers), administration data (data/, logs/, scratch/), tests/ and proposal bundles. Links
 (reparse points) are never followed. The audit reports UNDOCUMENTED (no main document names the file) and STALE
 (the file was committed after every main document that names it). The gate passes a repository when its working
 tree changes no functional code, or also changes a main document beyond its header stamps (Date, Updated,

@@ -14,8 +14,8 @@
   never be dropped silently (RULE-LCM-013). The export header states the LCM baseline from
   LCM_AI/.agents/version.json next to the exporter version.
   Authors: Rolf, LCM_AI Governance, Claude
-  Version: 10.8.2
-  Date: 2026-12-12
+  Version: 10.8.3
+  Date: 2026-12-14
 .PARAMETER OutputPath
   Target file path for the consolidated markdown artifact. Defaults to LCM_AI/docs/LCM_Rules_Gemini_Export.md.
 .PARAMETER ToClipboard
@@ -86,7 +86,7 @@ if ($Help) {
 # ------------------------------------------------------------------------------
 # 1. Initialize Logging Context per RULE-PS-009
 # ------------------------------------------------------------------------------
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools'
 $logDir = Join-Path $lcdRoot 'data\logs\lcm'

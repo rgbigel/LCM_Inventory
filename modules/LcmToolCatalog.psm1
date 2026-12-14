@@ -10,8 +10,8 @@
   Purpose: Loads the governed tool catalog and generates the HTTP-backed Tool Explorer.
   Path: tools/modules/LcmToolCatalog.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.7
-  Date: 2026-11-20 17:22:18
+  Version: 10.8.8
+  Date: 2026-12-14 18:17:27
   Implementation Choices (BUG-375, superseded by CRP-358): Update-LcmToolIntentCall writes to an isolated store when
   the test redirect is set (now LCM_TOOLS_DB_PATH), never to the live store.
   Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin); the admin
@@ -224,8 +224,8 @@ function Build-LcmToolIndexHtml {
     [string]$RawJson,
     [Parameter(Mandatory = $true)]
     [array]$Catalog,
-    [string]$WorkspaceRoot = 'D:\Git_Repositories',
-    [string]$ToolsDir = 'D:\Git_Repositories\LCM_Inventory\tools',
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
+    [string]$ToolsDir = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\tools'),
     [string]$Audience = 'User',
     [Alias('Group')]
     [string]$SubSystem = 'All',
@@ -969,7 +969,7 @@ function Send-LcmIncidentTelemetry {
     return $res
   } catch {
     # Fallback to local file
-    $wsRoot = "D:\Git_Repositories"
+    $wsRoot = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))"
     $incidentsDir = Join-Path $wsRoot 'LCM_Inventory\data\incidents'
     if (-not (Test-Path $incidentsDir)) { New-Item -ItemType Directory -Path $incidentsDir -Force | Out-Null }
     $sourceStem = [System.IO.Path]::GetFileNameWithoutExtension($Source)

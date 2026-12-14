@@ -9,8 +9,8 @@
              is retained as an offline fallback for explicit exported files.
     Path: LCM_Inventory/tools/Invoke-ReasoningAnalysis.ps1
     Authors: Rolf, LCM_AI Engine, Copilot, Antigravity
-    Version: 10.8.0
-    Date: 2026-10-13
+    Version: 10.8.1
+    Date: 2026-12-14
 .PARAMETER TranscriptPath
     Optional offline fallback: path to an exported JSON or JSONL transcript file. During normal
     chat use, the active IDE host supplies its session transcript automatically.
@@ -344,7 +344,7 @@ if ($Include -notcontains 'All') {
     $selectedEvents = @($selectedEvents | Where-Object { $Include -contains $_.Category -or ($_.Category -eq 'Message' -and $Include -contains 'Messages') -or ($_.Category -eq 'ToolCall' -and $Include -contains 'ToolCalls') -or ($_.Category -eq 'Error' -and $Include -contains 'Errors') })
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $logsDir = Join-Path $workspaceRoot 'LCM_Inventory\data\logs'
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
     $timestamp = Get-Date -Format 'yyyyMMdd_HHmmss'

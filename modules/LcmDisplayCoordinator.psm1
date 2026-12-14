@@ -6,8 +6,8 @@
   Purpose: Publish only completed and validated display revisions without blocking rendering.
   Path: modules/LcmDisplayCoordinator.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.1
-  Date: 2026-10-21
+  Version: 10.8.2
+  Date: 2026-12-14
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -26,7 +26,7 @@ function Get-LcmDisplayPayload {
 
 function Get-LcmDisplayState {
   [CmdletBinding()]
-  param([string]$DisplayId, [string]$WorkspaceRoot = 'D:\Git_Repositories')
+  param([string]$DisplayId, [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))
   if (-not $script:Displays.ContainsKey($DisplayId)) {
     $definitions = Get-LcmDisplayDefinitions -WorkspaceRoot $WorkspaceRoot
     if (-not $definitions.ContainsKey($DisplayId)) { throw "Unknown standard display: $DisplayId" }
@@ -45,7 +45,7 @@ function Get-LcmDisplayState {
 
 function Update-LcmDisplayPublication {
   [CmdletBinding()]
-  param([string]$DisplayId, [switch]$Refresh, [string]$WorkspaceRoot = 'D:\Git_Repositories')
+  param([string]$DisplayId, [switch]$Refresh, [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))
   $state = Get-LcmDisplayState -DisplayId $DisplayId -WorkspaceRoot $WorkspaceRoot
   if ($Refresh) { $state.Requested = $true }
   if ($null -ne $state.Job -and -not $state.Job.HasExited -and ([datetime]::UtcNow - $state.StartedAt).TotalSeconds -gt 120) {

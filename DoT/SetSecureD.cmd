@@ -5,5 +5,5 @@ if %errorlevel% neq 0 (
   call "%~dp0do.cmd" -Command "%~nx0 %*" -Elevated
   exit /b
 )
-echo # [LCM Launcher] %~nx0 - Goal: Configures and locks secure volume attributes and junctions for D: drive.
+echo # [LCM Launcher] %~nx0 - Goal: Configures and locks secure volume attributes and links for D: drive.
 pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\Source\Set-SecureDVolume.ps1" %*

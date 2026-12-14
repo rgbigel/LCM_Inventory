@@ -3,7 +3,7 @@
   Multi-repository push and remote synchronization engine for LCM governed workspace.
 .DESCRIPTION
   Module: tools/Invoke-LCM_Push.ps1
-  Purpose: Iterates across all governed and child repositories under D:\Git_Repositories, detects if a Git remote exists and if local branch is ahead of remote tracking branch, and executes git push with structured audit logging.
+  Purpose: Iterates across all governed and child repositories under Git_Repositories, detects if a Git remote exists and if local branch is ahead of remote tracking branch, and executes git push with structured audit logging.
   Path: LCM_Inventory/tools/Invoke-LCM_Push.ps1
   Implementation Choices (BUG-349): the SQL ledger projections (data/proposals/proposals.sql,
   data/tools/tools.sql) are bookkeeping artifacts (RULE-EFF-001); the push exports them in their final
@@ -13,8 +13,8 @@
     Implementation Choices (BUG-348): -DryRun skips every mutating pre-push step (Update-Gemini export commit,
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
-    Version: 10.8.10
-    Date: 2026-12-01
+    Version: 10.8.11
+    Date: 2026-12-14
     Implementation Choices (CRP-358 proposals step, operator 2026-12-01): one generic dump of every store
     (tools/lcm_db_store.py --action dump), then the row/text-file link check (warning only, RULE-EFF-002); the item
     texts in docs/Proposals/_blobs/ are internal representations of ledger columns, exempt from review, and are
@@ -95,7 +95,7 @@ if ($Help) {
     return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $cmLogFile = Join-Path $workspaceRoot "LCM_Inventory\logs\cm_activity.log"
 $proposalsFile = Join-Path $workspaceRoot "LCM_Inventory\data\proposals\proposals.db"
 $eligibilityModule = Join-Path $workspaceRoot "LCM_Inventory\modules\LCM_PushEligibility.psm1"

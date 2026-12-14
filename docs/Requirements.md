@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.5
+Version: 10.8.6
 Status: Authoritative Requirements  
-Date: 2026-12-14 17:44:09
+Date: 2026-12-14 18:17:27
 
 ---
 
@@ -35,7 +35,7 @@ Date: 2026-12-14 17:44:09
 - **Legacy Backward Compatibility Guard**: When parsing legacy proposals, imported historical records, or external CRPs where `origin_repo` is absent or null, tools and consumers `MUST NOT` throw runtime exceptions or break proposal ingestion. They `MUST` fallback gracefully to `'LCM_Inventory'` (or root repository context) and log a non-fatal warning for metadata backfill.
 
 ### REQ-WINV-004: Workspace Audit & Drift Detection (`RULE-EFF-001`)
-- `Invoke-WorkspaceAudit.ps1` `MUST` inspect all LCM-governed repositories under `D:\Git_Repositories`, assessing:
+- `Invoke-WorkspaceAudit.ps1` `MUST` inspect all LCM-governed repositories under `Git_Repositories`, assessing:
   - Git repository validity and current branch.
   - Working tree dirty state (clean vs uncommitted changes).
   - Tracking status (ahead/behind remote origin).
@@ -55,7 +55,7 @@ Date: 2026-12-14 17:44:09
 
 ## 3. UI/UX Display Standards Compliance
 
-All interactive viewers in `LCM_Inventory` (such as `Show-CmControlHub.ps1`, `Show-WorkspaceInventoryApp.ps1`, `Show-WorkspaceReadiness.ps1`) `MUST` conform to [`DisplayStandardsPolicy.md`](file:///D:/Git_Repositories/.agents/rules/DisplayStandardsPolicy.md):
+All interactive viewers in `LCM_Inventory` (such as `Show-CmControlHub.ps1`, `Show-WorkspaceInventoryApp.ps1`, `Show-WorkspaceReadiness.ps1`) `MUST` conform to [`DisplayStandardsPolicy.md`](../../LCM_AI/.agents/rules/DisplayStandardsPolicy.md):
 1. **Canonical Token Architecture**: Must inherit styles from `StandardTableDisplay.css` (Glassmorphic dark mode, hsl custom properties).
 2. **Double-Row Sticky Table Headers**: Row 1 for column titles and multi-column sorting; Row 2 for live filter inputs.
 3. **Action Logging Drawer**: Must provide collapsible floating audit drawer capturing all desktop dispatches with timestamps and exit codes.

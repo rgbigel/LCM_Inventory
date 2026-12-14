@@ -4,9 +4,9 @@ Module: install/Installation.md
 Purpose: Authoritative 7-phase operational installation, configuration, health verification, update, and rollback runbook for LCM_Inventory.  
 Path: LCM_Inventory/install/Installation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.2  
+Version: 10.8.3  
 Status: Authoritative Standard  
-Date: 2026-12-14 17:44:09
+Date: 2026-12-14 18:17:27
 
 ---
 
@@ -54,7 +54,7 @@ Third-party and LCM tools:
 | `notepad++.exe` | `C:\Program Files\Notepad++\notepad++.exe` | 8.9.8.1 | Document editing from the Control Hub (CRP-354) |
 | `pwsh.exe` | `D:\Tools\PowerShell\7\pwsh.exe` | 7.7.0 | All PowerShell tools |
 | `git.exe` | `D:\Tools\SCOOP\shims\git.exe` (Scoop shim) | 2.40+ | Version control |
-| `python.exe` | `D:\Git_Repositories\.venv\Scripts\python.exe` | 3.14 | Python tools (catalog and ledger sync) |
+| `python.exe` | `.venv\Scripts\python.exe` | 3.14 | Python tools (catalog and ledger sync) |
 | `code.exe` (`code.cmd`) | `D:\Tools\Microsoft.VisualStudioCode\bin\code.cmd` | current | Editor launch (`/open_editor`) |
 | `gh.exe` | `C:\Program Files\GitHub CLI\gh.exe` | current | GitHub CLI |
 | `PsExec.exe` | `D:\WSCC4\SysInternals Suite\PsExec.exe` | 2.43 | Sysinternals |
@@ -100,7 +100,7 @@ Registered for documentation (named in LCM code; whether each is invoked or only
 `LCM_Inventory` enforces a clean separation between public entrypoints, internal execution modules, configuration manifests, and persistent data:
 
 ```
-D:\Git_Repositories\LCM_Inventory\
+LCM_Inventory\
 ├── Cmd\                               # Public Windows Batch trampolines / launcher shims
 │   ├── ShowCM.cmd                     # Launch LCM Control Hub
 │   ├── ToolExplorer.cmd               # Launch Tool Explorer
@@ -164,9 +164,9 @@ if ($null -ne $portInUse) {
 Follow these steps to deploy and configure `LCM_Inventory`:
 
 1. **Clone or Verify Workspace Location**:
-   Ensure `LCM_Inventory` is located at `D:\Git_Repositories\LCM_Inventory`.
+   Ensure `LCM_Inventory` is located at `LCM_Inventory`.
    ```powershell
-   Set-Location 'D:\Git_Repositories\LCM_Inventory'
+   Set-Location 'LCM_Inventory'
    ```
 
 2. **Verify Shared Rule Link**:

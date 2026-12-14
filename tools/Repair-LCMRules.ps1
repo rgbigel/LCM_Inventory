@@ -4,11 +4,11 @@
 .DESCRIPTION
     Module: tools/Repair-LCMRules.ps1
     Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
-    Version: 10.8.1
+    Version: 10.8.2
     Date: 2026-12-14
     Implementation Choices (BUG-407): the rule link of a repository is the whole '.agents' folder as a relative
              directory symlink '..\LCM_AI\.agents' (a mounted Macrium baseline resolves it inside the image). A
-             junction or a link with another target is replaced by that symlink; a physical '.agents' folder is
+             link or a link with another target is replaced by that symlink; a physical '.agents' folder is
              reported and never deleted (the former '.agents\rules' layout deleted the physical folder, which now is
              LCM_AI's own rule source behind the link). The .gitignore entry is '.agents' without trailing slash:
              a trailing-slash pattern matches only directories, and git sees a symlink as a file.

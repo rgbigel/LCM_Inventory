@@ -8,9 +8,9 @@
            boundary rules, rule link integrity, and elevation safety.
   Path: LCM_AI/tools/Test-LcmDeterministicGate.ps1
   Authors: rgbig, LCM_AI Engine
-  Version: 10.8.2
+  Version: 10.8.3
   Date: 2026-12-14
-  Implementation Choices (BUG-407): the rule link check reads <repo>\.agents (relative symlink, junction warned).
+  Implementation Choices (BUG-407): the rule link check reads <repo>\.agents (relative symlink, link warned).
 #>
 
 [CmdletBinding()]
@@ -85,7 +85,7 @@ if (-not [string]::IsNullOrWhiteSpace($ProposalPath)) {
 # ------------------------------------------------------------------------------
 # 2. Scope & Boundary Validation
 # ------------------------------------------------------------------------------
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if ([string]::IsNullOrWhiteSpace($RepositoryPath) -and -not [string]::IsNullOrWhiteSpace($scope)) {
   $RepositoryPath = Join-Path $workspaceRoot $scope
 }
@@ -95,7 +95,7 @@ if (-not [string]::IsNullOrWhiteSpace($RepositoryPath)) {
     $errors.Add("Target repository path does not exist: '$RepositoryPath'")
   } else {
     # --------------------------------------------------------------------------
-    # 3. NTFS Junction Integrity (.agents/rules)
+    # 3. Link Integrity (.agents/rules)
     # --------------------------------------------------------------------------
     # BUG-407: the rule link is <repo>\.agents, a relative directory symlink to LCM_AI\.agents (a junction is accepted
     # with a warning); the former check of <repo>\.agents\rules never matched the .agents link layout.

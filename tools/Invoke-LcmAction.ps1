@@ -7,8 +7,8 @@
            Elevated Desktop Daemon and Security Authorization Gateway per CRP-309 Clause 9.
   Path: LCM_Inventory/tools/Invoke-LcmAction.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
-  Date: 2026-11-20 17:29:46
+  Version: 10.8.4
+  Date: 2026-12-14 18:17:27
 .NOTES
   Implementation Choices (CRP-309):
   1. Serializes CLI flags and arguments into a typed Interface Object (Action Intent DTO).
@@ -73,7 +73,7 @@ if (($Help -and [string]::IsNullOrWhiteSpace($Target)) -or ([string]::IsNullOrWh
 
 $port = if ($env:LCM_DAEMON_PORT -match '^\d+$') { [int]$env:LCM_DAEMON_PORT } else { 9876 }
 $baseUrl = "http://127.0.0.1:$port"
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 
 # 1. Handle Daemon Control Commands (status, start, stop)
 if ($Action -eq 'status') {

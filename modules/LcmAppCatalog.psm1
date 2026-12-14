@@ -8,7 +8,7 @@
 #          context (Set-ActiveAppContext) and the catalog display (Format-LcmAppsTable).
 # Path: LCM_Inventory/modules/LcmAppCatalog.psm1
 # Authors: Rolf, Claude, LCM_AI Engine
-# Version: 10.8.1
+# Version: 10.8.2
 # Date: 2026-12-14
 # Implementation Choices (CRP-398 T4): moved out of ProposalManager.psm1 (a second domain in the ledger module). The
 #          catalog store is the table set apps / app_constituents / app_contracts in proposals.db (tools/lcm_catalog_tables.py),
@@ -25,7 +25,7 @@ Import-Module -Name (Join-Path $PSScriptRoot 'ProposalCatalogData.psm1')
 function Get-LcmAppCatalogDbPath {
     # The catalog lives in the proposals.db of the workspace (sandbox workspaces keep their own database).
     [CmdletBinding()]
-    param([string]$WorkspaceRoot = 'D:\Git_Repositories')
+    param([string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))
     return (Join-Path $WorkspaceRoot 'LCM_Inventory\data\proposals\proposals.db')
 }
 
@@ -33,7 +33,7 @@ function Invoke-LcmAppCatalogTool {
     # Runs tools/lcm_catalog_tables.py on the workspace's proposals.db; returns the JSON result as an object.
     [CmdletBinding()]
     param(
-        [string]$WorkspaceRoot = 'D:\Git_Repositories',
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
         [Parameter(Mandatory = $true)] [ValidateSet('import-apps', 'export-apps')] [string]$Action,
         [object]$InputDocument,
         [string[]]$Repo = @()
@@ -64,7 +64,7 @@ function Get-LcmAppCatalog {
     [CmdletBinding()]
     param(
         [string]$Repo = '',
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
     $repos = @(if ($Repo) { $Repo })
     return (Invoke-LcmAppCatalogTool -WorkspaceRoot $WorkspaceRoot -Action 'export-apps' -Repo $repos)
@@ -82,7 +82,7 @@ function Set-ActiveAppContext {
         [string]$Details = '',
 
         [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     $store = Get-ProposalStore
@@ -188,7 +188,7 @@ function Get-LcmApps {
         [string]$Repo = '',
 
         [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     $targetRepos = @()
@@ -478,7 +478,7 @@ function Sync-LcmAppCatalog {
         [string]$Repo = '',
 
         [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     # CRP-398 T4: the catalog is the table set apps / app_constituents / app_contracts of the workspace's proposals.db
@@ -512,7 +512,7 @@ function New-LcmApp {
         [switch]$SplitDocs = $false,
 
         [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     $targetRepoDir = Join-Path $WorkspaceRoot $Repo
@@ -614,7 +614,7 @@ function Split-LcmAppDocs {
         [string]$Repo,
 
         [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     $targetRepoDir = Join-Path $WorkspaceRoot $Repo
@@ -773,7 +773,7 @@ function Format-LcmAppsTable {
         [object[]]$Apps,
 
         [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
+        [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     )
 
     if ($null -eq $Apps) {

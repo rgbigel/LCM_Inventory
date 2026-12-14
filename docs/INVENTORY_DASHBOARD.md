@@ -10,7 +10,7 @@ Global Baseline Version: **v10.8.4** (Source: LCM_AI)
 
 | Metric | Count | Description |
 | :--- | :---: | :--- |
-| **Total Directories Audited** | **33** | All child directories under D:\Git_Repositories\ |
+| **Total Directories Audited** | **33** | All child directories under Git_Repositories\ |
 | **Active Design Workshop** | **1** | LCM_AI (v10.8.4) |
 | **CM Repository** | **1** | LCM_Inventory |
 | **LCM Governed / Candidates** | **11** | Actively governed under LCM |

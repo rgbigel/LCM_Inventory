@@ -2,11 +2,11 @@
 
 Module: docs/DataDesign-Tools.md  
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Tool Catalog.  
-Path: D:/Git_Repositories/LCM_Inventory/docs/DataDesign-Tools.md  
+Path: LCM_Inventory/docs/DataDesign-Tools.md  
 Authors: Rolf, LCM_AI Governance  
-Version: 10.8.7  
+Version: 10.8.8  
 Status: Authoritative Data Specification  
-Date: 2026-12-09 21:42:52  
+Date: 2026-12-14 18:17:27  
 
 ---
 
@@ -288,9 +288,9 @@ ORDER BY subsystem ASC, short_name ASC;
 
 | Tool | Path | Responsibility |
 | :--- | :--- | :--- |
-| **`Update-ToolCatalog.ps1`** | [`tools/Update-ToolCatalog.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tools/Update-ToolCatalog.ps1) | Primary AST scanner discovering scripts, extracting parameters, and generating `DoT/` trampolines. |
+| **`Update-ToolCatalog.ps1`** | [`tools/Update-ToolCatalog.ps1`](../tools/Update-ToolCatalog.ps1) | Primary AST scanner discovering scripts, extracting parameters, and generating `DoT/` trampolines. |
 | **`sync_tool_catalog_db.py`** | `tools/sync_tool_catalog_db.py` | The only writer and reader of the tool store (CRP-358): `export` / `import` (`--store catalog\|intents`), `record-call`, `sync` (schema, atoms), `verify` (integrity), `dump` (`tools.sql`, at push only), `restore` (`tools.sql` -> `tools.db`, at pull), `migrate` (one-time JSON reconciliation from `--json-dir`, done 2026-11-20). `LCM_TOOLS_DB_PATH` redirects it to an isolated copy for tests. PowerShell callers use `Get-LcmToolStoreDocument` / `Save-LcmToolStoreDocument` (`modules/LcmToolCatalog.psm1`). |
 | **`lcm_db_backup.py`** | `tools/lcm_db_backup.py` | Restructuring backups (CRP-358): full SQL backup to `scratch/db-backups/` before any schema change or rebuild; `--purge` (run by `COMPLETE`), `--list`, `--backup`. Not a publish projection. |
 | **`Sync-LcmToolCatalogDb.ps1`** | `tools/Sync-LcmToolCatalogDb.ps1` | PowerShell quality gate and CI/CD wrapper for the tool catalog database. |
-| **`Show-ToolIntents.ps1`** | [`tools/Show-ToolIntents.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tools/Show-ToolIntents.ps1) | CLI entrypoint querying `tools.db` directly to render text tables or launch `ToolExplorer.html`. |
+| **`Show-ToolIntents.ps1`** | [`tools/Show-ToolIntents.ps1`](../tools/Show-ToolIntents.ps1) | CLI entrypoint querying `tools.db` directly to render text tables or launch `ToolExplorer.html`. |
 | **`Test-LcmToolCatalogDb.Tests.ps1`** | `tests/Test-LcmToolCatalogDb.Tests.ps1` | Pester test suite verifying schema constraints, dual-state sync, and view definitions. |

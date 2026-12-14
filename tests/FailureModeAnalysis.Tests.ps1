@@ -6,8 +6,8 @@
   Purpose: Covers evidence selection, classification, serialization and analyzer integration.
   Path: LCM_Inventory/tests/FailureModeAnalysis.Tests.ps1
   Authors: Rolf, Copilot
-  Version: 10.8.1
-  Date: 2026-11-19
+  Version: 10.8.2
+  Date: 2026-12-14
 #>
 Describe 'Session failure mode analysis' {
   BeforeAll {
@@ -292,10 +292,10 @@ Describe 'Session failure mode analysis' {
 commit 73ae48c
 diff --git a/data/dependencies/forward-index.json b/data/dependencies/forward-index.json
 @@ -48270,8 +48270,8 @@
--      "caller_file": "D:\\Git_Repositories\\LCM_Inventory\\tools\\Invoke-LcmProtocol.ps1",
+-      "caller_file": "LCM_Inventory\\tools\\Invoke-LcmProtocol.ps1",
 -      "caller_line": 142,
 -      "supplied_arguments": "Write-ToolLog -Message \"Dispatch error: $_\" -Level ERROR",
-+      "caller_file": "D:\\Git_Repositories\\LCM_Inventory\\tools\\Invoke-MacriumBcrReview.ps1",
++      "caller_file": "LCM_Inventory\\tools\\Invoke-MacriumBcrReview.ps1",
 +      "caller_line": 87,
 +      "supplied_arguments": "Test-Path -LiteralPath (Join-Path $lcmAiPath '.git')",
 '@

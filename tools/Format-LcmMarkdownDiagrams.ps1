@@ -10,8 +10,8 @@
            Supports execution across Git_root, Repo, Folder, and Document scopes.
   Path: LCM_Inventory/tools/Format-LcmMarkdownDiagrams.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.1
-  Date: 2026-11-12
+  Version: 10.8.2
+  Date: 2026-12-14
 
 .PARAMETER Scope
   Execution scope: 'Git_root', 'Repo', 'Folder', 'Document', or 'Auto' (default).
@@ -101,7 +101,7 @@ if ($Help) {
   Write-Host "  FormatDiagrams [-Scope <Scope>] [-Target <Path>] [-WrapLength <int>] [-WrapTables] [-Inspect] [-Fix]"
   Write-Host ""
   Write-Host "SCOPES:" -ForegroundColor Yellow
-  Write-Host "  Git_root : All governed repositories under D:\Git_Repositories\"
+  Write-Host "  Git_root : All governed repositories under $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\"
   Write-Host "  Repo     : Target repository"
   Write-Host "  Folder   : Specific directory folder"
   Write-Host "  Document : Single specific .md or .cm file"
@@ -132,7 +132,7 @@ $workspaceRoot = if (-not [string]::IsNullOrWhiteSpace($env:LCM_WORKSPACE_ROOT))
 } elseif (-not [string]::IsNullOrWhiteSpace($env:Git_Root)) {
   $env:Git_Root.TrimEnd('\', '/')
 } else {
-  'D:\Git_Repositories'
+  ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 }
 $lcmRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $logDir = Join-Path $workspaceRoot 'LCM_Inventory\data\logs\lcm'

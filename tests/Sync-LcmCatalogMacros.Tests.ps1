@@ -4,8 +4,8 @@
 # Module: Sync-LcmCatalogMacros.Tests
 # Purpose: Pester tests for Catalog-Synced Show Command Macros and Managed Alias Maintenance
 # Authors: Rolf, LCM_AI Engine
-# Version: 10.8.0
-# Date: 2026-11-10
+# Version: 10.8.1
+# Date: 2026-12-14
 # =====================================================================
 
 Set-StrictMode -Version Latest
@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 
 Describe 'Sync-LcmCatalogMacros (CRP-280)' {
   BeforeAll {
-    $repoRoot = 'D:\Git_Repositories'
+    $repoRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     $toolScript = Join-Path $repoRoot 'LCM_Inventory\tools\Sync-LcmCatalogMacros.ps1'
     $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
     New-Item -ItemType Directory -Path $tempDir -Force | Out-Null

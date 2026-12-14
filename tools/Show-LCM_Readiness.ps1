@@ -6,12 +6,12 @@
   Purpose: Summarize retained workspace readiness receipts and optionally publish an HTTP snapshot.
   Path: tools/Show-LCM_Readiness.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-08 17:34:00
+  Version: 10.8.2
+  Date: 2026-12-14 18:17:27
   ShortName: ShowReadiness
   
   Features:
-  1. Scans all child repositories under D:\Git_Repositories for standardized readiness receipts
+  1. Scans all child repositories under Git_Repositories for standardized readiness receipts
      (data/readiness/latest_readiness.json and data/readiness/latest_rule_health.json).
   2. Detects available readiness test harnesses (tools/Test-RepoReadiness.ps1).
   3. Displays a rich, color-coded console matrix showing pass/fail status, gate counts, durations, and receipt ages.
@@ -20,7 +20,7 @@
      and RULE-PS-011 (Interactive Desktop Dispatch).
 
 .PARAMETER WorkspaceRoot
-  The root workspace directory containing repositories to inspect (Defaults to 'D:\Git_Repositories').
+  The root workspace directory containing repositories to inspect (Defaults to 'Git_Repositories').
 .PARAMETER Repository
   Optional filter to inspect a single repository (Aliases: -Repo, -TargetRepository).
 .PARAMETER Html
@@ -51,7 +51,7 @@ param(
     [string]$Repository,
 
     [Parameter(Mandatory = $false)]
-    [string]$WorkspaceRoot = 'D:\Git_Repositories',
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
     [Parameter(Mandatory = $false)]
     [switch]$Html,

@@ -146,7 +146,7 @@ if ([string]::IsNullOrWhiteSpace($CRP)) {
     throw '-CRP is required. Repository-based proposal completion is not permitted.'
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if (-not (Test-Path -LiteralPath $workspaceRoot)) {
     $workspaceRoot = Split-Path $PSScriptRoot -Parent
 }

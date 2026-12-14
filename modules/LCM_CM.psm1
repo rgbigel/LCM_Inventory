@@ -5,8 +5,8 @@
 # Purpose: Deep multi-repository state auditing, classification, Git inspection,
 #          LCM version tracking, baseline management, and drift detection.
 # Authors: Rolf, LCM_AI Engine
-# Version: 10.8.0
-# Date: 2026-10-13
+# Version: 10.8.1
+# Date: 2026-12-14
 # =====================================================================
 
 Set-StrictMode -Version Latest
@@ -32,7 +32,7 @@ function Get-LCM_Root {
         return $parent.FullName
     }
     
-    return 'D:\Git_Repositories'
+    return ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 }
 
 function Write-CMLog {
@@ -357,7 +357,7 @@ function Update-LCM_Inventory {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine("| Metric | Count | Description |")
     [void]$sb.AppendLine("| :--- | :---: | :--- |")
-    [void]$sb.AppendLine("| **Total Directories Audited** | **$totalCount** | All child directories under `D:\Git_Repositories\` |")
+    [void]$sb.AppendLine("| **Total Directories Audited** | **$totalCount** | All child directories under ``$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\` |")
     [void]$sb.AppendLine("| **Active Design Workshop** | **1** | `LCM_AI` (v$globalLCM) |")
     [void]$sb.AppendLine("| **CM Repository** | **1** | `LCM_Inventory` |")
     [void]$sb.AppendLine("| **LCM Governed / Candidates** | **$govCandCount** | Actively governed under LCM |")

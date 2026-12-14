@@ -1,6 +1,6 @@
 /**
  * LCM Tool Explorer Client Application (10.0.4)
- * Date: 2026-11-19 12:45:45
+ * Date: 2026-12-14 18:17:27
  * Implementation Choices (CRP-361): "Code editor" starts VS Code as itself through the DO (no /open_editor).
  * Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 shown as TBD / granted / controlled / admin
  *   (legacy booleans: true = admin, false = granted); filter, badge, editor and modal use the words; a run never adds
@@ -1831,7 +1831,7 @@
 
     function getDispatcherCommand(tool) {
         const elevatedFlag = ''; // CRP-343: the page never asks for elevation; the DO decides per atom
-        return 'pwsh -File "D:\\Git_Repositories\\LCM_Inventory\\tools\\internal\\Invoke-InteractiveDesktop.ps1" -Command "' + tool.Example.replace(/"/g, '\\"') + '"' + elevatedFlag;
+        return 'pwsh -File "LCM_Inventory\\tools\\internal\\Invoke-InteractiveDesktop.ps1" -Command "' + tool.Example.replace(/"/g, '\\"') + '"' + elevatedFlag;
     }
 
     function dispatchLcmProtocol(uri) {
@@ -1881,7 +1881,7 @@
         if (!tool) return;
         const relPath = (tool.RelativePath || ('LCM_Inventory/tools/' + tool.Name)).replace(/\//g, '\\');
         const toolStem = (tool.ShortName || tool.Name).replace(/\.[^/.]+$/, '').replace(/[^A-Za-z0-9_.-]/g, '_');
-        const helpCmd = 'pwsh.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = \'D:\\Git_Repositories\'; $p = Join-Path $ws (\'LCM_Inventory\\scratch\\help_' + toolStem + '.txt\'); $h = & (Join-Path $ws \'' + relPath + '\') -h *>&1 | Out-String; Set-Content -LiteralPath $p -Value $h -Encoding UTF8; Start-Process -FilePath \'C:\\Program Files\\Notepad++\\notepad++.exe\' -ArgumentList (\'-multiInst -nosession \' + [char]34 + $p + [char]34)"';
+        const helpCmd = 'pwsh.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = (Get-Location).Path; $p = Join-Path $ws (\'LCM_Inventory\\scratch\\help_' + toolStem + '.txt\'); $h = & (Join-Path $ws \'' + relPath + '\') -h *>&1 | Out-String; Set-Content -LiteralPath $p -Value $h -Encoding UTF8; Start-Process -FilePath \'C:\\Program Files\\Notepad++\\notepad++.exe\' -ArgumentList (\'-multiInst -nosession \' + [char]34 + $p + [char]34)"';
         showToast('❓ Opening help for ' + (tool.ShortName || tool.Name) + '...');
         fetch(DAEMON_URL + '/execute', {
             method: 'POST',

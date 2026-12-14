@@ -13,8 +13,8 @@
            When relief mode is OFF (standard / strict), full testing and tight review gating apply.
   Path: LCM_Inventory/tools/Set-LcmReliefMode.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-12 09:40:00
+  Version: 10.8.2
+  Date: 2026-12-14 18:17:27
 .PARAMETER State
   Target state for relief mode: 'On', 'Off', 'Toggle', or 'Status' (Default: 'Status').
 .PARAMETER On
@@ -79,7 +79,7 @@ if ($Help) {
   return
 }
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $modulePath = Join-Path $workspaceRoot 'LCM_Inventory\modules\ProposalManager.psm1'
 if (-not (Test-Path -LiteralPath $modulePath)) {
   throw "ProposalManager module not found: $modulePath"

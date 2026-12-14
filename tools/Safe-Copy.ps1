@@ -6,8 +6,8 @@
   Purpose: Copies files from source to target with error recovery, optional exclusion masks, and audit logging.
   Path: tools/Safe-Copy.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
 .PARAMETER SourcePath
   Source directory path to copy files from (default 'F:\OneDrive').
 .PARAMETER TargetPath
@@ -67,7 +67,7 @@ if (-not (Test-Path -LiteralPath $TargetPath)) {
   New-Item -ItemType Directory -Path $TargetPath -Force | Out-Null
 }
 
-$logDir = "D:\Git_Repositories\LCM_Tools\logs"
+$logDir = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\LCM_Tools\logs"
 if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
 $logFile = Join-Path $logDir ("SafeCopy-{0}.log" -f (Get-Date -Format "yyyyMMdd_HHmmss"))
 

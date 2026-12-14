@@ -4,8 +4,8 @@
 # Module: InboxWatcher.Tests
 # Purpose: Pester tests for LCM Inbox Two-Phase Acknowledgement Protocol
 # Authors: Rolf, LCM_AI Engine
-# Version: 10.8.0
-# Date: 2026-11-10
+# Version: 10.8.1
+# Date: 2026-12-14
 # =====================================================================
 
 Set-StrictMode -Version Latest
@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 
 Describe 'InboxWatcher Two-Phase Acknowledgement (CRP-263)' {
   BeforeAll {
-    $repoRoot = 'D:\Git_Repositories'
+    $repoRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     $modulePath = Join-Path $repoRoot 'LCM_Inventory\modules\InboxWatcher.psm1'
     Import-Module -Name $modulePath -Force
 

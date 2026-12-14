@@ -2,14 +2,15 @@
 Module: tools/build_offline_docs.py
 Purpose: Converts Markdown specifications and runbooks into standalone, beautifully styled HTML documents for offline travel reading.
 Authors: Rolf, Workspace_AI Engine
-Version: 10.8.0
-Date: 2026-10-13
+Version: 10.8.1
+Date: 2026-12-14
 """
 
 import os
 import re
 import sys
 import markdown
+_GIT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # CRP-371
 
 # Ensure UTF-8 output
 sys.stdout.reconfigure(encoding='utf-8')
@@ -471,7 +472,7 @@ def main():
 
     lcm_docs = [
         {
-            "src": r"D:\Git_Repositories\LCM_AI\README.md",
+            "src": os.path.join(_GIT_ROOT, 'LCM_AI', 'README.md'),
             "filename": "01_LCM_AI_README.html",
             "title": "LCM_AI Core Framework Overview",
             "description": "Baseline specification, architectural principles, and lifecycle operational overview.",
@@ -479,23 +480,23 @@ def main():
             "source": "LCM_AI/README.md"
         },
         {
-            "src": r"D:\Git_Repositories\AGENTS.md",
+            "src": os.path.join(_GIT_ROOT, 'AGENTS.md'),
             "filename": "02_AGENTS_Governance_Directive.html",
             "title": "LCM Multi-Repository Governance Directive",
-            "description": "Comprehensive governance index, rule cross-reference table, and junction discovery architecture.",
+            "description": "Comprehensive governance index, rule cross-reference table, and link discovery architecture.",
             "category": "Governance Policy",
             "source": "AGENTS.md"
         },
         {
-            "src": r"D:\Git_Repositories\LCM_AI\docs\Architecture.md",
+            "src": os.path.join(_GIT_ROOT, 'LCM_AI', 'docs', 'Architecture.md'),
             "filename": "03_LCM_Architecture_Specification.html",
             "title": "LCM Core Architecture Specification",
-            "description": "Tripartite specification defining rule hubs, junction reparse points, and commit gating.",
+            "description": "Tripartite specification defining rule hubs, link reparse points, and commit gating.",
             "category": "Core Architecture",
             "source": "LCM_AI/docs/Architecture.md"
         },
         {
-            "src": r"D:\Git_Repositories\LCM_AI\docs\Requirements.md",
+            "src": os.path.join(_GIT_ROOT, 'LCM_AI', 'docs', 'Requirements.md'),
             "filename": "04_LCM_Requirements_Specification.html",
             "title": "LCM Governance Requirements (REQ-LCM-001 - 010)",
             "description": "Authoritative functional, security, and reproducibility requirements for all repositories.",
@@ -503,7 +504,7 @@ def main():
             "source": "LCM_AI/docs/Requirements.md"
         },
         {
-            "src": r"D:\Git_Repositories\LCM_AI\docs\Implementation.md",
+            "src": os.path.join(_GIT_ROOT, 'LCM_AI', 'docs', 'Implementation.md'),
             "filename": "05_LCM_Implementation_Specification.html",
             "title": "LCM Implementation Specification & Tool Manifest",
             "description": "Internal mechanics, PowerShell modules, quality gates, and automated verification harness.",
@@ -511,7 +512,7 @@ def main():
             "source": "LCM_AI/docs/Implementation.md"
         },
         {
-            "src": r"D:\Git_Repositories\LCM_AI\docs\LCM-Rules-Cross-Reference.md",
+            "src": os.path.join(_GIT_ROOT, 'LCM_AI', 'docs', 'LCM-Rules-Cross-Reference.md'),
             "filename": "06_LCM_Rules_Cross_Reference.html",
             "title": "LCM Canonical Rules Cross-Reference Matrix",
             "description": "Full matrix of all 15 governance rules, invariant descriptions, and enforcement scripts.",
@@ -540,7 +541,7 @@ def main():
 
     ha_docs = [
         {
-            "src": r"D:\Git_Repositories\HaSSD06\README.md",
+            "src": os.path.join(_GIT_ROOT, 'HaSSD06', 'README.md'),
             "filename": "01_HaSSD06_README.html",
             "title": "HaSSD06 Subsystem Overview & Hardware Specs",
             "description": "Appliance specifications, Raspberry Pi 4 host, dual-radio layout, and diagnostic MCP tools.",
@@ -548,7 +549,7 @@ def main():
             "source": "HaSSD06/README.md"
         },
         {
-            "src": r"D:\Git_Repositories\HaSSD06\docs\Architecture.md",
+            "src": os.path.join(_GIT_ROOT, 'HaSSD06', 'docs', 'Architecture.md'),
             "filename": "02_HaSSD06_Architecture_Specification.html",
             "title": "HaSSD06 Subsystem Architecture Specification",
             "description": "Hardware topology, thermal control, multi-path dynamic endpoint probing, and Dual-HA hybrid design.",
@@ -556,7 +557,7 @@ def main():
             "source": "HaSSD06/docs/Architecture.md"
         },
         {
-            "src": r"D:\Git_Repositories\HaSSD06\docs\Requirements.md",
+            "src": os.path.join(_GIT_ROOT, 'HaSSD06', 'docs', 'Requirements.md'),
             "filename": "03_HaSSD06_Requirements_Specification.html",
             "title": "HaSSD06 Subsystem Requirements (REQ-SUB-001 - 010)",
             "description": "JIT auth, hardware safety, Central Registry Non-Mutation Invariant, and Update-Gate lifecycle.",
@@ -564,7 +565,7 @@ def main():
             "source": "HaSSD06/docs/Requirements.md"
         },
         {
-            "src": r"D:\Git_Repositories\HaSSD06\docs\Implementation.md",
+            "src": os.path.join(_GIT_ROOT, 'HaSSD06', 'docs', 'Implementation.md'),
             "filename": "04_HaSSD06_Implementation_Specification.html",
             "title": "HaSSD06 Implementation Specification & Tools Index",
             "description": "Tool mechanics, MCP read-only bridge, Update-Gate runner, and quality gate structure.",
@@ -572,7 +573,7 @@ def main():
             "source": "HaSSD06/docs/Implementation.md"
         },
         {
-            "src": r"D:\Git_Repositories\HaSSD06\install\Installation.md",
+            "src": os.path.join(_GIT_ROOT, 'HaSSD06', 'install', 'Installation.md'),
             "filename": "05_HaSSD06_Installation_Runbook.html",
             "title": "HaSSD06 Universal Bare-Metal Installation Runbook",
             "description": "Comprehensive 7-phase runbook: SSD imaging, fan config, coordinator flashing, and HAOS onboarding.",
@@ -580,7 +581,7 @@ def main():
             "source": "HaSSD06/install/Installation.md"
         },
         {
-            "src": r"D:\Git_Repositories\HaSSD06\docs\HaSSD06_SYSTEM_DOCUMENTATION.md",
+            "src": os.path.join(_GIT_ROOT, 'HaSSD06', 'docs', 'HaSSD06_SYSTEM_DOCUMENTATION.md'),
             "filename": "06_HaSSD06_System_Documentation.html",
             "title": "HaSSD06 System & Entity Catalog",
             "description": "Comprehensive reference of Tuya, Shelly, Zigbee, Fritz!Box devices, and entity mapping.",
@@ -588,7 +589,7 @@ def main():
             "source": "HaSSD06/docs/HaSSD06_SYSTEM_DOCUMENTATION.md"
         },
         {
-            "src": r"D:\Git_Repositories\HaSSD06_Inventory\docs\SUBSYSTEM_DASHBOARD.md",
+            "src": os.path.join(_GIT_ROOT, 'HaSSD06_Inventory', 'docs', 'SUBSYSTEM_DASHBOARD.md'),
             "filename": "07_HaSSD06_Subsystem_Dashboard.html",
             "title": "HaSSD06 Subsystem Operational Dashboard & Central Registry",
             "description": "10-section operational telemetry ledger: 159 devices by brand, 74 config entries, 3 areas, and add-ons.",

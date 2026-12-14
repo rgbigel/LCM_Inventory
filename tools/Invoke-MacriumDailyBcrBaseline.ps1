@@ -25,7 +25,7 @@
   a remount of a newer image on the same drive - refreshes its _LCM tab through the registered AHK tab atom
   instead of launching; a new window is launched only when no reusable window or no _LCM tab exists. Windows
   started before CRP-346 are adopted when exactly one window shows the _LCM tab.
-  Version: 10.8.15
+  Version: 10.8.16
   Implementation Choices (CRP-398 T1): the open states for the review scope (main path up to in_review) come from the
   lifecycle tables (Get-LcmLifecycleStates), no state list literal.
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
@@ -509,7 +509,7 @@ function Get-LcmReviewWindows {
 
 # CRP-346: BCR owns the review window it starts. The record identifies it by process ID, process start time and
 # window handle (not by title, which shows only the active tab); the mounted drive is the compare root of the
-# _LCM session (F:\Git_Repositories against D:\Git_Repositories); the folder focused below the roots is irrelevant.
+# _LCM session (F:\Git_Repositories against Git_Repositories); the folder focused below the roots is irrelevant.
 $script:ReviewWindowRecordPath = Join-Path $PSScriptRoot '..\scratch\BC_Review\review-window.json'
 
 function Save-LcmReviewWindowRecord {
@@ -704,8 +704,8 @@ function Test-LcmBcrProfile {
       throw "The _LCM Beyond Compare profile specifies left path '$leftPath'; expected '$expectedLeftPath'."
     }
   }
-  if ($rightPath -ne 'D:\Git_Repositories') {
-    throw "The _LCM Beyond Compare profile specifies right path '$rightPath'; expected 'D:\Git_Repositories'."
+  if ($rightPath -ne ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))) {
+    throw "The _LCM Beyond Compare profile specifies right path '$rightPath'; expected '$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))'."
   }
   if ($contentComparison -ne 'True') {
     throw "The _LCM Beyond Compare profile requires content comparison enabled; actual value is '$contentComparison'."

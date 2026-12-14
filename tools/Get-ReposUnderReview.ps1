@@ -4,14 +4,14 @@
 .DESCRIPTION
     Module: tools/Get-ReposUnderReview.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.8.0
-    Date: 2026-10-13
+    Version: 10.8.1
+    Date: 2026-12-14
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $false, HelpMessage = 'Root workspace directory to inspect for repositories under review')]
-    [string]$WorkspaceRoot = 'D:\Git_Repositories',
+    [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
     [Alias('h', '?')]
     [switch]$Help
@@ -31,7 +31,7 @@ if ($Help) {
     Write-Host "  pwsh LCM_Inventory/tools/Get-ReposUnderReview.ps1 [[-WorkspaceRoot] <str>] [-h]"
     Write-Host ""
     Write-Host "PARAMETERS:" -ForegroundColor Yellow
-    Write-Host "  -WorkspaceRoot   : Root workspace directory to inspect (default: D:\Git_Repositories)"
+    Write-Host "  -WorkspaceRoot   : Root workspace directory to inspect (default: $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))"
     Write-Host "  -Help (-h, -?)   : Displays this help screen"
     Write-Host "==========================================================================" -ForegroundColor Cyan
     return

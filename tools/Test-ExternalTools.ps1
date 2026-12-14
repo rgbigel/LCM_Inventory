@@ -11,8 +11,10 @@
 .EXAMPLE
   pwsh LCM_Inventory/tools/Test-ExternalTools.ps1
 .NOTES
-  Version: 10.8.1
-  Date: 2026-10-21
+  Version: 10.8.2
+  Date: 2026-12-14
+  Implementation Choices (CRP-371): includeFolderMustCover may be root-relative ('.' = the git root); it is resolved
+           against the git root of this tool.
 #>
 [CmdletBinding()]
 param(
@@ -85,8 +87,11 @@ if ($ini -and (Test-Path -LiteralPath $ini.file)) {
   }
   $folders = @(($kv['content_indexing_include_only_folders']) -split ';' | ForEach-Object { $_.Trim().TrimEnd('*').TrimEnd('\') })
   $covered = $false
-  foreach ($f in $folders) { if ($f -and $ini.includeFolderMustCover.TrimEnd('\') -like "$f*") { $covered = $true } }
-  Add-Result 'ini:content folders' $covered "must cover $($ini.includeFolderMustCover)"
+  # CRP-371: a relative value is resolved against the git root of this tool ('.' = the git root itself)
+  $mustCover = [string]$ini.includeFolderMustCover
+  if (-not [System.IO.Path]::IsPathRooted($mustCover)) { $mustCover = [System.IO.Path]::GetFullPath((Join-Path ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) $mustCover)) }
+  foreach ($f in $folders) { if ($f -and $mustCover.TrimEnd('\') -like "$f*") { $covered = $true } }
+  Add-Result 'ini:content folders' $covered "must cover $mustCover"
   # Everything accepts either ',' or ';' between patterns (locale dependent); both are read here
   $rawTypes = [string]$kv['content_indexing_include_only_files']
   $patterns = @($rawTypes -split '[;,]' | ForEach-Object { $_.Trim() })

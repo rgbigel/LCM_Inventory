@@ -6,9 +6,9 @@ Purpose: High-speed SQLite synchronization, canonical SQL text projection, and q
          for LCM Tool Catalog and Tool Intents under Dual-State Projection architecture.
 Path: LCM_Inventory/tools/sync_tool_catalog_db.py
 Authors: Rolf, LCM_AI Engine, Claude
-Version: 10.8.11
+Version: 10.8.12
 Status: Production Engine
-Date: 2026-12-01 18:22:00
+Date: 2026-12-14 18:17:27
 Implementation Choices (CRP-343 segment 2): tools.admin is a level 0 = TBD, 1 = granted, 2 = controlled, 3 = admin
 (legacy JSON booleans: true -> 3, false -> 1); table tool_atom_permissions holds the elevated atoms a controlled tool
 may call (catalog field AllowedAtoms).
@@ -125,7 +125,7 @@ def init_db(conn, workspace_root=None, workspace_role="LIVE", lcm_version="10.2.
     metadata = [
         ("schema_version", "1.0.0"),
         ("lcm_version", lcm_version),
-        ("workspace_root", workspace_root or "D:\\Git_Repositories"),
+        ("workspace_root", workspace_root or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))),
         ("workspace_role", workspace_role),
         ("last_synced_at", now_iso),
     ]

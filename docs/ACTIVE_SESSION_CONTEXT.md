@@ -2,8 +2,8 @@
 **Timestamp:** 2026-10-13 22:45:00 UTC+2  
 **LCM Governance Version:** 10.0.0  
 **Session Author:** Rolf & Antigravity AI Assistant  
-**Primary Authority Root:** `D:\Git_Repositories\LCM_AI`  
-**CM Ledger Authority:** `D:\Git_Repositories\LCM_Inventory`  
+**Primary Authority Root:** `LCM_AI`  
+**CM Ledger Authority:** `LCM_Inventory`  
 
 ---
 
@@ -16,10 +16,10 @@
 * **Fast File Search & Content Indexing:** `Everything.exe` & `es.exe` (Version 1.5.0.1418b (x64)+)
   * Current Path: `D:\Tools\Everything 1.5a\Everything.exe` (Transitioning to `D:\Tools\Everything\Everything.exe`)
   * Index Database: `A:\EverythingIndex\Everything.db`
-  * Indexed Root Folders: `D:\Git_Repositories\**`, `D:\Tools\**`, `D:\OneDrive\Documents\**`
+  * Indexed Root Folders: `**`, `D:\Tools\**`, `D:\OneDrive\Documents\**`
   * IPC Communication: `\\.\pipe\Everything IPC`
 * **PowerShell Runtime:** PowerShell 7.0+ at `D:\Tools\PowerShell\7\pwsh.exe`
-* **Python Runtime:** Base Python 3.14 at `D:\Tools\Python314\python.exe` and Shared Virtualenv at `D:\Git_Repositories\.venv\Scripts\python.exe` (with `google-antigravity` SDK).
+* **Python Runtime:** Base Python 3.14 at `D:\Tools\Python314\python.exe` and Shared Virtualenv at `.venv\Scripts\python.exe` (with `google-antigravity` SDK).
 
 ---
 

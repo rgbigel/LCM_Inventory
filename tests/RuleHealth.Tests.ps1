@@ -10,12 +10,12 @@ Describe 'LCM Rule Health Diagnostics & Repair Engine' {
 
     Context 'Diagnostic Engine' {
         It 'Executes Test-LCMRuleHealth and returns structured results' {
-            $results = & $script:diagTool -WorkspaceRoot 'D:\Git_Repositories'
+            $results = & $script:diagTool -WorkspaceRoot ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
             @($results).Count | Should -BeGreaterThan 0
         }
 
         It 'Validates that LCM_Inventory has a valid rule link' {
-            $results = & $script:diagTool -TargetRepository 'LCM_Inventory' -WorkspaceRoot 'D:\Git_Repositories'
+            $results = & $script:diagTool -TargetRepository 'LCM_Inventory' -WorkspaceRoot ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
             $wi = @($results | Where-Object { $_.Repository -eq 'LCM_Inventory' })
             $wi.Count | Should -Be 1
             $wi[0].JunctionState | Should -Be 'Link Valid'
@@ -24,7 +24,7 @@ Describe 'LCM Rule Health Diagnostics & Repair Engine' {
 
     Context 'Repair Engine Simulation' {
         It 'Executes Repair-LCMRules in DryRun mode without errors' {
-            { & $script:repairTool -TargetRepository 'BootEntryManager' -DryRun -WorkspaceRoot 'D:\Git_Repositories' } | Should -Not -Throw
+            { & $script:repairTool -TargetRepository 'BootEntryManager' -DryRun -WorkspaceRoot ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) } | Should -Not -Throw
         }
     }
 }

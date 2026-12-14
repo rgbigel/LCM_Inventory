@@ -3,7 +3,7 @@
 # =====================================================================
 
 BeforeAll {
-    $workspaceRoot = 'D:\Git_Repositories'
+    $workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
     $scriptRoot = Join-Path $workspaceRoot 'LCM_Inventory\tools'
     $absorbScript = Join-Path $scriptRoot 'Absorb-LcmContextRemark.ps1'
     $linkScript = Join-Path $scriptRoot 'Link-LcmLearnedAdvice.ps1'

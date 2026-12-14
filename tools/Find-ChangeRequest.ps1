@@ -1,10 +1,10 @@
 <#
 Module: tools/Find-ChangeRequest.ps1
-Purpose: Queries and displays Change Requests from the central CM index and junction-mirrored proposals.
+Purpose: Queries and displays Change Requests from the central CM index and link-mirrored proposals.
 Path: tools/Find-ChangeRequest.ps1
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.0
-Date: 2026-10-13
+Version: 10.8.1
+Date: 2026-12-14
 Changelog:
 - 2026-10-13: Initial versioned implementation with bundle and repo filtering.
 #>

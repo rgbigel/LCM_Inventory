@@ -9,12 +9,12 @@
            (Setters, Showers, Getters, Action Runners).
            Extracts AST dependencies, enforces ShortName uniqueness, and cleans legacy long .cmd files.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
-  Path: D:\Git_Repositories\LCM_Inventory\tools\Update-ToolCatalog.ps1
+  Path: LCM_Inventory\tools\Update-ToolCatalog.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.14
+  Version: 10.8.15
   Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin; legacy
   true -> 3, false -> 1); controlled tools carry AllowedAtoms; new tools land at 0 unless admin code is found.
-  Date: 2026-11-20
+  Date: 2026-12-14
   Implementation Choices (CRP-358): the catalog and the intents are read from and written to tools.db through
   Get-LcmToolStoreDocument / Save-LcmToolStoreDocument (modules/LcmToolCatalog.psm1); the JSON files are retired.
   Implementation Choices (BUG-388): generated trampolines never start pwsh with -NoExit.
@@ -28,7 +28,7 @@
 .PARAMETER ShowAll
   Displays granular scan discovery logs for every inspected directory.
 .PARAMETER LogFile
-  Custom log file destination. Defaults to D:\Git_Repositories\LCM_Inventory\data\logs\lcm\Update-ToolCatalog-yyyyMMdd_HHmmss.log.
+  Custom log file destination. Defaults to LCM_Inventory\data\logs\lcm\Update-ToolCatalog-yyyyMMdd_HHmmss.log.
 .PARAMETER Help
   Displays this comprehensive parameter reference and usage instructions (Aliases: -h, -?).
 .EXAMPLE
@@ -92,7 +92,7 @@ $workspaceRoot = if (-not [string]::IsNullOrWhiteSpace($env:LCM_WORKSPACE_ROOT))
 } elseif (-not [string]::IsNullOrWhiteSpace($env:Git_Root)) {
   $env:Git_Root.TrimEnd('\', '/')
 } else {
-  'D:\Git_Repositories'
+  ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 }
 $inventoryRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $inventoryRoot 'tools'
@@ -495,7 +495,7 @@ $metadataOverrides = @{
     Admin       = 3
     NoExit      = $true
     Category    = "Volume Security"
-    Description = "Sets secure NTFS ACLs, volume labels, and junction permissions on D: drive."
+    Description = "Sets secure NTFS ACLs, volume labels, and link permissions on D: drive."
     Example     = 'pwsh -File "SystemConfiguration\Source\@19-DefineSecureD.ps1"'
   }
   "@20-KillLogitechUpdateFull.ps1" = @{
@@ -549,7 +549,7 @@ $metadataOverrides = @{
     Audience    = "User"
     Role        = "Customization"
     Category    = "Volume Security"
-    Description = "Configures and locks secure volume attributes and junctions for D: drive."
+    Description = "Configures and locks secure volume attributes and links for D: drive."
     Example     = 'SetSecureD'
   }
   "Initialize-SharedAiMemory.ps1" = @{

@@ -8,10 +8,10 @@
            Windows Scheduled Task registered with -LogonType Interactive.
            Supports direct invocation as well as pipeline streaming.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
-  Path: D:\Git_Repositories\LCM_Tools\Invoke-InteractiveDesktop.ps1
+  Path: LCM_Tools\Invoke-InteractiveDesktop.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-08 17:34:00
+  Version: 10.8.2
+  Date: 2026-12-14 18:17:27
 .PARAMETER FilePath
   The executable or script to launch on the interactive desktop.
 .PARAMETER ArgumentList
@@ -23,7 +23,7 @@
 .PARAMETER ShowAll
   Displays detailed task creation, dispatch, and cleanup logs.
 .PARAMETER LogFile
-  Custom log file destination. Defaults to D:\Git_Repositories\LCM_Tools\logs\Invoke-InteractiveDesktop-yyyyMMdd_HHmmss.log.
+  Custom log file destination. Defaults to LCM_Tools\logs\Invoke-InteractiveDesktop-yyyyMMdd_HHmmss.log.
 .PARAMETER Help
   Displays comprehensive parameter reference and usage instructions (Aliases: -h, -?).
 .EXAMPLE
@@ -106,7 +106,7 @@ begin {
   # ------------------------------------------------------------------------------
   # 1. Initialize Logging Context per RULE-PS-009
   # ------------------------------------------------------------------------------
-  $workspaceRoot = 'D:\Git_Repositories'
+  $workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
   $invRoot = Join-Path $workspaceRoot 'LCM_Inventory'
   $toolsDir = Join-Path $invRoot 'tools'
   $logDir = Join-Path $invRoot 'logs'

@@ -4,8 +4,8 @@ Purpose: Single source of the LCM line-ending policy: reports or converts text f
          (CRLF for Windows-native consumers that mis-parse LF, LF for every other text file).
 Path: LCM_Inventory/tools/Repair-LcmLineEndings.py
 Authors: Rolf, Claude
-Version: 10.8.5
-Date: 2026-11-19
+Version: 10.8.6
+Date: 2026-12-14
 Rule: InvariantRules newline-lf (BUG-365; operator Option B 2026-11-16, CRP-332 section 0a)
 Implementation Choices (BUG-365):
   - Python rewrite of LcmLineEndingAtoms.psm1 / Repair-LcmLineEndings.ps1 (operator 2026-11-19: Python default,
@@ -17,7 +17,7 @@ Implementation Choices (BUG-365):
   - Vendor-signed venv scripts (Activate.ps1) are left unchanged; there is no signing certificate to re-sign them.
   - Files are rewritten in place (r+b, truncate) so hard links stay intact.
   - A run of CRs before an LF (\r\r\n, trace of an earlier double conversion) is one line break; a lone CR is kept.
-  - Directory walks never follow junctions or symbolic links.
+  - Directory walks never follow links or symbolic links.
 Caveats: a file locked by another process is reported as failed, not retried.
 """
 

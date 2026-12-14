@@ -6,13 +6,17 @@ Purpose: CRP-371 T3: reports absolute paths into the git root (drive letter plus
          references inside the root must be relative to it (CRP-253 sandboxing). Paths outside the root stay allowed.
 Path: LCM_Inventory/tools/Test-LcmGitRootPaths.py
 Authors: Rolf, Claude
-Version: 10.8.4
+Version: 10.8.5
 Status: Production Engine
-Date: 2026-11-20 23:00:00
+Date: 2026-12-14 18:30:00
 Implementation Choices (CRP-371): the root is resolved from this file's location (two levels up), so the check itself
 holds no absolute root path; the pattern matches the root's own drive and name in either slash style, case-insensitive;
 scope = the five LCM repositories plus HaSSD06 and HaSSD06_Inventory (operator 2026-11-19); excluded: data/, logs/,
 scratch/, docs/Proposals/ (generated or historical), .git, binary files. Exit 0 = no finding (or --warn), 1 = findings.
+Implementation Choices (CRP-371 final, operator 2026-12-14): scope = every repository below the git root (a folder
+holding .git) plus the files directly in the root container; further exclusions: generated test output
+(testResults.xml) and documented exceptions (EXCEPTIONS: a file:line-free list of root-relative files whose
+host program offers no root variable; each entry names its reason).
 Usage: Test-LcmGitRootPaths.py [--repo NAME ...] [--warn] [--list]
 """
 
@@ -24,9 +28,26 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8")
 
 GIT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REPOS = ("LCM_AI", "LCM_Inventory", "LCM_Shared", "LCM_Supervision", "LCM_Tools", "HaSSD06", "HaSSD06_Inventory")
+EXCLUDED_FILES = {"testresults.xml"}
+# root-relative files whose host program resolves paths from its own working folder without a root variable
+EXCEPTIONS = {
+    # Claude Code hook commands: the project folder is not always the git root (an IDE may open a repository folder)
+    "LCM_AI/.claude/settings.json": "hook commands of Claude Code",
+    # Antigravity MCP configuration: no documented variable expansion
+    "LCM_AI/.agents/mcp_config.json": "Antigravity MCP server path",
+}
+
+
+def all_repos():
+    """Return every repository folder name directly below the git root (a folder holding .git)."""
+    names = []
+    for name in sorted(os.listdir(GIT_ROOT), key=str.lower):
+        full = os.path.join(GIT_ROOT, name)
+        if os.path.isdir(full) and not os.path.islink(full) and os.path.exists(os.path.join(full, ".git")):
+            names.append(name)
+    return names
 EXCLUDED_DIRS = {".git", "node_modules", "__pycache__", ".venv"}
-EXCLUDED_PREFIXES = ("data/", "logs/", "scratch/", "docs/proposals/")
+EXCLUDED_PREFIXES = ("data/", "logs/", "scratch/", "docs/proposals/", "out/", ".copilot/history/")
 TEXT_EXT = {".ps1", ".psm1", ".psd1", ".py", ".go", ".cmd", ".bat", ".json", ".md", ".js", ".html", ".css",
             ".yaml", ".yml", ".txt", ".ahk", ".sh", ".toml", ".ini", ".xml"}
 
@@ -37,9 +58,28 @@ def root_pattern():
     return re.compile(re.escape(drive) + r"[\\/]{1,2}" + name + r"(?=[\\/'\"\s]|$)", re.IGNORECASE)
 
 
+def scan_file(pat, path, repo, findings):
+    """Append the finding lines of one text file."""
+    rel = os.path.relpath(path, GIT_ROOT).replace("\\", "/")
+    if os.path.basename(path).lower() in EXCLUDED_FILES or rel in EXCEPTIONS:
+        return
+    try:
+        with open(path, "r", encoding="utf-8", errors="strict") as f:
+            for no, line in enumerate(f, 1):
+                if pat.search(line):
+                    findings.append((repo, rel, no))
+    except (UnicodeDecodeError, OSError):
+        return
+
+
 def scan(repos):
     pat = root_pattern()
     findings = []
+    if "(root)" in repos:
+        for fn in sorted(os.listdir(GIT_ROOT)):
+            full = os.path.join(GIT_ROOT, fn)
+            if os.path.isfile(full) and os.path.splitext(fn)[1].lower() in TEXT_EXT:
+                scan_file(pat, full, "(root)", findings)
     for repo in repos:
         base = os.path.join(GIT_ROOT, repo)
         if not os.path.isdir(base):
@@ -53,14 +93,7 @@ def scan(repos):
             for fn in filenames:
                 if os.path.splitext(fn)[1].lower() not in TEXT_EXT:
                     continue
-                path = os.path.join(dirpath, fn)
-                try:
-                    with open(path, "r", encoding="utf-8", errors="strict") as f:
-                        for no, line in enumerate(f, 1):
-                            if pat.search(line):
-                                findings.append((repo, os.path.relpath(path, GIT_ROOT).replace("\\", "/"), no))
-                except (UnicodeDecodeError, OSError):
-                    continue
+                scan_file(pat, os.path.join(dirpath, fn), repo, findings)
     return findings
 
 
@@ -70,7 +103,7 @@ def main():
     ap.add_argument("--warn", action="store_true", help="report only, exit 0")
     ap.add_argument("--list", action="store_true", help="list every finding (file:line)")
     args = ap.parse_args()
-    findings = scan(args.repo or REPOS)
+    findings = scan(args.repo or (["(root)"] + all_repos()))
     files = {}
     for repo, rel, no in findings:
         files.setdefault((repo, rel), []).append(no)

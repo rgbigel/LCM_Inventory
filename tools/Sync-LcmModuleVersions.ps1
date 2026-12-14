@@ -4,8 +4,8 @@
 .DESCRIPTION
     Module: tools/Sync-LcmModuleVersions.ps1
     Authors: Rolf, LCM_AI Governance
-    Version: 10.8.1
-    Date: 2026-10-18
+    Version: 10.8.2
+    Date: 2026-12-14
     Rule: RULE-DOC-005, RULE-PS-001 - RULE-PS-014
 #>
 
@@ -25,7 +25,7 @@ param(
     [switch]$AuditOnly,
 
     [Parameter(Mandatory = $false, HelpMessage = 'Root workspace directory containing repository manifests')]
-    [string]$RootPath = 'D:\Git_Repositories',
+    [string]$RootPath = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
     [Parameter(Mandatory = $false, HelpMessage = 'Normalize all LCM-owned semantic versions to TargetBaseline and metadata dates to the release date.')]
     [switch]$FullBaseline,

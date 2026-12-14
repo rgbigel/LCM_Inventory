@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $false)]
-  [string]$WorkspaceRoot = 'D:\Git_Repositories',
+  [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))),
 
   [Parameter(Mandatory = $false)]
   [string]$MetadataPath,
@@ -21,8 +21,8 @@ param(
              JSON overlay without modifying repository state.
     Path: tools/Show-Repos.ps1
     Authors: Rolf, GitHub Copilot
-    Version: 10.8.0
-    Date: 2026-10-13
+    Version: 10.8.1
+    Date: 2026-12-14
 #>
 
 Set-StrictMode -Version Latest

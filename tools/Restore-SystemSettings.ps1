@@ -14,8 +14,8 @@
   - Services Restored: OneDrive, Everything, Macrium, TightVNC, HASS.Agent, MediaTek Bluetooth, PowerToys (all other modules).
 .NOTES
   Author: Rolf + Antigravity
-  Date: 2026-10-13
-  Version: 10.8.0
+  Date: 2026-12-14
+  Version: 10.8.1
 #>
 
 [CmdletBinding()]
@@ -119,7 +119,7 @@ Start-Process "$env:LOCALAPPDATA\PowerToys\PowerToys.exe" -ErrorAction SilentlyC
 
 # 5. Ensure LCM Tools in Machine Environment PATH
 Write-Host "`n[5/6] Enforcing LCM Tools in Machine PATH..." -ForegroundColor Yellow
-$toolsPath = 'D:\Git_Repositories\LCM_Inventory\DoT'
+$toolsPath = (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\DoT')
 try {
   $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
   if ($machinePath -notmatch [regex]::Escape($toolsPath)) {

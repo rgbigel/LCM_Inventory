@@ -8,9 +8,9 @@
 .PATH
   tools/Show-HaInventory.ps1
 .VERSION
-  10.0.0
+  10.8.1
 .DATE
-  2026-10-13
+  2026-12-14
 .PARAMETER Instance
   The target Home Assistant subsystem instance name (e.g. 'HaSSD06'). Defaults to 'HaSSD06' (Aliases: -Subsystem, -Name, -HaName).
 .PARAMETER Refresh
@@ -34,7 +34,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$workspaceRoot = 'D:\Git_Repositories'
+$workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 if (-not (Test-Path -LiteralPath $workspaceRoot)) {
     $workspaceRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 }
