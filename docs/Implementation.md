@@ -318,6 +318,9 @@ made)", `-Force` continues with a warning:
 4. Lifecycle consistency (CRP-398): `tools/lcm_lifecycle_tables.py --action check` (rule table = other rules in place =
    lifecycle tables = code); the tables follow the rule file on disk, so the item that changes the rule is never blocked
    by its own transition window.
+
+Remaining repositories of an item already `completed` (CRP-346 R1): each repository is registered as a review obligation of the first member, committed without a lifecycle change, and its obligation is resolved right after its commit (CRP-371 completion; before, only open items resolved their obligations, after the loop, and the next repository's step refused while the others were open); the origin repository has no obligation (BUG-399). A repository whose folder name contains spaces cannot be an obligation (repository name pattern).
+
 ### 3.9 Workspace Links And BUG Reclassification (BUG-407)
 
 Every link of the workspace is a directory symbolic link whose target is relative to the folder of the link (RULE-REV-008 item 7): child `.agents -> ..\LCM_AI\.agents`, `.githooks -> ..\LCM_AI\.githooks`, `.vscode -> ..\LCM_AI\.vscode`; root `.agents`, `.claude`, `.copilot`, `.githooks`, `.vscode`, `.venv`, `docs`, `.github\agents` into `LCM_AI`; `LCM_AI\.copilot\Rules -> ..\.agents\rules`. A mounted Macrium baseline resolves these links inside the image (absolute junction targets resolved to the live workspace, so BCR compared live with live on every linked path). Creating a symlink needs Windows Developer Mode or the SeCreateSymbolicLinkPrivilege; junctions cannot be created on a mounted image, symlinks can.

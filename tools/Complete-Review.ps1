@@ -265,7 +265,11 @@ foreach ($repository in $repositories) {
     # CRP-371 completion: the obligation of a remaining repository of a completed item is resolved right after its commit;
     # left open, the next repository's step refused ("blocking 1 - REVIEW component(s) remain")
     if (0 -eq $open.Count -and $commits[$repository]) {
-        $null = Complete-LcmCrossRepositoryReviewObligation -Id $members[0].id -Repository $repository -ReviewReceiptPath $receipts[$repository] -CommitSha $commits[$repository]
+        # the origin repository has no obligation (BUG-399): resolve only an open one
+        $fresh = @((Get-ProposalStore).proposals | Where-Object { [int]$_.id -eq [int]$members[0].id })[0]
+        if (@(Get-LcmProposalReviewObligations -Proposal $fresh -UnresolvedOnly | Where-Object { [string]$_.repository -eq $repository }).Count -gt 0) {
+            $null = Complete-LcmCrossRepositoryReviewObligation -Id $members[0].id -Repository $repository -ReviewReceiptPath $receipts[$repository] -CommitSha $commits[$repository]
+        }
     }
 }
 
