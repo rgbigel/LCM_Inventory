@@ -1,11 +1,14 @@
 <#
 .SYNOPSIS
-    Compiles and synchronizes the machine-readable LCM App Catalog (data/catalog/apps.json) across repositories.
+    Compiles and synchronizes the machine-readable LCM App Catalog (tables apps / app_constituents / app_contracts of
+    LCM_Inventory proposals.db) across repositories.
 .DESCRIPTION
     Module: tools/Sync-LcmAppCatalog.ps1
-    Authors: Rolf, LCM_AI Engine
-    Version: 10.8.0
-    Date: 2026-10-13
+    Authors: Rolf, LCM_AI Engine, Claude
+    Version: 10.8.1
+    Date: 2026-12-14
+    Implementation Choices (CRP-398 T4): the catalog functions live in modules/LcmAppCatalog.psm1; the store is the
+    catalog table set of proposals.db (data/catalog/apps.json retired).
 #>
 
 [CmdletBinding()]
@@ -29,7 +32,8 @@ if ($Help) {
     Write-Host "==========================================================================" -ForegroundColor Cyan
     Write-Host "SYNOPSIS:" -ForegroundColor Yellow
     Write-Host "  Scans tripartite documentation (Architecture, Requirements, Implementation) and DOX"
-    Write-Host "  headers across repositories to compile a zero-drift machine-readable catalog (apps.json)."
+    Write-Host "  headers across repositories to compile a zero-drift machine-readable catalog (tables apps,"
+    Write-Host "  app_constituents, app_contracts of LCM_Inventory proposals.db)."
     Write-Host ""
     Write-Host "USAGE:" -ForegroundColor Yellow
     Write-Host "  pwsh LCM_Inventory/tools/Sync-LcmAppCatalog.ps1 [[-Repo] <str>] [-WorkspaceRoot <str>] [-h]"
@@ -42,8 +46,8 @@ if ($Help) {
     return
 }
 
-$modulePath = Join-Path $PSScriptRoot '..\modules\ProposalManager.psm1'
-Import-Module $modulePath -Force
+$modulePath = Join-Path $PSScriptRoot '..\modules\LcmAppCatalog.psm1'
+Import-Module -Name $modulePath -Force
 
 $catalog = Sync-LcmAppCatalog -Repo $Repo -WorkspaceRoot $WorkspaceRoot
 Format-LcmAppsTable -WorkspaceRoot $WorkspaceRoot

@@ -7,8 +7,11 @@
            (generated data, logs, scratch, virtual environments, build output, temporary files).
   Path: LCM_Inventory/modules/LcmReviewCompletionAtoms.psm1
   Authors: Rolf, Claude
-  Version: 10.8.8
-  Date: 2026-12-13
+  Version: 10.8.9
+  Date: 2026-12-14
+  Implementation Choices (CRP-398 / BUG-407 completion): Get-LcmChangedGovernedRepositories ignores changes inside a
+    submodule (--ignore-submodules=dirty): the parent repository cannot commit them, and a rerun after a partial
+    completion failed on the root with "no live working-tree changes to commit".
   Implementation Choices (CRP-406, operator 2026-12-13): Get-LcmCommitPathSet takes the commit paths from the disk state;
            the Git index is never a state of its own (index leftovers of a failed attempt neither block nor leak).
   Implementation Choices (BUG-395, operator 2026-12-09): administrative data MUST be committed with every commit.
@@ -66,8 +69,8 @@ function Get-LcmChangedGovernedRepositories {
     $repoPath = if ('Git_Repositories' -eq $name) { $WorkspaceRoot } else { Join-Path $WorkspaceRoot $name }
     if (-not (Test-Path -LiteralPath (Join-Path $repoPath '.git'))) { continue }
     $paths = @(
-      git -C $repoPath diff --name-only
-      git -C $repoPath diff --cached --name-only
+      git -C $repoPath diff --name-only --ignore-submodules=dirty
+      git -C $repoPath diff --cached --name-only --ignore-submodules=dirty
       git -C $repoPath ls-files --others --exclude-standard
     ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
     $committable = @($paths | Where-Object { -not (Test-LcmBcrExcludedPath -RelativePath $_) })

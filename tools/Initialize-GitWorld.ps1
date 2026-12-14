@@ -6,15 +6,19 @@
   Purpose: Prepares detached or offloaded child repositories in Git World (e.g. D:\Git_World)
            so they can operate seamlessly under LCM governance when mounted into Git Root.
            1. Discovers all Git child repositories in Git World.
-           2. Establishes the canonical .agents/rules NTFS junction linking back to LCM_AI.
+           2. Establishes the canonical .agents/rules link (relative directory symlink) back to LCM_AI.
            3. Ensures .gitignore entries isolate local governance links.
            4. Configures Git safe.directory to prevent dubious ownership warnings.
            Does NOT alter or replace existing repositories in Git Root.
   Path: LCM_Inventory/tools/Initialize-GitWorld.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-10-13
+  Version: 10.8.1
+  Date: 2026-12-14
   Rule: RULE-PS-001 - RULE-PS-021, RULE-LCM-020
+  Implementation Choices (BUG-407): the rules link is a directory symlink with a target relative to the link's
+           folder (absolute only when Git World and the rule hub are on different drives), no NTFS junction: a
+           mounted image resolves a relative link inside the image.
+  Caveats: creating a symlink needs Windows Developer Mode or the SeCreateSymbolicLinkPrivilege.
 #>
 
 [CmdletBinding(SupportsShouldProcess = $true)]
@@ -162,8 +166,8 @@ foreach ($repoDir in $childEntries) {
         $item = Get-Item -LiteralPath $agentRulesPath -Force
         $isJunction = ($item.LinkType -eq 'Junction' -or $item.Attributes.HasFlag([System.IO.FileAttributes]::ReparsePoint))
         if ($isJunction) {
-            $target = [string]$item.Target
-            if ($target -eq $CanonicalRulesHub -or $target -eq (Get-Item -LiteralPath $CanonicalRulesHub).FullName) {
+            $target = [System.IO.Path]::GetFullPath([string](@($item.Target)[0]), $agentDir).TrimEnd('\')  # BUG-407: relative symlink targets
+            if ($target -ieq $CanonicalRulesHub.TrimEnd('\') -or $target -ieq (Get-Item -LiteralPath $CanonicalRulesHub).FullName.TrimEnd('\')) {
                 Write-Host '    [OK] .agents/rules junction already valid' -ForegroundColor Green
                 $needsJunction = $false
             } else {
@@ -172,8 +176,8 @@ foreach ($repoDir in $childEntries) {
                     if ($DryRun) {
                         Write-Host "    [DRY RUN] Would remove invalid junction: $($agentRulesPath)" -ForegroundColor Yellow
                     } else {
-                        cmd /c rmdir "$($agentRulesPath)" 2>$null | Out-Null
-                        Write-Host '    [-] Removed invalid junction' -ForegroundColor DarkYellow
+                        $item.Delete()
+                        Write-Host '    [-] Removed invalid link' -ForegroundColor DarkYellow
                     }
                 } else {
                     $needsJunction = $false
@@ -187,17 +191,17 @@ foreach ($repoDir in $childEntries) {
 
     if ($needsJunction) {
         if ($DryRun) {
-            Write-Host "    [DRY RUN] Would create NTFS junction: $($agentRulesPath) -> $($CanonicalRulesHub)" -ForegroundColor Yellow
+            Write-Host "    [DRY RUN] Would create relative symlink: $($agentRulesPath) -> $($CanonicalRulesHub)" -ForegroundColor Yellow
             $junctionsCreated++
         } else {
-            if ($PSCmdlet.ShouldProcess($agentRulesPath, "Create NTFS junction to $($CanonicalRulesHub)")) {
-                $mklinkOut = cmd /c mklink /J "$($agentRulesPath)" "$($CanonicalRulesHub)" 2>&1
-                if (Test-Path -LiteralPath $agentRulesPath) {
-                    Write-Host "    [+] Created .agents/rules NTFS junction -> $($CanonicalRulesHub)" -ForegroundColor Green
-                    $junctionsCreated++
-                } else {
-                    Write-Warning "    Failed to create junction: $($mklinkOut)"
-                }
+            # BUG-407: relative directory symlink (absolute only across drives)
+            $linkTarget = if ([System.IO.Path]::GetPathRoot($agentDir) -ieq [System.IO.Path]::GetPathRoot($CanonicalRulesHub)) { [System.IO.Path]::GetRelativePath($agentDir, $CanonicalRulesHub) } else { $CanonicalRulesHub }
+            try {
+                $null = New-Item -ItemType SymbolicLink -Path $agentRulesPath -Target $linkTarget -ErrorAction Stop
+                Write-Host "    [+] Created .agents/rules symlink -> $($linkTarget)" -ForegroundColor Green
+                $junctionsCreated++
+            } catch {
+                Write-Warning "    Failed to create symlink: $($_.Exception.Message)"
             }
         }
     }

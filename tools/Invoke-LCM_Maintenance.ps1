@@ -8,8 +8,11 @@
            Designed to run standalone or as part of the pre-push pipeline in Invoke-LCM_Push.ps1.
   Path: LCM_Inventory/tools/Invoke-LCM_Maintenance.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.2
-  Date: 2026-10-18
+  Version: 10.8.3
+  Date: 2026-12-14
+  Implementation Choices (CRP-398 T1): step 4 reports, read-only, whether the lifecycle rule table, the other rules in
+  place, the lifecycle tables of proposals.db and the code agree (tools/lcm_lifecycle_tables.py check --report); it
+  never rebuilds or blocks (the refusing check runs at COMPLETE).
   Rule: RULE-PS-001 - RULE-PS-014, RULE-LCM-014
 #>
 
@@ -217,6 +220,20 @@ if (Test-Path -LiteralPath $scratchDir) {
         Write-Host "  - Purged $($junkFiles.Count) temporary junk files ($([math]::Round($stats.ScratchBytesFreed / 1KB, 1)) KB freed)" -ForegroundColor Green
     } else {
         Write-Host "  - No temporary junk files (*.tmp, *~) found older than 24 hours." -ForegroundColor DarkGray
+    }
+}
+
+# ------------------------------------------------------------------------------
+# 4. Lifecycle consistency report (CRP-398, read-only)
+# ------------------------------------------------------------------------------
+if (-not $LogOnly) {
+    Write-Host "`n[Lifecycle] Rule table, rules in place, lifecycle tables and code (read-only report)..." -ForegroundColor Yellow
+    try {
+        Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
+        $lifecycleReport = @(& (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_lifecycle_tables.py') --action check --report 2>&1)
+        $lifecycleReport | ForEach-Object { Write-Host ('  - {0}' -f $_) -ForegroundColor DarkGray }
+    } catch {
+        Write-Warning ('Lifecycle consistency report unavailable: {0}' -f $_.Exception.Message)
     }
 }
 

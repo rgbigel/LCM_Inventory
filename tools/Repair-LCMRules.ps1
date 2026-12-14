@@ -1,29 +1,34 @@
 <#
 .SYNOPSIS
-    Reconciles, repairs, and standardizes LCM rule discovery junctions and .gitignore entries across repositories.
+    Reconciles the LCM rule link (.agents -> LCM_AI/.agents, relative symlink) and its .gitignore entry across repositories.
 .DESCRIPTION
     Module: tools/Repair-LCMRules.ps1
-    Authors: Rolf, LCM_AI Engine
-    Version: 10.8.0
-    Date: 2026-10-13
+    Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
+    Version: 10.8.1
+    Date: 2026-12-14
+    Implementation Choices (BUG-407): the rule link of a repository is the whole '.agents' folder as a relative
+             directory symlink '..\LCM_AI\.agents' (a mounted Macrium baseline resolves it inside the image). A
+             junction or a link with another target is replaced by that symlink; a physical '.agents' folder is
+             reported and never deleted (the former '.agents\rules' layout deleted the physical folder, which now is
+             LCM_AI's own rule source behind the link). The .gitignore entry is '.agents' without trailing slash:
+             a trailing-slash pattern matches only directories, and git sees a symlink as a file.
+.NOTES
+    Caveats: creating a symlink needs Windows Developer Mode or the SeCreateSymbolicLinkPrivilege.
 #>
 
-[CmdletBinding(SupportsShouldProcess = $true)]
+[CmdletBinding()]
 param(
     [Parameter(Mandatory = $false, Position = 0, HelpMessage = 'Specific target repository name or path to repair rules in')]
     [string]$TargetRepository,
 
-    [Parameter(Mandatory = $false, HelpMessage = 'Repair rule junctions across all repositories in the workspace')]
+    [Parameter(Mandatory = $false, HelpMessage = 'Repair the rule link across all repositories in the workspace')]
     [switch]$All,
 
     [Parameter(Mandatory = $false, HelpMessage = 'Root workspace directory containing governed repositories')]
-    [string]$WorkspaceRoot = 'D:\Git_Repositories',
+    [string]$WorkspaceRoot = (Split-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -Parent),
 
-    [Parameter(Mandatory = $false, HelpMessage = 'Simulate repair operations without making junction or file changes')]
+    [Parameter(Mandatory = $false, HelpMessage = 'Simulate repair operations without making link or file changes')]
     [switch]$DryRun,
-
-    [Parameter(Mandatory = $false, HelpMessage = 'Force replacement or re-creation of invalid junctions')]
-    [switch]$Force,
 
     [Alias('h', '?')]
     [switch]$Help
@@ -33,54 +38,40 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 if ($Help) {
-    Write-Host "==========================================================================" -ForegroundColor Cyan
-    Write-Host " REPAIR LCM RULES & JUNCTIONS (Repair-LCMRules)" -ForegroundColor Cyan
-    Write-Host "==========================================================================" -ForegroundColor Cyan
-    Write-Host "SYNOPSIS:" -ForegroundColor Yellow
-    Write-Host "  Reconciles, repairs, and standardizes LCM rule discovery junctions across repositories."
-    Write-Host ""
-    Write-Host "USAGE:" -ForegroundColor Yellow
-    Write-Host "  pwsh LCM_Inventory/tools/Repair-LCMRules.ps1 [[-TargetRepository] <str>] [-All] [-WorkspaceRoot <str>] [-DryRun] [-Force] [-h]"
-    Write-Host ""
-    Write-Host "PARAMETERS:" -ForegroundColor Yellow
-    Write-Host "  -TargetRepository : Specific target repository to repair"
-    Write-Host "  -All              : Repair rule junctions across all repositories"
-    Write-Host "  -WorkspaceRoot    : Root workspace directory (default: D:\Git_Repositories)"
-    Write-Host "  -DryRun           : Simulate repair without making changes"
-    Write-Host "  -Force            : Force re-creation of invalid junctions"
-    Write-Host "  -Help (-h, -?)    : Displays this help screen"
-    Write-Host "==========================================================================" -ForegroundColor Cyan
+    Write-Host '==========================================================================' -ForegroundColor Cyan
+    Write-Host ' REPAIR LCM RULE LINKS (Repair-LCMRules)' -ForegroundColor Cyan
+    Write-Host '==========================================================================' -ForegroundColor Cyan
+    Write-Host 'SYNOPSIS:' -ForegroundColor Yellow
+    Write-Host '  Makes .agents of each repository the relative symlink ..\LCM_AI\.agents and keeps it git-ignored.'
+    Write-Host ''
+    Write-Host 'USAGE:' -ForegroundColor Yellow
+    Write-Host '  pwsh LCM_Inventory/tools/Repair-LCMRules.ps1 [[-TargetRepository] <str>] [-All] [-WorkspaceRoot <str>] [-DryRun] [-h]'
+    Write-Host ''
+    Write-Host 'PARAMETERS:' -ForegroundColor Yellow
+    Write-Host '  -TargetRepository : Specific target repository to repair'
+    Write-Host '  -All              : Repair the rule link across all repositories'
+    Write-Host '  -WorkspaceRoot    : Root workspace directory (default: parent of LCM_Inventory)'
+    Write-Host '  -DryRun           : Simulate repair without making changes'
+    Write-Host '  -Help (-h, -?)    : Displays this help screen'
+    Write-Host '==========================================================================' -ForegroundColor Cyan
     return
 }
 
-$canonicalRulesCandidates = @(
-    (Join-Path $WorkspaceRoot 'LCM_AI\.agents\rules'),
-    (Join-Path $WorkspaceRoot '.agents\rules')
-)
-$canonicalRulesDir = $canonicalRulesCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-if (-not $canonicalRulesDir) {
-    throw "Canonical Rule Hub not found across candidate paths: $($canonicalRulesCandidates -join ', ')"
+$canonicalAgents = Join-Path $WorkspaceRoot 'LCM_AI\.agents'
+if (-not (Test-Path -LiteralPath (Join-Path $canonicalAgents 'rules'))) {
+    throw "Canonical rule source not found: $canonicalAgents\rules"
 }
-
-# Read global LCM baseline
-$globalVersion = '10.0.0'
-$reqDoc = Join-Path $WorkspaceRoot 'LCM_AI\docs\Requirements.md'
-if (Test-Path $reqDoc) {
-    $match = Select-String -Path $reqDoc -Pattern '^Version:\s*(\S+)' | Select-Object -First 1
-    if ($match -and $match.Matches.Groups.Count -gt 1) {
-        $globalVersion = $match.Matches.Groups[1].Value
-    }
-}
+$canonicalFull = (Get-Item -LiteralPath $canonicalAgents -Force).FullName.TrimEnd('\')
+$relativeTarget = '..\LCM_AI\.agents'
 
 $childDirs = @(Get-ChildItem -Path $WorkspaceRoot -Directory | Where-Object {
     $_.Name -notmatch '^\.' -and
     $_.Name -ne 'LCM_AI' -and
-    $_.Name -ne 'LCM_Inventory' -and
     (Test-Path (Join-Path $_.FullName '.git'))
 })
 
 if (-not $All -and [string]::IsNullOrWhiteSpace($TargetRepository)) {
-    Write-Host "Please specify a -TargetRepository <Name> or pass -All to reconcile all governed repositories." -ForegroundColor Yellow
+    Write-Host 'Please specify a -TargetRepository <Name> or pass -All to reconcile all governed repositories.' -ForegroundColor Yellow
     return
 }
 
@@ -91,109 +82,82 @@ if (-not [string]::IsNullOrWhiteSpace($TargetRepository)) {
     }
 }
 
-Write-Host "==========================================================================================" -ForegroundColor Cyan
-Write-Host (" LCM Rule & Governance Reconciliation Engine (Target Baseline: v{0})" -f $globalVersion) -ForegroundColor Cyan
-Write-Host " Mode: $(if ($DryRun) { 'SIMULATION / DRY-RUN' } else { 'ACTIVE REPAIR' })" -ForegroundColor Cyan
-Write-Host "==========================================================================================" -ForegroundColor Cyan
+$modeText = if ($DryRun) { 'SIMULATION / DRY-RUN' } else { 'ACTIVE REPAIR' }
+Write-Host '==========================================================================================' -ForegroundColor Cyan
+Write-Host ' LCM Rule Link Reconciliation (.agents -> ..\LCM_AI\.agents)' -ForegroundColor Cyan
+Write-Host (' Mode: {0}' -f $modeText) -ForegroundColor Cyan
+Write-Host '==========================================================================================' -ForegroundColor Cyan
 
 $repairedCount = 0
+$refusedCount = 0
 
 foreach ($dir in $childDirs) {
     $repoName = $dir.Name
     $repoPath = $dir.FullName
     $actionsTaken = @()
-    
-    Write-Host "`n--> Processing Repository: $repoName" -ForegroundColor Yellow
-    
-    # Ensure .agents parent folder exists
-    $agentDir = Join-Path $repoPath '.agents'
-    if (-not (Test-Path $agentDir)) {
-        if (-not $DryRun) {
-            New-Item -ItemType Directory -Path $agentDir -Force | Out-Null
-        }
-        $actionsTaken += 'Created .agents parent folder'
-    }
-    
-    # 1. Handle .agents/rules junction
-    $agentRulesPath = Join-Path $repoPath '.agents\rules'
-    $needsJunction = $true
-    
-    if (Test-Path -LiteralPath $agentRulesPath) {
-        $item = Get-Item -LiteralPath $agentRulesPath -Force
-        $isJunction = ($item.LinkType -eq 'Junction' -or $item.Attributes.HasFlag([System.IO.FileAttributes]::ReparsePoint))
-        
-        if ($isJunction) {
-            $target = [string]$item.Target
-            if ($canonicalRulesCandidates -contains $target -or $target -eq $canonicalRulesDir -or $target -eq (Get-Item $canonicalRulesDir).FullName) {
-                $needsJunction = $false
+
+    Write-Host ''
+    Write-Host ('--> Processing Repository: {0}' -f $repoName) -ForegroundColor Yellow
+
+    # 1. The rule link .agents
+    $linkPath = Join-Path $repoPath '.agents'
+    $needsLink = $true
+    if (Test-Path -LiteralPath $linkPath) {
+        $item = Get-Item -LiteralPath $linkPath -Force
+        $isLink = $item.Attributes.HasFlag([System.IO.FileAttributes]::ReparsePoint)
+        if ($isLink) {
+            $rawTarget = [string](@($item.Target)[0])
+            $resolved = [System.IO.Path]::GetFullPath($rawTarget, $repoPath).TrimEnd('\')
+            if (('SymbolicLink' -eq $item.LinkType) -and ($resolved -ieq $canonicalFull) -and -not [System.IO.Path]::IsPathRooted($rawTarget)) {
+                $needsLink = $false
             } else {
-                Write-Host "    [!] Removing broken/invalid junction: $target" -ForegroundColor Yellow
-                if (-not $DryRun) {
-                    cmd /c rmdir "$agentRulesPath" 2>$null | Out-Null
-                }
-                $actionsTaken += 'Removed broken junction'
+                Write-Host ('    [!] Replacing {0} -> {1}' -f $item.LinkType, $rawTarget) -ForegroundColor Yellow
+                if (-not $DryRun) { $item.Delete() }
+                $actionsTaken += ('Removed {0} {1}' -f $item.LinkType, $rawTarget)
             }
         } else {
-            # Physical directory: check for unique local files
-            $localFiles = @(Get-ChildItem -Path $agentRulesPath -File -Recurse -ErrorAction SilentlyContinue)
-            $canonicalNames = @(Get-ChildItem -Path $canonicalRulesDir -File | Select-Object -ExpandProperty Name)
-            
-            $uniqueFiles = @($localFiles | Where-Object { $canonicalNames -notcontains $_.Name })
-            if ($uniqueFiles.Count -gt 0) {
-                $backupDir = Join-Path $repoPath 'docs\local_rules'
-                Write-Host "    [!] Backing up $($uniqueFiles.Count) custom local rule(s) to docs\local_rules..." -ForegroundColor Cyan
-                if (-not $DryRun) {
-                    if (-not (Test-Path $backupDir)) { New-Item -ItemType Directory -Path $backupDir -Force | Out-Null }
-                    foreach ($uf in $uniqueFiles) {
-                        Copy-Item -LiteralPath $uf.FullName -Destination $backupDir -Force
-                    }
-                }
-                $actionsTaken += "Backed up $($uniqueFiles.Count) local rules to docs/local_rules"
-            }
-            
-            Write-Host "    [!] Removing redundant physical rule directory ($($localFiles.Count) files)..." -ForegroundColor Yellow
-            if (-not $DryRun) {
-                Remove-Item -LiteralPath $agentRulesPath -Recurse -Force -ErrorAction SilentlyContinue
-            }
-            $actionsTaken += 'Removed redundant physical rule files'
+            Write-Host '    [REFUSED] .agents is a physical folder; move its content into LCM_AI/.agents and rerun.' -ForegroundColor Red
+            $refusedCount++
+            $needsLink = $false
         }
     }
-    
-    # Create clean junction if needed
-    if ($needsJunction) {
-        Write-Host "    [+] Establishing NTFS Junction -> $canonicalRulesDir" -ForegroundColor Green
+    if ($needsLink) {
+        Write-Host ('    [+] Creating relative symlink .agents -> {0}' -f $relativeTarget) -ForegroundColor Green
         if (-not $DryRun) {
-            cmd /c mklink /J "$agentRulesPath" "$canonicalRulesDir" 2>$null | Out-Null
+            $null = New-Item -ItemType SymbolicLink -Path $linkPath -Target $relativeTarget
         }
-        $actionsTaken += 'Created .agents/rules NTFS junction'
+        $actionsTaken += 'Created .agents relative symlink'
     }
-    
-    # 2. Handle .gitignore
+
+    # 2. .gitignore entry without trailing slash (matches the symlink)
     $gitignorePath = Join-Path $repoPath '.gitignore'
-    $needsGitignore = $true
-    if (Test-Path -LiteralPath $gitignorePath) {
-        $giContent = Get-Content -Path $gitignorePath -Raw -ErrorAction SilentlyContinue
-        if ($giContent -match '(?m)^\.agents/?') {
-            $needsGitignore = $false
-        }
-    }
-    
-    if ($needsGitignore) {
-        Write-Host "    [+] Adding '.agents/' to .gitignore" -ForegroundColor Green
+    $giContent = if (Test-Path -LiteralPath $gitignorePath) { [System.IO.File]::ReadAllText($gitignorePath) } else { '' }
+    if ($giContent -match '(?m)^/?\.agents/[ \t]*\r?$') {
         if (-not $DryRun) {
-            Add-Content -Path $gitignorePath -Value "`n# LCM Local Governance Link`n.agents/" -Encoding UTF8
+            $giContent = [regex]::Replace($giContent, '(?m)^(/?)\.agents/([ \t]*\r?)$', '$1.agents$2')
+            [System.IO.File]::WriteAllText($gitignorePath, $giContent, [System.Text.UTF8Encoding]::new($false))
         }
-        $actionsTaken += 'Added .agents/ to .gitignore'
+        $actionsTaken += 'Changed .gitignore entry .agents/ to .agents'
+    } elseif ($giContent -notmatch '(?m)^/?\.agents[ \t]*\r?$') {
+        if (-not $DryRun) {
+            $lf = [string][char]10
+            if ((0 -lt $giContent.Length) -and -not $giContent.EndsWith($lf)) { $giContent += $lf }
+            $giContent += '# LCM Local Governance Link' + $lf + '.agents' + $lf
+            [System.IO.File]::WriteAllText($gitignorePath, $giContent, [System.Text.UTF8Encoding]::new($false))
+        }
+        $actionsTaken += 'Added .agents to .gitignore'
     }
-    
+
     if ($actionsTaken.Count -gt 0) {
         $repairedCount++
-        Write-Host "    Summary: $($actionsTaken -join ', ')" -ForegroundColor Cyan
+        Write-Host ('    Summary: {0}' -f ($actionsTaken -join ', ')) -ForegroundColor Cyan
     } else {
         Write-Host '    Status: Already in full compliance (no action required).' -ForegroundColor Green
     }
 }
 
-Write-Host "`n==========================================================================================" -ForegroundColor Cyan
-Write-Host (" Reconciliation Complete. {0} repository(ies) updated." -f $repairedCount) -ForegroundColor Green
-Write-Host "==========================================================================================" -ForegroundColor Cyan
+Write-Host ''
+Write-Host '==========================================================================================' -ForegroundColor Cyan
+Write-Host (' Reconciliation Complete. {0} repository(ies) updated, {1} refused.' -f $repairedCount, $refusedCount) -ForegroundColor Green
+Write-Host '==========================================================================================' -ForegroundColor Cyan
+if (0 -lt $refusedCount) { exit 1 }

@@ -5,11 +5,12 @@
   Module: tools/Test-LcmDeterministicGate.ps1
   Purpose: Executes zero-latency structural validation on proposals prior to any
            System-1 or System-2 invocation. Validates YAML frontmatter, scope
-           boundary rules, NTFS junction integrity, and elevation safety.
+           boundary rules, rule link integrity, and elevation safety.
   Path: LCM_AI/tools/Test-LcmDeterministicGate.ps1
   Authors: rgbig, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-12 08:50:00
+  Version: 10.8.2
+  Date: 2026-12-14
+  Implementation Choices (BUG-407): the rule link check reads <repo>\.agents (relative symlink, junction warned).
 #>
 
 [CmdletBinding()]
@@ -96,22 +97,26 @@ if (-not [string]::IsNullOrWhiteSpace($RepositoryPath)) {
     # --------------------------------------------------------------------------
     # 3. NTFS Junction Integrity (.agents/rules)
     # --------------------------------------------------------------------------
-    $rulesJunction = Join-Path $RepositoryPath '.agents\rules'
-    $canonicalHub = Join-Path $workspaceRoot 'LCM_AI\.agents\rules'
+    # BUG-407: the rule link is <repo>\.agents, a relative directory symlink to LCM_AI\.agents (a junction is accepted
+    # with a warning); the former check of <repo>\.agents\rules never matched the .agents link layout.
+    $rulesJunction = Join-Path $RepositoryPath '.agents'
+    $canonicalHub = (Join-Path $workspaceRoot 'LCM_AI\.agents').TrimEnd('\')
 
     if ($RepositoryPath -ne (Join-Path $workspaceRoot 'LCM_AI')) {
       if (Test-Path -LiteralPath $rulesJunction) {
         $item = Get-Item -LiteralPath $rulesJunction -Force -ErrorAction SilentlyContinue
-        if ($item.LinkType -ne 'Junction') {
-          $errors.Add("Rules directory '$rulesJunction' is not an NTFS junction.")
+        if (-not $item.Attributes.HasFlag([System.IO.FileAttributes]::ReparsePoint)) {
+          $errors.Add("Rule folder '$rulesJunction' is not a link to the canonical hub.")
         } else {
-          $target = $item.Target
-          if ($target -ne $canonicalHub -and $target -ne 'D:\Git_Repositories\LCM_AI\.agents\rules\') {
-            $warnings.Add("Rules junction targets '$target' instead of canonical hub '$canonicalHub'.")
+          $target = [System.IO.Path]::GetFullPath([string]@($item.Target)[0], $RepositoryPath).TrimEnd('\')
+          if ($target -ine $canonicalHub) {
+            $warnings.Add("Rule link targets '$target' instead of canonical hub '$canonicalHub'.")
+          } elseif ('SymbolicLink' -ne $item.LinkType) {
+            $warnings.Add("Rule link '$rulesJunction' is a $($item.LinkType), not a relative symlink.")
           }
         }
       } else {
-        $errors.Add("Missing required rules junction: '$rulesJunction'")
+        $errors.Add("Missing required rule link: '$rulesJunction'")
       }
     }
 

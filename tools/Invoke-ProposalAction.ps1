@@ -22,8 +22,11 @@
     repositories as obligations without a lifecycle change (R1).
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Implementation Choices (CRP-359): bundle Specification paths come from Resolve-LcmBundleDocumentPath.
-    Version: 10.8.10
-    Date: 2026-12-01
+    Version: 10.8.11
+    Date: 2026-12-14
+    Implementation Choices (CRP-398 T1): legacy state and progress values map to lifecycle states through the
+    lifecycle_aliases table (Resolve-LcmLifecycleAlias), no map literal here. The App actions (workon, app, apps,
+    sync-apps, split-docs) call modules/LcmAppCatalog.psm1.
     Implementation Choices (CRP-358 step 5): after Set-ProposalStore no JSON sync and no .sql dump (the store writes
     proposals.db; the projection is written only at push).
     Implementation Choices (CRP-366): the ledger sync runs on the registered interpreter (RULE-PY-010).
@@ -167,6 +170,8 @@ Import-Module $modulePath -Force
 
 Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmReviewCompletionAtoms.psm1') -Force  # BUG-352: shared BCR exclusion rule
 Import-Module -Name (Join-Path $PSScriptRoot '..\modules\ProposalSpecificationState.psm1') -Force  # CRP-359: bundle document names
+Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmLifecycleData.psm1')  # CRP-398: lifecycle vocabulary accessor
+Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmAppCatalog.psm1')  # CRP-398 T4: App catalog functions
 $analysisModulePath = Join-Path $PSScriptRoot '..\modules\AnalysisGovernance.psm1'
 Import-Module $analysisModulePath -Force
 
@@ -184,23 +189,9 @@ function Convert-LegacyProposalStateToLifecycleState {
         [string]$Source
     )
 
-    $map = if ($Source -eq 'state') {
-        @{
-            bug = 'in_progress'; suggested = 'suggested'; approved = 'in_progress'; processed = 'in_progress'
-            deferred = 'held'; deleted = 'withdrawn'; completed = 'completed'; 'completed [minimal-tests]' = 'completed'
-            rejected = 'rejected'; pushed = 'pushed'; held = 'held'
-        }
-    } else {
-        @{
-            undecided = 'suggested'; queued = 'in_progress'; in_progress = 'in_progress'; verification = 'verified'
-            committed = 'completed'; completed = 'completed'; pushed = 'pushed'; blocked = 'held'; failed = 'held'; deferred = 'held'
-        }
-    }
-
-    if (-not $map.ContainsKey($Value)) {
-        throw "Legacy $Source value '$Value' has no lifecycle transition equivalent."
-    }
-    return $map[$Value]
+    # CRP-398: lifecycle_aliases (legacy_state / progress_state); throws for a value without an equivalent
+    $kind = if ($Source -eq 'state') { 'legacy_state' } else { 'progress_state' }
+    return (Resolve-LcmLifecycleAlias -Kind $kind -Value $Value)
 }
 
 # BUG-351: governed repositories that one workspace-wide BCR review covers (RULE-LCM-034).

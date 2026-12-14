@@ -4,9 +4,9 @@ Module: docs/Architecture.md
 Purpose: Authoritative architectural specification for LCM_Inventory, the central Configuration Management (CM), proposal ledger, and review-gating engine of the Lifecycle Model (LCM).  
 Path: D:/Git_Repositories/LCM_Inventory/docs/Architecture.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.2
+Version: 10.8.3
 Status: Authoritative Architecture  
-Date: 2026-12-12 19:38:47
+Date: 2026-12-14 17:44:09
 
 ---
 
@@ -89,7 +89,7 @@ graph TB
         CM_MOD["WorkspaceCM.psm1<br/>Core CM Module"]
         AUDIT_ENG["Invoke-WorkspaceAudit.ps1<br/>Multi-Repo Drift Scanner"]
         PUSH_ENG["Invoke-WorkspacePush.ps1<br/>Lockstep Git Push Conductor"]
-        HEALTH_ENG["Test-LCMRuleHealth.ps1<br/>Junction & Policy Auditor"]
+        HEALTH_ENG["Test-LCMRuleHealth.ps1<br/>Link & Policy Auditor"]
     end
 
     subgraph Persistence_Layer["Canonical Data Stores & Staging"]
@@ -248,28 +248,28 @@ sequenceDiagram
 
 ---
 
-## 4. Multi-Repository Governance & Junction Topology
+## 4. Multi-Repository Governance & Link Topology
 
-`LCM_Inventory` holds the canonical physical storage for all 17 authoritative governance policies at `.agents/rules/`. All other repositories in the workspace link to this directory via single-hop NTFS junctions:
+Status (BUG-407, 2026-12-14): the canonical physical storage of all 21 authoritative governance policies is `LCM_AI/.agents/rules/`. The workspace root and every other repository link their `.agents` folder to `LCM_AI/.agents` via a single-hop directory symlink with a relative target (`..\LCM_AI\.agents`; formerly NTFS junctions with absolute targets). A mounted Macrium baseline therefore resolves every link inside the image, so BCR compares the baseline rules against the live rules:
 
 ```mermaid
 graph TD
     classDef hub fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#fff;
     classDef spk fill:#0f172a,stroke:#94a3b8,stroke-width:1px,color:#fff;
 
-    HUB["Canonical Governance Rules Hub<br/>LCM_Inventory/.agents/rules/<br/>(17 Authoritative Policies)"]:::hub
+    HUB["Canonical Governance Rules Hub<br/>LCM_AI/.agents/rules/<br/>(21 Authoritative Policies)"]:::hub
 
-    ROOT["Git_Repositories/.agents/rules"]:::spk
-    WAI["LCM_AI/.agents/rules"]:::spk
-    WSUP["LCM_Supervision/.agents/rules"]:::spk
-    HASS["HaSSD06_Inventory/.agents/rules"]:::spk
-    OTHER["All Other Governed Repos/.agents/rules"]:::spk
+    ROOT["Git_Repositories/.agents"]:::spk
+    WAI["LCM_Inventory/.agents"]:::spk
+    WSUP["LCM_Supervision/.agents"]:::spk
+    HASS["HaSSD06_Inventory/.agents"]:::spk
+    OTHER["All Other Governed Repos/.agents"]:::spk
 
-    HUB ==>|NTFS Junction Link| ROOT
-    HUB ==>|NTFS Junction Link| WAI
-    HUB ==>|NTFS Junction Link| WSUP
-    HUB ==>|NTFS Junction Link| HASS
-    HUB ==>|NTFS Junction Link| OTHER
+    HUB ==>|relative symlink| ROOT
+    HUB ==>|relative symlink| WAI
+    HUB ==>|relative symlink| WSUP
+    HUB ==>|relative symlink| HASS
+    HUB ==>|relative symlink| OTHER
 
 ```
 

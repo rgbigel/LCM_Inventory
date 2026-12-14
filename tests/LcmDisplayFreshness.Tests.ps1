@@ -3,8 +3,8 @@ Module: LcmDisplayFreshness.Tests
 Purpose: Verify dependency revisions, truthful publication and HTTP-only delivery.
 Path: tests/LcmDisplayFreshness.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.8.1
-Date: 2026-10-21
+Version: 10.8.2
+Date: 2026-12-14
 #>
 BeforeAll {
   $root = Split-Path $PSScriptRoot -Parent
@@ -24,7 +24,9 @@ Describe 'Standard Display dependencies' {
     $definitions = Get-LcmDisplayDefinitions
     @($definitions.Keys).Count | Should -BeGreaterOrEqual 5
     $definitions.ContainsKey('failure-analysis') | Should -BeFalse
-    $definitions.hub.Data | Should -Contain (Join-Path $root 'data\catalog\apps.json')
+    # CRP-398 T4: the App catalog lives in proposals.db (apps.json retired)
+    $definitions.hub.Data | Should -Contain (Join-Path $root 'data\proposals\proposals.db')
+    $definitions.hub.Data | Should -Not -Contain (Join-Path $root 'data\catalog\apps.json')
     $definitions.tools.Presentation | Should -Contain (Join-Path $root 'assets\lcm-display-freshness.js')
     $cachedDocument = Join-Path $root 'docs\Architecture.md'
     $definitions.inventory.Data | Should -Contain $cachedDocument

@@ -6,11 +6,14 @@
   Purpose: Selects, classifies and serializes retained session failure evidence.
   Path: LCM_Inventory/modules/FailureModeAnalysis.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.1
-  Date: 2026-10-21
+  Version: 10.8.2
+  Date: 2026-12-14
+  Implementation Choices (CRP-398 T1): lifecycle states and the valid actions of a state come from the lifecycle tables
+  (LcmLifecycleData.psm1); a typed action alias (reopen / resume on held) counts as its canonical action.
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module -Name (Join-Path $PSScriptRoot 'LcmLifecycleData.psm1')  # CRP-398: lifecycle vocabulary accessor
 
 function Get-FailureProperty {
   [CmdletBinding()]
@@ -329,10 +332,8 @@ function Get-FailureLifecycleSection {
   $proposal = $proposals[0]
   $identity = [string](Get-FailureProperty $proposal 'crp_id' (Get-FailureProperty $proposal 'cr_id'))
   if (-not $identity) { return "Unavailable: number $Number has no exact stored identity." }
-  $states = @('suggested', 'in_progress', 'verified', 'in_review', 'completed', 'pushed', 'held', 'withdrawn', 'rejected', 'superseded')
-  if ($proposal.state -notin $states) { return "Unavailable: $identity has unsupported state '$($proposal.state)'." }
-  $validActions = @(Get-LcmProposalLifecycleActions -State $proposal.state)
-  if ($Action -in $validActions) {
+  if (-not (Test-LcmLifecycleState -State ([string]$proposal.state))) { return "Unavailable: $identity has unsupported state '$($proposal.state)'." }
+  if ($null -ne (Resolve-LcmLifecycleAction -State ([string]$proposal.state) -Action $Action)) {
     return "$identity is $($proposal.state). Action '$Action' is valid; no lifecycle failure. No action was executed."
   }
   $output = @(& $DiagnosticPath -Action $Action -TargetExpression $identity)

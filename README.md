@@ -4,8 +4,8 @@ Module: LCM_Inventory
 Purpose: Authoritative Configuration Management (CM), multi-repository state tracking, LCM version lifecycle management, commit/push audit logging, and centralized Change Request (CR) management across `D:\Git_Repositories\`.  
 Path: LCM_Inventory/README.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.4  
-Date: 2026-11-20
+Version: 10.8.5  
+Date: 2026-12-14
 
 ---
 
@@ -62,7 +62,7 @@ modules); and `LSP` = **LCM_Supervision** (supervision subsystem).
    - Tracks the active global LCM release version.
 
 3. **LCM Version Upgrades & Propagation**:
-   - Safely upgrades repositories to the latest LCM version while preserving target `LCM_Inventory/overrides.json` and refreshing NTFS directory junctions.
+   - Safely upgrades repositories to the latest LCM version while preserving target `LCM_Inventory/overrides.json` and refreshing the workspace links (relative directory symlinks, RULE-REV-008 item 7).
 
 4. **Commit & Push Audit Logging**:
    - Detects dirty working trees, untracked files, branch heads, and unpushed commits (`ahead`/`behind` relative to remotes).
@@ -70,6 +70,10 @@ modules); and `LSP` = **LCM_Supervision** (supervision subsystem).
 
 5. **Central Change Request (CR) Management**:
    - Indexes and searches proposals across all repositories.
+   - Keeps the governance data of the ledger as tables of `data/proposals/proposals.db` instead of code (CRP-398): the
+     lifecycle vocabulary generated from the rule table of `ProposalReviewFlowPolicy.md`, the item kinds (CRP / BUG
+     defaults), the document templates of bundles and Apps (`docs/DataDesign-Proposals/blobs/templates/`) and the App
+     catalog (RULE-DOC-007). Design: [DataDesign-Proposals.md](docs/DataDesign-Proposals.md) section 2.5.
 
 6. **Baselines & Drift Detection**:
    - Captures multi-repository snapshots and verifies against configuration drift.
@@ -89,7 +93,7 @@ read-only lifecycle diagnostics, and recent action logs, see
 # Search for Change Requests across repositories
 .\tools\Find-ChangeRequest.ps1 -Query "Inventory"
 
-# Check workspace for configuration drift (dirty repos, outdated LCM, broken junctions)
+# Check workspace for configuration drift (dirty repos, outdated LCM, broken links)
 .\tools\Test-WorkspaceDrift.ps1
 
 # Launch the Macrium BCR review against the mounted baseline
@@ -130,7 +134,7 @@ The operational governance and lifecycle methodology of the platform are codifie
    * **The DOX Invariant**: All documenting and executable assets are binding across the system; no code anywhere is exempt from visual review or Git tracking.
    * **The Ledger Invariant**: Historical audit logs (`LCM_Inventory/data/logs/lcm/`, `logs/cm_activity.log`) and visual review receipts (`data/reviews/`) are permanent system memory, strictly tracked and pushed for disaster recovery.
    * **Review Gate Separation**: Beyond Compare visual diff review is a human inspection gate, strictly distinct from Git `.gitignore`.
-   * **Approach 1 Governance**: Physical tracking in `LCM_Inventory/.agents/` with virtual NTFS junctions at the root and child repositories.
+   * **Approach 1 Governance**: Physical tracking in `LCM_Inventory/.agents/` with relative directory symlinks at the root and child repositories (BUG-407; former NTFS junctions).
    * **Restorable Snapshot Push Pipeline**: Pre-push rule compilation, catalog synchronization, ahead-detection, and `-DryRun` simulation.
    * **Browser Display Table Channel Compliance**: Port 9876 REST bridge daemon standard for all LCD tables.
 

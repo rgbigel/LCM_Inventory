@@ -1,48 +1,50 @@
 # BUG-336 (2026-11-15, Rolf, Claude): looks up New-LCM_Proposal (New-WorkspaceProposal is its alias) and the CRP-334 template heading.
+# CRP-398 T3 (2026-12-14, Rolf, Claude): the Specification text is the document template proposal-specification
+# (docs/DataDesign-Proposals/blobs/templates/); a template file is plain Markdown, so the yaml fence is written as it is and
+# the BUG-302 escape trap (a backtick in an expandable here-string) no longer exists. The tests check that the modules hold
+# no scaffold here-string any more and that the template expands into an intact yaml block.
 Describe 'New-WorkspaceProposal Specification template fences (BUG-302)' {
   BeforeAll {
-    $modulePath = Join-Path $PSScriptRoot '..\modules\ProposalManager.psm1'
-    $script:source = Get-Content -LiteralPath $modulePath -Raw -Encoding UTF8
-    $tokens = $null
-    $errors = $null
-    $ast = [System.Management.Automation.Language.Parser]::ParseInput($script:source, [ref]$tokens, [ref]$errors)
-    $function = $ast.Find({
-        param($node)
-        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'New-LCM_Proposal'
-      }, $true)
-    $script:functionText = $function.Extent.Text
-    # The expandable here-strings of the function, as the parser sees their literal source text.
-    $script:hereStrings = @($tokens | Where-Object {
-        $_.Kind -eq 'HereStringExpandable' -and $_.Extent.StartOffset -ge $function.Extent.StartOffset -and $_.Extent.EndOffset -le $function.Extent.EndOffset
-      })
-  }
-
-  It 'finds the Specification template inside New-WorkspaceProposal' {
-    $script:functionText | Should -Not -BeNullOrEmpty
-    @($script:hereStrings | Where-Object { $_.Text -match 'Specification: \$canonicalId' }).Count | Should -BeGreaterThan 0
-  }
-
-  It 'does not write a backtick directly before text in an expandable here-string (escape character)' {
-    foreach ($token in $script:hereStrings) {
-      # A backtick followed by a letter is an escape sequence and is removed or altered on expansion.
-      $token.Text | Should -Not -Match '(?m)^`[A-Za-z]'
-      $token.Text | Should -Not -Match '(?m)^```[A-Za-z]'
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\ProposalCatalogData.psm1') -Force
+    $script:moduleSources = @{}
+    foreach ($name in @('ProposalManager', 'LcmAppCatalog')) {
+      $script:moduleSources[$name] = Join-Path $PSScriptRoot "..\modules\$name.psm1"
     }
   }
 
-  It 'expands the yaml fence from a variable that holds three backticks' {
-    $script:functionText | Should -Match ([regex]::Escape('$fence = ''```'''))
-    $spec = @($script:hereStrings | Where-Object { $_.Text -match 'Specification: \$canonicalId' })[0]
-    $spec.Text | Should -Match ([regex]::Escape('${fence}yaml'))
+  It 'finds the Specification template as a registered document template' {
+    $template = Get-LcmDocumentTemplate -TemplateId 'proposal-specification'
+    $template | Should -Match '(?m)^# Specification: \{\{Identity\}\}$'
+  }
+
+  It 'does not hold scaffold text in an expandable here-string (escape character)' {
+    foreach ($name in $script:moduleSources.Keys) {
+      $tokens = $null
+      $errors = $null
+      $null = [System.Management.Automation.Language.Parser]::ParseFile($script:moduleSources[$name], [ref]$tokens, [ref]$errors)
+      @($tokens | Where-Object { $_.Kind -eq 'HereStringExpandable' }).Count | Should -Be 0 -Because "$name keeps its scaffold texts in document templates (CRP-398 T3)"
+    }
+  }
+
+  It 'writes the yaml fence literally in the template' {
+    $lines = (Get-LcmDocumentTemplate -TemplateId 'proposal-specification') -split "`n"
+    ($lines -contains '```yaml') | Should -BeTrue
+    ($lines | Where-Object { $_ -eq '```' }).Count | Should -BeGreaterOrEqual 1
   }
 
   It 'expands the template into an intact yaml block' {
-    $fence = '```'
-    $canonicalId = 'CRP-999'
-    $expanded = $ExecutionContext.InvokeCommand.ExpandString((@($script:hereStrings | Where-Object { $_.Text -match 'Specification: \$canonicalId' })[0].Value))
+    $values = @{
+      Identity = 'CRP-999'; BundleRelPath = 'docs/Proposals/999_CRP-X'; SpecName = 'Specification CRP-999.md'; Title = 'X'
+      RepoLeaf = 'LCM_Inventory'; Author = 'Rolf'; LcmVersion = '10.8.0'; Timestamp = '2026-12-14 12:00:00'
+      OriginRepo = 'LCM_Inventory'; Priority = 5; AppId = 'None'; Details = 'Uses `code` and {{NotAPlaceholder}}.'
+    }
+    $expanded = Expand-LcmDocumentTemplate -TemplateId 'proposal-specification' -Values $values
     $lines = $expanded -split "`r?`n"
     ($lines -contains '```yaml') | Should -BeTrue
     ($lines | Where-Object { $_ -eq '```' }).Count | Should -BeGreaterOrEqual 1
     ($lines | Where-Object { $_ -match '^`[a-z]' }).Count | Should -Be 0
+    # a value is inserted once and never scanned again
+    $expanded | Should -Match ([regex]::Escape('Uses `code` and {{NotAPlaceholder}}.'))
+    { Expand-LcmDocumentTemplate -TemplateId 'proposal-specification' -Values @{ Identity = 'CRP-999' } } | Should -Throw '*needs value(s) for*'
   }
 }

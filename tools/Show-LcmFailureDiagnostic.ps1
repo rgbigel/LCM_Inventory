@@ -8,8 +8,10 @@
            report. It never applies a valid lifecycle action.
   Path: LCM_Inventory/tools/Show-LcmFailureDiagnostic.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-10-15
+  Version: 10.8.1
+  Date: 2026-12-14
+  Implementation Choices (CRP-398 T1): an action counts as valid through Resolve-LcmLifecycleAction (lifecycle tables;
+  action aliases such as reopen / resume on held resolve to continue), so a valid action is never executed.
 #>
 
 [CmdletBinding()]
@@ -43,6 +45,7 @@ if (-not (Test-Path -LiteralPath $workspaceRoot)) {
 
 $proposalModulePath = Join-Path $workspaceRoot 'LCM_Inventory\modules\ProposalManager.psm1'
 Import-Module -Name $proposalModulePath -Force
+Import-Module -Name (Join-Path $workspaceRoot 'LCM_Inventory\modules\LcmLifecycleData.psm1')  # CRP-398
 
 $targetIds = @(Resolve-ProposalIdExpression -Expression $TargetExpression)
 if ($targetIds.Count -eq 0) {
@@ -56,8 +59,7 @@ foreach ($id in $targetIds) {
     throw "Target expression '$TargetExpression' includes missing proposal #$id."
   }
   $state = [string]$proposal.state
-  $validActions = @(Get-LcmProposalLifecycleActions -State $state)
-  if ($Action -in $validActions) {
+  if ($null -ne (Resolve-LcmLifecycleAction -State $state -Action $Action)) {
     $identity = if ($proposal.crp_id) { [string]$proposal.crp_id } elseif ($proposal.cr_id) { [string]$proposal.cr_id } else { "CRP-$id" }
     throw "ShowFailureDiagnostic refuses valid action '$Action' for $identity in '$state'; it never applies lifecycle actions."
   }

@@ -10,8 +10,12 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.12
-    Date: 2026-12-13
+    Version: 10.8.13
+    Date: 2026-12-14
+    Implementation Choices (CRP-398 T1): the completable states (in_progress through completed) come from the lifecycle
+    tables (main path of the rule table); before any commit the lifecycle check (tools/lcm_lifecycle_tables.py check)
+    refuses when the rule table, the other rules in place, the lifecycle tables and the code disagree; -Force continues
+    with a warning.
     Implementation Choices (BUG-403, operator 2026-12-12 Q1 A): before any commit, tools/lcm_doc_check.py gate refuses a
     repository whose working tree changes functional code without a main-document change, unless a bundle of the
     completed items states "Documentation impact: none (<reason>)"; -Force continues with a warning (RULE-DOC-011).
@@ -96,6 +100,7 @@ if ($Help -or $null -eq $Target -or @($Target).Count -eq 0) {
 }
 
 Import-Module -Name (Join-Path $PSScriptRoot '..\modules\ProposalManager.psm1') -Force
+Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmLifecycleData.psm1')  # CRP-398: lifecycle vocabulary accessor
 Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmReviewCompletionAtoms.psm1') -Force
 
 # BUG-395: test mode = a submit step other than the real Submit-ReviewResult.ps1 next to this script. Invoke-ProposalAction.ps1
@@ -145,7 +150,8 @@ $members = foreach ($t in $targets) {
     $match[0]
 }
 $members = @($members | Sort-Object { [int]$_.id } -Unique)
-$notReady = @($members | Where-Object { [string]$_.state -notin @('in_progress', 'verified', 'in_review', 'completed') })
+$completableStates = @(Get-LcmLifecycleStates -From in_progress -Through completed)  # CRP-398: main path of the rule table
+$notReady = @($members | Where-Object { [string]$_.state -notin $completableStates })
 if ($notReady.Count -gt 0) {
     throw ("Not ready for completion (no change made): {0}." -f (@($notReady | ForEach-Object { '{0} is {1}' -f $_.crp_id, $_.state }) -join '; '))
 }
@@ -203,6 +209,21 @@ if ($isProductionSubmit -and -not $Plan -and $repositories.Count -gt 0) {
             Write-Warning 'Main documentation not updated, continued under -Force (BUG-403).'
         } else {
             throw 'Not ready for completion (no change made): main documentation not updated (BUG-403, RULE-DOC-011); see [DOC-GATE] lines above.'
+        }
+    }
+}
+
+# CRP-398 T1: rule table = other rules in place = lifecycle tables = code, before any commit
+if ($isProductionSubmit -and -not $Plan -and $repositories.Count -gt 0) {
+    Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
+    $lifecycleOut = @(& (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_lifecycle_tables.py') --action check 2>&1)
+    $lifecycleExit = $LASTEXITCODE
+    $lifecycleOut | ForEach-Object { Write-Host $_ }
+    if (0 -ne $lifecycleExit) {
+        if ($Force) {
+            Write-Warning 'Lifecycle rule, tables and code disagree, continued under -Force (CRP-398).'
+        } else {
+            throw 'Not ready for completion (no change made): lifecycle rule, tables and code disagree (CRP-398); see [LIFECYCLE-CHECK] lines above.'
         }
     }
 }

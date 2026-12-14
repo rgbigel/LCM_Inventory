@@ -1,6 +1,8 @@
 // Purpose: Verify Standard Display launch filters and reconciliation state.
 // Authors: Rolf, Copilot
-// Date: 2026-10-21
+// Date: 2026-12-14
+// Implementation Choices (CRP-398 T1): the lifecycle states come from the lifecycle_states table of proposals.db
+// (generated from the rule table), not from a literal list.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -49,10 +51,20 @@ function hubContext() {
   vm.runInContext(hub.slice(hub.indexOf('    window.LcmDisplayApply ='), hub.lastIndexOf('  </script>')), context);
   return context;
 }
+function lifecycleStates() {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(path.join(__dirname, '..', 'data', 'proposals', 'proposals.db'), { readOnly: true });
+  try {
+    return db.prepare('SELECT state FROM lifecycle_states ORDER BY sort_order').all().map(row => row.state);
+  } finally {
+    db.close();
+  }
+}
 test('Hub matches every supported lifecycle state exactly, including held and closed states', () => {
   const context = hubContext();
-  for (const state of ['suggested', 'in_progress', 'verified', 'in_review', 'completed',
-    'pushed', 'held', 'withdrawn', 'rejected', 'superseded']) {
+  const states = lifecycleStates();
+  assert.ok(states.length > 0, 'lifecycle_states is empty (run tools/lcm_lifecycle_tables.py --action ensure)');
+  for (const state of states) {
     context.launchFilters = context.readLaunchFilters(new URLSearchParams({ State: state }));
     assert.equal(context.proposalMatchesLaunchFilters({ id: 1, state }), true, state);
     assert.equal(context.proposalMatchesLaunchFilters({ id: 1, state: 'different' }), false, state);

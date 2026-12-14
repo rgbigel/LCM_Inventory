@@ -4,16 +4,16 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.4
+Version: 10.8.5
 Status: Authoritative Requirements  
-Date: 2026-12-12 20:17:03
+Date: 2026-12-14 17:44:09
 
 ---
 
 ## 1. Environmental Prerequisites & Platform Constraints
 
 1. **PowerShell Runtime**: Must execute on **PowerShell 7.4+ (`pwsh`)** with `Set-StrictMode -Version Latest` and `$ErrorActionPreference = 'Stop'`. Windows PowerShell 5.1 is prohibited.
-2. **Operating System**: Windows 11 64-bit with NTFS file system supporting symbolic links and volume mount junctions.
+2. **Operating System**: Windows 11 64-bit with NTFS file system supporting directory symbolic links (workspace links, relative targets; Windows Developer Mode or SeCreateSymbolicLinkPrivilege to create them) and volume mount points.
 3. **Execution Privilege**: Default un-elevated (User) context. Tools requiring administrator privileges must route through `Start-ScriptProcessElevated.ps1` with the non-auto-close invariant (`RULE-ELEV-001` - `006`).
 4. **Encoding & Line Endings**: UTF-8 without BOM, CRLF line endings, 2-space JSON and Markdown indentation (`INVARIANT-RULES`).
 
@@ -40,7 +40,7 @@ Date: 2026-12-12 20:17:03
   - Working tree dirty state (clean vs uncommitted changes).
   - Tracking status (ahead/behind remote origin).
   - Absorbed LCM baseline parity against `GlobalLCMVersion`.
-  - NTFS junction health pointing to `.agents/rules`.
+  - Rule link health: `<repo>\.agents` is a relative directory symlink to `LCM_AI\.agents` (RULE-REV-008 item 7).
 
 ### REQ-WINV-005: Lockstep Multi-Repository Push (`RULE-LCM-013`)
 - `Invoke-WorkspacePush.ps1` `MUST` conduct pre-push validation (Gemini rules export and tool catalog synchronization).

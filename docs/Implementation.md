@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.6
+Version: 10.8.7
 Status: Authoritative Implementation  
-Date: 2026-12-13 16:59:04
+Date: 2026-12-14 17:44:09
 
 ---
 
@@ -35,7 +35,7 @@ LCM_Inventory/
 │   ├── INVENTORY_DASHBOARD.md  # Live audit markdown dashboard
 │   ├── CHANGE_REQUEST_INDEX.md # Historical proposal reference table
 │   ├── CM_POLICIES.md          # CM governance policy summary
-│   └── Proposals/              # Junction link or directory for proposal plans
+│   └── Proposals/              # Link or directory for proposal plans
 ├── logs/
 │   └── cm_activity.log         # Append-only multi-repo audit & push log
 ├── modules/
@@ -70,7 +70,7 @@ All tools in `tools/` conform to `RULE-PS-008` (Headers), `RULE-PS-009` (Logging
 | **`Invoke-MacriumBcrReview.ps1`** | Visual review gate using the writable Macrium baseline and Beyond Compare 5 `_LCM` profile. | `-CRP <string>`, `-RepositoryName <string>`, `-BaseCommit <string>`, `-NoLaunch` |
 | **`Invoke-WorkspacePush.ps1`** | Multi-repo lockstep Git push engine with Gemini export and proposal state transition. | `-Reason <string>`, `-Repositories <string[]>`, `-DryRun`, `-Help` |
 | **`Invoke-WorkspaceAudit.ps1`** | CLI runner for multi-repo audit scan and drift assessment. | `-Help` |
-| **`Test-LCMRuleHealth.ps1`** | Validates NTFS junction integrity and rule header parity across all repositories. | `-Fix`, `-Help` |
+| **`Test-LCMRuleHealth.ps1`** | Validates rule link integrity (`.agents` relative symlink, relative targets resolved; junctions recognised) and rule header parity across all repositories. | `-Fix`, `-Help` |
 | **`Show-LcmControl.ps1`** | Canonical CM Control Hub renderer and launcher. The first functional release provides refresh, proposal/document viewing, log viewing, and Macrium BCR review launch. An ordinary launch never creates a background daemon session. | `-ReviewMode`, `-DatesMode`, `-Repo <string>`, `-State <string>`, `-Id <int>`, `-CliMode`, `-NoLaunch`, `-StartDaemon`, `-TimerOn` |
 | **`Show-LcmActiveLauncher.ps1`** | LCM Tool Explorer displaying all 192 workspace tools with category filtering and execution routing. | `-Help` |
 | **`Show-WorkspaceReadiness.ps1`** | Workspace readiness rollup viewer displaying test suite passing status and review receipts. | `-Help` |
@@ -210,7 +210,7 @@ The authorization model is described in `Architecture.md` section 6; this sectio
 | `AdminMode.psm1` | `modules/AdminMode.psm1` | `Get-AdminModeActor` (current Windows identity, SID, membership of `S-1-5-32-544`, `whoami /groups` fallback), `Get-AdminModeState`, `Initialize-AdminMode`, `Set-AdminMode`, `Get-RuleChangePaths` (`.agents/rules`, `.copilot/Rules`), `Assert-AdminModeForRuleChange` |
 | `Initialize-AdminMode.ps1` | `tools/Initialize-AdminMode.ps1` | Writes the state at workspace open |
 | `Make-Admin.ps1` | `tools/Make-Admin.ps1` | `Make-Admin -Mode On\|Off` through `Set-AdminMode`; a non-administrator request leaves the state unchanged |
-| VS Code task "Initialize ADMINMODE" | `.vscode/tasks.json` (workspace root; physically `LCM_AI/.vscode/tasks.json` through the root junction, BUG-404) | Runs `Initialize-AdminMode.ps1` on `folderOpen`, hidden panel |
+| VS Code task "Initialize ADMINMODE" | `.vscode/tasks.json` (workspace root; physically `LCM_AI/.vscode/tasks.json` through the root link, BUG-404; relative symlink since BUG-407) | Runs `Initialize-AdminMode.ps1` on `folderOpen`, hidden panel |
 | Rule gate | review submission (`Submit-ReviewResult.ps1`) | Calls `Assert-AdminModeForRuleChange` for staged rule paths |
 
 State file `data/adminmode.json` (local state, git-ignored since 2026-12-01; recreated at every workspace open):
@@ -256,9 +256,9 @@ component, at section level; details stay in each file's header.
 | `modules/LcmDisplayHttp.psm1` | Serves allowlisted Standard Displays through the port 9876 listener. |
 | `modules/LcmDisplayVersion.psm1` | Reads constructing-script and template versions for display provenance (RULE-DSP-016). |
 | `modules/LcmDoClient.psm1` | Client atoms for PowerShell tools calling the DO daemon directly (daemon key, `Invoke-LcmDaemonCommand`). |
-| `modules/LcmPackageVersion.psm1` | LCM method version gate (CRP-405): `Assert-LcmPackageVersion` blocks the commit of an LCM core repository while a component declares another major.minor than `.agents/version.json`; `Get-LcmComponentVersion`, `Get-LcmMethodVersion`, `Test-LcmCoreRepository`. |
+| `modules/LcmPackageVersion.psm1` | LCM method version gate (CRP-405): `Assert-LcmPackageVersion` blocks the commit of an LCM core repository while a component declares another major.minor than `.agents/version.json`; `Get-LcmComponentVersion`, `Get-LcmMethodVersion`, `Test-LcmCoreRepository`. Exempt: data, scratch, logs, templates incl. the document templates `docs/DataDesign-Proposals/blobs/templates` (placeholder `{{LcmVersion}}`), proposal bundles, historical snapshots. |
 | `modules/LcmProgressAtom.psm1` | Multi-channel progress tracking and telemetry broadcasting (RULE-DSP-012). |
-| `modules/LcmReviewCompletionAtoms.psm1` | Shared review-completion atoms (changed governed repositories, completion bookkeeping, disk-state commit path set `Get-LcmCommitPathSet`, CRP-406). |
+| `modules/LcmReviewCompletionAtoms.psm1` | Shared review-completion atoms (changed governed repositories - changes inside a submodule do not count, the parent cannot commit them -, completion bookkeeping, disk-state commit path set `Get-LcmCommitPathSet`, CRP-406). |
 | `modules/LcmSessionStateAtoms.psm1` | Reads and writes `.agents/ACTIVE_SESSION.md` per the RULE-LCM-030 (5) session schema. |
 | `modules/LcmStandardDisplay.psm1` | Opens Standard Displays only through the local HTTP daemon. |
 | `modules/LcmToolScanLocations.psm1` | Shared catalog discovery locations for catalog generation and display invalidation. |
@@ -279,6 +279,11 @@ component, at section level; details stay in each file's header.
 | `src/do/serverid.go` | Client-side identity check: the key is sent only to the same `do.exe` binary listening on the port. |
 | `src/do/winutil.go` | Windows utilities: process attributes and Win32 interop. |
 | `tools/Export-LCMRules.ps1`, `tools/Update-Gemini.ps1` | Rule export for Gemini: every `*.md` of `LCM_AI/.agents/rules` in tier sections, unlisted files appended with a warning, header with the LCM baseline from `version.json`; written to `LCM_AI/docs` and `D:\GDrive\LCM`. `Update-Gemini.ps1` runs the export, the Drive mirror (`LCM_Tools`, App 1), the inbox sync and the `.gemini` baseline hashes (BUG-401). |
+| `modules/LcmLifecycleData.psm1` | Lifecycle vocabulary accessor (CRP-398 T1): `Get-LcmLifecycleVocabulary` (cached export of the lifecycle tables), `Get-LcmLifecycleStates [-From] [-Through]` (lifecycle order), `Test-` / `Assert-LcmLifecycleState`, `Get-LcmLifecycleActions` (rule actions plus model actions), `Resolve-LcmLifecycleAction` (action aliases such as reopen / resume -> continue), `Test-LcmLifecycleTransition`, `Get-LcmLifecycleAliasValues`, `Resolve-LcmLifecycleAlias` (legacy state / progress values), `Get-LcmLifecycleLegacyValues` (derived progress_state / disposition), `Register-LcmLifecycleArgumentCompleter`. |
+| `modules/ProposalCatalogData.psm1` | Governance catalog accessor (CRP-398 T2 / T3): `Get-LcmItemKind` (item_kinds), `Get-LcmDocumentTemplate`, `Expand-LcmDocumentTemplate -TemplateId -Values` (one-pass `{{Name}}` fill; a placeholder without a value throws). |
+| `modules/LcmAppCatalog.psm1` | App catalog (CRP-398 T4, moved out of `ProposalManager.psm1`): `Get-LcmApps` (scan of the tripartite docs and DOX headers), `Sync-LcmAppCatalog` (writes the catalog tables of the workspace's `proposals.db`), `Get-LcmAppCatalog`, `New-LcmApp`, `Split-LcmAppDocs`, `Set-ActiveAppContext`, `Format-LcmAppsTable`; aliases `Workon`, `Apps`, `App`, `SplitDocs`. Depends on `ProposalManager.psm1` in one direction (`Get-ActiveAppContext` stays there). |
+| `tools/lcm_lifecycle_tables.py` | Lifecycle tables (CRP-398 T1): parses the lifecycle table of `LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md` and rebuilds `lifecycle_states` / `lifecycle_actions` / `lifecycle_transitions` when the rule file hash differs (`ensure`, also inside `export`); `import-own-data` (aliases, legacy columns); `check` = rule table = other rules in place = tables = code (exit 1 on a mismatch; `--report` read-only, used by `Invoke-LCM_Maintenance.ps1`). |
+| `tools/lcm_catalog_tables.py` | Governance catalog tables (CRP-398 T2-T4): `export` (item kinds, template rows), `export-apps` / `import-apps` (App catalog; a scan replaces the scanned repositories only), `import-kinds`, `sync-templates` (rows follow the template files), `check` (two-way template links, item kinds present). `--db-path` selects a sandbox database. |
 | `tools/lcm_doc_check.py` | Documentation check (BUG-403): `audit` lists UNDOCUMENTED / STALE functional code per repository; `gate` (called by `Complete-Review.ps1` before any commit) refuses functional code changes without a main-document change beyond header stamps, unless a bundle states `Documentation impact: none (<reason>)` (RULE-DOC-011 (5)). Not documentation subjects: runtime (`DoT/`), administration data, tests, bundles. |
 ### 3.7 DO Route Decision (CRP-361, `src/do/route.go`, `src/do/client.go`)
 
@@ -308,6 +313,28 @@ made)", `-Force` continues with a warning:
    (`modules/ProposalManager.psm1`) also refuses `verified` while the item's bundle names an open item that is not
    passed on (exit 2 = item not in the live ledger, e.g. a test store).
 3. Main documentation (BUG-403): `tools/lcm_doc_check.py gate --items <IDs> --repo <each repository>`.
+4. Lifecycle consistency (CRP-398): `tools/lcm_lifecycle_tables.py --action check` (rule table = other rules in place =
+   lifecycle tables = code); the tables follow the rule file on disk, so the item that changes the rule is never blocked
+   by its own transition window.
+### 3.9 Workspace Links And BUG Reclassification (BUG-407)
+
+Every link of the workspace is a directory symbolic link whose target is relative to the folder of the link (RULE-REV-008 item 7): child `.agents -> ..\LCM_AI\.agents`, `.githooks -> ..\LCM_AI\.githooks`, `.vscode -> ..\LCM_AI\.vscode`; root `.agents`, `.claude`, `.copilot`, `.githooks`, `.vscode`, `.venv`, `docs`, `.github\agents` into `LCM_AI`; `LCM_AI\.copilot\Rules -> ..\.agents\rules`. A mounted Macrium baseline resolves these links inside the image (absolute junction targets resolved to the live workspace, so BCR compared live with live on every linked path). Creating a symlink needs Windows Developer Mode or the SeCreateSymbolicLinkPrivilege; junctions cannot be created on a mounted image, symlinks can.
+
+| Component | Behaviour |
+|:---|:---|
+| `tools/lcm_junction_guard.py` | A link is a junction or a symlink (`is_link`); `--install-hooks` creates `.githooks` as relative symlink; exclude entry `/.githooks` without trailing slash. |
+| `tools/Repair-LCMRules.ps1` | Makes `<repo>\.agents` the relative symlink `..\LCM_AI\.agents` (replaces junctions and wrong targets, refuses a physical `.agents` folder, never deletes `.agents\rules`); `.gitignore` entry `.agents` without trailing slash. |
+| `tools/Initialize-GitWorld.ps1` | Creates the Git World rules link as relative symlink (absolute across drives); resolves relative targets before comparing. |
+| `modules/ChangeRequestManager.psm1` (`Update-CRJunctions`) | Mirrors proposal folders as relative symlinks; replaces junctions. |
+| `tools/Test-LCMRuleHealth.ps1` | Resolves relative link targets; states `Link Valid`, `Link Invalid Target`, `Missing Link`. |
+| `tools/Test-LcmDeterministicGate.ps1` | Checks `<repo>\.agents` as link to `LCM_AI\.agents` (junction: warning). |
+| `tools/Test-Guardrail.ps1` (`-Scan`) | An ignored path that is itself a link counts as reached through a link (git lists a symlink as one ignored file). |
+| `tools/Clear-BCReviewTemp.ps1` | Treats symlinks like junctions (never review folders, unlinked before a tree is deleted). |
+| LCM_Tools link utilities (`ReplaceByJunction.ps1`, `RelocateJunctions.ps1`, `Copy-JunctionsOnly.psm1`, `LcmJunctionFixer.ps1`, migration scripts) | Create symlinks (`ConvertTo-LcmLinkTarget`: relative on the same drive, absolute across drives); `Resolve-LcmLinkTarget` resolves relative targets; checks accept both kinds. |
+
+Git sees a symlink as a file: ignore entries for links carry no trailing slash (`.agents`, `.copilot/Rules`, `.venv`); `.githooks` stays in the local `.git/info/exclude` (BUG-395).
+
+BUG reclassification (`Set-LcmProposalBugIdentity`, used by `-Immediately`): `identity_history` is one event object (the ledger column kind); an existing bundle `<nnn>_CRP-<Slug>` becomes `<nnn>_BUG-<Slug>` with its documents `<Prefix> BUG-<nnn>.md` (`Rename-LcmProposalBundleToBug`; identity and folder replaced inside, `bundle_dir`, `docs`, `plan_path`, `walkthrough_path` updated). `New-LCM_Proposal` registers a title starting with `BUG:` (intake syntax, RULE-LCM-015) as BUG; the intake prefix does not enter the bundle slug.
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)
@@ -366,7 +393,9 @@ governed lifecycle transitions.
 
 #### Lifecycle State, Gate, Action, and Switch Contract
 
-`modules/ProposalManager.psm1` is the lifecycle authority. The Control Hub
+The lifecycle table of `LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md` is the
+lifecycle authority; `modules/ProposalManager.psm1` enforces it through the lifecycle
+tables generated from it (CRP-398, `LcmLifecycleData.psm1`). The Control Hub
 projects its persisted state; it does not infer or change a transition. The
 two review checkpoints deliberately use matching labels: **`1 - REVIEW`** is
 the plan/activation decision and **`2 - REVIEW`** is the BCR/operator decision.
@@ -399,17 +428,28 @@ stateDiagram-v2
   verified --> held: hold
   in_review --> held: hold
   completed --> held: hold
-  held --> suggested: reopen
-  held --> in_progress: reopen
-  held --> verified: reopen
-  held --> in_review: reopen
-  held --> completed: reopen
+  held --> suggested: continue
+  held --> in_progress: continue
+  held --> verified: continue
+  held --> in_review: continue
+  held --> completed: continue
   in_review --> rejected: reject
   suggested --> withdrawn: withdraw
   in_progress --> withdrawn: withdraw
-  withdrawn --> superseded: supersede
-  rejected --> superseded: supersede
+  held --> withdrawn: withdraw
+  suggested --> superseded: supersede
+  in_progress --> superseded: supersede
+  verified --> superseded: supersede
+  completed --> suggested: reinstate
+  completed --> in_progress: reinstate -Changes
+  pushed --> suggested: reinstate
+  pushed --> in_progress: reinstate -Changes
 ```
+
+The diagram follows the generated lifecycle tables (CRP-398; `tools/lcm_lifecycle_tables.py --action export` shows
+them): held resumes with `continue` (aliases `reopen`, `resume`) to its recorded state; `withdrawn`, `rejected` and
+`superseded` are terminal (BUG-364); the backward steps (`reset`, `reopen` from `verified` / `in_review`) are omitted
+for readability.
 
 | Persisted state | Hub label | External action(s) | Internal transition checks |
 |---|---|---|---|
@@ -419,7 +459,7 @@ stateDiagram-v2
 | `in_review` | `2 - REVIEW` | `complete`, `commit`, `reject`, `reopen`, `hold` | Completion requires a BCR disposition and no blocking `COH-<parent> — 1 - REVIEW (<repository>)` component. |
 | `completed` | Completed | `push`, `hold`, `reinstate` | Commit/review gate evidence remains authoritative before publication. |
 | `pushed` | Published | `view`, `reinstate` | Terminal publication state; no forward transition exists. |
-| `held`, `withdrawn`, `rejected`, `superseded` | Held / terminal disposition | State-specific `reopen`, `view`, `withdraw`, or `supersede` | The transition matrix rejects every omitted edge. |
+| `held`, `withdrawn`, `rejected`, `superseded` | Held / terminal disposition | `held`: `continue` (aliases `reopen`, `resume`), `edit`, `withdraw`; terminal states: `view` (`rejected` also `create-linked-bug`) | The transition matrix rejects every omitted edge. |
 
 In the Work Queue, **Status** owns the review/disposition indicator and its
 color: both Gate 1 and Gate 2 review work display **`REVIEW`** with the review

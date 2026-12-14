@@ -2,6 +2,8 @@ Describe 'Proposal lifecycle authority' {
   BeforeAll {
     $modulePath = Join-Path $PSScriptRoot '..\modules\ProposalManager.psm1'
     Import-Module $modulePath -Force
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmLifecycleData.psm1')  # CRP-398
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmRuntimeAtoms.psm1')
   }
 
   It 'lists only actions valid for a suggested proposal' {
@@ -32,46 +34,54 @@ Describe 'Proposal lifecycle authority' {
     $moduleSource | Should -Match ([regex]::Escape("state = 'in_review'"))
   }
 
-  It 'enforces the complete action matrix for every lifecycle state' {
-    $expectedActions = @{
-      suggested = @('edit', 'do', 'hold', 'withdraw', 'supersede')
-      in_progress = @('edit', 'verify', 'hold', 'reset', 'withdraw', 'supersede')
-      verified = @('bcr', 'reopen', 'hold', 'supersede')
-      in_review = @('complete', 'commit', 'reject', 'reopen', 'hold')
-      completed = @('push', 'hold', 'reinstate')
-      pushed = @('view', 'reinstate')
-      held = @('reopen', 'edit', 'withdraw')
-      withdrawn = @('view')
-      rejected = @('view', 'create-linked-bug')
-      superseded = @('view')
-    }
+  It 'keeps rule table, rules in place, lifecycle tables and code in step (CRP-398)' {
+    # CRP-398: the rule table of ProposalReviewFlowPolicy is the expectation; the tool parses it and compares the
+    # other rules in place, the generated tables and the code (no vocabulary literal)
+    $python = Get-LcmRuntimePath -Key 'python'
+    $tool = Join-Path $PSScriptRoot '..\tools\lcm_lifecycle_tables.py'
+    $output = @(& $python -I $tool --action check 2>&1)
+    $LASTEXITCODE | Should -Be 0 -Because ($output -join "`n")
+  }
 
-    foreach ($state in $expectedActions.Keys) {
-      @(Get-LcmProposalLifecycleActions -State $state) | Should -BeExactly $expectedActions[$state]
+  It 'enforces the action matrix and every transition of the lifecycle tables (CRP-398)' {
+    $python = Get-LcmRuntimePath -Key 'python'
+    $tool = Join-Path $PSScriptRoot '..\tools\lcm_lifecycle_tables.py'
+    $export = (@(& $python -I $tool --action export) -join "`n") | ConvertFrom-Json -AsHashtable
+    $states = @($export.states | ForEach-Object { [string]$_.state })
+    $states.Count | Should -BeGreaterThan 0
+    foreach ($state in $states) {
+      $own = if ($export.aliases.model_action.ContainsKey($state)) { @($export.aliases.model_action[$state]) } else { @() }
+      @(Get-LcmProposalLifecycleActions -State $state) | Should -BeExactly (@($export.actions[$state]) + $own)
+      foreach ($toState in $states) {
+        (Test-LcmProposalLifecycleTransition -FromState $state -ToState $toState) |
+          Should -Be ($toState -in @($export.transitions[$state])) -Because "$state -> $toState"
+      }
     }
   }
 
-  It 'enforces every allowed and disallowed lifecycle transition' {
-    # BUG-364: the flat state table of ProposalReviewFlowPolicy (CRP-261) is the expectation.
-    $expectedTransitions = @{
-      suggested = @('in_progress', 'held', 'withdrawn', 'superseded')
-      in_progress = @('suggested', 'verified', 'held', 'withdrawn', 'superseded')
-      verified = @('in_progress', 'in_review', 'held', 'superseded')
-      in_review = @('in_progress', 'completed', 'held', 'rejected')
-      completed = @('pushed', 'held', 'suggested', 'in_progress')
-      pushed = @('suggested', 'in_progress')
-      held = @('suggested', 'in_progress', 'verified', 'in_review', 'completed', 'withdrawn')
-      withdrawn = @()
-      rejected = @()
-      superseded = @()
+  It 'resolves the symbolic cells of the rule table (resume state, revision route, model action)' {
+    # held resumes to every state that offers hold; completed / pushed reinstate to suggested or in_progress
+    foreach ($state in @(Get-LcmLifecycleStates)) {
+      $offersHold = 'hold' -in @(Get-LcmProposalLifecycleActions -State $state)
+      (Test-LcmProposalLifecycleTransition -FromState held -ToState $state) | Should -Be ($offersHold -or $state -eq 'withdrawn') -Because $state
     }
+    foreach ($from in @('completed', 'pushed')) {
+      Test-LcmProposalLifecycleTransition -FromState $from -ToState suggested | Should -BeTrue
+      Test-LcmProposalLifecycleTransition -FromState $from -ToState in_progress | Should -BeTrue
+    }
+    @(Get-LcmProposalLifecycleActions -State held) | Should -Contain 'continue'
+    Resolve-LcmLifecycleAction -State held -Action reopen | Should -Be 'continue'
+    Resolve-LcmLifecycleAction -State verified -Action reopen | Should -Be 'reopen'
+    @(Get-LcmProposalLifecycleActions -State rejected) | Should -Contain 'create-linked-bug'
+  }
 
-    foreach ($fromState in $expectedTransitions.Keys) {
-      foreach ($toState in $expectedTransitions.Keys) {
-        (Test-LcmProposalLifecycleTransition -FromState $fromState -ToState $toState) |
-          Should -Be ($toState -in $expectedTransitions[$fromState])
-      }
-    }
+  It 'maps legacy values and derived compatibility columns through lifecycle_aliases' {
+    Resolve-LcmLifecycleAlias -Kind legacy_state -Value 'completed [minimal-tests]' | Should -Be 'completed'
+    Resolve-LcmLifecycleAlias -Kind progress_state -Value blocked | Should -Be 'held'
+    { Resolve-LcmLifecycleAlias -Kind progress_state -Value nonsense } | Should -Throw '*has no lifecycle transition equivalent*'
+    (Get-LcmLifecycleLegacyValues -State held).ProgressState | Should -Be 'blocked'
+    (Get-LcmLifecycleLegacyValues -State pushed).Disposition | Should -Be 'published'
+    { Move-LcmProposalLifecycleState -Id 1 -State bogus } | Should -Throw '*is not a lifecycle state*'
   }
 
   It 'documents and renders both numbered review gates without visualizing switches as states' {
@@ -529,21 +539,9 @@ Describe 'Proposal lifecycle authority' {
   }
 
   It 'gives every lifecycle state its documented action set' {
-    $expectedActions = @{
-      suggested = @('edit', 'do', 'hold', 'withdraw', 'supersede')
-      in_progress = @('edit', 'verify', 'hold', 'reset', 'withdraw', 'supersede')
-      verified = @('bcr', 'reopen', 'hold', 'supersede')
-      in_review = @('complete', 'commit', 'reject', 'reopen', 'hold')
-      completed = @('push', 'hold', 'reinstate')
-      pushed = @('view', 'reinstate')
-      held = @('reopen', 'edit', 'withdraw')
-      withdrawn = @('view')
-      rejected = @('view', 'create-linked-bug')
-      superseded = @('view')
-    }
-
-    foreach ($state in $expectedActions.Keys) {
-      @(Get-LcmProposalLifecycleActions -State $state) | Should -Be $expectedActions[$state]
+    # CRP-398: the documented action set is the rule table; every state offers at least one action
+    foreach ($state in @(Get-LcmLifecycleStates)) {
+      @(Get-LcmProposalLifecycleActions -State $state).Count | Should -BeGreaterThan 0 -Because $state
     }
   }
 

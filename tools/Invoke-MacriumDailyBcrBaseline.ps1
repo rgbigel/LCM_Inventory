@@ -25,9 +25,11 @@
   a remount of a newer image on the same drive - refreshes its _LCM tab through the registered AHK tab atom
   instead of launching; a new window is launched only when no reusable window or no _LCM tab exists. Windows
   started before CRP-346 are adopted when exactly one window shows the _LCM tab.
-  Version: 10.8.14
+  Version: 10.8.15
+  Implementation Choices (CRP-398 T1): the open states for the review scope (main path up to in_review) come from the
+  lifecycle tables (Get-LcmLifecycleStates), no state list literal.
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-  Date: 2026-12-12
+  Date: 2026-12-14
   Implementation Choices (BUG-402): today's completed image is taken from the backup directory on disk through the
   atom Get-MacriumBackupStatus; Macrium HTML reports are no longer parsed (their first image path can be a purged file).
   The mount child process output goes to the host (Out-Host); before, its console lines were returned with the result object and
@@ -367,8 +369,10 @@ function Resolve-BaselineReviewScope {
   }
   Import-Module -Name (Join-Path $inventoryRoot 'modules\ProposalManager.psm1')
   $store = Read-LcmProposalDocument -Path $proposalFile  # CRP-358: the live ledger is proposals.db
+  Import-Module -Name (Join-Path $inventoryRoot 'modules\LcmLifecycleData.psm1')  # CRP-398
+  $openStates = @(Get-LcmLifecycleStates -Through in_review)  # main path up to the review gate
   $activeProposals = @($store.proposals | Where-Object {
-    $_.state -in @('suggested', 'in_progress', 'verified', 'in_review')
+    $_.state -in $openStates
   } | Sort-Object id)
   if ($activeProposals.Count -eq 0) {
     return 'BCR-BASELINE-DUMMY'

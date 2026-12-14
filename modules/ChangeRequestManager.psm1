@@ -2,11 +2,15 @@
 # ChangeRequestManager.psm1 - Multi-Repository Change Request Manager
 # =====================================================================
 # Module: ChangeRequestManager
-# Purpose: Manages 1-file-per-CR Markdown documents mirrored via NTFS junctions,
+# Purpose: Manages 1-file-per-CR Markdown documents mirrored via relative directory symlinks,
 #          CR bundling for batch test sequences, querying, and dashboard export.
-# Authors: Rolf, LCM_AI Engine
-# Version: 10.8.0
-# Date: 2026-10-13
+# Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
+# Version: 10.8.1
+# Date: 2026-12-14
+# Implementation Choices (BUG-407): Update-CRJunctions links change_requests/<repo> to the repository's proposals folder
+#          as a relative directory symlink; a junction or a link with another target is replaced (a mounted image then
+#          resolves the link inside the image). Caveats: creating a symlink needs Windows Developer Mode or the
+#          SeCreateSymbolicLinkPrivilege.
 # =====================================================================
 
 Set-StrictMode -Version Latest
@@ -78,13 +82,14 @@ function Update-CRJunctions {
             $junctionPath = Join-Path $crRoot $repoName
             if (Test-Path $junctionPath) {
                 $item = Get-Item -LiteralPath $junctionPath -Force
-                $isJunction = ($item.LinkType -eq 'Junction' -or $item.Attributes.HasFlag([System.IO.FileAttributes]::ReparsePoint))
-                if ($isJunction -and [string]$item.Target -ne (Get-Item $targetProposals).FullName) {
-                    cmd /c rmdir "$junctionPath" 2>$null | Out-Null
+                $isLink = $item.Attributes.HasFlag([System.IO.FileAttributes]::ReparsePoint)
+                $resolved = [System.IO.Path]::GetFullPath([string](@($item.Target)[0]), $crRoot).TrimEnd('\')
+                if ($isLink -and (('SymbolicLink' -ne $item.LinkType) -or ($resolved -ine (Get-Item $targetProposals).FullName.TrimEnd('\')))) {
+                    $item.Delete()
                 }
             }
             if (-not (Test-Path $junctionPath)) {
-                cmd /c mklink /J "$junctionPath" "$targetProposals" 2>$null | Out-Null
+                $null = New-Item -ItemType SymbolicLink -Path $junctionPath -Target ([System.IO.Path]::GetRelativePath($crRoot, $targetProposals))
                 $linkedCount++
             }
         }

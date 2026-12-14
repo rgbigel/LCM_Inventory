@@ -4,9 +4,9 @@ Module: docs/DataDesign-Proposals.md
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Proposals ledger.  
 Path: D:/Git_Repositories/LCM_Inventory/docs/DataDesign-Proposals.md  
 Authors: Rolf, LCM_AI Governance, Claude  
-Version: 10.8.8  
+Version: 10.8.9  
 Status: Authoritative Data Specification  
-Date: 2026-12-01 19:16:30
+Date: 2026-12-14 13:20:00
 
 ---
 
@@ -359,6 +359,160 @@ the round-trip check against the real ledger:
 Verification (2026-12-01): export equals `proposals.json` for 366 records, 9 cohorts, 24 obligation rounds; 475 text
 links consistent; dump -> restore -> export identical; two dumps byte-identical.
 
+### 2.5 Governance Tables (CRP-398, 2026-12-14)
+
+Data that `modules/ProposalManager.psm1` held as code before CRP-398 lives in tables of `proposals.db`. Storage rules of
+CRP-358 apply (no blobs in tables, texts as files linked both ways, `.sql` publish projection, restructuring backup
+before any schema change in `scratch/db-backups/`, no column dropped).
+
+#### 2.5.1 Lifecycle vocabulary (T1): generated from the rule
+
+The lifecycle table of `LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md` is the authority (rules in place are docs,
+operator 2026-12-10). `lifecycle_states`, `lifecycle_actions` and `lifecycle_transitions` are its generated working copy,
+never edited by hand: `tools/lcm_lifecycle_tables.py` rebuilds them whenever the SHA-256 of the rule file differs from
+`lifecycle_source.sha256` (checked on every read through `export`, local disk first). A transition change is therefore
+always a rule change (ADMINMODE, RULE-AUTH-002), never a database edit. Own table data (not part of the rule):
+`lifecycle_aliases` and the columns `legacy_progress_state` / `legacy_disposition` / `description` of
+`lifecycle_states`, kept per state across rebuilds.
+
+```sql
+CREATE TABLE lifecycle_source (
+    source_path TEXT PRIMARY KEY,            -- 'LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md'
+    sha256      TEXT NOT NULL,               -- hash of the rule file the tables were built from
+    built_at    TEXT NOT NULL
+);
+CREATE TABLE lifecycle_states (
+    state                 TEXT PRIMARY KEY,
+    sort_order            INTEGER NOT NULL UNIQUE,   -- main path of the rule (suggested -> ... -> pushed), then table order
+    terminal              INTEGER NOT NULL CHECK (terminal IN (0, 1)),  -- 1 = no next state
+    legacy_progress_state TEXT,                      -- own data: derived compatibility column progress_state
+    legacy_disposition    TEXT,                      -- own data: derived compatibility column disposition
+    description           TEXT
+);
+CREATE TABLE lifecycle_actions (
+    state      TEXT NOT NULL REFERENCES lifecycle_states (state),
+    action     TEXT NOT NULL,
+    next_state TEXT REFERENCES lifecycle_states (state),  -- NULL: the rule table does not pair actions with next states
+    seq        INTEGER NOT NULL,                          -- order of the rule cell
+    PRIMARY KEY (state, action)
+);
+CREATE TABLE lifecycle_transitions (
+    from_state TEXT NOT NULL REFERENCES lifecycle_states (state),
+    to_state   TEXT NOT NULL REFERENCES lifecycle_states (state),
+    rule_ref   TEXT NOT NULL,   -- rule file and cell kind: (table) / (revision route) / (resume_state)
+    seq        INTEGER NOT NULL,
+    PRIMARY KEY (from_state, to_state)
+);
+CREATE TABLE lifecycle_aliases (
+    alias            TEXT NOT NULL,
+    alias_kind       TEXT NOT NULL CHECK (alias_kind IN ('legacy_state', 'progress_state', 'action', 'model_action')),
+    state            TEXT REFERENCES lifecycle_states (state),  -- legacy_state / progress_state: target state;
+                                                                -- model_action: the state offering the action
+    canonical_action TEXT,                                      -- action: the rule action the alias stands for
+    seq              INTEGER NOT NULL,
+    PRIMARY KEY (alias_kind, alias),
+    CHECK ((alias_kind = 'action' AND canonical_action IS NOT NULL) OR (alias_kind <> 'action' AND state IS NOT NULL))
+);
+```
+
+Symbolic cells of the rule table are resolved from the rule itself: "revision route" = the states of the section
+*Reinstating Delivered CRPs* ("MUST return to `suggested`" / "`in_progress`"); "the recorded `resume_state`" = every
+state that offers the action `hold`; "terminal" = no next state; "view-only actions defined by the lifecycle model" =
+`view` plus the model actions of `lifecycle_aliases` (`create-linked-bug` on `rejected`, kept by BUG-364). Action aliases:
+`reopen`, `resume` -> `continue` (valid where the alias itself is not an action of the state; `reopen` stays a rule
+action of `verified` and `in_review`). Seeded 2026-12-14 from the former module literals: 11 legacy states, 10 progress
+values, 10 legacy column pairs (held -> `blocked`, BUG-348).
+
+Consistency check (`lcm_lifecycle_tables.py --action check`, run by `Complete-Review.ps1` before any commit and as a
+read-only report by `Invoke-LCM_Maintenance.ps1`): rule table = every other rule in place that has a lifecycle table
+(`LCM_AI/.agents/rules/*.md`, `LCM_AI/.claude/rules/**`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md` of LCM_AI) = tables = code
+(no state list, per-state table row or alias map literal in `ProposalManager.psm1`, `FailureModeAnalysis.psm1`,
+`Complete-Review.ps1`, `Invoke-MacriumDailyBcrBaseline.ps1`, `Invoke-ProposalAction.ps1` and the two lifecycle tests).
+
+#### 2.5.2 Item kinds (T2)
+
+```sql
+CREATE TABLE item_kinds (
+    kind             TEXT PRIMARY KEY,                 -- 'CRP', 'BUG'
+    id_prefix        TEXT NOT NULL UNIQUE,             -- prefix of the ledger id (CRP-nnn, BUG-nnn)
+    default_priority INTEGER NOT NULL CHECK (default_priority BETWEEN 0 AND 10),  -- CRP 5, BUG 6 (BUG-380 B14)
+    flow_mode        TEXT NOT NULL CHECK (flow_mode IN ('standard', 'doit')),
+    always_proceed   INTEGER NOT NULL CHECK (always_proceed IN (0, 1)),
+    bundle_kind      TEXT NOT NULL                     -- kind word of the bundle folder <nnn>_<bundle_kind>-<Slug>
+);
+```
+
+`New-LCM_Proposal` still decides the kind (origin `bug`, id `BUG-...` or `[BUG]` in the title); everything after that
+comes from the row; an explicit `-Priority` wins over `default_priority`.
+
+#### 2.5.3 Document templates (T3)
+
+```sql
+CREATE TABLE document_templates (
+    template_id TEXT PRIMARY KEY,
+    kind        TEXT NOT NULL,           -- Specification, Plan, Walkthrough, Architecture, Requirements, Implementation
+    file_path   TEXT NOT NULL UNIQUE     -- LCM_Inventory/docs/DataDesign-Proposals/blobs/templates/<template_id>.md
+);
+```
+
+Storage rule 3 (texts not tied to an item): `docs/DataDesign-Proposals/blobs/templates/<template_id>.md`, linked both
+ways (row -> file; file frontmatter `template_id` + `kind` -> row). The body is the text after the frontmatter without
+the final newline, so leading and trailing blank lines are kept exactly. Placeholders `{{Name}}` are filled in one pass
+by `Expand-LcmDocumentTemplate` (`modules/ProposalCatalogData.psm1`); a placeholder without a value stops the scaffold.
+16 templates: `proposal-specification`, `proposal-plan`, `proposal-walkthrough` (bundles); `app-split-*`,
+`app-section-*`, `app-doc-*` (Architecture / Requirements / Implementation), `app-default-*-body`, `app-index-section`
+(Apps). `lcm_catalog_tables.py --action sync-templates` registers the files (rows follow the disk), `check` reports a
+broken link. Templates are reviewed as documents.
+
+#### 2.5.4 App catalog (T4, RULE-DOC-007)
+
+Replaces `data/catalog/apps.json` (deleted 2026-12-14; its one entry, the LCM_AI master, was migrated) and the
+referenced but never created `data/catalog/contracts.json`.
+
+```sql
+CREATE TABLE apps (
+    repo         TEXT NOT NULL,
+    number       INTEGER NOT NULL CHECK (number >= 0),        -- 0 = master tripartite architecture of the repository
+    app_id       TEXT NOT NULL,                               -- 'Master' or 'App: <n>'
+    title        TEXT NOT NULL,
+    doc_layout   TEXT NOT NULL CHECK (doc_layout IN ('MasterRoot', 'Directory', 'InDocument')),
+    directory    TEXT NOT NULL,
+    arch_defined INTEGER NOT NULL CHECK (arch_defined IN (0, 1)),
+    req_defined  INTEGER NOT NULL CHECK (req_defined IN (0, 1)),
+    impl_defined INTEGER NOT NULL CHECK (impl_defined IN (0, 1)),
+    is_master    INTEGER NOT NULL CHECK (is_master IN (0, 1)),
+    synced_at    TEXT NOT NULL,
+    PRIMARY KEY (repo, number)
+);
+CREATE TABLE app_constituents (                               -- Constituent Manifest rows and DOX-annotated files
+    repo        TEXT NOT NULL,
+    number      INTEGER NOT NULL,
+    seq         INTEGER NOT NULL,
+    path        TEXT NOT NULL,
+    role        TEXT NOT NULL,
+    entrypoints TEXT NOT NULL,
+    test_suite  TEXT NOT NULL,
+    PRIMARY KEY (repo, number, seq),
+    FOREIGN KEY (repo, number) REFERENCES apps (repo, number) ON DELETE CASCADE
+);
+CREATE TABLE app_contracts (                                  -- registered inter-App contracts (RULE-DOC-007 item 7)
+    repo          TEXT NOT NULL,
+    number        INTEGER NOT NULL,
+    contract_name TEXT NOT NULL,
+    contract_kind TEXT NOT NULL,                              -- Cmdlet, Schema, REST, Broadcast
+    description   TEXT,
+    PRIMARY KEY (repo, number, contract_name),
+    FOREIGN KEY (repo, number) REFERENCES apps (repo, number) ON DELETE CASCADE
+);
+```
+
+`Sync-LcmAppCatalog` (`modules/LcmAppCatalog.psm1`) scans and imports through `lcm_catalog_tables.py import-apps`: the
+rows of the scanned repositories are replaced (a scan without `-Repo` replaces every catalogued repository; apps.json
+kept only the last scan); contracts of an App that the scan no longer finds leave with it. Readers get the former
+apps.json shape (`title`, `updated_at`, `total_apps`, `apps`) from `export-apps` (Control Hub payload, `Get-LcmAppCatalog`).
+The catalog lives in the `proposals.db` of the workspace a call names (`-WorkspaceRoot`), so sandbox workspaces and tests
+keep their own catalog. Status 2026-12-14: `app_contracts` is defined, no contract is registered yet.
+
 ## 3. Indexing Strategy
 
 Targeted B-Tree indexes ensure sub-millisecond filtering and zero table-scan penalties across all UI views:
@@ -412,6 +566,8 @@ ORDER BY lcm_version DESC;
 | **`sync_proposals_db.py`** | [`tools/sync_proposals_db.py`](file:///D:/Git_Repositories/LCM_Inventory/tools/sync_proposals_db.py) | High-speed synchronization between `proposals.json`, `proposals.db`, and `proposals.sql`. |
 | **`lcm_proposal_store.py`** | `tools/lcm_proposal_store.py` | Blob-free ledger: import of the document into columns, child tables and text files; export; round-trip verify (CRP-358). |
 | **`lcm_db_store.py`** | `tools/lcm_db_store.py` | Generic store engine of proposals.db and tools.db: publish projection (dump at push), rebuild (restore at pull), restructuring backups, row/text-file check (CRP-358; absorbed `lcm_db_backup.py`). |
+| **`lcm_lifecycle_tables.py`** | `tools/lcm_lifecycle_tables.py` | Lifecycle tables generated from the rule table; export for `LcmLifecycleData.psm1`; consistency check at COMPLETE (CRP-398, section 2.5.1). |
+| **`lcm_catalog_tables.py`** | `tools/lcm_catalog_tables.py` | Item kinds, document templates (two-way links) and App catalog tables; export / import / check (CRP-398, sections 2.5.2-2.5.4). |
 | **`Sync-LcmProposalsDb.ps1`** | [`tools/Sync-LcmProposalsDb.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tools/Sync-LcmProposalsDb.ps1) | PowerShell wrapper and CI/CD quality gate validation script. |
 | **`Invoke-ProposalAction.ps1`** | [`tools/Invoke-ProposalAction.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tools/Invoke-ProposalAction.ps1) | Primary CLI dispatcher mutating proposal states, cohorts, and triggering database sync. |
 | **`Test-LcmProposalsDb.Tests.ps1`** | [`tests/Test-LcmProposalsDb.Tests.ps1`](file:///D:/Git_Repositories/LCM_Inventory/tests/Test-LcmProposalsDb.Tests.ps1) | Pester verification suite validating schema, constraints, and dual-state sync parity. |

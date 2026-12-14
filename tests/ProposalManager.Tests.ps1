@@ -8,6 +8,7 @@ Describe 'ProposalManager Core Functions' {
     BeforeAll {
         $script:modulePath = Join-Path $PSScriptRoot '..\modules\ProposalManager.psm1'
         Import-Module $script:modulePath -Force
+        Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmAppCatalog.psm1') -Force  # CRP-398 T4: App functions
 
         # BUG-336: redirect the store into TestDrive (seeded read-only from the live ledger) instead of backup/restore of the live file.
         $script:originalStorePath = $env:LCM_PROPOSAL_STORE_PATH
@@ -145,10 +146,19 @@ Describe 'ProposalManager Core Functions' {
         }
 
         It 'Synchronizes the machine-readable catalog with Sync-LcmAppCatalog' {
-            $cat = Sync-LcmAppCatalog -Repo 'LCM_AI' -WorkspaceRoot $TestDrive
+            # CRP-398 T4: the catalog tables of the TestDrive workspace's proposals.db (apps.json retired)
+            $repoDocs = Join-Path $TestDrive 'CatalogRepo\docs'
+            $null = New-Item -ItemType Directory -Path $repoDocs -Force
+            Set-Content -Path (Join-Path $repoDocs 'Architecture.md') -Value "# Catalog Architecture`n`n## App: 1 - Probe" -Encoding UTF8
+            $cat = Sync-LcmAppCatalog -Repo 'CatalogRepo' -WorkspaceRoot $TestDrive
             $cat | Should -Not -BeNullOrEmpty
             $cat.title | Should -Be 'LCM Workspace App-Centric Architecture Catalog'
             $cat.updated_at | Should -Not -BeNullOrEmpty
+            @($cat.apps | Where-Object { $_.id -eq 'App: 1' -and $_.title -eq 'Probe' }).Count | Should -Be 1
+            Test-Path (Join-Path $TestDrive 'LCM_Inventory\data\proposals\proposals.db') | Should -Be $true
+            Test-Path (Join-Path $TestDrive 'LCM_Inventory\data\catalog\apps.json') | Should -Be $false
+            $stored = Get-LcmAppCatalog -Repo 'CatalogRepo' -WorkspaceRoot $TestDrive
+            $stored.total_apps | Should -Be 2
         }
     }
 

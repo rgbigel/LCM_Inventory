@@ -3,8 +3,8 @@ Module: LcmPackageVersion
 Purpose: Validate that every versioned component of an LCM core repository declares the LCM method version (major.minor).
 Path: modules/LcmPackageVersion.psm1
 Authors: Rolf, Copilot, Claude
-Version: 10.8.2
-Date: 2026-12-13
+Version: 10.8.3
+Date: 2026-12-14
 Implementation Choices (CRP-405): the LCM method version is major.minor (authority LCM_AI/.agents/version.json);
   every component header (Version line within the first 30 lines) of LCM_AI, LCM_Inventory, LCM_Shared,
   LCM_Supervision and LCM_Tools declares M.m.p with the method M.m; the patch digit is the component's own.
@@ -12,6 +12,8 @@ Implementation Choices (CRP-405): the LCM method version is major.minor (authori
   Exempt: scratch, administrative data and logs, proposal bundles, templates (versions of scaffolded repositories),
   historical snapshots, the authority file itself, the session state .agents/ACTIVE_SESSION.md, and top-level JSON "version" keys (format versions such as the
   VS Code tasks schema 2.0.0; component versions of JSON files live in their meta block).
+Implementation Choices (CRP-398 / BUG-407 completion): the document templates under docs/DataDesign-Proposals/blobs/templates/ are
+  templates too (their Version line is the placeholder {{LcmVersion}}) and exempt.
 Caveats: the workspace root is the parent folder of the resolved repository path (relative paths resolve against the current location); the method version is read from the working
   tree of LCM_AI also when the index of another repository is checked.
 #>
@@ -21,7 +23,7 @@ $ErrorActionPreference = 'Stop'
 $script:LcmCoreRepositories = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools')
 $script:LcmVersionExemptPaths = @(
   ':!data', ':!scratch', ':!logs', ':!templates', ':!docs/Proposals', ':!docs/Optimizations', ':!docs/Logs',
-  ':!docs/LCM_Rules*', ':!.copilot/History', ':!.copilot/Logs', ':!.agents/version.json', ':!.agents/ACTIVE_SESSION.md'
+  ':!docs/LCM_Rules*', ':!docs/DataDesign-Proposals/blobs/templates', ':!.copilot/History', ':!.copilot/Logs', ':!.agents/version.json', ':!.agents/ACTIVE_SESSION.md'
 )
 
 function Test-LcmCoreRepository {

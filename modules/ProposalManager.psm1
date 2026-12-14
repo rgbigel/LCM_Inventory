@@ -6,7 +6,7 @@
 #          batch operations, review granularity ('coarse' | 'tight'), repo review queue inspection,
 #          and persistent ledger storage in LCM_Inventory.
 # Authors: Rolf, Claude, LCM_AI Engine
-# Version: 10.8.16
+# Version: 10.8.17
 # Implementation Choices (CRP-358 step 4): the live ledger is proposals.db. Get-ProposalStore returns the export of the
 #          tables and item texts (lcm_proposal_store.py; export text cached per database write time); Set-ProposalStore
 #          imports into it. Step 5 (2026-12-01): proposals.json no longer exists in the live store; Get-ProposalStorePath
@@ -19,7 +19,22 @@
 # Implementation Choices (operator Gate 2 review 2026-11-19): the Specification header ends every line with the Markdown
 #          line break (two spaces), also 'Version:'.
 # Implementation Choices (BUG-380 B14): New-LCM_Proposal gives a BUG priority 6 unless -Priority is passed.
-# Date: 2026-12-09
+# Implementation Choices (BUG-407): a title starting with 'BUG:' (intake syntax, RULE-LCM-015) registers a BUG; the
+#          -Immediately reclassification records identity_history as one object (the ledger stores it as an event
+#          object; an item is reclassified CRP -> BUG at most once). The reclassification renames an existing bundle
+#          '<nnn>_CRP-<Slug>' to '<nnn>_BUG-<Slug>' and its documents '<Prefix> CRP-<nnn>.md' to '<Prefix> BUG-<nnn>.md'
+#          (RULE-LCM-011), replaces the old identity and folder inside them and updates bundle_dir, docs, plan_path and
+#          walkthrough_path. The intake prefix ('BUG:' / 'CRP:') of a title no longer enters the bundle slug.
+# Date: 2026-12-14
+# Implementation Choices (CRP-398 T1): the lifecycle vocabulary (states, actions, transitions, legacy state / progress
+#          aliases, legacy progress and disposition per state) is no longer held as code: it is read from the tables of
+#          proposals.db that tools/lcm_lifecycle_tables.py generates from the rule table of ProposalReviewFlowPolicy.md,
+#          through the accessor module LcmLifecycleData.psm1. Parameters that took a state or legacy value validate at
+#          run time against the tables (ValidateScript) and get an argument completer. Held offers the rule action
+#          continue (reopen / resume are action aliases); rejected keeps the model action create-linked-bug (BUG-364).
+# Implementation Choices (CRP-398 T2 / T3): New-LCM_Proposal takes the kind defaults (id prefix, default priority, flow
+#          mode, always_proceed, bundle kind) from item_kinds and the Specification / Plan / Walkthrough texts from the
+#          document templates (ProposalCatalogData.psm1); no default or template text is held here.
 # Implementation Choices (BUG-364): transitions and actions follow the flat state table of ProposalReviewFlowPolicy
 #          (CRP-261): Gate 2 acceptance walks verified -> in_review step by step (no direct in_progress/verified ->
 #          completed, no in_review -> verified); held resumes or is withdrawn (no supersede); withdrawn and rejected
@@ -52,6 +67,8 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module -Name (Join-Path $PSScriptRoot 'ProposalSpecificationState.psm1')
+Import-Module -Name (Join-Path $PSScriptRoot 'LcmLifecycleData.psm1')  # CRP-398: lifecycle vocabulary accessor
+Import-Module -Name (Join-Path $PSScriptRoot 'ProposalCatalogData.psm1')  # CRP-398: item kinds and document templates
 $script:LcmLedgerExportCache = $null  # CRP-358 step 4: export text of proposals.db per database write time
 
 function Get-ProposalStorePath {
@@ -411,7 +428,7 @@ function New-LCM_Proposal {
         [string]$PrimaryApp = '',
         [string[]]$AffectedApps = @(),
         [ValidateRange(0, 10)]
-        [int]$Priority = 5,
+        [int]$Priority,  # default: item_kinds.default_priority of the kind (CRP-398 T2)
         [string]$WorkspaceRoot = 'D:\Git_Repositories'
     )
 
@@ -420,10 +437,12 @@ function New-LCM_Proposal {
     $store.last_proposal_id = $newId
 
     $timestamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
-    $isBug = ($OriginRepo -eq 'bug') -or ($CrId -match '^BUG-') -or ($Title -match '\[BUG\]')
-    $prefix = if ($isBug) { 'BUG' } else { 'CRP' }
-    # BUG-380 B14 (operator 2026-11-20): BUGs default to priority 6, CRPs to 5; an explicit -Priority wins.
-    if ($isBug -and -not $PSBoundParameters.ContainsKey('Priority')) { $Priority = 6 }
+    $isBug = ($OriginRepo -eq 'bug') -or ($CrId -match '^BUG-') -or ($Title -match '\[BUG\]') -or ($Title -match '^\s*BUG:')
+    # CRP-398 T2: kind defaults from item_kinds (BUG-380 B14: an explicit -Priority wins over the kind default)
+    $itemKind = Get-LcmItemKind -Kind $(if ($isBug) { 'BUG' } else { 'CRP' })
+    $prefix = [string]$itemKind.id_prefix
+    $bundleKind = [string]$itemKind.bundle_kind
+    if (-not $PSBoundParameters.ContainsKey('Priority')) { $Priority = [int]$itemKind.default_priority }
     $canonicalId = "{0}-{1:D3}" -f $prefix, $newId
     $cleanCrId = if ($CrId) { $CrId } else { $canonicalId }
 
@@ -460,13 +479,14 @@ function New-LCM_Proposal {
     }
 
     # CRP-162 Proposal Bundle Directory Standard
-    $cleanSlug = ($Title -replace '[^a-zA-Z0-9]', '-') -replace '-+', '-' -replace '^-|-$', ''
+    $slugTitle = $Title -replace '^\s*(BUG|CRP)\s*:\s*', ''  # BUG-407: intake prefix is no part of the slug
+    $cleanSlug = ($slugTitle -replace '[^a-zA-Z0-9]', '-') -replace '-+', '-' -replace '^-|-$', ''
     if ($cleanSlug.Length -gt 50) {
         $fullSlug = $cleanSlug
         $cleanSlug = $cleanSlug.Substring(0, 50).TrimEnd('-')
         Write-Host ("Bundle folder name shortened to 50 characters: '{0}' (full: '{1}')." -f $cleanSlug, $fullSlug) -ForegroundColor Yellow
     }
-    $bundleDirName = "{0:D3}_{1}-{2}" -f $newId, $prefix, $cleanSlug  # CRP-359 revision 3
+    $bundleDirName = "{0:D3}_{1}-{2}" -f $newId, $bundleKind, $cleanSlug  # CRP-359 revision 3
 
     $targetRepoDir = if ($OriginRepo -and ($OriginRepo -notlike 'LCM_*') -and (Test-Path (Join-Path $WorkspaceRoot $OriginRepo))) {
         Join-Path $WorkspaceRoot $OriginRepo
@@ -477,7 +497,7 @@ function New-LCM_Proposal {
     # BUG-340: an existing bundle folder of the same ID (e.g. created beforehand under the full title) is reused.
     $proposalsDir = Join-Path $targetRepoDir 'docs\Proposals'
     if (Test-Path -LiteralPath $proposalsDir) {
-        $existingBundle = @(Get-ChildItem -LiteralPath $proposalsDir -Directory | Where-Object { $_.Name -like ("{0:D3}_{1}-*" -f $newId, $prefix) -or $_.Name -like "$canonicalId-*" })
+        $existingBundle = @(Get-ChildItem -LiteralPath $proposalsDir -Directory | Where-Object { $_.Name -like ("{0:D3}_{1}-*" -f $newId, $bundleKind) -or $_.Name -like "$canonicalId-*" })
         if ($existingBundle.Count -eq 1) {
             $bundleDirName = $existingBundle[0].Name
             Write-Host "Reusing existing bundle folder '$bundleDirName'." -ForegroundColor Yellow
@@ -501,80 +521,26 @@ function New-LCM_Proposal {
     $walkName = Split-Path -Leaf (Resolve-LcmBundleDocumentPath -BundlePath $bundleFullPath -Kind Walkthrough -Identity $canonicalId)
     if (-not (Test-Path $specPath)) {
         $appDisplay = if ($AppId) { $AppId } else { "None" }
-        # In an expandable here-string the backtick is the escape character; the markdown fence must come from a variable (BUG-302).
-        $fence = '```'
-        $specContent = @"
-# Specification: $canonicalId
-
-Module: $bundleRelPath/$specName  
-Purpose: $Title  
-Path: $repoLeaf/$bundleRelPath/$specName  
-Authors: $Author  
-Version: $currentLcmVersion  
-Status: Suggested  
-Date: $timestamp
-
-${fence}yaml
-CRP-ID: $canonicalId
-Title: $Title
-Scope: $OriginRepo
-Baseline-Version: $currentLcmVersion
-Author: $Author
-Date: $timestamp
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
-Priority: $Priority
-App-ID: $appDisplay
-${fence}
-
----
-
-## 1. Executive Summary & Intent
-$Details
-- Review: this Specification only (Plan and Walkthrough not written yet).
-
-## 2. Gate 0 Contract
-### Target State
-Define the observable completed state this proposal will achieve.
-
-### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
-
-### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
-
-"@
+        # CRP-398 T3: the text is the document template proposal-specification (docs/DataDesign-Proposals/blobs/templates/)
+        $specContent = Expand-LcmDocumentTemplate -TemplateId 'proposal-specification' -Values @{
+            Identity = $canonicalId; BundleRelPath = $bundleRelPath; SpecName = $specName; Title = $Title
+            RepoLeaf = $repoLeaf; Author = $Author; LcmVersion = $currentLcmVersion; Timestamp = $timestamp
+            OriginRepo = $OriginRepo; Priority = $Priority; AppId = $appDisplay; Details = $Details
+        }
         Set-Content -Path $specPath -Value $specContent.Trim() -Encoding UTF8
     }
 
     # 2. Implementation_Plan.md
     $planFilePath = Join-Path $bundleFullPath $planName
     if (-not (Test-Path $planFilePath)) {
-        $planContent = @"
-# Implementation Plan: $canonicalId - $Title
-
-Date: $timestamp
-
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
-
-"@
+        $planContent = Expand-LcmDocumentTemplate -TemplateId 'proposal-plan' -Values @{ Identity = $canonicalId; Title = $Title; Timestamp = $timestamp }
         Set-Content -Path $planFilePath -Value $planContent.Trim() -Encoding UTF8
     }
 
     # 3. Walkthrough.md
     $walkFilePath = Join-Path $bundleFullPath $walkName
     if (-not (Test-Path $walkFilePath)) {
-        $walkContent = @"
-# Walkthrough: $canonicalId - $Title
-
-Date: $timestamp
-
-Not written yet: records the path taken (deviations, decisions made without the operator, issues on the way) and the test evidence during implementation.
-
-"@
+        $walkContent = Expand-LcmDocumentTemplate -TemplateId 'proposal-walkthrough' -Values @{ Identity = $canonicalId; Title = $Title; Timestamp = $timestamp }
         Set-Content -Path $walkFilePath -Value $walkContent.Trim() -Encoding UTF8
     }
 
@@ -612,8 +578,8 @@ Not written yet: records the path taken (deviations, decisions made without the 
         details          = $Details
         priority         = $Priority
         disposition      = $null
-        flow_mode        = if ($isBug) { 'doit' } else { 'standard' }
-        always_proceed   = if ($isBug) { $true } else { $false }
+        flow_mode        = [string]$itemKind.flow_mode  # CRP-398 T2: item_kinds
+        always_proceed   = [bool]$itemKind.always_proceed
         plan_path        = $PlanPath
         walkthrough_path = $WalkthroughPath
     }
@@ -632,23 +598,12 @@ function Get-LcmProposalLifecycleActions {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [ValidateSet('suggested', 'in_progress', 'verified', 'in_review', 'completed', 'pushed', 'held', 'withdrawn', 'rejected', 'superseded')]
+        [ValidateScript({ Assert-LcmLifecycleState -State $_ })]
         [string]$State
     )
 
-    $actions = @{
-        suggested = @('edit', 'do', 'hold', 'withdraw', 'supersede')
-        in_progress = @('edit', 'verify', 'hold', 'reset', 'withdraw', 'supersede')
-        verified = @('bcr', 'reopen', 'hold', 'supersede')
-        in_review = @('complete', 'commit', 'reject', 'reopen', 'hold')
-        completed = @('push', 'hold', 'reinstate')
-        pushed = @('view', 'reinstate')
-        held = @('reopen', 'edit', 'withdraw')
-        withdrawn = @('view')
-        rejected = @('view', 'create-linked-bug')
-        superseded = @('view')
-    }
-    return @($actions[$State])
+    # CRP-398: actions of the rule table plus the lifecycle model's own actions (lifecycle_actions, lifecycle_aliases)
+    return @(Get-LcmLifecycleActions -State $State)
 }
 
 function Test-LcmProposalLifecycleTransition {
@@ -661,19 +616,8 @@ function Test-LcmProposalLifecycleTransition {
         [string]$ToState
     )
 
-    $allowed = @{
-        suggested   = @('in_progress', 'held', 'withdrawn', 'superseded')
-        in_progress = @('suggested', 'verified', 'held', 'withdrawn', 'superseded')
-        verified    = @('in_progress', 'in_review', 'held', 'superseded')
-        in_review   = @('in_progress', 'completed', 'held', 'rejected')
-        completed   = @('pushed', 'held', 'suggested', 'in_progress')
-        pushed      = @('suggested', 'in_progress')
-        held        = @('suggested', 'in_progress', 'verified', 'in_review', 'completed', 'withdrawn')
-        withdrawn   = @()
-        rejected    = @()
-        superseded  = @()
-    }
-    return $ToState -in @($allowed[$FromState])
+    # CRP-398: transitions generated from the rule table (lifecycle_transitions)
+    return (Test-LcmLifecycleTransition -FromState $FromState -ToState $ToState)
 }
 
 function New-LcmLifecycleFailureReport {
@@ -1022,7 +966,7 @@ function Move-LcmProposalLifecycleState {
         [int]$Id,
 
         [Parameter(Mandatory = $true)]
-        [ValidateSet('suggested', 'in_progress', 'verified', 'in_review', 'completed', 'pushed', 'held', 'withdrawn', 'rejected', 'superseded')]
+        [ValidateScript({ Assert-LcmLifecycleState -State $_ })]
         [string]$State,
 
         [string]$Details,
@@ -1086,33 +1030,15 @@ function Move-LcmProposalLifecycleState {
             }
         }
     }
-    $legacyProgressState = @{
-        suggested   = 'undecided'
-        in_progress = 'in_progress'
-        verified    = 'verification'
-        in_review   = 'verification'
-        completed   = 'completed'
-        pushed      = 'pushed'
-        held        = 'blocked'  # BUG-348: valid legacy progress value (was 'held')
-        withdrawn   = 'withdrawn'
-        rejected    = 'rejected'
-        superseded  = 'superseded'
-    }
-    $legacyDisposition = @{
-        completed   = 'completed'
-        pushed      = 'published'
-        held        = 'held'
-        rejected    = 'rejected'
-        withdrawn   = 'withdrawn'
-        superseded  = 'superseded'
-    }
+    # CRP-398: derived compatibility columns from lifecycle_states (held -> blocked per BUG-348)
+    $legacyValues = Get-LcmLifecycleLegacyValues -State $State
 
     if ($State -eq 'held') {
         $proposal | Add-Member -NotePropertyName 'resume_state' -NotePropertyValue $fromState -Force
     }
     $proposal.state = $State
-    $proposal | Add-Member -NotePropertyName 'progress_state' -NotePropertyValue $legacyProgressState[$State] -Force
-    $proposal | Add-Member -NotePropertyName 'disposition' -NotePropertyValue $legacyDisposition[$State] -Force
+    $proposal | Add-Member -NotePropertyName 'progress_state' -NotePropertyValue $legacyValues.ProgressState -Force
+    $proposal | Add-Member -NotePropertyName 'disposition' -NotePropertyValue $legacyValues.Disposition -Force
     if ($State -ne 'held' -and $proposal.PSObject.Properties['hold_reason']) {
         $proposal.hold_reason = $null
     }
@@ -1258,6 +1184,52 @@ function Restore-LcmProposalReviewState {
     return $proposal
 }
 
+function Rename-LcmProposalBundleToBug {
+    # BUG-407: bundle folder and document names follow the BUG identity (RULE-LCM-009 / RULE-LCM-011).
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)] [psobject]$Proposal,
+        [Parameter(Mandatory = $true)] [string]$FromIdentity,
+        [Parameter(Mandatory = $true)] [string]$BugIdentity
+    )
+    if (-not $Proposal.PSObject.Properties['bundle_dir']) { return }
+    $oldRel = [string]$Proposal.bundle_dir
+    if ([string]::IsNullOrWhiteSpace($oldRel)) { return }
+    $oldName = Split-Path -Path $oldRel -Leaf
+    if ($oldName -notmatch '^(\d+)_CRP-(.+)$') { return }
+    $slug = $Matches[2] -replace '^BUG-', ''
+    $newName = '{0}_BUG-{1}' -f $Matches[1], $slug
+    $newRel = ((Split-Path -Path $oldRel -Parent) -replace '\\', '/') + '/' + $newName
+
+    $inventoryRoot = Split-Path -Path $PSScriptRoot -Parent
+    $workspaceRoot = Split-Path -Path $inventoryRoot -Parent
+    $origin = if ($Proposal.PSObject.Properties['origin_repo']) { [string]$Proposal.origin_repo } else { '' }
+    $repoDir = if ($origin -and ($origin -notlike 'LCM_*') -and (Test-Path -LiteralPath (Join-Path $workspaceRoot $origin))) { Join-Path $workspaceRoot $origin } else { $inventoryRoot }
+    $oldFull = Join-Path $repoDir $oldRel
+    $newFull = Join-Path $repoDir $newRel
+    if (-not (Test-Path -LiteralPath $oldFull)) { return }
+    if (Test-Path -LiteralPath $newFull) { throw "BUG reclassification: bundle folder '$newRel' exists already." }
+
+    Rename-Item -LiteralPath $oldFull -NewName $newName
+    $docs = [ordered]@{}
+    foreach ($kind in @('Specification', 'Plan', 'Walkthrough')) {
+        $oldDoc = Join-Path $newFull (Get-LcmBundleDocumentName -Kind $kind -Identity $FromIdentity)
+        $newDocName = Get-LcmBundleDocumentName -Kind $kind -Identity $BugIdentity
+        if (Test-Path -LiteralPath $oldDoc) {
+            $text = [IO.File]::ReadAllText($oldDoc)
+            $text = $text.Replace($oldName, $newName).Replace($FromIdentity, $BugIdentity)
+            [IO.File]::WriteAllText((Join-Path $newFull $newDocName), $text, [Text.UTF8Encoding]::new($false))
+            Remove-Item -LiteralPath $oldDoc
+        }
+        $docs[$kind.ToLowerInvariant()] = $newDocName
+    }
+    $Proposal | Add-Member -NotePropertyName 'bundle_dir' -NotePropertyValue $newRel -Force
+    $Proposal | Add-Member -NotePropertyName 'docs' -NotePropertyValue ([PSCustomObject]@{ specification = $docs['specification']; plan = $docs['plan']; walkthrough = $docs['walkthrough'] }) -Force
+    $Proposal | Add-Member -NotePropertyName 'plan_path' -NotePropertyValue ('{0}/{1}' -f $newRel, $docs['plan']) -Force
+    $Proposal | Add-Member -NotePropertyName 'walkthrough_path' -NotePropertyValue ('{0}/{1}' -f $newRel, $docs['walkthrough']) -Force
+    Write-Host ("Bundle renamed for {0}: '{1}' -> '{2}'." -f $BugIdentity, $oldName, $newName) -ForegroundColor Yellow
+}
+
 function Set-LcmProposalBugIdentity {
     [CmdletBinding()]
     param(
@@ -1294,16 +1266,15 @@ function Set-LcmProposalBugIdentity {
     }
     $proposal | Add-Member -NotePropertyName 'bug_reclassified_at' -NotePropertyValue (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') -Force
     $proposal | Add-Member -NotePropertyName 'bug_reclassification_reason' -NotePropertyValue $Details -Force
-    if (-not $proposal.PSObject.Properties['identity_history']) {
-        $proposal | Add-Member -NotePropertyName 'identity_history' -NotePropertyValue @() -Force
-    }
-    $proposal.identity_history = @($proposal.identity_history) + [PSCustomObject]@{
+    Rename-LcmProposalBundleToBug -Proposal $proposal -FromIdentity $currentIdentity -BugIdentity $bugIdentity
+    # BUG-407: one event object (ledger column kind 'event'); a CRP becomes a BUG at most once.
+    $proposal | Add-Member -NotePropertyName 'identity_history' -Force -NotePropertyValue ([PSCustomObject]@{
         from_identity = $currentIdentity
         identity      = $bugIdentity
         timestamp     = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
         user          = $env:USERNAME
         reason        = $Details
-    }
+    })
 
     Set-ProposalStore -Store $store
     return $proposal
@@ -1360,7 +1331,7 @@ function Get-LcmProposalLifecycleAudit {
     [CmdletBinding()]
     param()
 
-    $validStates = @('suggested', 'in_progress', 'verified', 'in_review', 'completed', 'pushed', 'held', 'withdrawn', 'rejected', 'superseded')
+    $validStates = @(Get-LcmLifecycleStates)  # CRP-398
     $store = Get-ProposalStore
     $inventoryRoot = Split-Path (Split-Path (Split-Path (Get-ProposalStorePath) -Parent) -Parent) -Parent
     $findings = foreach ($proposal in @($store.proposals)) {
@@ -1409,25 +1380,13 @@ function Set-LCM_ProposalState {
         [int]$Id,
 
         [Parameter(Mandatory = $true)]
-        [ValidateSet('bug', 'suggested', 'processed', 'approved', 'deferred', 'deleted', 'completed', 'completed [minimal-tests]', 'rejected', 'pushed', 'held')]
+        [ValidateScript({ $null -ne (Resolve-LcmLifecycleAlias -Kind legacy_state -Value $_) })]
         [string]$State,
 
         [string]$Details
     )
 
-    $lifecycleState = @{
-        bug = 'in_progress'
-        suggested = 'suggested'
-        processed = 'in_progress'
-        approved = 'in_progress'
-        deferred = 'held'
-        deleted = 'withdrawn'
-        completed = 'completed'
-        'completed [minimal-tests]' = 'completed'
-        rejected = 'rejected'
-        pushed = 'pushed'
-        held = 'held'
-    }[$State]
+    $lifecycleState = Resolve-LcmLifecycleAlias -Kind legacy_state -Value $State  # CRP-398: lifecycle_aliases
     return Move-LcmProposalLifecycleState -Id $Id -State $lifecycleState -Details $Details
 }
 
@@ -1439,24 +1398,13 @@ function Set-LCM_ProposalProgress {
         [int]$Id,
 
         [Parameter(Mandatory = $true)]
-        [ValidateSet('undecided', 'queued', 'in_progress', 'verification', 'committed', 'completed', 'pushed', 'blocked', 'failed', 'deferred')]
+        [ValidateScript({ $null -ne (Resolve-LcmLifecycleAlias -Kind progress_state -Value $_) })]
         [string]$ProgressState,
 
         [string]$Details
     )
 
-    $lifecycleState = @{
-        undecided = 'suggested'
-        queued = 'in_progress'
-        in_progress = 'in_progress'
-        verification = 'verified'
-        committed = 'completed'
-        completed = 'completed'
-        pushed = 'pushed'
-        blocked = 'held'
-        failed = 'held'
-        deferred = 'held'
-    }[$ProgressState]
+    $lifecycleState = Resolve-LcmLifecycleAlias -Kind progress_state -Value $ProgressState  # CRP-398: lifecycle_aliases
     return Move-LcmProposalLifecycleState -Id $Id -State $lifecycleState -Details $Details
 }
 
@@ -2893,439 +2841,6 @@ function Get-ActiveAppContext {
     return $null
 }
 
-function Set-ActiveAppContext {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory = $false, Position = 0)]
-        [string]$Context = '',
-
-        [Parameter(Mandatory = $false)]
-        [string]$Repo = '',
-
-        [Parameter(Mandatory = $false)]
-        [string]$Details = '',
-
-        [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
-    )
-
-    $store = Get-ProposalStore
-    $trimmed = if ($Context) { $Context.Trim() } else { '' }
-
-    if ([string]::IsNullOrWhiteSpace($trimmed) -or $trimmed -in @('clear', 'reset', 'none', 'null')) {
-        $store | Add-Member -NotePropertyName 'active_context' -NotePropertyValue $null -Force
-        Set-ProposalStore -Store $store
-
-        $wiDataDir = (Split-Path -Path (Split-Path -Path (Get-ProposalStorePath) -Parent) -Parent)
-        $sessionDir = Join-Path $wiDataDir 'session_state'
-        if (-not (Test-Path $sessionDir)) { New-Item -ItemType Directory -Path $sessionDir -Force | Out-Null }
-        $sessionFile = Join-Path $sessionDir 'active_session.json'
-        @{
-            active_context = $null
-            updated_at     = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
-        } | ConvertTo-Json -Depth 3 | Set-Content -Path $sessionFile -Encoding UTF8
-
-        Write-Host "Active App Context cleared. Current focus: 🏛️ Master Architecture (Governing All Apps)." -ForegroundColor Green
-        return $null
-    }
-
-    if ($trimmed -in @('Master', 'Architecture', 'Base', 'Root', '0', 'App: 0', 'A0')) {
-        $targetRepo = if ($Repo) { $Repo } else { 'LCM_AI' }
-        $appId = if ($trimmed -eq 'Architecture') { 'Architecture' } else { 'Master' }
-        $appTitle = if ($trimmed -eq 'Architecture') { 'Foundational Tripartite Architecture' } else { 'Master Tripartite Architecture (Governing All Apps)' }
-        $ctxObj = [ordered]@{
-            app_id     = $appId
-            app_number = 0
-            app_title  = $appTitle
-            repo       = $targetRepo
-            set_at     = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
-            details    = $Details
-        }
-        $store | Add-Member -NotePropertyName 'active_context' -NotePropertyValue ([PSCustomObject]$ctxObj) -Force
-        Set-ProposalStore -Store $store
-
-        $wiDataDir = (Split-Path -Path (Split-Path -Path (Get-ProposalStorePath) -Parent) -Parent)
-        $sessionDir = Join-Path $wiDataDir 'session_state'
-        if (-not (Test-Path $sessionDir)) { New-Item -ItemType Directory -Path $sessionDir -Force | Out-Null }
-        $sessionFile = Join-Path $sessionDir 'active_session.json'
-        @{
-            active_context = $ctxObj
-            updated_at     = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
-        } | ConvertTo-Json -Depth 3 | Set-Content -Path $sessionFile -Encoding UTF8
-
-        Write-Host ("Active App Context set to: 🏛️ Master Architecture (Governing All Apps) [{0}]" -f $targetRepo) -ForegroundColor Green
-        return [PSCustomObject]$ctxObj
-    }
-
-    # Normalize App identifier: 'A1', '1', 'App: 1', 'App 1', 'App: 1 - Title'
-    $appNum = $null
-    $appTitle = ''
-    if ($trimmed -match '^(?i)(?:App:?\s*|A)?(\d+)(?:\s*-\s*(.+))?$') {
-        $appNum = [int]$Matches[1]
-        if ($Matches.Count -ge 3 -and $Matches[2]) {
-            $appTitle = $Matches[2].Trim()
-        }
-    }
-
-    $appId = if ($null -ne $appNum) { "App: $appNum" } else { $trimmed }
-
-    # If title wasn't passed in context string, look up in catalog or tripartite docs
-    $targetRepo = if ($Repo) { $Repo } else { 'LCM_AI' }
-    if ([string]::IsNullOrWhiteSpace($appTitle) -and $null -ne $appNum) {
-        $catalog = @(Get-LcmApps -Repo $targetRepo -WorkspaceRoot $WorkspaceRoot)
-        $found = @($catalog | Where-Object { $_.number -eq $appNum })
-        if ($found.Count -gt 0) {
-            $appTitle = $found[0].title
-        }
-    }
-
-    $ctxObj = [ordered]@{
-        app_id     = $appId
-        app_number = $appNum
-        app_title  = $appTitle
-        repo       = $targetRepo
-        set_at     = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
-        details    = $Details
-    }
-
-    $store | Add-Member -NotePropertyName 'active_context' -NotePropertyValue ([PSCustomObject]$ctxObj) -Force
-    Set-ProposalStore -Store $store
-
-    $wiDataDir = (Split-Path -Path (Split-Path -Path (Get-ProposalStorePath) -Parent) -Parent)
-    $sessionDir = Join-Path $wiDataDir 'session_state'
-    if (-not (Test-Path $sessionDir)) { New-Item -ItemType Directory -Path $sessionDir -Force | Out-Null }
-    $sessionFile = Join-Path $sessionDir 'active_session.json'
-    @{
-        active_context = $ctxObj
-        updated_at     = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
-    } | ConvertTo-Json -Depth 3 | Set-Content -Path $sessionFile -Encoding UTF8
-
-    $displayTitle = if ($appTitle) { " - $appTitle" } else { '' }
-    Write-Host ("Active App Context set to: {0}{1} [{2}]" -f $appId, $displayTitle, $targetRepo) -ForegroundColor Green
-    return [PSCustomObject]$ctxObj
-}
-
-function Get-LcmApps {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory = $false)]
-        [string]$Repo = '',
-
-        [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
-    )
-
-    $targetRepos = @()
-    if ($Repo) {
-        $rPath = Join-Path $WorkspaceRoot $Repo
-        if (Test-Path $rPath) {
-            $targetRepos += [PSCustomObject]@{ Name = $Repo; Path = $rPath }
-        }
-    } else {
-        $dirs = Get-ChildItem -Path $WorkspaceRoot -Directory | Where-Object { 
-            (Test-Path (Join-Path $_.FullName 'docs')) -or (Test-Path (Join-Path $_.FullName '.git'))
-        }
-        foreach ($d in $dirs) {
-            $targetRepos += [PSCustomObject]@{ Name = $d.Name; Path = $d.FullName }
-        }
-    }
-
-    $allApps = @()
-
-    foreach ($r in $targetRepos) {
-        $docsDir = Join-Path $r.Path 'docs'
-        if (!(Test-Path $docsDir)) {
-            continue
-        }
-        $archPath = Join-Path $docsDir 'Architecture.md'
-        $implPath = Join-Path $docsDir 'Implementation.md'
-        $reqPath  = Join-Path $docsDir 'Requirements.md'
-
-        $archOk = Test-Path $archPath
-        $implOk = Test-Path $implPath
-        $reqOk  = Test-Path $reqPath
-
-        # 0. Include Master Tripartite Architecture Entry for the repository
-        if ($archOk -or $implOk -or $reqOk) {
-            $masterTitle = "Master Tripartite Architecture (Governing All Apps)"
-            if ($archOk) {
-                $topLines = @(Get-Content -Path $archPath -TotalCount 5 -Encoding UTF8 | Where-Object { $_ -match '^#\s+' })
-                if ($topLines.Count -gt 0 -and $topLines[0] -match '^#\s+(.+)$') {
-                    $rawH1 = $Matches[1].Trim()
-                    if ($rawH1 -notmatch '(?i)App:') {
-                        $masterTitle = "Master Architecture - $rawH1"
-                    }
-                }
-            }
-
-            $masterEntry = [ordered]@{
-                id           = 'Master'
-                number       = 0
-                title        = $masterTitle
-                repo         = $r.Name
-                doc_layout   = 'MasterRoot'
-                directory    = 'docs/'
-                arch_defined = $archOk
-                req_defined  = $reqOk
-                impl_defined = $implOk
-                is_master    = $true
-                constituents = @()
-            }
-            $allApps += [PSCustomObject]$masterEntry
-        }
-
-        $appMap = @{}
-
-        # 1. Scan directory-separated App documents under docs/App#*/ or legacy docs/App-*/
-        $appsSubDirs = @()
-        if (Test-Path $docsDir) {
-            $directAppDirs = @(Get-ChildItem -Path $docsDir -Directory | Where-Object { $_.Name -match '^(?i)App[#-]?\d+' -and $_.Name -ne 'apps' })
-            $appsSubDirs += $directAppDirs
-            $appsBaseDir = Join-Path $docsDir 'apps'
-            if (Test-Path $appsBaseDir) {
-                $appsSubDirs += @(Get-ChildItem -Path $appsBaseDir -Directory)
-            }
-        }
-
-        foreach ($sd in $appsSubDirs) {
-            $num = $null
-            $folderTitle = ''
-            if ($sd.Name -match '^(?i)App[#-]?(\d+)(?:-(.*))?$') {
-                $num = [int]$Matches[1]
-                if ($Matches.Count -ge 3 -and $Matches[2]) { $folderTitle = $Matches[2].Trim() }
-            } elseif ($sd.Name -match '^\d+$') {
-                $num = [int]$sd.Name
-            }
-
-            if ($null -ne $num) {
-                $subArch = Join-Path $sd.FullName 'Architecture.md'
-                $subReq  = Join-Path $sd.FullName 'Requirements.md'
-                $subImpl = Join-Path $sd.FullName 'Implementation.md'
-
-                $archOk = Test-Path $subArch
-                $reqOk  = Test-Path $subReq
-                $implOk = Test-Path $subImpl
-
-                $title = if ($folderTitle) { $folderTitle } else { "App $num" }
-
-                # Extract title from Architecture.md or Implementation.md if available
-                if ($archOk) {
-                    $firstLine = (Get-Content -Path $subArch -TotalCount 5 -Encoding UTF8 | Where-Object { $_ -match '^#\s+' } | Select-Object -First 1)
-                    if ($firstLine -match '(?i)^#\s+(?:App:\s*\d+\s*-\s*)?(.+?)(?:\s+Architecture)?$') {
-                        $title = $Matches[1].Trim()
-                    }
-                }
-
-                $constituents = @()
-                if ($implOk) {
-                    $implContent = Get-Content -Path $subImpl -Raw -Encoding UTF8
-                    $implLines = $implContent -split '\r?\n'
-                    $inManifest = $false
-                    foreach ($line in $implLines) {
-                        if ($line -match '(?i)Constituent Manifest') {
-                            $inManifest = $true
-                        } elseif ($inManifest -and $line -match '^\|\s*([^\|]+)\|\s*([^\|]+)\|\s*([^\|]+)\|\s*([^\|]+)\|') {
-                            $cPath = $Matches[1].Trim()
-                            $cRole = $Matches[2].Trim()
-                            $cEntry = $Matches[3].Trim()
-                            $cTest = $Matches[4].Trim()
-                            if ($cPath -notmatch '^:?-+:?$' -and $cPath -notmatch '(?i)Relative Path' -and $cPath -notmatch '^[\|\s:-]+$') {
-                                $constituents += [PSCustomObject]@{
-                                    Path        = $cPath
-                                    Role        = $cRole
-                                    Entrypoints = $cEntry
-                                    TestSuite   = $cTest
-                                }
-                            }
-                        } elseif ($line -match '^#{2,3}\s+' -and $inManifest) {
-                            $inManifest = $false
-                        }
-                    }
-                }
-
-                $relDir = $sd.FullName.Substring($r.Path.Length).TrimStart('\', '/')
-                $appMap[$num] = [ordered]@{
-                    id           = "App: $num"
-                    number       = $num
-                    title        = $title
-                    repo         = $r.Name
-                    doc_layout   = 'Directory'
-                    directory    = $relDir
-                    arch_defined = $archOk
-                    req_defined  = $reqOk
-                    impl_defined = $implOk
-                    constituents = $constituents
-                }
-            }
-        }
-
-        # 2. Scan in-document sections from root Architecture.md
-        if (Test-Path $archPath) {
-            $archLines = Get-Content -Path $archPath -Encoding UTF8
-            foreach ($line in $archLines) {
-                if ($line -match '(?i)^#{2,3}\s+App:\s*(\d+)\s*-\s*(.+)$') {
-                    $num = [int]$Matches[1]
-                    $title = $Matches[2].Trim()
-                    if (-not $appMap.ContainsKey($num)) {
-                        $appMap[$num] = [ordered]@{
-                            id           = "App: $num"
-                            number       = $num
-                            title        = $title
-                            repo         = $r.Name
-                            doc_layout   = 'InDocument'
-                            directory    = 'docs/'
-                            arch_defined = $true
-                            req_defined  = $false
-                            impl_defined = $false
-                            constituents = @()
-                        }
-                    } else {
-                        $appMap[$num].arch_defined = $true
-                    }
-                }
-            }
-        }
-
-        # 3. Scan in-document sections from root Requirements.md
-        if (Test-Path $reqPath) {
-            $reqLines = Get-Content -Path $reqPath -Encoding UTF8
-            foreach ($line in $reqLines) {
-                if ($line -match '(?i)^#{2,3}\s+App:\s*(\d+)') {
-                    $num = [int]$Matches[1]
-                    if ($appMap.ContainsKey($num)) {
-                        $appMap[$num].req_defined = $true
-                    } else {
-                        $title = if ($line -match '(?i)^#{2,3}\s+App:\s*\d+\s*-\s*(.+)$') { $Matches[1].Trim() } else { "App $num" }
-                        $appMap[$num] = [ordered]@{
-                            id           = "App: $num"
-                            number       = $num
-                            title        = $title
-                            repo         = $r.Name
-                            doc_layout   = 'InDocument'
-                            directory    = 'docs/'
-                            arch_defined = $false
-                            req_defined  = $true
-                            impl_defined = $false
-                            constituents = @()
-                        }
-                    }
-                }
-            }
-        }
-
-        # 4. Scan in-document sections from root Implementation.md
-        if (Test-Path $implPath) {
-            $implContent = Get-Content -Path $implPath -Raw -Encoding UTF8
-            $implLines = $implContent -split '\r?\n'
-            $currentAppNum = $null
-            $inManifest = $false
-
-            foreach ($line in $implLines) {
-                if ($line -match '(?i)^#{2,3}\s+App:\s*(\d+)') {
-                    $currentAppNum = [int]$Matches[1]
-                    $inManifest = $false
-                    if ($appMap.ContainsKey($currentAppNum)) {
-                        $appMap[$currentAppNum].impl_defined = $true
-                    } else {
-                        $title = if ($line -match '(?i)^#{2,3}\s+App:\s*\d+\s*-\s*(.+)$') { $Matches[1].Trim() } else { "App $currentAppNum" }
-                        $appMap[$currentAppNum] = [ordered]@{
-                            id           = "App: $currentAppNum"
-                            number       = $currentAppNum
-                            title        = $title
-                            repo         = $r.Name
-                            doc_layout   = 'InDocument'
-                            directory    = 'docs/'
-                            arch_defined = $false
-                            req_defined  = $false
-                            impl_defined = $true
-                            constituents = @()
-                        }
-                    }
-                } elseif ($null -ne $currentAppNum -and $line -match '(?i)Constituent Manifest') {
-                    $inManifest = $true
-                } elseif ($inManifest -and $line -match '^\|\s*([^\|]+)\|\s*([^\|]+)\|\s*([^\|]+)\|\s*([^\|]+)\|') {
-                    $cPath = $Matches[1].Trim()
-                    $cRole = $Matches[2].Trim()
-                    $cEntry = $Matches[3].Trim()
-                    $cTest = $Matches[4].Trim()
-                    if ($cPath -notmatch '^:?-+:?$' -and $cPath -notmatch '(?i)Relative Path' -and $cPath -notmatch '^[\|\s:-]+$') {
-                        $appMap[$currentAppNum].constituents += [PSCustomObject]@{
-                            Path        = $cPath
-                            Role        = $cRole
-                            Entrypoints = $cEntry
-                            TestSuite   = $cTest
-                        }
-                    }
-                } elseif ($line -match '^#{2,3}\s+') {
-                    $inManifest = $false
-                }
-            }
-        }
-
-        # 5. Scan code files in repo for DOX header `App: App: # - <Title>`
-        $codeFiles = @(Get-ChildItem -Path $r.Path -Recurse -Include *.ps1, *.psm1, *.js, *.py -ErrorAction SilentlyContinue | Where-Object {
-            $_.FullName -notmatch '[\\/](\.git|\.agents|data|logs|scratch|node_modules)[\\/]'
-        })
-        foreach ($cf in $codeFiles) {
-            $first20 = @(Get-Content -Path $cf.FullName -TotalCount 25 -ErrorAction SilentlyContinue)
-            foreach ($line in $first20) {
-                if ($line -match '(?i)\bApp:\s*(?:App:\s*)?(\d+)(?:\s*-\s*(.+))?') {
-                    $num = [int]$Matches[1]
-                    $rel = $cf.FullName.Substring($r.Path.Length).TrimStart('\', '/')
-                    if ($appMap.ContainsKey($num)) {
-                        $existingPaths = @($appMap[$num].constituents | ForEach-Object { $_.Path })
-                        if ($existingPaths -notcontains $rel) {
-                            $appMap[$num].constituents += [PSCustomObject]@{
-                                Path        = $rel
-                                Role        = 'Source / Asset'
-                                Entrypoints = '-'
-                                TestSuite   = '-'
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        foreach ($k in ($appMap.Keys | Sort-Object)) {
-            $allApps += [PSCustomObject]$appMap[$k]
-        }
-    }
-
-    return $allApps
-}
-
-function Sync-LcmAppCatalog {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory = $false)]
-        [string]$Repo = '',
-
-        [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
-    )
-
-    $catalogDir = Join-Path $WorkspaceRoot 'LCM_Inventory\data\catalog'
-    if (-not (Test-Path $catalogDir)) {
-        New-Item -ItemType Directory -Path $catalogDir -Force | Out-Null
-    }
-
-    $apps = @(Get-LcmApps -Repo $Repo -WorkspaceRoot $WorkspaceRoot)
-    $catalogPath = Join-Path $catalogDir 'apps.json'
-
-    $catalogObj = [ordered]@{
-        '$schema'    = 'https://json-schema.org/draft/2020-12/schema'
-        title        = 'LCM Workspace App-Centric Architecture Catalog'
-        updated_at   = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
-        total_apps   = $apps.Count
-        apps         = $apps
-    }
-
-    $catalogObj | ConvertTo-Json -Depth 6 | Set-Content -Path $catalogPath -Encoding UTF8
-    Write-Host ("Synchronized App Catalog ({0} App(s) indexed) -> {1}" -f $apps.Count, $catalogPath) -ForegroundColor Green
-    return [PSCustomObject]$catalogObj
-}
-
 function Assert-LcmProposalImplementationEligibility {
     [CmdletBinding()]
     param(
@@ -3372,445 +2887,6 @@ function Assert-LcmProposalImplementationEligibility {
     }
 
     return $proposal[0]
-}
-
-function New-LcmApp {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory = $true, Position = 0)]
-        [string]$Title,
-
-        [Parameter(Mandatory = $false)]
-        [string]$Repo = 'LCM_AI',
-
-        [Parameter(Mandatory = $false)]
-        [string]$Description = '',
-
-        [int]$ProposalId = 0,
-
-        [Parameter(Mandatory = $false)]
-        [switch]$SplitDocs = $false,
-
-        [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
-    )
-
-    $targetRepoDir = Join-Path $WorkspaceRoot $Repo
-    if (-not (Test-Path $targetRepoDir)) {
-        throw "Target repository '$Repo' does not exist at: $targetRepoDir"
-    }
-
-    if ($ProposalId -gt 0) {
-        Assert-LcmProposalImplementationEligibility -ProposalId $ProposalId -Repository $Repo -WorkspaceRoot $WorkspaceRoot | Out-Null
-    }
-
-    # Find existing App IDs across the repo
-    $existingApps = @(Get-LcmApps -Repo $Repo -WorkspaceRoot $WorkspaceRoot)
-    $maxNum = 0
-    foreach ($a in $existingApps) {
-        if ($a.number -gt $maxNum) {
-            $maxNum = $a.number
-        }
-    }
-
-    $newNum = $maxNum + 1
-    $appId = "App: $newNum"
-    $fullTitle = "$appId - $Title"
-    $cleanModName = ($Title -replace '[^a-zA-Z0-9]', '')
-    $docsDir = Join-Path $targetRepoDir 'docs'
-    if (-not (Test-Path $docsDir)) {
-        New-Item -ItemType Directory -Path $docsDir -Force | Out-Null
-    }
-
-    if ($SplitDocs) {
-        $folderName = "App#$newNum-$cleanModName"
-        $appTargetDir = Join-Path $docsDir $folderName
-
-        if (-not (Test-Path $appTargetDir)) {
-            New-Item -ItemType Directory -Path $appTargetDir -Force | Out-Null
-        }
-
-        # 1. Architecture.md
-        $archSnippet = @"
-# $fullTitle Architecture
-
-## 1. Architectural Concept & End-User Perspective
-$Description
-
-## 2. User Mental Model & Topology
-<!-- Add Mermaid topology or functional diagram -->
-
-"@
-        Set-Content -Path (Join-Path $appTargetDir 'Architecture.md') -Value $archSnippet.Trim() -Encoding UTF8
-
-        # 2. Requirements.md
-        $reqSnippet = @"
-# $fullTitle Requirements
-
-## 1. Technical Invariants & Prerequisites
-- Invariant 1: Must conform to LCM governance standards.
-
-## 2. Safety & Error Handling Boundaries
-- Boundary 1: Clean degradation and zero-state recovery.
-
-"@
-        Set-Content -Path (Join-Path $appTargetDir 'Requirements.md') -Value $reqSnippet.Trim() -Encoding UTF8
-
-        # 3. Implementation.md
-        $implSnippet = @"
-# $fullTitle Implementation
-
-## 1. Constituent Manifest Table
-| Relative Path | Role / Layer | Primary Cmdlets / Entrypoints | Pester Test Suite |
-|:---|:---|:---|:---|
-| `modules/$($cleanModName).psm1` | Core Logic | `Get-$($cleanModName)` | `tests/$($cleanModName).Tests.ps1` |
-
-## 2. Exported Interfaces & Public Contracts
-- Cmdlet / API contracts defined in `data/catalog/contracts.json`.
-
-"@
-        Set-Content -Path (Join-Path $appTargetDir 'Implementation.md') -Value $implSnippet.Trim() -Encoding UTF8
-
-        Write-Host ("Successfully scaffolded {0} in docs/{1}/ and set as active context." -f $fullTitle, $folderName) -ForegroundColor Green
-    } else {
-        # Flat in-document scaffolding (default)
-        $archFile = Join-Path $docsDir 'Architecture.md'
-        $reqFile  = Join-Path $docsDir 'Requirements.md'
-        $implFile = Join-Path $docsDir 'Implementation.md'
-
-        # Scaffold in Architecture.md
-        if (Test-Path $archFile) {
-            $archSnippet = @"
-
-
----
-
-## $fullTitle
-
-### 1. Architectural Concept & End-User Perspective
-$Description
-
-### 2. User Mental Model & Topology
-<!-- Add Mermaid topology or functional diagram -->
-
-"@
-            Add-Content -Path $archFile -Value $archSnippet -Encoding UTF8
-        }
-
-        # Scaffold in Requirements.md
-        if (Test-Path $reqFile) {
-            $reqSnippet = @"
-
-
----
-
-## $fullTitle
-
-### 1. Technical Invariants & Prerequisites
-- Invariant 1: Must conform to LCM governance standards.
-
-### 2. Safety & Error Handling Boundaries
-- Boundary 1: Clean degradation and zero-state recovery.
-
-"@
-            Add-Content -Path $reqFile -Value $reqSnippet -Encoding UTF8
-        }
-
-        # Scaffold in Implementation.md
-        if (Test-Path $implFile) {
-            $implSnippet = @"
-
-
----
-
-## $fullTitle
-
-### 1. Constituent Manifest Table
-| Relative Path | Role / Layer | Primary Cmdlets / Entrypoints | Pester Test Suite |
-|:---|:---|:---|:---|
-| `modules/$($cleanModName).psm1` | Core Logic | `Get-$($cleanModName)` | `tests/$($cleanModName).Tests.ps1` |
-
-### 2. Exported Interfaces & Public Contracts
-- Cmdlet / API contracts defined in `data/catalog/contracts.json`.
-
-"@
-            Add-Content -Path $implFile -Value $implSnippet -Encoding UTF8
-        }
-
-        Write-Host ("Successfully scaffolded {0} across {1}/docs/ and set as active context." -f $fullTitle, $Repo) -ForegroundColor Green
-    }
-
-    # Set active context to newly minted App
-    Set-ActiveAppContext -Context "A$newNum" -Repo $Repo -Details $Title -WorkspaceRoot $WorkspaceRoot | Out-Null
-
-    # Sync catalog
-    Sync-LcmAppCatalog -Repo $Repo -WorkspaceRoot $WorkspaceRoot | Out-Null
-
-    return [PSCustomObject]@{
-        Id          = $appId
-        Number      = $newNum
-        Title       = $Title
-        FullTitle   = $fullTitle
-        Repo        = $Repo
-        Description = $Description
-        DocLayout   = if ($SplitDocs) { 'Directory' } else { 'InDocument' }
-        Directory   = if ($SplitDocs) { "docs/$folderName" } else { 'docs/' }
-    }
-}
-
-function Split-LcmAppDocs {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory = $true, Position = 0)]
-        [string]$Repo,
-
-        [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
-    )
-
-    $targetRepoDir = Join-Path $WorkspaceRoot $Repo
-    if (-not (Test-Path $targetRepoDir)) {
-        throw "Target repository '$Repo' does not exist at: $targetRepoDir"
-    }
-
-    $docsDir = Join-Path $targetRepoDir 'docs'
-    if (-not (Test-Path $docsDir)) {
-        throw "Documentation directory 'docs' does not exist at: $docsDir"
-    }
-
-    $archPath = Join-Path $docsDir 'Architecture.md'
-    $reqPath  = Join-Path $docsDir 'Requirements.md'
-    $implPath = Join-Path $docsDir 'Implementation.md'
-
-    # 1. Parse existing in-document Apps from Architecture.md, Requirements.md, Implementation.md
-    $archContent = if (Test-Path $archPath) { Get-Content -Path $archPath -Raw -Encoding UTF8 } else { '' }
-    $reqContent  = if (Test-Path $reqPath)  { Get-Content -Path $reqPath -Raw -Encoding UTF8 } else { '' }
-    $implContent = if (Test-Path $implPath) { Get-Content -Path $implPath -Raw -Encoding UTF8 } else { '' }
-
-    # Helper function to split markdown content into preamble and per-App sections
-    $splitSections = {
-        param([string]$Content)
-        $lines = $Content -split '\r?\n'
-        $preamble = @()
-        $sections = @{}
-        $currNum = $null
-        $currTitle = ''
-        $currLines = @()
-
-        foreach ($line in $lines) {
-            if ($line -match '(?i)^#{2,3}\s+App:\s*(\d+)(?:\s*-\s*(.+))?$') {
-                if ($null -ne $currNum) {
-                    $sections[$currNum] = @{
-                        Number = $currNum
-                        Title  = $currTitle
-                        Body   = ($currLines -join "`r`n").Trim()
-                    }
-                }
-                $currNum = [int]$Matches[1]
-                $currTitle = if ($Matches.Count -ge 3 -and $Matches[2]) { $Matches[2].Trim() } else { "App $currNum" }
-                $currLines = @()
-            } elseif ($null -eq $currNum) {
-                $preamble += $line
-            } else {
-                $currLines += $line
-            }
-        }
-
-        if ($null -ne $currNum) {
-            $sections[$currNum] = @{
-                Number = $currNum
-                Title  = $currTitle
-                Body   = ($currLines -join "`r`n").Trim()
-            }
-        }
-
-        return @{
-            Preamble = ($preamble -join "`r`n").TrimEnd()
-            Sections = $sections
-        }
-    }
-
-    $archSplit = & $splitSections $archContent
-    $reqSplit  = & $splitSections $reqContent
-    $implSplit = & $splitSections $implContent
-
-    $allAppNums = @($archSplit.Sections.Keys + $reqSplit.Sections.Keys + $implSplit.Sections.Keys | Sort-Object -Unique)
-
-    if ($allAppNums.Count -eq 0) {
-        Write-Host "No in-document '## App: #' sections found in $Repo/docs/ to split." -ForegroundColor Yellow
-        return @()
-    }
-
-    Write-Host "==========================================================================" -ForegroundColor Cyan
-    Write-Host (" SPLITTING APP DOCUMENTATION FOR REPOSITORY: {0}" -f $Repo) -ForegroundColor Green
-    Write-Host (" Discovered {0} in-document App slice(s): {1}" -f $allAppNums.Count, ($allAppNums -join ', ')) -ForegroundColor Cyan
-    Write-Host "==========================================================================" -ForegroundColor Cyan
-
-    $migrated = @()
-
-    foreach ($num in $allAppNums) {
-        $title = if ($archSplit.Sections.ContainsKey($num) -and $archSplit.Sections[$num].Title) {
-            $archSplit.Sections[$num].Title
-        } elseif ($reqSplit.Sections.ContainsKey($num) -and $reqSplit.Sections[$num].Title) {
-            $reqSplit.Sections[$num].Title
-        } elseif ($implSplit.Sections.ContainsKey($num) -and $implSplit.Sections[$num].Title) {
-            $implSplit.Sections[$num].Title
-        } else {
-            "App $num"
-        }
-
-        $cleanSlug = ($title -replace '[^a-zA-Z0-9]', '')
-        $folderName = "App#$num-$cleanSlug"
-        $appTargetDir = Join-Path $docsDir $folderName
-
-        $fullAppTitle = "App: $num - $title"
-
-        if (-not (Test-Path $appTargetDir)) {
-            New-Item -ItemType Directory -Path $appTargetDir -Force | Out-Null
-        }
-
-        # 1. Architecture.md
-        $archBody = if ($archSplit.Sections.ContainsKey($num)) { $archSplit.Sections[$num].Body } else { "### 1. Architectural Concept`n$title capability slice." }
-        $archDocContent = @"
-# $fullAppTitle Architecture
-
-$archBody
-
-"@
-        Set-Content -Path (Join-Path $appTargetDir 'Architecture.md') -Value $archDocContent.Trim() -Encoding UTF8
-
-        # 2. Requirements.md
-        $reqBody = if ($reqSplit.Sections.ContainsKey($num)) { $reqSplit.Sections[$num].Body } else { "### 1. Technical Invariants`n- Invariant: Conforms to LCM governance standards." }
-        $reqDocContent = @"
-# $fullAppTitle Requirements
-
-$reqBody
-
-"@
-        Set-Content -Path (Join-Path $appTargetDir 'Requirements.md') -Value $reqDocContent.Trim() -Encoding UTF8
-
-        # 3. Implementation.md
-        $implBody = if ($implSplit.Sections.ContainsKey($num)) { $implSplit.Sections[$num].Body } else { "### 1. Constituent Manifest Table`n| Relative Path | Role / Layer | Primary Cmdlets / Entrypoints | Test Suite |`n|:---|:---|:---|:---|`n| modules/$cleanSlug.psm1 | Core Logic | Get-$cleanSlug | tests/$cleanSlug.Tests.ps1 |" }
-        $implDocContent = @"
-# $fullAppTitle Implementation
-
-$implBody
-
-"@
-        Set-Content -Path (Join-Path $appTargetDir 'Implementation.md') -Value $implDocContent.Trim() -Encoding UTF8
-
-        $migrated += [PSCustomObject]@{
-            Number    = $num
-            Title     = $title
-            Directory = "docs/$folderName"
-        }
-        Write-Host ("  [+] Migrated {0} -> docs/{1}/" -f $fullAppTitle, $folderName) -ForegroundColor Green
-    }
-
-    # 4. Clean up root Architecture.md, Requirements.md, Implementation.md
-    # Build App Index table for root Architecture.md
-    $indexRows = @()
-    foreach ($m in $migrated) {
-        $indexRows += "| App: $($m.Number) | $($m.Title) | [``$($m.Directory)/``](file:///$($m.Directory)) | [Arch](file:///$($m.Directory)/Architecture.md) · [Req](file:///$($m.Directory)/Requirements.md) · [Impl](file:///$($m.Directory)/Implementation.md) |"
-    }
-
-    $appIndexSection = @"
-
-
----
-
-## App Subsystems & Sliced Specifications
-The following modular App slices are documented in dedicated subdirectories per RULE-DOC-007:
-
-| App ID | Title | Directory | Sliced Specifications |
-|:---|:---|:---|:---|
-$($indexRows -join "`r`n")
-"@
-
-    # Write clean root files
-    $cleanArch = ($archSplit.Preamble.TrimEnd() -replace '(?s)\n---\s*$', '') + $appIndexSection
-    Set-Content -Path $archPath -Value $cleanArch.Trim() -Encoding UTF8
-
-    $cleanReq = $reqSplit.Preamble.TrimEnd() -replace '(?s)\n---\s*$', ''
-    Set-Content -Path $reqPath -Value $cleanReq.Trim() -Encoding UTF8
-
-    $cleanImpl = $implSplit.Preamble.TrimEnd() -replace '(?s)\n---\s*$', ''
-    Set-Content -Path $implPath -Value $cleanImpl.Trim() -Encoding UTF8
-
-    # 5. Re-synchronize App catalog
-    Sync-LcmAppCatalog -Repo $Repo -WorkspaceRoot $WorkspaceRoot | Out-Null
-    Write-Host "`n[SUCCESS] SplitDocs completed for repository '$Repo'." -ForegroundColor Green
-    Format-LcmAppsTable -WorkspaceRoot $WorkspaceRoot
-
-    return $migrated
-}
-
-function Format-LcmAppsTable {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory = $false)]
-        [object[]]$Apps,
-
-        [Parameter(Mandatory = $false)]
-        [string]$WorkspaceRoot = 'D:\Git_Repositories'
-    )
-
-    if ($null -eq $Apps) {
-        $Apps = Get-LcmApps -WorkspaceRoot $WorkspaceRoot
-    }
-
-    $activeCtx = Get-ActiveAppContext
-    $activeId = if ($activeCtx) { 
-        if ($activeCtx.app_id -in @('Master', 'Architecture', 'Base')) {
-            "🏛️ Master Architecture (Governing All Apps) [$($activeCtx.repo)]"
-        } else {
-            "$($activeCtx.app_id) [$($activeCtx.repo)]"
-        }
-    } else { 
-        '🏛️ Master Architecture (Governing All Apps)' 
-    }
-
-    Write-Host "==========================================================================================" -ForegroundColor Cyan
-    Write-Host (" LCM Workspace App Catalog (Active Focus: {0})" -f $activeId) -ForegroundColor Cyan
-    Write-Host "==========================================================================================" -ForegroundColor Cyan
-
-    if (@($Apps).Count -eq 0) {
-        Write-Host " No modular Apps currently registered across workspace repositories." -ForegroundColor Gray
-        Write-Host "==========================================================================================" -ForegroundColor Cyan
-        return
-    }
-
-    Write-Host (" {0,-10} | {1,-22} | {2,-7} | {3,-13} | {4}" -f 'App ID', 'Repository', 'Docs', 'Constituents', 'Title') -ForegroundColor Yellow
-    Write-Host "-----------+------------------------+---------+---------------+----------------------------------" -ForegroundColor DarkGray
-
-    foreach ($a in $Apps) {
-        $isMasterEntry = ($a.id -eq 'Master' -or $a.number -eq 0)
-        $isActive = if ($isMasterEntry) {
-            ($null -eq $activeCtx -or $activeCtx.app_id -in @('Master', 'Architecture', 'Base'))
-        } else {
-            ($activeCtx -and $activeCtx.app_id -eq $a.id -and $activeCtx.repo -eq $a.repo)
-        }
-
-        $color = if ($isActive) { 
-            [ConsoleColor]::Green 
-        } elseif ($isMasterEntry) {
-            [ConsoleColor]::Cyan
-        } else { 
-            [ConsoleColor]::White 
-        }
-
-        $docsFlag = ""
-        $docsFlag += if ($a.arch_defined) { "A" } else { "-" }
-        $docsFlag += if ($a.req_defined)  { "R" } else { "-" }
-        $docsFlag += if ($a.impl_defined) { "I" } else { "-" }
-
-        $constCount = if ($isMasterEntry) { "Master Specs" } else { "$(@($a.constituents).Count) file(s)" }
-        $idDisplay = if ($isActive) { "*$($a.id)" } else { " $($a.id)" }
-
-        Write-Host (" {0,-10} | {1,-22} | {2,-7} | {3,-13} | {4}" -f $idDisplay, $a.repo, $docsFlag, $constCount, $a.title) -ForegroundColor $color
-    }
-
-    Write-Host "==========================================================================================" -ForegroundColor Cyan
 }
 
 # =====================================================================
@@ -4207,11 +3283,13 @@ function Format-ReposUnderReviewTable {
     Write-Host "==========================================================================================" -ForegroundColor Cyan
 }
 
+# CRP-398: shell completion for the parameters that took a ValidateSet copy of the lifecycle vocabulary
+Register-LcmLifecycleArgumentCompleter -CommandName Get-LcmProposalLifecycleActions -ParameterName State
+Register-LcmLifecycleArgumentCompleter -CommandName Move-LcmProposalLifecycleState -ParameterName State
+Register-LcmLifecycleArgumentCompleter -CommandName Set-LCM_ProposalState, Set-WorkspaceProposalState -ParameterName State -Kind legacy_state
+Register-LcmLifecycleArgumentCompleter -CommandName Set-LCM_ProposalProgress, Set-WorkspaceProposalProgress -ParameterName ProgressState -Kind progress_state
+
 Set-Alias -Name Parse-ProposalIdExpression -Value Resolve-ProposalIdExpression
-Set-Alias -Name Workon -Value Set-ActiveAppContext
-Set-Alias -Name Apps -Value Format-LcmAppsTable
-Set-Alias -Name App -Value New-LcmApp
-Set-Alias -Name SplitDocs -Value Split-LcmAppDocs
 Set-Alias -Name Purge-LcmPushedProposalBundle -Value Remove-LcmProposalBundle
 Set-Alias -Name Purge-Bundle -Value Remove-LcmProposalBundle
 Set-Alias -Name Get-Doc -Value Get-LcmProposalDocument
@@ -4221,8 +3299,8 @@ Export-ModuleMember -Function Get-ProposalStorePath, Get-ProposalStore, Set-Prop
     Set-LCM_ProposalPriority, Set-WorkspaceProposalPriority, Save-ProposalPlan, Save-ProposalWalkthrough, `
     Resolve-ProposalIdExpression, Get-LcmReviewCohortResolution, Save-LcmReviewCohortReceipt, Get-LcmReviewCohortCompletionPlan, Complete-LcmReviewCohortAcceptance, Set-LcmReviewCohort, Test-LcmProposalVerificationPrecondition, Sync-LcmCohortGateState, Invoke-LcmCohortLifecycleAction, Set-LcmProposalSupersession, Set-LcmProposalRetirement, Invoke-ProposalBatchAction, New-LcmLifecycleFailureReport, Format-LcmLifecycleFailureReport, New-LcmLifecycleFailureException, `
     Set-ReviewGranularity, Get-ReviewGranularity, Set-LCMMode, Get-LCMMode, Set-TestingMode, Get-TestingMode, `
-    Get-ActiveAppContext, Set-ActiveAppContext, Get-LcmApps, Sync-LcmAppCatalog, Assert-LcmProposalImplementationEligibility, New-LcmApp, Split-LcmAppDocs, Format-LcmAppsTable, `
+    Get-ActiveAppContext, Assert-LcmProposalImplementationEligibility, `
     Get-LcmProposalDocument, Remove-LcmProposalBundle, `
     Test-RegressionTrigger, Assert-RegressionSafety, Get-RegressionDAGOrder, New-ChildRegressionProposal, `
     Get-ReposUnderReview, Format-ProposalsTable, Format-ReposUnderReviewTable `
-    -Alias Parse-ProposalIdExpression, Workon, Apps, App, SplitDocs, Purge-LcmPushedProposalBundle, Purge-Bundle, Get-Doc, Get-WorkspaceProposals, New-WorkspaceProposal, Set-WorkspaceProposalState, Set-WorkspaceProposalProgress, Set-WorkspaceProposalPriority
+    -Alias Parse-ProposalIdExpression, Purge-LcmPushedProposalBundle, Purge-Bundle, Get-Doc, Get-WorkspaceProposals, New-WorkspaceProposal, Set-WorkspaceProposalState, Set-WorkspaceProposalProgress, Set-WorkspaceProposalPriority

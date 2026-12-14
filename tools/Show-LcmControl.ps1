@@ -8,9 +8,11 @@
              Absorbs and consolidates Show-CmControlHub and Show-CrpDates into a single canonical tool.
     Path: tools/Show-LcmControl.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.8.4
+    Version: 10.8.5
+    Implementation Choices (CRP-398 T4): the App catalog of the payload is the export of the catalog tables of proposals.db
+    (tools/lcm_catalog_tables.py export-apps; data/catalog/apps.json retired), same shape as before.
     Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-    Date: 2026-12-01 19:00:00
+    Date: 2026-12-14 13:40:00
 .PARAMETER ReviewMode
     Opens the Control Hub filtered directly to pending visual reviews requiring Beyond Compare action.
 .PARAMETER DatesMode
@@ -472,8 +474,13 @@ if (Test-Path -LiteralPath $sessionFile) {
 
 $compiledTimestamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
 
-$appsCatalogFile = Join-Path $workspaceRoot "LCM_Inventory\data\catalog\apps.json"
-$appsCatalogRaw = if (Test-Path -LiteralPath $appsCatalogFile) { Get-Content -LiteralPath $appsCatalogFile -Raw -Encoding UTF8 } else { '{"total_apps":0,"apps":[]}' }
+# CRP-398 T4: App catalog from the catalog tables of proposals.db
+Import-Module -Name (Join-Path $workspaceRoot 'LCM_Inventory\modules\LcmRuntimeAtoms.psm1')
+$appsCatalogOut = @(& (Get-LcmRuntimePath -Key 'python') -I (Join-Path $workspaceRoot 'LCM_Inventory\tools\lcm_catalog_tables.py') --action export-apps 2>&1)
+$appsCatalogRaw = if (0 -eq $LASTEXITCODE) { ($appsCatalogOut | Where-Object { $_ -is [string] }) -join "`n" } else {
+    Write-Warning ('App catalog export failed: {0}' -f ($appsCatalogOut -join ' | '))
+    '{"total_apps":0,"apps":[]}'
+}
 
 Write-TimingLog "Serializing documents and compiling JSON injection blocks..."
 $displayPayload = [ordered]@{

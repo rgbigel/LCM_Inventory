@@ -8,6 +8,8 @@
   to the operator; with askSupported=false it becomes a deny that tells the agent to ask first.
   A grant (Grant-by-rule, time limited) turns a matching ask/deny into allow.
   Fails open on internal errors (logged) so a broken guardrail never blocks the operator.
+  Implementation Choices (BUG-407): an ignored path that is itself a link (relative symlink: git lists it as one
+  ignored file) counts as reached through a link, like a path below a link.
 .PARAMETER Scan
   Check structure.lock.json invariants. Exit 1 on violations.
 .PARAMETER Grant
@@ -123,7 +125,7 @@ if ($Scan) {
     foreach ($i in $ign) {
       $full = Join-Path $s $i
       $viaLink = $false
-      $cur = Split-Path $full -Parent
+      $cur = $full
       while ($cur.Length -gt $s.Length) {
         if ((Get-Item -LiteralPath $cur -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { $viaLink = $true; break }
         $cur = Split-Path $cur -Parent

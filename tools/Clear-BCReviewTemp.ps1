@@ -6,9 +6,11 @@
     Purpose: User command and automated lifecycle hook to inspect and clean up Beyond Compare temp review directories in BC_Review scratch.
              Safely preserves and unlinks Approach A directory junctions (ACTIVE_BASELINE and ACTIVE_LIVE) per RULE-PS-018.
     Path: tools/Clear-BCReviewTemp.ps1
-    Authors: Rolf, LCM_AI Engine
-    Version: 10.8.0
-    Date: 2026-10-13
+    Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
+    Version: 10.8.1
+    Date: 2026-12-14
+    Implementation Choices (BUG-407): directory symlinks are treated like junctions (never listed as review folders,
+             unlinked before a tree is deleted), since workspace links are relative symlinks.
 #>
 
 [CmdletBinding()]
@@ -93,7 +95,7 @@ if ($searchDirs.Count -eq 0) {
 $rawDirs = @()
 foreach ($sd in $searchDirs) {
     $found = @(Get-ChildItem -Path $sd -Directory -ErrorAction SilentlyContinue | Where-Object {
-        $_.Name -notin @('ACTIVE_BASELINE', 'ACTIVE_LIVE') -and $_.LinkType -ne 'Junction'
+        $_.Name -notin @('ACTIVE_BASELINE', 'ACTIVE_LIVE') -and $_.LinkType -notin @('Junction', 'SymbolicLink')
     })
     if ($found.Count -gt 0) {
         $rawDirs += $found
@@ -181,7 +183,7 @@ if ($toDelete.Count -gt 0) {
             }
 
             # Safely unlink any nested directory junctions before deleting directory tree (RULE-PS-018)
-            $nestedJunctions = @(Get-ChildItem -Path $target.FullName -Directory -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LinkType -eq 'Junction' })
+            $nestedJunctions = @(Get-ChildItem -Path $target.FullName -Directory -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LinkType -in @('Junction', 'SymbolicLink') })
             foreach ($nj in $nestedJunctions) {
                 try { [System.IO.Directory]::Delete($nj.FullName, $false) } catch {}
             }

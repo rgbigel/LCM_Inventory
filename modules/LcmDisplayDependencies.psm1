@@ -6,8 +6,10 @@
   Purpose: Declare and fingerprint the inputs of each live Standard Display.
   Path: modules/LcmDisplayDependencies.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.3
-  Date: 2026-12-01
+  Version: 10.8.4
+  Date: 2026-12-14
+  Implementation Choices (CRP-398 T4): the App catalog of the hub is part of proposals.db (apps.json retired), so the
+  ledger input covers it.
   Implementation Choices (CRP-358 step 4): the ledger input of hub and dates is proposals.db (every ledger write and its
   item texts change it); proposals.json is no longer an input.
 #>
@@ -45,7 +47,7 @@ function Get-LcmDisplayDefinitions {
     }
     hub = @{
       Renderer = 'Show-LcmControl.ps1'; Artifact = Join-Path $root 'data\artifacts\CM_CONTROL_HUB.html'
-      Data = @('data\proposals\proposals.db', 'data\catalog\apps.json', 'docs\Proposals\*\*.md', 'data\reviews\*.json', 'data\tools\tools.db', 'logs\cm_activity.log', 'logs\history\cm_activity_v5_v6_history.log')
+      Data = @('data\proposals\proposals.db', 'docs\Proposals\*\*.md', 'data\reviews\*.json', 'data\tools\tools.db', 'logs\cm_activity.log', 'logs\history\cm_activity_v5_v6_history.log')
       Presentation = @('tools\Show-LcmControl.ps1', 'assets\CM_CONTROL_HUB.html')
     }
     dates = @{

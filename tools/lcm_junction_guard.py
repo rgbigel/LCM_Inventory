@@ -5,8 +5,15 @@ Purpose: Apply and check the per-repository junction guard (non-cone sparse-chec
     every junctioned path), check single-branch state, and raise the git hook alarm.
 Path: LCM_Inventory/tools/lcm_junction_guard.py
 Authors: Rolf, Claude
-Version: 10.8.4
-Date: 2026-12-09
+Version: 10.8.5
+Date: 2026-12-14
+
+Implementation Choices (BUG-407):
+    - Workspace links are relative directory symlinks (a mounted Macrium baseline then resolves them inside
+      the image; absolute junction targets pointed back to the live workspace). Every check treats a
+      junction or a symlink as a link; --install-hooks creates a relative symlink '.githooks ->
+      ../LCM_AI/.githooks'. The exclude entry is '/.githooks' without trailing slash, because a
+      trailing-slash pattern matches only directories and git sees a symlink as a file.
 
 Implementation Choices (BUG-395):
     - The guard is git's own sparse-checkout in non-cone mode with the patterns '/*' plus one
@@ -44,7 +51,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-TOOL_VERSION = '10.8.4'
+TOOL_VERSION = '10.8.5'
 MAX_DEPTH = 3
 LCM_AI_TARGETS = ('.agents', '.claude', '.copilot', 'docs', '.github/agents')
 
@@ -52,6 +59,11 @@ LCM_AI_TARGETS = ('.agents', '.claude', '.copilot', 'docs', '.github/agents')
 def workspace_root() -> Path:
     """Return the workspace root (the folder that holds LCM_Inventory)."""
     return Path(__file__).resolve().parent.parent.parent
+
+
+def is_link(path: Path) -> bool:
+    """Return True for a workspace link: a junction or a symbolic link (BUG-407)."""
+    return path.is_junction() or path.is_symlink()
 
 
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
@@ -64,7 +76,7 @@ def list_repositories(root: Path) -> list[Path]:
     """Return the workspace root repository and every direct child repository."""
     repos = [root] if (root / '.git').exists() else []
     for child in sorted(root.iterdir(), key=lambda p: p.name.lower()):
-        if child.is_dir() and not child.is_junction() and (child / '.git').exists():
+        if child.is_dir() and not is_link(child) and (child / '.git').exists():
             repos.append(child)
     return repos
 
@@ -79,12 +91,12 @@ def find_junctions(repo: Path, child_repos: set[Path]) -> list[str]:
         except OSError:
             return
         for entry in entries:
-            if not entry.is_dir(follow_symlinks=False) and not Path(entry.path).is_junction():
+            if not entry.is_dir(follow_symlinks=False) and not is_link(Path(entry.path)):
                 continue
             path = Path(entry.path)
             if entry.name == '.git':
                 continue
-            if path.is_junction():
+            if is_link(path):
                 found.append(path.relative_to(repo).as_posix())
                 continue
             if path in child_repos:
@@ -209,7 +221,7 @@ def cmd_hook(root: Path, hook: str) -> int:
 
 FORMER_ALARM_MARK = '# >>> LCM junction alarm (BUG-395) >>>'
 FORMER_HOOK_NAMES = ('post-checkout', 'post-merge', 'pre-push')
-EXCLUDE_LINE = '/.githooks/'
+EXCLUDE_LINE = '/.githooks'
 
 
 def shared_hooks(root: Path) -> Path:
@@ -226,20 +238,20 @@ def link_hooks(repo: Path, root: Path) -> str:
     if git(repo, 'ls-files', '--', '.githooks/').stdout.strip():
         raise RuntimeError('still tracks .githooks; untrack it first')
     link = repo / '.githooks'
-    action = 'junction exists'
-    if link.is_junction():
+    action = 'link exists'
+    if is_link(link):
         if link.resolve() != shared.resolve():
-            raise RuntimeError('.githooks is a junction to another target')
+            raise RuntimeError('.githooks is a link to another target')
     elif link.exists():
         raise RuntimeError('holds a real .githooks folder; move its content into LCM_AI/.githooks first')
     else:
-        subprocess.run(['cmd', '/c', 'mklink', '/J', str(link), str(shared)], capture_output=True, check=True)
-        action = 'junction created'
+        os.symlink(os.path.relpath(shared, repo), link, target_is_directory=True)
+        action = 'relative symlink created'
     exclude = Path(git(repo, 'rev-parse', '--absolute-git-dir').stdout.strip()) / 'info' / 'exclude'
     exclude.parent.mkdir(parents=True, exist_ok=True)
     lines = exclude.read_text(encoding='utf-8').splitlines() if exclude.exists() else []
     if EXCLUDE_LINE not in lines:
-        exclude.write_text('\n'.join(lines + ['# BUG-395: shared hook set (junction to LCM_AI/.githooks)', EXCLUDE_LINE]) + '\n',
+        exclude.write_text('\n'.join(lines + ['# BUG-395 / BUG-407: shared hook set (link to LCM_AI/.githooks)', EXCLUDE_LINE]) + '\n',
                            encoding='utf-8')
     git(repo, 'config', 'core.hooksPath', '.githooks')
     removed = 0
@@ -259,8 +271,8 @@ def hooks_findings(repo: Path, root: Path) -> list[str]:
         findings.append('core.hooksPath is not .githooks (shared hook set not active)')
     if repo.resolve() != (root / 'LCM_AI').resolve():
         link = repo / '.githooks'
-        if not link.is_junction() or link.resolve() != shared_hooks(root).resolve():
-            findings.append('.githooks is not the junction to LCM_AI/.githooks')
+        if not is_link(link) or link.resolve() != shared_hooks(root).resolve():
+            findings.append('.githooks is not the link to LCM_AI/.githooks')
     return findings
 
 
@@ -285,7 +297,7 @@ def main() -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--apply', action='store_true', help='set the guard in every repository with junctions')
     group.add_argument('--install-hooks', action='store_true',
-                       help='link every repository to the shared hook set LCM_AI/.githooks (junction, core.hooksPath)')
+                       help='link every repository to the shared hook set LCM_AI/.githooks (relative symlink, core.hooksPath)')
     group.add_argument('--check', action='store_true', help='report guard, branch and LCM_AI integrity (exit 1 on findings)')
     group.add_argument('--hook', metavar='NAME', help='git hook alarm for the current repository (always exit 0)')
     parser.add_argument('--root', type=Path, default=workspace_root(), help='workspace root (default: derived from this file)')

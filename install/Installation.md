@@ -4,9 +4,9 @@ Module: install/Installation.md
 Purpose: Authoritative 7-phase operational installation, configuration, health verification, update, and rollback runbook for LCM_Inventory.  
 Path: LCM_Inventory/install/Installation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.1  
+Version: 10.8.2  
 Status: Authoritative Standard  
-Date: 2026-12-12 19:38:47
+Date: 2026-12-14 17:44:09
 
 ---
 
@@ -169,8 +169,8 @@ Follow these steps to deploy and configure `LCM_Inventory`:
    Set-Location 'D:\Git_Repositories\LCM_Inventory'
    ```
 
-2. **Verify Shared Rule Junction**:
-   Verify `.agents/rules` correctly points to the canonical rules hub (`LCM_AI/.agents/rules`):
+2. **Verify Shared Rule Link**:
+   Verify `.agents` is the relative directory symlink to the canonical hub (`..\LCM_AI\.agents`, RULE-REV-008 item 7) and the rules are reachable through it (`LCM_Inventory/tools/Repair-LCMRules.ps1 -All` creates missing links):
    ```powershell
    Test-Path '.agents/rules/InvariantRules.md'
    ```

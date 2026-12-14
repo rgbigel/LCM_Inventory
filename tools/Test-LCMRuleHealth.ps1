@@ -1,13 +1,15 @@
 <#
 .SYNOPSIS
-    Diagnoses LCM rule health, junction validity, static rule duplicates, and version alignment across repositories.
+    Diagnoses LCM rule health, rule link validity, static rule duplicates, and version alignment across repositories.
 .DESCRIPTION
     Module: tools/Test-LCMRuleHealth.ps1
     Authors: Rolf, LCM_AI Engine
     Implementation Choices (BUG-348): a child repository whose .agents folder is a junction to LCM_AI\.agents (BUG-338)
     counts as validly linked; its .agents\rules is no static copy.
-    Version: 10.8.1
-    Date: 2026-11-18
+    Implementation Choices (BUG-407): the rule link is a relative directory symlink (a junction is still recognised);
+    link targets are resolved against the link's folder before the comparison with LCM_AI\.agents. States say 'Link'.
+    Version: 10.8.2
+    Date: 2026-12-14
 #>
 
 [CmdletBinding()]
@@ -119,23 +121,23 @@ foreach ($dir in $childDirs) {
             $isJunction = $true
             $target = $item.Target
             if ($target) {
-                $targetStr = [string]$target
+                $targetStr = [System.IO.Path]::GetFullPath([string]@($target)[0], (Join-Path $repoPath '.agents')).TrimEnd('\')
                 $isValid = $false
                 foreach ($c in $canonicalRulesCandidates) {
-                    if ($targetStr -eq $c -or ((Test-Path -LiteralPath $c) -and ($targetStr -eq (Get-Item -LiteralPath $c).FullName))) {
+                    if ($targetStr -ieq $c.TrimEnd('\') -or ((Test-Path -LiteralPath $c) -and ($targetStr -ieq (Get-Item -LiteralPath $c).FullName.TrimEnd('\')))) {
                         $isValid = $true
                         break
                     }
                 }
                 if ($isValid) {
-                    $junctionState = 'Junction Valid'
+                    $junctionState = 'Link Valid'
                     $junctionTarget = 'Canonical Hub'
                 } else {
-                    $junctionState = 'Junction Invalid Target'
+                    $junctionState = 'Link Invalid Target'
                     $junctionTarget = $targetStr
                 }
             } else {
-                $junctionState = 'Junction Valid'
+                $junctionState = 'Link Valid'
                 $junctionTarget = 'Canonical Hub'
             }
         } else {
@@ -144,11 +146,11 @@ foreach ($dir in $childDirs) {
             $agentsItem = Get-Item -LiteralPath (Join-Path $repoPath '.agents') -Force
             $canonicalAgents = (Get-Item -LiteralPath (Join-Path $WorkspaceRoot 'LCM_AI\.agents') -Force).FullName.TrimEnd('\')
             $agentsIsJunction = $agentsItem.LinkType -eq 'Junction' -or $agentsItem.Attributes.HasFlag([System.IO.FileAttributes]::ReparsePoint)
-            $agentsTarget = if ($agentsIsJunction -and $agentsItem.Target) { ([string]@($agentsItem.Target)[0]).TrimEnd('\') } else { '' }
-            if ($agentsIsJunction -and $agentsTarget -eq $canonicalAgents) {
+            $agentsTarget = if ($agentsIsJunction -and $agentsItem.Target) { [System.IO.Path]::GetFullPath([string]@($agentsItem.Target)[0], $repoPath).TrimEnd('\') } else { '' }
+            if ($agentsIsJunction -and $agentsTarget -ieq $canonicalAgents) {
                 $isJunction = $true
-                $junctionState = 'Junction Valid'
-                $junctionTarget = 'Canonical Hub (.agents junction)'
+                $junctionState = 'Link Valid'
+                $junctionTarget = 'Canonical Hub (.agents link)'
             } else {
             $isJunction = $false
             $junctionState = 'Physical Folder'
@@ -177,7 +179,7 @@ foreach ($dir in $childDirs) {
     $agentsIgnored = $false
     if (Test-Path -LiteralPath $gitignorePath) {
         $giContent = Get-Content -Path $gitignorePath -Raw -ErrorAction SilentlyContinue
-        if ($giContent -match '(?m)^\.agents/?') {
+        if ($giContent -match '(?m)^/?\.agents/?') {
             $agentsIgnored = $true
         }
     }
@@ -190,11 +192,11 @@ foreach ($dir in $childDirs) {
         $issues += "Physical Duplicate Files ($duplicateCount files)"
         $status = '🔴 Drift: Static Rule Copies'
     } elseif ($junctionState -eq 'Missing') {
-        $issues += 'Missing .agents/rules Junction'
-        $status = '🔴 Drift: Missing Junction'
-    } elseif ($junctionState -eq 'Junction Invalid Target') {
-        $issues += "Invalid Junction Target ($junctionTarget)"
-        $status = '🔴 Drift: Broken Junction'
+        $issues += 'Missing .agents rule link'
+        $status = '🔴 Drift: Missing Link'
+    } elseif ($junctionState -eq 'Link Invalid Target') {
+        $issues += "Invalid Link Target ($junctionTarget)"
+        $status = '🔴 Drift: Broken Link'
     }
     
     if ($hasLegacyResidue) {
@@ -228,7 +230,7 @@ foreach ($dir in $childDirs) {
 Write-Host "`n========================================================================================================" -ForegroundColor Cyan
 Write-Host (" LCM Governance & Rule Discovery Diagnostic Report (Global Baseline: v{0})" -f $globalVersion) -ForegroundColor Cyan
 Write-Host "========================================================================================================" -ForegroundColor Cyan
-Write-Host (" {0,-22} | {1,-18} | {2,-16} | {3,-16} | {4}" -f 'Repository', 'Junction State', 'Physical Copies', 'Baseline', 'Health Status') -ForegroundColor Yellow
+Write-Host (" {0,-22} | {1,-18} | {2,-16} | {3,-16} | {4}" -f 'Repository', 'Link State', 'Physical Copies', 'Baseline', 'Health Status') -ForegroundColor Yellow
 Write-Host "-----------------------+--------------------+------------------+------------------+---------------------------" -ForegroundColor DarkGray
 
 $driftCount = 0
