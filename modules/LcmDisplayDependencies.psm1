@@ -6,8 +6,13 @@
   Purpose: Declare and fingerprint the inputs of each live Standard Display.
   Path: modules/LcmDisplayDependencies.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.5
-  Date: 2026-12-14
+  Version: 10.8.6
+  Date: 2026-12-15 17:41:09
+  Implementation Choices (CRP-410): renderer, artifact and render arguments of every display come from the display
+  registry (export data/tools/standard_displays.json of tools.db table standard_displays, Get-LcmDisplayRegistry);
+  the map below only names the freshness inputs of displays that have more than the registry export.
+  Implementation Choices (CRP-363 T3): display atoms (ShowAtoms) renders from tools.db with the Python renderer
+  tools/Show-Atoms.py; its call scan reads the tool sources, so the data input is the store (rewritten by every store write).
   Implementation Choices (CRP-398 T4): the App catalog of the hub is part of proposals.db (apps.json retired), so the
   ledger input covers it.
   Implementation Choices (CRP-358 step 4): the ledger input of hub and dates is proposals.db (every ledger write and its
@@ -31,42 +36,50 @@ function Get-LcmDisplayDefinitions {
   )
   $definitions = @{
     tools = @{
-      Renderer = 'Show-ToolsExplorer.ps1'; Artifact = Join-Path $root 'data\artifacts\SHOW_TOOLS.html'
       Data = @('modules\*.psm1', 'Cmd\*.cmd', 'data\tools\tools.db', 'config\tool_catalog_overrides.json', 'config\tool_explorer_options.json')
       Presentation = @('tools\Show-ToolsExplorer.ps1', 'modules\LcmToolCatalog.psm1', 'assets\lcm-tool-explorer.js', 'assets\LCMToolCatalog.css')
     }
     rules = @{
-      Renderer = 'Show-Rules.ps1'; Artifact = Join-Path $root 'data\artifacts\SHOW_RULES.html'
       Data = @('.agents\rules\*.md')
       Presentation = @('tools\Show-Rules.ps1')
     }
     inventory = @{
-      Renderer = 'Show-LCM_InventoryApp.ps1'; Artifact = Join-Path $root 'data\artifacts\LCM_INVENTORY_VIEWER.html'
       Data = @('data\inventory.json')
       Presentation = @('tools\Show-LCM_InventoryApp.ps1', 'assets\LCM_INVENTORY_VIEWER.html')
     }
     hub = @{
-      Renderer = 'Show-LcmControl.ps1'; Artifact = Join-Path $root 'data\artifacts\CM_CONTROL_HUB.html'
       Data = @('data\proposals\proposals.db', 'docs\Proposals\*\*.md', 'data\reviews\*.json', 'data\tools\tools.db', 'logs\cm_activity.log', 'logs\history\cm_activity_v5_v6_history.log')
       Presentation = @('tools\Show-LcmControl.ps1', 'assets\CM_CONTROL_HUB.html')
     }
     dates = @{
-      Renderer = 'Show-LcmControl.ps1'; Artifact = Join-Path $root 'data\artifacts\CM_CRP_DATES.html'
       Data = @('data\proposals\proposals.db')
       Presentation = @('tools\Show-LcmControl.ps1', 'assets\CM_CRP_DATES_READONLY.html', 'assets\CM_CONTROL_HUB.html')
     }
     tool_intents = @{
-      Renderer = 'Show-ToolIntents.ps1'; Artifact = Join-Path $root 'data\artifacts\SHOW_TOOL_INTENTS.html'
       Data = @('data\tools\tools.db')
       Presentation = @('tools\Show-ToolIntents.ps1')
     }
+    atoms = @{
+      Data = @('data\tools\tools.db')
+      Presentation = @('tools\Show-Atoms.py')
+    }
     intents = @{
-      Renderer = 'Show-ToolIntents.ps1'; Artifact = Join-Path $root 'data\artifacts\SHOW_TOOL_INTENTS.html'
       Data = @('data\tools\tools.db')
       Presentation = @('tools\Show-ToolIntents.ps1')
     }
   }
-  foreach ($id in $definitions.Keys) {
+  # CRP-410: renderer, artifact and render arguments come from the display registry
+  foreach ($display in @(Get-LcmDisplayRegistry -WorkspaceRoot $WorkspaceRoot)) {
+    if (-not $display.renderable) { continue }
+    foreach ($displayId in @(@($display.display_id) + @($display.display_aliases))) {
+      if (-not $definitions.ContainsKey($displayId)) { $definitions[$displayId] = @{ Data = @('data\tools\standard_displays.json'); Presentation = @() } }
+      $definitions[$displayId].Renderer = Join-Path $WorkspaceRoot ($display.renderer_path -replace '/', '\')
+      $definitions[$displayId].Artifact = Join-Path $WorkspaceRoot ($display.artifact_path -replace '/', '\')
+      $definitions[$displayId].RenderArguments = [string]$display.render_arguments
+    }
+  }
+  foreach ($stale in @($definitions.Keys | Where-Object { -not $definitions[$_].ContainsKey('Renderer') })) { $definitions.Remove($stale) }
+  foreach ($id in @($definitions.Keys)) {
     $definition = $definitions[$id]
     $definition.Data = @($definition.Data | ForEach-Object { Join-Path $root $_ })
     if ($id -eq 'rules') {
@@ -93,8 +106,7 @@ function Get-LcmDisplayDefinitions {
       }
       $definition.Data += Join-Path $WorkspaceRoot 'LCM_AI\docs\Requirements.md'
     }
-    $definition.Presentation = $common + @($definition.Presentation | ForEach-Object { Join-Path $root $_ })
-    $definition.Renderer = Join-Path $root "tools\$($definition.Renderer)"
+    $definition.Presentation = $common + @($definition.Presentation | ForEach-Object { Join-Path $root $_ }) + @($definition.Renderer)
     if ($id -eq 'inventory') {
       # These are the same documents cached by the existing inventory renderer.
       foreach ($repo in @('LCM_Inventory','Installation_LCD','LCM_AI','SystemConfiguration','BackgroundModifier','VolumeInventory','HaSSD06','HaSSD06_Inventory','AuthorizeMasterUser','LCM_Shared','Git_Repositories')) {
@@ -107,6 +119,36 @@ function Get-LcmDisplayDefinitions {
     $definition.Source = if ($id -eq 'tools') { @($definition.Data | Where-Object { $_ -notlike '*\data\tools\tools.db' }) } else { $definition.Data }
   }
   return $definitions
+}
+
+function Get-LcmDisplayRegistry {
+  <#
+  .SYNOPSIS
+    CRP-410: the standard displays of the registry export (data/tools/standard_displays.json; generated from tools.db
+    table standard_displays by tools/lcm_display_registry.py on every store write).
+  #>
+  [CmdletBinding()]
+  param([string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))
+  $path = Join-Path $WorkspaceRoot 'LCM_Inventory\data\tools\standard_displays.json'
+  if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+    # a workspace without its own export (e.g. a test fixture) uses the registry of this module's workspace
+    $path = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\data\tools\standard_displays.json'))
+  }
+  if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Display registry export missing: $path (run sync_tool_catalog_db.py --action sync)." }
+  return @((Get-Content -LiteralPath $path -Raw -Encoding utf8 | ConvertFrom-Json).displays)
+}
+
+function Test-LcmDisplayId {
+  <#
+  .SYNOPSIS
+    CRP-410: true when the id (or display alias) is registered.
+  #>
+  [CmdletBinding()]
+  param([Parameter(Mandatory)][string]$DisplayId, [string]$WorkspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))))
+  foreach ($display in @(Get-LcmDisplayRegistry -WorkspaceRoot $WorkspaceRoot)) {
+    if ($display.display_id -eq $DisplayId -or $DisplayId -in @($display.display_aliases)) { return $true }
+  }
+  return $false
 }
 
 function Get-LcmDisplayFingerprint {
@@ -136,4 +178,4 @@ function Get-LcmDisplayFingerprint {
   [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
 }
 
-Export-ModuleMember -Function Get-LcmDisplayDefinitions, Get-LcmDisplayFingerprint
+Export-ModuleMember -Function Get-LcmDisplayDefinitions, Get-LcmDisplayFingerprint, Get-LcmDisplayRegistry, Test-LcmDisplayId

@@ -4,9 +4,9 @@ Module: docs/Architecture.md
 Purpose: Authoritative architectural specification for LCM_Inventory, the central Configuration Management (CM), proposal ledger, and review-gating engine of the Lifecycle Model (LCM).  
 Path: LCM_Inventory/docs/Architecture.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.4
+Version: 10.8.5
 Status: Authoritative Architecture  
-Date: 2026-12-14 18:17:27
+Date: 2026-12-15 17:46:44
 
 ---
 
@@ -72,7 +72,7 @@ fields. A reconstructed record is not evidence of wording that was not retained.
 **`LCM_Inventory`** serves as the central operational hub and single source of truth for the entire Lifecycle Model (LCM) multi-repository ecosystem. It governs configuration tracking, change request proposal (CRP) state progression, multi-repository review gating via Beyond Compare 5, drift auditing, and multi-repo remote push orchestration.
 
 From an operator and AI agent perspective, `LCM_Inventory` provides three primary interaction surfaces:
-1. **Interactive UI Dashboards**: Fast, single-instance HTML/JS control hubs launched via local loopback web channels (e.g. CM Control Hub, Tool Explorer, Readiness Modal, Table Viewers).
+1. **Interactive UI Dashboards**: Fast, single-instance HTML/JS control hubs launched via local loopback web channels (e.g. CM Control Hub, Tool Explorer, Readiness Modal, Table Viewers). `ShowAtoms` shows every atom of the tool store with its elevation, the level of its owning tool, its callers and open consistency conflicts; `ShowToolIntents` shows per intent the tool level and whether its atom runs elevated (CRP-363). A table whose columns do not fit the window scrolls horizontally with the scroll bar in view. `ShowHome` (`http://127.0.0.1:9876/`) is the entry to all standard displays: grouped by subsystem, ordered by significance, with call-up and the display hierarchy; Back on every display leads one level up in that hierarchy (CRP-410).
 2. **Deterministic CLI Tooling**: Modular PowerShell 7 automation scripts conforming to Microsoft approved verbs and universal `-h` help banners.
 3. **Canonical Data Stores**: Schema-validated JSON ledgers (`proposals.json`, `inventory.json`, `tool_catalog.json`) maintaining immutable audit history and proposal lifecycle states.
 

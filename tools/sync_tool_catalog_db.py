@@ -6,9 +6,14 @@ Purpose: High-speed SQLite synchronization, canonical SQL text projection, and q
          for LCM Tool Catalog and Tool Intents under Dual-State Projection architecture.
 Path: LCM_Inventory/tools/sync_tool_catalog_db.py
 Authors: Rolf, LCM_AI Engine, Claude
-Version: 10.8.12
+Version: 10.8.13
 Status: Production Engine
-Date: 2026-12-14 18:17:27
+Date: 2026-12-15 17:20:00
+Implementation Choices (CRP-410, 2026-12-15): the schema setup creates table standard_displays (display registry,
+tools/lcm_display_registry.py); every store write inserts missing seed rows and rewrites data/tools/standard_displays.json.
+Implementation Choices (CRP-363 T3/T4, 2026-12-15): every store write refreshes atom_calls from the call scan
+(tools/lcm_atom_calls.py, full call graph); v_atoms carries the scanned callers; the intents export carries the atom
+of each intent with its elevation (the authority, atoms.elevated) and the level of the owning tool (0..3 and as text).
 Implementation Choices (CRP-343 segment 2): tools.admin is a level 0 = TBD, 1 = granted, 2 = controlled, 3 = admin
 (legacy JSON booleans: true -> 3, false -> 1); table tool_atom_permissions holds the elevated atoms a controlled tool
 may call (catalog field AllowedAtoms).
@@ -41,6 +46,10 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: sibling helper also under -I
 from lcm_db_store import guarded_schema_setup, dump as store_dump, restore as store_restore  # noqa: E402
+from lcm_atom_calls import refresh_atom_calls  # noqa: E402
+import lcm_display_registry  # noqa: E402
+
+GIT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
 
 def admin_level(value):
@@ -357,9 +366,11 @@ def ensure_store_schema(conn):
         )
         """
     )
+    conn.execute("DROP VIEW IF EXISTS v_atoms")
+    lcm_display_registry.ensure_schema(conn)  # CRP-410
     conn.execute(
         """
-        CREATE VIEW IF NOT EXISTS v_atoms AS
+        CREATE VIEW v_atoms AS
         SELECT a.atom_id, a.script_path, a.entry_point, a.elevated, a.required_switch, a.runtime_key, a.archived_at,
                t.relative_path AS owning_tool, t.admin AS tool_level,
                CASE t.admin WHEN 0 THEN 'TBD' WHEN 1 THEN 'granted' WHEN 2 THEN 'controlled' WHEN 3 THEN 'admin'
@@ -367,6 +378,8 @@ def ensure_store_schema(conn):
                (SELECT group_concat(i.intent_key, ', ') FROM tool_intents i WHERE i.atom_id = a.atom_id) AS intent_keys,
                (SELECT group_concat(pt.relative_path, ', ') FROM atom_permissions p JOIN tools pt ON pt.id = p.tool_id
                  WHERE p.atom_id = a.atom_id) AS permitted_callers,
+               (SELECT group_concat(DISTINCT ct.relative_path) FROM atom_calls c JOIN tools ct ON ct.id = c.caller_tool_id
+                 WHERE c.atom_id = a.atom_id) AS callers,
                CASE WHEN a.elevated = 1 AND t.admin <> 3 THEN 1 ELSE 0 END AS conflict
         FROM atoms a LEFT JOIN tools t ON t.id = a.tool_id
         """
@@ -576,6 +589,11 @@ def rebuild_atoms(conn, now_iso):
         if tool_id is not None and atom_id is not None:
             cursor.execute("INSERT OR IGNORE INTO atom_permissions (tool_id, atom_id) VALUES (?, ?)",
                            (tool_id, atom_id))
+    refresh_atom_calls(conn, GIT_ROOT)  # CRP-363 T3: full call graph
+    if os.environ.get("LCM_TOOLS_DB_PATH"):  # isolated test store: registry export goes next to it
+        lcm_display_registry.refresh(conn, now_iso, os.path.join(os.path.dirname(os.environ["LCM_TOOLS_DB_PATH"]), "standard_displays.json"))
+    else:
+        lcm_display_registry.refresh(conn, now_iso)  # CRP-410: registry seed rows and export
     return unowned
 
 
@@ -687,19 +705,24 @@ def export_intents(db_path):
         "SELECT intent_id, name, value, value_kind FROM intent_parameters ORDER BY intent_id, position"
     ):
         params.setdefault(intent_id, {})[name] = decode_scalar(value, kind)
+    atoms = {a: (e, lvl, txt) for a, e, lvl, txt in conn.execute(
+        "SELECT atom_id, elevated, tool_level, tool_level_text FROM v_atoms")}  # CRP-363 T4
     intents = {}
     for (intent_id, key, goal, executable, script, trampoline, elevated, subsystem, category, audience, role,
-         count, last_at, last_ms, total_ms, primary) in conn.execute(
+         count, last_at, last_ms, total_ms, primary, atom_id) in conn.execute(
         "SELECT id, intent_key, goal, executable, script, trampoline, elevated, subsystem, category, audience, role, "
-        "call_count, last_called_at, last_duration_ms, total_duration_ms, is_primary_intent "
+        "call_count, last_called_at, last_duration_ms, total_duration_ms, is_primary_intent, atom_id "
         "FROM tool_intents ORDER BY id ASC"
     ):
+        atom_elevated, tool_level, tool_level_text = atoms.get(atom_id, (None, None, None))
         intents[key] = {
             "goal": goal, "executable": executable, "script": script, "parameters": params.get(intent_id, {}),
             "trampoline": trampoline, "elevated": elevated == 1, "group": subsystem, "category": category,
             "audience": audience, "role": role, "call_count": count, "last_called_at": last_at or None,
             "last_duration_ms": float(last_ms or 0), "total_duration_ms": float(total_ms or 0),
             "is_primary_intent": primary == 1,
+            "atom_id": atom_id, "atom_elevated": None if atom_elevated is None else atom_elevated == 1,
+            "tool_level": tool_level, "tool_level_text": tool_level_text,
         }
     conn.close()
     return {
@@ -760,6 +783,12 @@ def verify_store(db_path):
         state = "PASS" if count == 0 else "FAIL"
         failed += 0 if count == 0 else 1
         print(f"[{state}] {label}: {count}")
+    registry_findings = lcm_display_registry.check(lcm_display_registry.load(conn))  # CRP-410
+    for finding in registry_findings:
+        print(f"[FAIL] display registry: {finding}")
+    failed += 1 if registry_findings else 0
+    if not registry_findings:
+        print("[PASS] display registry: 0")
     tools_n = conn.execute("SELECT COUNT(*) FROM tools").fetchone()[0]
     intents_n = conn.execute("SELECT COUNT(*) FROM tool_intents").fetchone()[0]
     atoms_n = conn.execute("SELECT COUNT(*) FROM atoms WHERE archived_at IS NULL").fetchone()[0]

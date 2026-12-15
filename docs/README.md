@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.16  
 Status: Authoritative Reference  
-Updated: 2026-12-15 14:59:04  
+Updated: 2026-12-15 17:42:48  
 
 ---
 
@@ -52,6 +52,7 @@ TestWorkspaceReadiness
 | **AnalyzeFailures** | [Invoke-FailureModeAnalysis.ps1](file:///LCM_Inventory/tools/Invoke-FailureModeAnalysis.ps1) | Diagnostics | LCM_Inventory | PowerShell | Session Failure Analysis | Timestamped active-host session error catalog with read-only lifecycle diagnostics and recent workspace actions. | AnalyzeFailures |
 | **GetChkdskBootLog** | [Get-ChkdskBootLog.ps1](file:///SystemConfiguration/Source/Get-ChkdskBootLog.ps1) | Diagnostics | SystemConfiguration | PowerShell | Disk Diagnostics | Extracts and parses the most recent CHKDSK boot log from the Windows Event Log. | GetChkdskBootLog |
 | **GetSystemPortInventory** | [Get-SystemPortInventory.ps1](file:///LCM_Inventory/tools/Get-SystemPortInventory.ps1) | Diagnostics | LCM_Inventory | PowerShell | Network Diagnostics | Scans and audits all active local listening TCP/UDP ports and verifies port 9876 availability. | GetSystemPortInventory |
+| **ShowAtoms** | [Show-Atoms.py](file:///LCM_Inventory/tools/Show-Atoms.py) | Diagnostics | LCM_Inventory | Python | Tool Store Atoms | Atoms of the tool store: elevation, owning tool level, intent keys, permitted and scanned callers, CRP-343 conflicts (CRP-363). | ShowAtoms |
 | **ShowDaemon** | [Show-LcmDaemon.ps1](file:///LCM_Inventory/tools/Show-LcmDaemon.ps1) | Diagnostics | LCM_Inventory | PowerShell | Desktop Bridge | Displays live telemetry, runtime status, and log tailing for the LCM Desktop REST Bridge Daemon. | ShowDaemon |
 | **ShowFailureAnalysis** | [Show-FailureAnalysis.ps1](file:///LCM_Inventory/tools/Show-FailureAnalysis.ps1) | Diagnostics | LCM_Inventory | PowerShell | Session Failure Analysis | Opens a retained failure-analysis snapshot through the local LCM daemon without rerunning analysis. | ShowFailureAnalysis |
 | **ShowLastLog** | [Show-LastLog.ps1](file:///LCM_Inventory/tools/Show-LastLog.ps1) | Diagnostics | LCM_Inventory | PowerShell | Log Diagnostics | Displays the most recently updated audit log in the workspace with live tail and level filtering. | ShowLastLog |
@@ -61,6 +62,7 @@ TestWorkspaceReadiness
 | **ShowCM** | [Show-LcmControl.ps1](file:///LCM_Inventory/tools/Show-LcmControl.ps1) | GUI | LCM_Inventory | PowerShell | Configuration Management | Unified LCM Control Hub dashboard and proposal lifecycle manager. | ShowCM |
 | **ShowCmdAnalysis** | [Show-CmdFolderAnalysis.ps1](file:///LCM_Inventory/tools/Show-CmdFolderAnalysis.ps1) | GUI | LCM_Inventory | PowerShell | Tool Analysis | Interactive HTML viewer analyzing all legacy batch scripts and modern PowerShell tool equivalents. | ShowCmdAnalysis |
 | **ShowHaInventory** | [Show-HaInventory.ps1](file:///LCM_Inventory/tools/Show-HaInventory.ps1) | GUI | LCM_Inventory | PowerShell | Subsystem GUI | Generates and launches the authoritative Home Assistant HaSSD06 Subsystem Viewer dashboard. | ShowHaInventory |
+| **ShowHome** | [Show-Home.py](file:///LCM_Inventory/tools/Show-Home.py) | GUI | LCM_Inventory | Python | Standard Displays | Master home page of all standard displays by subsystem and significance, with call-up and display hierarchy (CRP-410). | ShowHome |
 | **SuperController** | [Show-SuperController.ps1](file:///LCM_Inventory/tools/Show-SuperController.ps1) | GUI | LCM | PowerShell | Navigation | Workspace AI Super-Controller unified navigation dispatcher for ToolsExplorer and ShowCM. | SuperController |
 | **ToolsExplorer** | [Show-ToolsExplorer.ps1](file:///LCM_Inventory/tools/Show-ToolsExplorer.ps1) | GUI | LCM_Inventory | PowerShell | Tool Discovery | Opens the modern interactive LCM Tool Explorer dashboard in the browser or terminal. | ToolsExplorer |
 | **FixMouseFlickerInvariants** | [@22-FixMouseFlickerInvariants.ps1](file:///SystemConfiguration/Source/@22-FixMouseFlickerInvariants.ps1) | Invariants | SystemConfiguration | PowerShell | Hardware Stability | Enforces AMD Radeon RX 580 ULPS disabled, DWM MPO OverlayTestMode=5, and PowerToys hook locks. | FixMouseFlickerInvariants |
@@ -91,6 +93,8 @@ TestWorkspaceReadiness
 | **LcmDaemon** | [LcmDesktopDaemon.ps1](file:///LCM_Inventory/tools/LcmDesktopDaemon.ps1) | Elevation | LCM_Inventory | PowerShell | Desktop Bridge | Lightweight high-performance HTTP/REST bridge daemon running in Session 1 for cross-session GUI dispatch. | LcmDaemon |
 | **RegisterDaemon** | [Register-LcmDesktopDaemon.ps1](file:///LCM_Inventory/tools/Register-LcmDesktopDaemon.ps1) | Elevation | LCM_Inventory | PowerShell | Desktop Bridge | Registers the persistent LCM Desktop REST Bridge Daemon in Task Scheduler with automatic startup. | RegisterDaemon |
 | **ShowToolIndex** | [Show-ToolIndex.ps1](file:///LCM_Inventory/tools/Show-ToolIndex.ps1) | GUI | LCM_Inventory | PowerShell | Tool Discovery | Underlying generation engine for the interactive LCM Tool Explorer HTML application. | ShowToolIndex |
+| **lcmatomcalls** | [lcm_atom_calls.py](file:///LCM_Inventory/tools/lcm_atom_calls.py) | Internal | LCM_Inventory | Python | Internal Tool Store | Call scan of the tool store: fills atom_calls on every store write (CRP-363). | lcmatomcalls |
+| **lcmdisplayregistry** | [lcm_display_registry.py](file:///LCM_Inventory/tools/lcm_display_registry.py) | Internal | LCM_Inventory | Python | Internal Display Infrastructure | Standard display registry (tools.db standard_displays): seed rows, consistency check, export for the DO daemon; 'list' prints it (CRP-410). | lcmdisplayregistry |
 | **RenderLcmDisplay** | [Invoke-LcmDisplayRender.ps1](file:///LCM_Inventory/tools/Invoke-LcmDisplayRender.ps1) | Internal | LCM_Inventory | PowerShell | Internal Display Infrastructure | Internal allowlisted renderer for verified Standard Display publication; not a user-facing display launcher. | RenderLcmDisplay |
 | **InvokeSupervisionRunner** | [Invoke-SupervisionRunner.ps1](file:///LCM_Supervision/tools/Invoke-SupervisionRunner.ps1) | Management | LCM_Supervision | PowerShell | Supervision & Health | Unified task dispatcher executing supervision cycles and logging observation telemetry. | InvokeSupervisionRunner |
 | **MacriumDailyBcrBaseline** | [Invoke-MacriumDailyBcrBaseline.ps1](file:///LCM_Inventory/tools/Invoke-MacriumDailyBcrBaseline.ps1) | ReviewGate | LCM_Inventory | PowerShell | Beyond Compare Review | Prepares today Macrium Reflect image as writable Beyond Compare baseline with AutoHotkey (AHK) UI automation. | MacriumDailyBcrBaseline |

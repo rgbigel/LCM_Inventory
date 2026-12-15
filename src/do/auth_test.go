@@ -228,7 +228,7 @@ func TestIsCompositeCommand(t *testing.T) {
 func TestNoCORSWildcard(t *testing.T) {
 	for name, h := range map[string]http.HandlerFunc{
 		"displays": handleDisplays, "assets": handleAssets, "snapshots": handleSnapshots,
-		"page": handleDisplayPage("SHOW_RULES.html"),
+		"page": handleDisplayPage(&displayEntry{DisplayID: "rules", ArtifactPath: "LCM_Inventory/data/artifacts/SHOW_RULES.html"}),
 	} {
 		rec := httptest.NewRecorder()
 		h(rec, httptest.NewRequest(http.MethodGet, "/displays/none", nil))

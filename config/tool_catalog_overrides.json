@@ -1,4 +1,35 @@
 {
+  "Show-Home.py": {
+    "ShortName": "ShowHome",
+    "Admin": 1,
+    "Audience": "User",
+    "Role": "GUI",
+    "Category": "Standard Displays",
+    "Description": "Master home page of all standard displays by subsystem and significance, with call-up and display hierarchy (CRP-410).",
+    "Example": "ShowHome"
+  },
+  "lcm_display_registry.py": {
+    "Audience": "Developer",
+    "Role": "Internal",
+    "Category": "Internal Display Infrastructure",
+    "Description": "Standard display registry (tools.db standard_displays): seed rows, consistency check, export for the DO daemon; 'list' prints it (CRP-410).",
+    "Example": "lcmdisplayregistry list"
+  },
+  "Show-Atoms.py": {
+    "ShortName": "ShowAtoms",
+    "Admin": 1,
+    "Audience": "User",
+    "Role": "Diagnostics",
+    "Category": "Tool Store Atoms",
+    "Description": "Atoms of the tool store: elevation, owning tool level, intent keys, permitted and scanned callers, CRP-343 conflicts (CRP-363).",
+    "Example": "ShowAtoms"
+  },
+  "lcm_atom_calls.py": {
+    "Audience": "Developer",
+    "Role": "Internal",
+    "Category": "Internal Tool Store",
+    "Description": "Call scan of the tool store: fills atom_calls on every store write (CRP-363)."
+  },
   "Invoke-MacriumDailyBcrBaseline.ps1": {
     "NoExit": false
   },

@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Module: tools/lcm_display_registry.py
+Purpose: Registry of the standard displays (CRP-410): table standard_displays of tools.db (schema, seed rows,
+         consistency check) and its export data/tools/standard_displays.json for the DO daemon and the PowerShell
+         display modules (they have no SQLite access of their own).
+Path: LCM_Inventory/tools/lcm_display_registry.py
+Authors: Rolf, Claude
+Version: 10.8.0
+Date: 2026-12-15
+Implementation Choices (CRP-410):
+  - The table is owned by the database (like runtimes): seed rows are inserted only when a display id is missing,
+    existing rows are never overwritten; rows are never deleted (archived_at).
+  - Paths are relative to the git root with forward slashes (CRP-371); routes are a comma-separated list, the first
+    route is the canonical one; display_aliases names further display ids (e.g. intents for tool_intents).
+  - parent_display_id NULL = top-level display of its subsystem group on the home page; its Back leads to
+    /home#<subsystem>. The subsystem is the one of the renderer's tools row (tools.subsystem).
+  - caller_display_id / caller_anchor: the display needs outside settings first; the home page opens the caller page
+    instead (failure-analysis: the report list of the home page, operator Q3 a).
+  - The export is a generated artifact (RULE-EFF-001 class), rewritten on every store write and by --action export.
+Caveats: check() returns findings; it does not repair the table.
+"""
+
+import json
+import os
+import sqlite3
+import sys
+
+GIT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+EXPORT_PATH = os.path.join(GIT_ROOT, 'LCM_Inventory', 'data', 'tools', 'standard_displays.json')
+HOME_ID = 'home'
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS standard_displays (
+    display_id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    macro TEXT,
+    renderer_path TEXT NOT NULL,
+    render_arguments TEXT,
+    template TEXT,
+    artifact_path TEXT,
+    routes TEXT,
+    display_aliases TEXT,
+    significance INTEGER NOT NULL UNIQUE,
+    parent_display_id TEXT,
+    caller_display_id TEXT,
+    caller_anchor TEXT,
+    listed INTEGER NOT NULL DEFAULT 1 CHECK (listed IN (0, 1)),
+    renderable INTEGER NOT NULL DEFAULT 1 CHECK (renderable IN (0, 1)),
+    archived_at TEXT,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+"""
+
+INV = 'LCM_Inventory/'
+ART = 'LCM_Inventory/data/artifacts/'
+# (display_id, title, macro, renderer, render_arguments, template, artifact, routes, aliases, significance, parent,
+#  caller_display_id, caller_anchor, listed, renderable)
+SEED = [
+    ('home', 'LCM Home', 'ShowHome', INV + 'tools/Show-Home.py', None, 'Show-Home.py / SHOW_HOME.html',
+     ART + 'SHOW_HOME.html', '/home', None, 0, None, None, None, 0, 1),
+    ('tools', 'Tool Explorer', 'ShowTools', INV + 'tools/Show-ToolsExplorer.ps1', None,
+     'Show-ToolsExplorer.ps1 / SHOW_TOOLS.html', ART + 'SHOW_TOOLS.html', '/tools,/show_tools,/show_tools.html',
+     None, 1, None, None, None, 1, 1),
+    ('hub', 'Control Hub', 'ShowCM', INV + 'tools/Show-LcmControl.ps1', None,
+     'Show-LcmControl.ps1 / CM_CONTROL_HUB.html', ART + 'CM_CONTROL_HUB.html',
+     '/hub,/control,/control_hub,/cm_control_hub.html', None, 2, None, None, None, 1, 1),
+    ('rules', 'Rules Explorer', 'ShowRules', INV + 'tools/Show-Rules.ps1', None, 'Show-Rules.ps1 / SHOW_RULES.html',
+     ART + 'SHOW_RULES.html', '/rules,/show_rules,/show_rules.html', None, 3, None, None, None, 1, 1),
+    ('tool_intents', 'Tool Intents Explorer', 'ShowToolIntents', INV + 'tools/Show-ToolIntents.ps1', None,
+     'Show-ToolIntents.ps1 / SHOW_TOOL_INTENTS.html', ART + 'SHOW_TOOL_INTENTS.html',
+     '/tool_intents,/toolintents,/show_tool_intents,/show_tool_intents.html,/intents', 'intents', 4, 'tools',
+     None, None, 1, 1),
+    ('atoms', 'Atoms Explorer', 'ShowAtoms', INV + 'tools/Show-Atoms.py', None, 'Show-Atoms.py / SHOW_ATOMS.html',
+     ART + 'SHOW_ATOMS.html', '/atoms,/show_atoms,/show_atoms.html', None, 5, 'tool_intents', None, None, 1, 1),
+    ('dates', 'CRP Dates', 'ShowCM -DatesMode', INV + 'tools/Show-LcmControl.ps1', '-DatesMode',
+     'Show-LcmControl.ps1 / CM_CRP_DATES_READONLY.html', ART + 'CM_CRP_DATES.html',
+     '/dates,/cm_crp_dates,/cm_crp_dates.html', None, 6, 'hub', None, None, 1, 1),
+    ('strategies', 'Strategy Engine', 'ShowStrategies', INV + 'tools/Show-Strategies.ps1', None,
+     'Show-Strategies.ps1 / ShowStrategies.html', ART + 'ShowStrategies.html', '/strategies,/show_strategies',
+     None, 7, 'hub', None, None, 1, 1),
+    ('inventory', 'Workspace Inventory', 'ShowLCMInventoryApp', INV + 'tools/Show-LCM_InventoryApp.ps1', None,
+     'Show-LCM_InventoryApp.ps1 / LCM_INVENTORY_VIEWER.html', ART + 'LCM_INVENTORY_VIEWER.html', '/inventory',
+     None, 8, None, None, None, 1, 1),
+    ('readiness', 'Readiness Explorer', 'ShowLCMReadiness', INV + 'tools/Show-LCM_Readiness.ps1', '-Html',
+     'Show-LCM_Readiness.ps1 / LCM_READINESS.html', ART + 'LCM_READINESS.html', '/readiness,/show_readiness',
+     None, 9, 'inventory', None, None, 1, 1),
+    ('failure-analysis', 'Failure Analysis', 'ShowFailureAnalysis', INV + 'tools/Show-FailureAnalysis.ps1', None,
+     'Show-FailureAnalysis.ps1 / failure-analysis/<id>/index.html', None, None, None, 10, 'hub', 'home',
+     'snapshots', 1, 0),
+    ('supervision', 'Supervision Hub', 'ShowSupervision', 'LCM_Supervision/tools/Show-Supervision.ps1', None,
+     'Show-Supervision.ps1 / SUPERVISION_HUB.html', 'LCM_Supervision/data/artifacts/SUPERVISION_HUB.html',
+     '/supervision,/show_supervision', None, 11, None, None, None, 1, 1),
+    ('ha_inventory', 'HaSSD06 Inventory', 'ShowHaInventoryApp', 'HaSSD06_Inventory/tools/Show-HaInventoryApp.ps1',
+     None, 'Show-HaInventoryApp.ps1 / SHOW_HA_INVENTORY.html', 'HaSSD06_Inventory/data/artifacts/SHOW_HA_INVENTORY.html',
+     '/ha_inventory,/show_ha_inventory', None, 12, None, None, None, 1, 1),
+]
+
+COLUMNS = ('display_id', 'title', 'macro', 'renderer_path', 'render_arguments', 'template', 'artifact_path', 'routes',
+           'display_aliases', 'significance', 'parent_display_id', 'caller_display_id', 'caller_anchor', 'listed',
+           'renderable')
+
+
+def _norm(path):
+    return str(path or '').replace('\\', '/').strip().lower()
+
+
+def ensure_schema(conn):
+    """Create the table when missing (schema only)."""
+    conn.execute(SCHEMA)
+
+
+def ensure_seed(conn, now_iso):
+    """Insert the seed rows whose display id is missing; never overwrite an existing row."""
+    placeholders = ', '.join('?' for _ in COLUMNS)
+    for row in SEED:
+        conn.execute('INSERT OR IGNORE INTO standard_displays ({0}, updated_at) VALUES ({1}, ?)'.format(
+            ', '.join(COLUMNS), placeholders), tuple(row) + (now_iso,))
+
+
+def load(conn):
+    """Return the active displays as dicts with subsystem and Back URL resolved."""
+    subsystems = {_norm(p): s for p, s in conn.execute('SELECT relative_path, subsystem FROM tools')}
+    rows = []
+    for values in conn.execute('SELECT {0} FROM standard_displays WHERE archived_at IS NULL ORDER BY significance'.format(
+            ', '.join(COLUMNS))):
+        item = dict(zip(COLUMNS, values))
+        item['subsystem'] = subsystems.get(_norm(item['renderer_path'])) or item['renderer_path'].split('/', 1)[0]
+        item['routes'] = [r.strip() for r in (item['routes'] or '').split(',') if r.strip()]
+        item['display_aliases'] = [a.strip() for a in (item['display_aliases'] or '').split(',') if a.strip()]
+        item['listed'] = item['listed'] == 1
+        item['renderable'] = item['renderable'] == 1
+        rows.append(item)
+    by_id = {r['display_id']: r for r in rows}
+    for item in rows:
+        item['back_url'] = back_url(item, by_id)
+    return rows
+
+
+def back_url(item, by_id):
+    """Back target: the parent display's canonical route; a top-level display goes to its subsystem group."""
+    if item['display_id'] == HOME_ID:
+        return None
+    parent = by_id.get(item['parent_display_id']) if item['parent_display_id'] else None
+    if parent is not None and parent['routes']:
+        return parent['routes'][0]
+    return '/home#' + item['subsystem']
+
+
+def check(rows):
+    """Return findings: unknown parent or caller, hierarchy cycle, duplicate route or alias, missing home row."""
+    findings = []
+    by_id = {r['display_id']: r for r in rows}
+    if HOME_ID not in by_id:
+        findings.append('home display row missing')
+    for r in rows:
+        for ref in ('parent_display_id', 'caller_display_id'):
+            if r[ref] and r[ref] not in by_id:
+                findings.append('{0}: {1} {2} unknown'.format(r['display_id'], ref, r[ref]))
+        seen, cur = set(), r
+        while cur is not None and cur['parent_display_id']:
+            if cur['display_id'] in seen:
+                findings.append('{0}: parent cycle'.format(r['display_id']))
+                break
+            seen.add(cur['display_id'])
+            cur = by_id.get(cur['parent_display_id'])
+        if r['renderable'] and not r['artifact_path']:
+            findings.append('{0}: renderable without artifact_path'.format(r['display_id']))
+    owners = {}
+    for r in rows:
+        for key in r['routes'] + ['id:' + a for a in r['display_aliases'] + [r['display_id']]]:
+            if key in owners and owners[key] != r['display_id']:
+                findings.append('{0}: {1} also used by {2}'.format(r['display_id'], key, owners[key]))
+            owners[key] = r['display_id']
+    return findings
+
+
+def export(conn, path=EXPORT_PATH):
+    """Write the registry export (atomic replace); returns the number of displays."""
+    rows = load(conn)
+    doc = {
+        'generator': 'LCM_Inventory/tools/lcm_display_registry.py',
+        'source': 'LCM_Inventory/data/tools/tools.db (standard_displays)',
+        'displays': rows,
+    }
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8', newline='\n') as fh:
+        json.dump(doc, fh, indent=2)
+        fh.write('\n')
+    os.replace(tmp, path)
+    return len(rows)
+
+
+def refresh(conn, now_iso, path=EXPORT_PATH):
+    """Store-write hook: schema, missing seed rows, export."""
+    ensure_schema(conn)
+    ensure_seed(conn, now_iso)
+    return export(conn, path)
+
+
+def main(argv):
+    sys.stdout.reconfigure(encoding='utf-8')
+    db = os.environ.get('LCM_TOOLS_DB_PATH') or os.path.join(GIT_ROOT, 'LCM_Inventory', 'data', 'tools', 'tools.db')
+    conn = sqlite3.connect('file:' + db.replace('\\', '/') + '?mode=ro', uri=True)
+    try:
+        rows = load(conn)
+    finally:
+        conn.close()
+    findings = check(rows)
+    if argv[:1] == ['list']:
+        for r in rows:
+            print('{0:>3} {1:<17} {2:<24} parent={3} back={4}'.format(
+                r['significance'], r['display_id'], r['macro'] or '-', r['parent_display_id'] or '-', r['back_url']))
+    for f in findings:
+        print('[FINDING] ' + f)
+    print('[SUMMARY] lcm_display_registry.py displays={0} findings={1}'.format(len(rows), len(findings)))
+    return 1 if findings else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

@@ -5,13 +5,17 @@
   Module: Show-ToolIntents
   Purpose: Displays the comprehensive operational intent-to-command mappings defined in
   LCM_Inventory/data/tools/tools.db (table tool_intents, CRP-358). Conforms to the standard display aesthetic (IBM Plex,
-  light/dark mode, responsive filtering by intent keyword, goal, group, category, audience, privilege).
+  light/dark mode, responsive filtering by intent keyword, goal, group, category, audience, tool level, elevation).
   Features frozen table headers, multi-column sorting, column dropdown filters, and one-click
   command line copying to Windows clipboard with toast notifications.
   Path: LCM_Inventory/tools/Show-ToolIntents.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-20 17:29:46
+  Version: 10.8.2
+  Date: 2026-12-15 17:03:46
+  Implementation Choices (CRP-363 T4): the Privilege column (ADMIN / USER, a mapping of the old true/false) is
+  replaced by the level of the owning tool as text (0 TBD, 1 granted, 2 controlled, 3 admin) and a separate Elevated
+  column taken from the atom (atoms.elevated, the authority); the Elevated cell links to the atom row of ShowAtoms
+  (/atoms?atom=<id>).
 .PARAMETER Filter
   Initial search keyword to filter intents upon launch.
 .PARAMETER NoLaunch
@@ -37,7 +41,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = "10.1.0"
+$scriptVersion = "10.8.2"
 $scriptName = "Show-ToolIntents"
 
 if ($Help) {
@@ -81,7 +85,9 @@ if ($Cli) {
       Group      = if ($item.group) { $item.group } else { '-' }
       Category   = if ($item.category) { $item.category } else { '-' }
       Audience   = if ($item.audience) { $item.audience } else { '-' }
-      Elevated   = if ($item.elevated) { 'YES' } else { 'no' }
+      Level      = if ($item.PSObject.Properties['tool_level_text'] -and $item.tool_level_text) { '{0} {1}' -f $item.tool_level, $item.tool_level_text } else { '-' }
+      Elevated   = if ($item.PSObject.Properties['atom_elevated'] -and $null -ne $item.atom_elevated) { if ($item.atom_elevated) { 'YES' } else { 'no' } } elseif ($item.elevated) { 'YES' } else { 'no' }
+      Atom       = if ($item.PSObject.Properties['atom_id'] -and $null -ne $item.atom_id) { $item.atom_id } else { '-' }
       Executable = $item.executable
       Script     = $item.script
       Trampoline = if ($item.trampoline) { $item.trampoline } else { '-' }
@@ -458,7 +464,8 @@ $htmlContent = @"
                         <th class="sortable" onclick="sortTable('group')" style="width: 90px;">Group <span class="sort-icon" id="sort-group">⇅</span></th>
                         <th class="sortable" onclick="sortTable('category')" style="width: 130px;">Category <span class="sort-icon" id="sort-category">⇅</span></th>
                         <th class="sortable" onclick="sortTable('audience')" style="width: 80px;">Audience <span class="sort-icon" id="sort-audience">⇅</span></th>
-                        <th class="sortable" onclick="sortTable('privilege')" style="width: 85px;">Privilege <span class="sort-icon" id="sort-privilege">⇅</span></th>
+                        <th class="sortable" onclick="sortTable('level')" style="width: 95px;">Level <span class="sort-icon" id="sort-level">⇅</span></th>
+                        <th class="sortable" onclick="sortTable('elevated')" style="width: 85px;">Elevated <span class="sort-icon" id="sort-elevated">⇅</span></th>
                         <th class="sortable" onclick="sortTable('script')">Target Script & Parameters <span class="sort-icon" id="sort-script">⇅</span></th>
                         <th class="sortable" onclick="sortTable('trampoline')" style="width: 120px;">Trampoline <span class="sort-icon" id="sort-trampoline">⇅</span></th>
                         <th class="sortable" onclick="sortTable('call_count')" style="width: 65px; text-align: center;">Calls <span class="sort-icon" id="sort-call_count">⇅</span></th>
@@ -487,10 +494,19 @@ $htmlContent = @"
                             </select>
                         </th>
                         <th>
-                            <select class="col-filter-select" id="col-filter-privilege" onchange="applyFilters()">
+                            <select class="col-filter-select" id="col-filter-level" onchange="applyFilters()">
                                 <option value="">All</option>
-                                <option value="admin">🛡️ Admin</option>
-                                <option value="user">👤 User</option>
+                                <option value="tbd">0 TBD</option>
+                                <option value="granted">1 granted</option>
+                                <option value="controlled">2 controlled</option>
+                                <option value="admin">3 admin</option>
+                            </select>
+                        </th>
+                        <th>
+                            <select class="col-filter-select" id="col-filter-elevated" onchange="applyFilters()">
+                                <option value="">All</option>
+                                <option value="yes">🛡️ yes</option>
+                                <option value="no">no</option>
                             </select>
                         </th>
                         <th><input type="text" class="col-filter-input" id="col-filter-script" placeholder="Filter target..." oninput="applyFilters()"></th>
@@ -528,8 +544,8 @@ $htmlContent = @"
                 <h4>Column Indicators & Badges</h4>
                 <ul>
                     <li><span class="badge badge-primary">Primary Intent</span> Standardized semantic shortcut (e.g. <code>bcr</code>, <code>mount</code>, <code>push</code>, <code>showtools</code>, <code>rules</code>).</li>
-                    <li><span class="badge badge-elevated">🛡️ Admin</span> Requires elevated Administrator privileges per <code>RULE-ELEV-001</code>.</li>
-                    <li><span class="badge badge-user">👤 User</span> Standard non-elevated operator command.</li>
+                    <li><strong>Level</strong> of the owning tool (CRP-343): <code>0 TBD</code>, <code>1 granted</code>, <code>2 controlled</code> (may call the elevated atoms of its list), <code>3 admin</code>.</li>
+                    <li><span class="badge badge-elevated">🛡️ yes</span> <strong>Elevated</strong>: the atom runs elevated (<code>atoms.elevated</code>); the link opens the atom in ShowAtoms with its callers and conflicts.</li>
                     <li><strong>Audience (User vs. Developer):</strong> <code>User</code> identifies daily operator tools; <code>Developer</code> indicates internal plumbing and diagnostics.</li>
                 </ul>
 
@@ -555,8 +571,10 @@ $htmlContent = @"
                 group: item.group || '',
                 category: item.category || '',
                 audience: item.audience || 'User',
-                privilege: item.elevated ? 'admin' : 'user',
-                elevated: item.elevated === true,
+                level: typeof item.tool_level === 'number' ? item.tool_level : 0,
+                level_text: item.tool_level_text || 'TBD',
+                elevated: (item.atom_elevated === true || item.atom_elevated === false) ? item.atom_elevated : item.elevated === true,
+                atom_id: typeof item.atom_id === 'number' ? item.atom_id : null,
                 executable: item.executable || 'pwsh.exe',
                 script: item.script || '',
                 parameters: item.parameters || {},
@@ -606,7 +624,7 @@ $htmlContent = @"
         }
 
         function updateSortIcons() {
-            const fields = ['intent', 'goal', 'group', 'category', 'audience', 'privilege', 'script', 'trampoline', 'call_count', 'last_called_at'];
+            const fields = ['intent', 'goal', 'group', 'category', 'audience', 'level', 'elevated', 'script', 'trampoline', 'call_count', 'last_called_at'];
             fields.forEach(f => {
                 const el = document.getElementById('sort-' + f);
                 if (el) {
@@ -630,7 +648,8 @@ $htmlContent = @"
             const fGroup = (document.getElementById('col-filter-group').value || '').toLowerCase().trim();
             const fCategory = (document.getElementById('col-filter-category').value || '').toLowerCase().trim();
             const fAudience = (document.getElementById('col-filter-audience').value || '').toLowerCase().trim();
-            const fPrivilege = (document.getElementById('col-filter-privilege').value || '').toLowerCase().trim();
+            const fLevel = (document.getElementById('col-filter-level').value || '').toLowerCase().trim();
+            const fElevated = (document.getElementById('col-filter-elevated').value || '').toLowerCase().trim();
             const fScript = (document.getElementById('col-filter-script').value || '').toLowerCase().trim();
             const fTrampoline = (document.getElementById('col-filter-trampoline').value || '').toLowerCase().trim();
             const fCalls = (document.getElementById('col-filter-calls').value || '').toLowerCase().trim();
@@ -666,7 +685,8 @@ $htmlContent = @"
                 if (fGroup && item.group.toLowerCase() !== fGroup) return false;
                 if (fCategory && item.category.toLowerCase() !== fCategory) return false;
                 if (fAudience && item.audience.toLowerCase() !== fAudience) return false;
-                if (fPrivilege && item.privilege.toLowerCase() !== fPrivilege) return false;
+                if (fLevel && item.level_text.toLowerCase() !== fLevel) return false;
+                if (fElevated && (item.elevated ? 'yes' : 'no') !== fElevated) return false;
                 if (fScript && !matchOrToken(item.script, fScript)) return false;
                 if (fTrampoline && !matchOrToken(item.trampoline, fTrampoline)) return false;
                 if (fCalls && !matchOrToken(item.call_count.toString(), fCalls)) return false;
@@ -711,7 +731,9 @@ $htmlContent = @"
                     '<td><span class="code-snippet">' + (item.group || '-') + '</span></td>' +
                     '<td>' + (item.category || '-') + '</td>' +
                     '<td><span class="badge ' + (item.audience === 'User' ? 'badge-user' : 'badge-dev') + '">' + item.audience + '</span></td>' +
-                    '<td><span class="badge ' + (item.elevated ? 'badge-elevated">🛡️ Admin' : 'badge-user">👤 User') + '</span></td>' +
+                    '<td><span class="badge ' + (item.level === 3 ? 'badge-elevated' : (item.level === 2 ? 'badge-primary' : 'badge-user')) + '">' + item.level + ' ' + item.level_text + '</span></td>' +
+                    '<td>' + (item.elevated ? '<span class="badge badge-elevated">🛡️ yes</span>' : '<span style="color:var(--text-muted)">no</span>') +
+                        (item.atom_id !== null ? '<div style="margin-top: 3px; font-size: 10.5px;"><a href="/atoms?atom=' + item.atom_id + '" target="_blank" title="Open the atom in ShowAtoms" style="color: var(--accent);">atom ' + item.atom_id + '</a></div>' : '') + '</td>' +
                     '<td>' +
                         '<div><span class="code-snippet">' + item.executable + ' ' + item.script + '</span></div>' +
                         paramsHtml +
@@ -738,7 +760,8 @@ $htmlContent = @"
             document.getElementById('col-filter-group').value = '';
             document.getElementById('col-filter-category').value = '';
             document.getElementById('col-filter-audience').value = '';
-            document.getElementById('col-filter-privilege').value = '';
+            document.getElementById('col-filter-level').value = '';
+            document.getElementById('col-filter-elevated').value = '';
             document.getElementById('col-filter-script').value = '';
             document.getElementById('col-filter-trampoline').value = '';
             document.getElementById('col-filter-calls').value = '';

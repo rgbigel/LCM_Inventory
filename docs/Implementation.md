@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.12
+Version: 10.8.13
 Status: Authoritative Implementation  
-Date: 2026-12-15 15:08:29
+Date: 2026-12-15 17:46:44
 
 ---
 
@@ -369,6 +369,56 @@ No file below the git root names the root by its absolute path (drive and root f
 | JSON data and configuration | root-relative values; `Test-ExternalTools.ps1` resolves `includeFolderMustCover` (`.` = the root) against its git root |
 
 `tools/Test-LcmGitRootPaths.py` scans every repository below the root and the files of the root container (excluded: `data/`, `logs/`, `scratch/`, `out/`, `docs/Proposals/`, `.copilot/History/`, `testResults.xml`, binaries) and fails on a finding; `Test-RepoReadiness.ps1` gate 3 runs it. Documented exceptions (`EXCEPTIONS` in the check): `LCM_AI/.claude/settings.json` (Claude Code hook commands; the project folder is not always the git root) and `LCM_AI/.agents/mcp_config.json` (Antigravity; no documented variable expansion).
+### 3.11 Atoms, Call Scan, ShowAtoms And Table Scrolling (CRP-363)
+
+- `tools/lcm_atom_calls.py`: call scan of the tool store. `refresh_atom_calls(conn, git_root)` replaces `atom_calls` with every
+  scanned call: a source line of a catalog tool with a call marker (`&`, `-File`, `do` / `do.exe` / `do.cmd`,
+  `Start-Process`, `Join-Path`; the CRP-343 detection rules of `Export-LcmElevationPolicy.py`), the called atom found by
+  file name (atom script or the trampoline of one of its intents; several candidates: the caller's repository first, else
+  all); comment lines, string-literal assignments and HTML markup are mentions; a tool's own atom is not its call.
+- `tools/sync_tool_catalog_db.py`: `rebuild_atoms` runs the scan on every store write (import, sync); `v_atoms` gains
+  `callers`; `export_intents` adds per intent `atom_id`, `atom_elevated` (`atoms.elevated`), `tool_level` and
+  `tool_level_text` of the owning tool.
+- `tools/Show-Atoms.py` (`ShowAtoms`, display id `atoms`, `data/artifacts/SHOW_ATOMS.html`): one row per active atom
+  (script, owning tool, level as text, elevated, required switch, intent keys, permitted callers, scanned callers with
+  level and line, conflicts); filters: search with `!` negation, repository, level, elevated / conflicts / called only;
+  `/atoms?atom=<id>` preselects one atom. Conflicts apply the CRP-343 rules to the stored data (elevated atom below
+  owner level 3; scanned call of an elevated atom by a tool below level 3 that is not a level 2 tool with the atom in
+  its list). `--no-launch` writes the file only; otherwise `Open-LcmStandardDisplay -DisplayId atoms`.
+- `tools/Show-ToolIntents.ps1`: column Level (`0 TBD` .. `3 admin`) replaces Privilege (ADMIN / USER); column
+  Elevated from the atom with a link `atom <id>` to ShowAtoms; filters by level and elevation; CLI columns Level,
+  Elevated, Atom.
+- Display registration `atoms`: `modules/LcmDisplayDependencies.psm1` (renderer `Show-Atoms.py`, input `tools.db`),
+  `tools/Invoke-LcmDisplayRender.ps1` (a `.py` renderer runs with `Get-LcmRuntimePath python -I ... --no-launch`),
+  `modules/LcmDisplayHttp.psm1`, `modules/LcmStandardDisplay.psm1`; DO daemon 10.2.13 (`src/do/daemon.go`): routes
+  `/atoms`, `/show_atoms`, `/show_atoms.html`, `/displays/<kind>/atoms`; `atoms`, `tool_intents` and `intents`
+  are renderable, so a refresh re-renders them.
+- Table scrolling (T5): the table area of a display is bounded to the window height and scrolls in both directions, so
+  its horizontal scroll bar is in view whenever the columns do not fit: `assets/StandardTableDisplay.css`
+  (`.table-container`, unchanged), `assets/LCM_INVENTORY_VIEWER.html` (`overflow: auto`, `max-height: calc(100vh - 48px)`,
+  sticky header; before `overflow: hidden` clipped columns), `tools/Show-LCM_Readiness.ps1` (same, `100vh - 40px`),
+  `assets/CM_CRP_DATES_READONLY.html` (`body { min-width: 1180px }` removed; the window clipped the page, the table
+  area scrolls itself).
+### 3.12 Display Registry, Home Page And Back Navigation (CRP-410)
+
+- `tools/lcm_display_registry.py`: table `standard_displays` (schema, seed, `load` with subsystem and Back URL,
+  `check`, `export`); `python lcm_display_registry.py [list]` prints rows and findings (exit 1 on findings).
+  `sync_tool_catalog_db.py` creates the table in its schema setup and calls `refresh` on every store write.
+- `tools/Show-Home.py` (`ShowHome`, display id `home`, `data/artifacts/SHOW_HOME.html`): groups by subsystem
+  (anchor = subsystem), rows by significance with title, technical name, App (`app_constituents` of `proposals.db`),
+  predecessor and call-up; a display with a caller opens the caller section (retained failure-analysis reports, read
+  from `data/artifacts/failure-analysis/<id>/`); hierarchy tree.
+- `assets/lcm-display-nav.js`: Back to `meta lcm-display-parent`; redirects existing page-level Back controls
+  (`btn-back-nav` or text "Back"; not inside a modal, not `data-lcm-back="keep"`), adds one to the header otherwise.
+- DO daemon 10.2.14 (`src/do/registry.go`): routes, `/displays/<kind>/<id>`, artifacts and the render list come from
+  the export (re-read when it changes; no restart for a new display); `GET /` with `Accept: text/html` serves the
+  home page, other clients keep the status JSON; display and snapshot pages get the Back meta and script.
+- PowerShell: `Get-LcmDisplayRegistry` / `Test-LcmDisplayId` (`modules/LcmDisplayDependencies.psm1`; a workspace
+  without its own export, e.g. a test fixture, uses the module's registry); `Get-LcmDisplayDefinitions` takes
+  renderer, artifact and render arguments from it (the map there keeps only freshness inputs);
+  `Invoke-LcmDisplayRender.ps1` passes the render arguments as switches; `LcmDisplayHttp.psm1` routes from the
+  registry; `Open-LcmStandardDisplay` accepts any id (the daemon refuses unknown ones). A new display = one registry
+  row (seed in `lcm_display_registry.py` or an SQL insert) plus its renderer.
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)

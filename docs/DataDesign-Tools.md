@@ -4,9 +4,9 @@ Module: docs/DataDesign-Tools.md
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Tool Catalog.  
 Path: LCM_Inventory/docs/DataDesign-Tools.md  
 Authors: Rolf, LCM_AI Governance  
-Version: 10.8.8  
+Version: 10.8.9  
 Status: Authoritative Data Specification  
-Date: 2026-12-14 18:17:27  
+Date: 2026-12-15 17:46:44  
 
 ---
 
@@ -126,10 +126,41 @@ CREATE TABLE IF NOT EXISTS atom_calls (caller_tool_id INTEGER NOT NULL, atom_id 
 ```
 
 - Derived on every store write (`rebuild_atoms`): one atom per intent script, owned by the `tools` row of the same file; an atom whose script disappeared is archived; `atom_permissions` maps the catalog list `tool_atom_permissions` (intent keyed, kept) to atoms.
-- `atom_calls` is filled by the call scan of the ShowAtoms step (CRP-363 T3); empty until then.
-- View `v_atoms`: one row per atom with owning tool, level (0 TBD, 1 granted, 2 controlled, 3 admin), intent keys, permitted callers and the conflict flag (`elevated = 1` while the owning tool is below level 3).
+- `atom_calls` holds the full call graph: every store write (`rebuild_atoms`) replaces it with the call scan of `tools/lcm_atom_calls.py` (scanned calls of atoms in the catalog tool sources, CRP-363 T3; state 2026-12-15: 179 calls from 71 tools to 81 atoms).
+- View `v_atoms`: one row per atom with owning tool, level (0 TBD, 1 granted, 2 controlled, 3 admin), intent keys, permitted callers, scanned callers (`callers`, CRP-363 T3) and the conflict flag (`elevated = 1` while the owning tool is below level 3). Readers: `Show-Atoms.py` (ShowAtoms), the intents export (`tool_level`, `tool_level_text`, `atom_elevated` per intent for ShowToolIntents, CRP-363 T4).
 - State at migration (2026-11-20): 330 atoms, 85 elevated, 6 permissions, 0 conflicts.
 
+### 2.6 Standard Display Registry (CRP-410, `tools/lcm_display_registry.py`)
+
+```sql
+CREATE TABLE IF NOT EXISTS standard_displays (
+    display_id TEXT PRIMARY KEY,         -- e.g. tools, hub, home
+    title TEXT NOT NULL,
+    macro TEXT,                          -- operator macro, e.g. ShowTools
+    renderer_path TEXT NOT NULL,         -- git-root relative; its tools row gives the subsystem
+    render_arguments TEXT,               -- switches for the renderer besides -NoLaunch (e.g. -DatesMode, -Html)
+    template TEXT,                       -- technical name shown on the home page
+    artifact_path TEXT,                  -- git-root relative page the daemon serves
+    routes TEXT,                         -- comma-separated; the first one is canonical
+    display_aliases TEXT,                -- further display ids (e.g. intents)
+    significance INTEGER NOT NULL UNIQUE,-- order on the home page (0 = home itself)
+    parent_display_id TEXT,              -- hierarchy; NULL = top level of its subsystem group
+    caller_display_id TEXT,              -- set when outside settings are needed first: call-up opens the caller page
+    caller_anchor TEXT,                  -- section of the caller page (failure-analysis: home#snapshots)
+    listed INTEGER NOT NULL DEFAULT 1 CHECK (listed IN (0, 1)),      -- 0 = not a row of the home page (home)
+    renderable INTEGER NOT NULL DEFAULT 1 CHECK (renderable IN (0, 1)),
+    archived_at TEXT,                    -- archive mark; rows are never deleted
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+- Owned by the database like `runtimes`: every store write inserts the missing seed rows (never overwrites) and
+  rewrites the export `data/tools/standard_displays.json` (rows with resolved `subsystem` and `back_url`); the
+  DO daemon and the PowerShell display modules read the export (no SQLite access of their own).
+- Back target (`back_url`): the parent's canonical route; a top-level display goes to `/home#<subsystem>`; home none.
+- Check (`lcm_display_registry.py`, part of `sync_tool_catalog_db.py --action verify`): home row present, parents
+  and callers exist, no parent cycle, routes and ids unique, renderable rows have an artifact.
+- State 2026-12-15: 13 rows (home + 12 listed: 10 LCM_Inventory, 1 LCM_Supervision, 1 HaSSD06), 0 findings.
 ### 2.5 Entity Relationship Diagram (implemented, CRP-358 / CRP-363)
 
 ```mermaid

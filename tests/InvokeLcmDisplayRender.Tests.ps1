@@ -3,8 +3,8 @@ Module: InvokeLcmDisplayRender.Tests
 Purpose: Verify worker completion reflects renderer failures and preserves audit output.
 Path: tests/InvokeLcmDisplayRender.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.8.2
-Date: 2026-11-20
+Version: 10.8.3
+Date: 2026-12-15
 #>
 BeforeAll {
   $fixture = Join-Path $TestDrive 'worker'
@@ -35,7 +35,7 @@ Describe 'Allowlisted renderer worker completion' {
     $LASTEXITCODE | Should -Be 0
     $text = Get-Content -LiteralPath $log -Raw
     $text | Should -Match 'Renderer evidence'
-    $text | Should -Match '\[SUMMARY\] Invoke-LcmDisplayRender.ps1 v10.0.1 Status=COMPLETED Log=.+ Time=\d{4}-\d\d-\d\d \d\d:\d\d:\d\d'
+    $text | Should -Match '\[SUMMARY\] Invoke-LcmDisplayRender.ps1 v\d+\.\d+\.\d+ Status=COMPLETED Log=.+ Time=\d{4}-\d\d-\d\d \d\d:\d\d:\d\d'
   }
 
   It 'does not turn an explicit nonzero renderer exit into completed publication' {

@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.10
+Version: 10.8.11
 Status: Authoritative Requirements  
-Date: 2026-12-15 15:08:29
+Date: 2026-12-15 17:46:44
 
 ---
 
@@ -62,6 +62,8 @@ All interactive viewers in `LCM_Inventory` (such as `Show-CmControlHub.ps1`, `Sh
 2. **Double-Row Sticky Table Headers**: Row 1 for column titles and multi-column sorting; Row 2 for live filter inputs.
 3. **Action Logging Drawer**: Must provide collapsible floating audit drawer capturing all desktop dispatches with timestamps and exit codes.
 4. **Desktop Dispatch Routing**: Must invoke native applications via background runners without terminal focus stealing (`RULE-PS-012`).
+5. **Horizontal Scrolling (CRP-363)**: When the window does not show all columns of a table, the table area `MUST` scroll horizontally with its scroll bar inside the visible window (table area bounded to the window height); no column may be clipped without a way to reach it.
+6. **Home Page And Hierarchy (CRP-410)**: Every standard display is registered once (table `standard_displays`) and reachable from the home page `ShowHome` (`/`, `/home`), grouped by subsystem and ordered by significance; a display that needs outside settings first is called up through its caller page. Back `MUST` lead to the registered parent display (a top-level display to its subsystem group on the home page), not to the browser history.
 
 ---
 
@@ -80,6 +82,7 @@ All interactive viewers in `LCM_Inventory` (such as `Show-CmControlHub.ps1`, `Sh
 
 ### REQ-WINV-009: Granular Atom Inventory (`ShowAtoms`)
 - `LCM_Inventory` `MUST` host `Show-Atoms.ps1` (`ShowAtoms`) to catalogue pure, reusable atomic functions ("Atoms") with their test coverage, Pester test links, and consumption metrics.
+- Status 2026-12-15 (CRP-363): `ShowAtoms` exists as `tools/Show-Atoms.py` for the atoms of the tool store (`tools.db`): each atom with its elevation, the owning tool and its level as text, intent keys, permitted callers, the callers found by the call scan and open CRP-343 consistency conflicts. The catalogue of atomic functions with test coverage above stays a draft concept.
 
 ### REQ-WINV-010: Constituent Component Version Registry
 - `LCM_Inventory` `MUST` maintain an authoritative registry (`inventory.json`) recording the exact versions, commit hashes, and dependency states of all external satellite modules (e.g., `LCM_Shared`), while allowing each satellite module repository to maintain its own independent source code versioning lifecycle.

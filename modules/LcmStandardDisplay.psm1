@@ -6,8 +6,11 @@
   Purpose: Recover the existing daemon and open verified HTTP displays without file fallbacks.
   Path: modules/LcmStandardDisplay.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.1
-  Date: 2026-11-08 17:34:00
+  Version: 10.8.2
+  Date: 2026-12-15 17:41:31
+  Implementation Choices (CRP-410): any display id of the registry is accepted (the daemon answers an unknown id with
+  "Unknown display identity"); failure-analysis and snapshot open a retained snapshot.
+  Implementation Choices (CRP-363 T3): display identity atoms (ShowAtoms).
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -15,7 +18,7 @@ $ErrorActionPreference = 'Stop'
 function Open-LcmStandardDisplay {
   [CmdletBinding()]
   param(
-    [Parameter(Mandatory)][ValidateSet('tools','rules','inventory','hub','dates','failure-analysis','snapshot','tool_intents','intents')][string]$DisplayId,
+    [Parameter(Mandatory)][ValidatePattern('^[a-z0-9_-]+$')][string]$DisplayId,
     [ValidatePattern('^[a-f0-9]{32}$')][string]$SnapshotId,
     [hashtable]$Parameters = @{},
     [ValidateRange(1,300)][int]$TimeoutSeconds = 120,

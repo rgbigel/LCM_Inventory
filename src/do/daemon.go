@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and telemetry.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-14
-VERSION        : 10.2.12
+LAST MODIFIED  : 2026-12-15
+VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -27,6 +27,14 @@ CHANGE LOG:
 2026-12-01 - 10.2.10: CRP-358 step 5 GET /proposals.json serves the export of proposals.db (launcher
                       lcmproposalstore.cmd, explorer token); proposals.json is no longer read; a failed
                       export answers 500 instead of an empty ledger.
+2026-12-15 - 10.2.14: CRP-410 the standard displays come from the registry (registry.go, export of tools.db table
+                      standard_displays): routes, /displays/<kind>/<id>, artifacts (git-root relative) and the
+                      render list; no hard-coded display list any more. GET / from a browser (Accept text/html)
+                      serves the home page (ShowHome), other clients keep the status JSON. Display and snapshot
+                      pages get the Back target of their parent display (lcm-display-nav.js).
+2026-12-15 - 10.2.13: CRP-363 display identity atoms (ShowAtoms, SHOW_ATOMS.html: /atoms, /show_atoms,
+                      /show_atoms.html, /displays/<kind>/atoms); atoms, tool_intents and intents are renderable, so a
+                      refresh re-renders them like the other displays (before, tool_intents was only re-read).
 2026-12-14 - 10.2.12: BUG-409 asynchronous dispatch runs a first word that resolves to an .exe directly (as the
                       synchronous path does), not only words ending in .exe; a cmd.exe /c|/k fallback gets its
                       command line raw (cmdShellCommandLine): escaping the command as one argument turned its
@@ -156,30 +164,7 @@ func RunDaemon(port int) error {
 	daemonMux.HandleFunc("/displays/", handleDisplays)
 	daemonMux.HandleFunc("/assets/", handleAssets)
 
-	daemonMux.HandleFunc("/hub", handleDisplayPage("CM_CONTROL_HUB.html"))
-	daemonMux.HandleFunc("/control", handleDisplayPage("CM_CONTROL_HUB.html"))
-	daemonMux.HandleFunc("/control_hub", handleDisplayPage("CM_CONTROL_HUB.html"))
-	daemonMux.HandleFunc("/cm_control_hub.html", handleDisplayPage("CM_CONTROL_HUB.html"))
-
-	daemonMux.HandleFunc("/dates", handleDisplayPage("CM_CRP_DATES.html"))
-	daemonMux.HandleFunc("/cm_crp_dates", handleDisplayPage("CM_CRP_DATES.html"))
-	daemonMux.HandleFunc("/cm_crp_dates.html", handleDisplayPage("CM_CRP_DATES.html"))
-
-	daemonMux.HandleFunc("/tools", handleDisplayPage("SHOW_TOOLS.html"))
-	daemonMux.HandleFunc("/show_tools", handleDisplayPage("SHOW_TOOLS.html"))
-	daemonMux.HandleFunc("/show_tools.html", handleDisplayPage("SHOW_TOOLS.html"))
-
-	daemonMux.HandleFunc("/tool_intents", handleDisplayPage("SHOW_TOOL_INTENTS.html"))
-	daemonMux.HandleFunc("/toolintents", handleDisplayPage("SHOW_TOOL_INTENTS.html"))
-	daemonMux.HandleFunc("/show_tool_intents", handleDisplayPage("SHOW_TOOL_INTENTS.html"))
-	daemonMux.HandleFunc("/show_tool_intents.html", handleDisplayPage("SHOW_TOOL_INTENTS.html"))
-	daemonMux.HandleFunc("/intents", handleDisplayPage("SHOW_TOOL_INTENTS.html"))
-
-	daemonMux.HandleFunc("/rules", handleDisplayPage("SHOW_RULES.html"))
-	daemonMux.HandleFunc("/show_rules", handleDisplayPage("SHOW_RULES.html"))
-	daemonMux.HandleFunc("/show_rules.html", handleDisplayPage("SHOW_RULES.html"))
-
-	daemonMux.HandleFunc("/inventory", handleDisplayPage("LCM_INVENTORY_VIEWER.html"))
+	// CRP-410: display routes come from the registry (registry.go); handleStatusOrPing serves them.
 
 	daemonMux.HandleFunc("/failure-analysis/", handleSnapshots)
 	daemonMux.HandleFunc("/snapshots/", handleSnapshots)
@@ -209,6 +194,17 @@ func writeJSON(w http.ResponseWriter, statusCode int, data interface{}) {
 }
 
 func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
+	// CRP-410: registered display routes, and the home page for a browser asking for /
+	if entry := lookupDisplayByRoute(r.URL.Path); entry != nil {
+		handleDisplayPage(entry)(w, r)
+		return
+	}
+	if r.URL.Path == "/" && r.Method == http.MethodGet && acceptsHTML(r.Header.Get("Accept")) {
+		if home := lookupDisplayByID("home"); home != nil {
+			handleDisplayPage(home)(w, r)
+			return
+		}
+	}
 	if r.Method != http.MethodGet {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"})
 		return
@@ -228,7 +224,7 @@ func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
 		StandardDisplays: 1,
 		User:             GetCurrentUsername(),
 		WorkingSetMB:     workingSetMB,
-		Version:          "10.2.12",
+		Version:          "10.2.14",
 		SessionID:        GetCurrentSessionID(),
 		LogFile:          logPath,
 		Port:             GetDaemonPort(),
@@ -874,23 +870,12 @@ func handleDisplays(w http.ResponseWriter, r *http.Request) {
 	id := strings.ToLower(parts[1])
 
 	gitRoot := GetGitRoot()
-	artifactMap := map[string]string{
-		"hub":          "CM_CONTROL_HUB.html",
-		"dates":        "CM_CRP_DATES.html",
-		"tools":        "SHOW_TOOLS.html",
-		"tool_intents": "SHOW_TOOL_INTENTS.html",
-		"intents":      "SHOW_TOOL_INTENTS.html",
-		"rules":        "SHOW_RULES.html",
-		"inventory":    "LCM_INVENTORY_VIEWER.html",
-	}
-
-	artifactLeaf, ok := artifactMap[id]
-	if !ok {
+	entry := lookupDisplayByID(id) // CRP-410: registry
+	artifactPath := displayArtifactFile(gitRoot, entry)
+	if entry == nil || artifactPath == "" {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Unknown display identity: " + id})
 		return
 	}
-
-	artifactPath := filepath.Join(gitRoot, "LCM_Inventory", "data", "artifacts", artifactLeaf)
 
 	// CRP-335: a refresh request rebuilds the display from its current data before the revision is computed.
 	if kind == "refresh" {
@@ -898,7 +883,7 @@ func handleDisplays(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Display refresh requires POST"})
 			return
 		}
-		if err := renderDisplay(gitRoot, id); err != nil {
+		if err := renderDisplay(gitRoot, entry.DisplayID); err != nil {
 			writeJSON(w, http.StatusOK, map[string]interface{}{
 				"state":     "Failed",
 				"error":     err.Error(),
@@ -974,7 +959,7 @@ func handleDisplays(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func handleDisplayPage(artifactLeaf string) http.HandlerFunc {
+func handleDisplayPage(entry *displayEntry) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// BUG-348: no cross-origin read access; only pages served by this daemon (same origin) read it.
 		w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")
@@ -987,10 +972,10 @@ func handleDisplayPage(artifactLeaf string) http.HandlerFunc {
 		}
 
 		gitRoot := GetGitRoot()
-		artifactPath := filepath.Join(gitRoot, "LCM_Inventory", "data", "artifacts", artifactLeaf)
+		artifactPath := displayArtifactFile(gitRoot, entry)
 		dataBytes, err := os.ReadFile(artifactPath)
-		if err != nil {
-			writeJSON(w, http.StatusNotFound, map[string]string{"error": "Artifact not found: " + artifactLeaf})
+		if artifactPath == "" || err != nil {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "Artifact not found for display: " + entry.DisplayID})
 			return
 		}
 
@@ -1004,7 +989,7 @@ func handleDisplayPage(artifactLeaf string) http.HandlerFunc {
 		rev := fmt.Sprintf("rev-%d", modTime)
 		w.Header().Set("X-LCM-Display-Revision", rev)
 
-		htmlStr := injectKeyScript(string(dataBytes)) // CRP-343
+		htmlStr := injectDisplayNav(injectKeyScript(string(dataBytes)), entry) // CRP-343, CRP-410
 		stripCORS(w)
 		headIdx := strings.Index(strings.ToLower(htmlStr), "<head")
 		if headIdx != -1 {
@@ -1090,7 +1075,7 @@ func handleSnapshots(w http.ResponseWriter, r *http.Request) {
 	switch ext {
 	case ".html":
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		data = []byte(injectKeyScript(string(data))) // CRP-343
+		data = []byte(injectDisplayNav(injectKeyScript(string(data)), lookupDisplayByID("failure-analysis"))) // CRP-343, CRP-410
 		stripCORS(w)
 	case ".json":
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -1109,13 +1094,10 @@ func handleSnapshots(w http.ResponseWriter, r *http.Request) {
 // displayRenderLock serializes display renders (CRP-335): one renderer process at a time.
 var displayRenderLock sync.Mutex
 
-// renderableDisplays lists the display identities supported by Invoke-LcmDisplayRender.ps1.
-var renderableDisplays = map[string]bool{"tools": true, "rules": true, "inventory": true, "hub": true, "dates": true}
-
 // renderDisplay runs the shared PowerShell display renderer synchronously (timeout 120 s, CRP-335).
 // Identities the renderer does not support are left as they are (no error).
 func renderDisplay(gitRoot string, id string) error {
-	if !renderableDisplays[id] {
+	if entry := lookupDisplayByID(id); entry == nil || !entry.Renderable { // CRP-410: registry
 		return nil
 	}
 	displayRenderLock.Lock()

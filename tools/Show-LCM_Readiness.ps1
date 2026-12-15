@@ -6,8 +6,8 @@
   Purpose: Summarize retained workspace readiness receipts and optionally publish an HTTP snapshot.
   Path: tools/Show-LCM_Readiness.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-14 18:17:27
+  Version: 10.8.3
+  Date: 2026-12-15 16:58:27
   ShortName: ShowReadiness
   
   Features:
@@ -381,7 +381,8 @@ if ($Html) {
             background: var(--bg-secondary);
             border: 1px solid var(--border);
             border-radius: 8px;
-            overflow-x: auto;
+            overflow: auto; /* CRP-363 T5: horizontal scroll bar stays in the window */
+            max-height: calc(100vh - 40px);
         }
 
         table {
@@ -400,6 +401,9 @@ if ($Html) {
             color: var(--text-secondary);
             font-size: 12px;
             text-transform: uppercase;
+            position: sticky;
+            top: 0;
+            z-index: 2;
         }
         tr:hover { background: rgba(255, 255, 255, 0.02); }
 

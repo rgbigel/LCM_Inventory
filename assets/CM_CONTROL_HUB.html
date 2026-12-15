@@ -1,7 +1,9 @@
 <!--
   Template: CM_CONTROL_HUB.html
-  Version: 10.8.12
-  Date: 2026-12-01 19:06:00
+  Version: 10.8.13
+  Date: 2026-12-15 17:11:27
+  Implementation Choices (CRP-363 T5): topbar and header actions wrap when the window is narrower than the header
+  (before, the right part of the header was cut without a scroll bar).
   Implementation Choices (CRP-358 step 4): the priority fallback runs Invoke-ProposalAction.ps1 -Action priority (governed
   store, proposals.db first) instead of editing proposals.json.
   Implementation Choices (BUG-380 B13): executeDaemonCommand passes options.timeoutMs (590 s, below the daemon
@@ -105,6 +107,7 @@
       display: flex;
       align-items: center;
       gap: 18px;
+      flex-wrap: wrap;
       background: #132b33;
       color: #f4f8f6;
       border-bottom: 3px solid #d8a840;
@@ -132,7 +135,7 @@
       background: #73c48b; box-shadow: 0 0 0 3px rgba(115, 196, 139, .25);
     }
     .sync-dot.offline { background: #e06c75; box-shadow: 0 0 0 3px rgba(224, 108, 117, .25); }
-    .header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
     .top-button {
       min-height: 30px;
       padding: 0 10px;

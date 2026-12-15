@@ -1,7 +1,7 @@
 <!--
   Template: LCM_INVENTORY_VIEWER.html
-  Version: 10.8.2
-  Date: 2026-11-19 12:45:45
+  Version: 10.8.3
+  Date: 2026-12-15 16:58:27
   Implementation Choices (CRP-361): "Edit" starts Notepad++ through the DO (no /open_editor).
 -->
 <!DOCTYPE html>
@@ -161,7 +161,8 @@
             background: var(--bg-secondary);
             border: 1px solid var(--border);
             border-radius: 8px;
-            overflow: hidden;
+            overflow: auto; /* CRP-363 T5: columns that do not fit scroll horizontally; the bar stays in the window */
+            max-height: calc(100vh - 48px);
             box-shadow: var(--card-shadow);
         }
 
@@ -174,6 +175,9 @@
             border-bottom: 1px solid var(--border);
             font-size: 12px;
             user-select: none;
+            position: sticky;
+            top: 0;
+            z-index: 2;
         }
         .scrollable-table td {
             padding: 10px 14px;

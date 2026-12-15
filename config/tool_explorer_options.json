@@ -22,6 +22,7 @@
     "File Search",
     "Hardware Stability",
     "Internal Display Infrastructure",
+    "Internal Tool Store",
     "JIT Authentication",
     "Log Diagnostics",
     "Macrium BCR Baseline",
@@ -35,6 +36,7 @@
     "Research Snapshot",
     "Security Tweaks",
     "Session Failure Analysis",
+    "Standard Displays",
     "Subsystem GUI",
     "Subsystem Telemetry",
     "Subsystem Update Gate",
@@ -48,6 +50,7 @@
     "Tool Analysis",
     "Tool Discovery",
     "Tool Scaffolding",
+    "Tool Store Atoms",
     "Utility",
     "Volume Security"
   ]

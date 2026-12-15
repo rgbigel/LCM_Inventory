@@ -1,0 +1,139 @@
+<!--
+  Module: docs/Proposals/410_CRP-Display-Home-Page-And-Display-Hierarchy/Prototype ShowHome CRP-410.html
+  Purpose: Static prototype of the ShowHome master page for the CRP-410 Gate 0 sign-off (data = Specification section 3,
+           subsystem level and App column per Q4 a).
+  Path: LCM_Inventory/docs/Proposals/410_CRP-Display-Home-Page-And-Display-Hierarchy/Prototype ShowHome CRP-410.html
+  Authors: Rolf, Claude
+  Version: 10.8.1
+  Status: Prototype (not a served display; links call up the live displays on port 9876)
+  Date: 2026-12-15 17:31:00
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LCM Home - Standard Displays (Prototype CRP-410)</title>
+<link rel="stylesheet" href="http://127.0.0.1:9876/assets/standardtabledisplay.css">
+<style>
+  body { overflow: auto !important; }
+  .container { height: auto !important; max-height: none !important; overflow: visible !important; }
+  .proto { background: rgba(181,137,0,.15); border: 1px solid #b58900; border-radius: 6px; padding: 6px 10px; font-size: 12px; margin-bottom: 10px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 12px; }
+  .toolbar select { padding: 5px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); }
+  .group { margin-bottom: 18px; }
+  .group h2 { font-size: 15px; margin: 6px 0 6px; display: flex; gap: 10px; align-items: baseline; }
+  .group h2 .note { font-weight: 400; }
+  .table-container { max-height: none !important; }
+  table { min-width: 0 !important; }
+  td { vertical-align: top !important; }
+  .mono { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12px; }
+  .sig { font-weight: 700; text-align: right; width: 48px; }
+  .title { font-weight: 700; }
+  .callup a { display: inline-block; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .callup a:hover { background: var(--accent); color: #fff; }
+  .note { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+  .warn { color: var(--warning); }
+  .app { display: inline-block; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--border); font-size: 11px; }
+  .tree { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 13px; line-height: 1.7; padding: 10px 16px; }
+  #snapshots { display: none; }
+</style>
+</head>
+<body class="light-theme">
+<div class="container">
+  <header>
+    <div>
+      <h1>LCM Home <span id="count" style="font-size:12px"></span></h1>
+      <div style="font-size:12px;color:var(--text-secondary)">ShowHome &middot; display id <span class="mono">home</span> &middot; route <span class="mono">/</span>, <span class="mono">/home</span> &middot; root of the display hierarchy (no Back)</div>
+    </div>
+    <button class="btn-reset" onclick="document.body.classList.toggle('light-theme');document.body.classList.toggle('dark-theme')">Theme</button>
+  </header>
+
+  <div class="proto"><strong>Prototype for the CRP-410 Gate 0 sign-off.</strong> Rows, order and parents: Specification section 3 (Q2) plus the subsystem level and App column (Q4 a, decided). In the product they come from table <span class="mono">standard_displays</span> (Q1); subsystems from <span class="mono">tools.subsystem</span>, Apps from <span class="mono">app_constituents</span> (today the App catalog holds only the Master entry, so every App cell is empty). Back of a top-level display leads to its subsystem group here (<span class="mono">/home#&lt;subsystem&gt;</span>). Links call up the live displays; pages marked "not served yet" come onto port 9876 with T4.</div>
+
+  <div class="toolbar">
+    <label>Subsystem <select id="fsub" onchange="render()"><option value="">All subsystems</option></select></label>
+    <label>App <select id="fapp" onchange="render()"><option value="">All Apps</option><option value="-">(no App)</option></select></label>
+  </div>
+
+  <div id="groups"></div>
+
+  <div id="snapshots" class="group">
+    <h2>Failure Analysis - choose a retained report first <span class="note">(caller page, Q3 option a)</span></h2>
+    <div class="table-container"><table>
+      <thead><tr><th>Report</th><th>Created</th><th>Call-up</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">failure-analysis/3e793cbafc4343a09dae797d4b50590f</td><td class="mono">2026-11-19 11:44</td><td class="callup"><a href="http://127.0.0.1:9876/failure-analysis/3e793cbafc4343a09dae797d4b50590f/index.html" target="_blank">Open</a></td></tr>
+        <tr><td class="mono">failure-analysis/74e0aa4f78e14a75890c957a272ea2f2</td><td class="mono">2026-11-19 11:44</td><td class="callup"><a href="http://127.0.0.1:9876/failure-analysis/74e0aa4f78e14a75890c957a272ea2f2/index.html" target="_blank">Open</a></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="group">
+    <h2>Display hierarchy <span class="note">(Back leads one level up; top-level displays back to their subsystem group)</span></h2>
+    <div class="table-container"><div class="tree" id="tree"></div></div>
+  </div>
+</div>
+<script>
+  var displays = [
+    { sig: 1, title: 'Tool Explorer', macro: 'ShowTools', id: 'tools', sub: 'LCM_Inventory', app: '', template: 'Show-ToolsExplorer.ps1 / SHOW_TOOLS.html', parent: null, route: '/tools' },
+    { sig: 2, title: 'Control Hub', macro: 'ShowCM', id: 'hub', sub: 'LCM_Inventory', app: '', template: 'Show-LcmControl.ps1 / CM_CONTROL_HUB.html', parent: null, route: '/hub' },
+    { sig: 3, title: 'Rules Explorer', macro: 'ShowRules', id: 'rules', sub: 'LCM_Inventory', app: '', template: 'Show-Rules.ps1 / SHOW_RULES.html', parent: null, route: '/rules' },
+    { sig: 4, title: 'Tool Intents Explorer', macro: 'ShowToolIntents', id: 'tool_intents', sub: 'LCM_Inventory', app: '', template: 'Show-ToolIntents.ps1 / SHOW_TOOL_INTENTS.html', parent: 'tools', route: '/tool_intents' },
+    { sig: 5, title: 'Atoms Explorer', macro: 'ShowAtoms', id: 'atoms', sub: 'LCM_Inventory', app: '', template: 'Show-Atoms.py / SHOW_ATOMS.html', parent: 'tool_intents', route: '/atoms' },
+    { sig: 6, title: 'CRP Dates', macro: 'ShowCM -DatesMode', id: 'dates', sub: 'LCM_Inventory', app: '', template: 'Show-LcmControl.ps1 / CM_CRP_DATES_READONLY.html', parent: 'hub', route: '/dates' },
+    { sig: 7, title: 'Strategy Engine', macro: 'ShowStrategies', id: 'strategies', sub: 'LCM_Inventory', app: '', template: 'Show-Strategies.ps1 / ShowStrategies.html', parent: 'hub', route: null },
+    { sig: 8, title: 'Workspace Inventory', macro: 'ShowLCMInventoryApp', id: 'inventory', sub: 'LCM_Inventory', app: '', template: 'Show-LCM_InventoryApp.ps1 / LCM_INVENTORY_VIEWER.html', parent: null, route: '/inventory' },
+    { sig: 9, title: 'Readiness Explorer', macro: 'ShowLCMReadiness', id: 'readiness', sub: 'LCM_Inventory', app: '', template: 'Show-LCM_Readiness.ps1 / LCM_READINESS.html', parent: 'inventory', route: null },
+    { sig: 10, title: 'Failure Analysis', macro: 'ShowFailureAnalysis', id: 'failure-analysis', sub: 'LCM_Inventory', app: '', template: 'Show-FailureAnalysis.ps1 / failure-analysis/<id>/index.html', parent: 'hub', route: null, caller: 'snapshots' },
+    { sig: 11, title: 'Supervision Hub', macro: 'ShowSupervision', id: 'supervision', sub: 'LCM_Supervision', app: '', template: 'LCM_Supervision/tools/Show-Supervision.ps1', parent: null, route: null },
+    { sig: 12, title: 'HaSSD06 Inventory', macro: 'ShowHaInventoryApp', id: 'ha_inventory', sub: 'HaSSD06', app: '', template: 'HaSSD06_Inventory/tools/Show-HaInventoryApp.ps1', parent: null, route: null }
+  ];
+  var byId = {};
+  displays.forEach(function (d) { byId[d.id] = d; });
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var subs = [];
+  displays.slice().sort(function (a, b) { return a.sig - b.sig; }).forEach(function (d) { if (subs.indexOf(d.sub) < 0) subs.push(d.sub); });
+  subs.forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s; document.getElementById('fsub').appendChild(o); });
+  function predecessor(d) {
+    if (!d.parent) return 'Subsystem group ' + esc(d.sub) + ' <span class="note mono">(/home#' + esc(d.sub) + ')</span>';
+    var p = byId[d.parent];
+    return esc(p.title) + ' <span class="note mono">(' + esc(p.macro) + ')</span>';
+  }
+  function callup(d) {
+    if (d.caller) return '<a href="#snapshots" onclick="document.getElementById(\'snapshots\').style.display=\'block\'">Choose report</a><div class="note">needs a report first: opens the caller page</div>';
+    if (d.route) return '<a href="http://127.0.0.1:9876' + d.route + '" target="_blank">Open</a><div class="note mono">http://127.0.0.1:9876' + d.route + '</div>';
+    return '<span class="warn">not served yet</span><div class="note">served on port 9876 after T4</div>';
+  }
+  function render() {
+    var fsub = document.getElementById('fsub').value;
+    var fapp = document.getElementById('fapp').value;
+    var shown = 0;
+    var html = subs.filter(function (s) { return !fsub || s === fsub; }).map(function (s) {
+      var rows = displays.filter(function (d) {
+        return d.sub === s && (!fapp || (fapp === '-' ? !d.app : d.app === fapp));
+      }).sort(function (a, b) { return a.sig - b.sig; });
+      if (!rows.length) return '';
+      shown += rows.length;
+      return '<div class="group" id="' + esc(s) + '"><h2>' + esc(s) + ' <span class="note">subsystem &middot; ' + rows.length + ' display(s)</span></h2>' +
+        '<div class="table-container"><table><thead><tr><th>Sig.</th><th>Display</th><th>Technical name</th><th>App</th><th>Predecessor (Back goes to)</th><th>Call-up</th></tr></thead><tbody>' +
+        rows.map(function (d) {
+          return '<tr><td class="sig">' + d.sig + '</td><td><div class="title">' + esc(d.title) + '</div></td>' +
+            '<td class="mono">' + esc(d.macro) + '<div class="note">id ' + esc(d.id) + ' &middot; ' + esc(d.template) + '</div></td>' +
+            '<td>' + (d.app ? '<span class="app">' + esc(d.app) + '</span>' : '<span class="note">-</span>') + '</td>' +
+            '<td>' + predecessor(d) + '</td><td class="callup">' + callup(d) + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }).join('');
+    document.getElementById('groups').innerHTML = html;
+    document.getElementById('count').textContent = shown + ' / ' + displays.length + ' displays';
+  }
+  function branch(parent, sub, depth) {
+    return displays.filter(function (d) { return d.parent === parent && (parent || d.sub === sub); }).sort(function (a, b) { return a.sig - b.sig; })
+      .map(function (d) { return '<div style="padding-left:' + (depth * 28) + 'px">&#9492;&#9472; ' + d.sig + ' ' + esc(d.title) + ' <span class="note">(' + esc(d.macro) + ')</span></div>' + branch(d.id, sub, depth + 1); }).join('');
+  }
+  document.getElementById('tree').innerHTML = '<div><strong>LCM Home (ShowHome)</strong></div>' +
+    subs.map(function (s) { return '<div style="padding-left:28px">&#9500;&#9472; <strong>' + esc(s) + '</strong> <span class="note">(subsystem group)</span></div>' + branch(null, s, 2); }).join('');
+  render();
+</script>
+</body>
+</html>

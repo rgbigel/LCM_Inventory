@@ -6,12 +6,15 @@
   Purpose: Serve allowlisted display pages, revisions and retained evidence on port 9876.
   Path: modules/LcmDisplayHttp.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.2
-  Date: 2026-12-14 18:17:27
+  Version: 10.8.3
+  Date: 2026-12-15 17:41:31
+  Implementation Choices (CRP-410): routes and display ids come from the display registry (Get-LcmDisplayRegistry).
+  Implementation Choices (CRP-363 T3): display identity atoms (ShowAtoms).
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module -Name (Join-Path $PSScriptRoot 'LcmDisplayCoordinator.psm1')
+Import-Module -Name (Join-Path $PSScriptRoot 'LcmDisplayDependencies.psm1')
 
 function Send-LcmDisplayResponse {
   [CmdletBinding()]
@@ -42,13 +45,9 @@ function Invoke-LcmDisplayHttpRequest {
   $path = $Request.Url.AbsolutePath.ToLowerInvariant().TrimEnd('/')
   $method = $Request.HttpMethod
   $root = Join-Path $WorkspaceRoot 'LCM_Inventory'
-  $aliases = @{
-    '/tools'='tools'; '/show_tools'='tools'; '/show_tools.html'='tools'
-    '/tool_intents'='tool_intents'; '/toolintents'='tool_intents'; '/intents'='tool_intents'; '/show_tool_intents'='tool_intents'; '/show_tool_intents.html'='tool_intents'
-    '/rules'='rules'; '/show_rules'='rules'; '/show_rules.html'='rules'
-    '/inventory'='inventory'
-    '/hub'='hub'; '/control'='hub'; '/control_hub'='hub'; '/cm_control_hub.html'='hub'
-    '/dates'='dates'; '/cm_crp_dates'='dates'; '/cm_crp_dates.html'='dates'
+  $aliases = @{}
+  foreach ($display in @(Get-LcmDisplayRegistry -WorkspaceRoot $WorkspaceRoot)) {
+    foreach ($route in @($display.routes)) { $aliases[$route.ToLowerInvariant()] = $display.display_id }
   }
   $isDisplay = $aliases.ContainsKey($path) -or $path -like '/displays/*' -or $path -like '/assets/*' -or $path -like '/failure-analysis/*' -or $path -like '/snapshots/*'
   if (-not $isDisplay) { return $false }
@@ -61,7 +60,7 @@ function Invoke-LcmDisplayHttpRequest {
     }
     if ($method -eq 'GET' -and $path -match '^/assets/(?<name>[a-z0-9_.-]+)$') {
       $name = $Matches.name
-      $allowed = @('standard-table-display.css','standardtabledisplay.css','lcmtoolcatalog.css','lcm-tool-explorer.js','lcm-table-engine.js','lcm-table-print-atom.js','lcm-display-freshness.js','failure-analysis.css','failure-analysis.js')
+      $allowed = @('standard-table-display.css','standardtabledisplay.css','lcmtoolcatalog.css','lcm-tool-explorer.js','lcm-table-engine.js','lcm-table-print-atom.js','lcm-display-freshness.js','lcm-display-nav.js','failure-analysis.css','failure-analysis.js')
       if ($name -notin $allowed) { throw 'Unknown display asset.' }
       $leaf = if ($name -eq 'standard-table-display.css') { 'StandardTableDisplay.css' } else { $name }
       $file = Join-Path $root "assets\$leaf"
@@ -75,7 +74,7 @@ function Invoke-LcmDisplayHttpRequest {
     } else {
       $kind = 'page'; $id = ''
       if ($aliases.ContainsKey($path) -and $method -eq 'GET') { $id = $aliases[$path] }
-      elseif ($path -match '^/displays/(?<kind>status|content|data|refresh)/(?<id>tools|rules|inventory|hub|dates|tool_intents|intents)$') {
+      elseif ($path -match '^/displays/(?<kind>status|content|data|refresh)/(?<id>[a-z0-9_-]+)$' -and (Test-LcmDisplayId -DisplayId $Matches.id -WorkspaceRoot $WorkspaceRoot)) {
         $kind = $Matches.kind; $id = $Matches.id
         if (($kind -eq 'refresh' -and $method -ne 'POST') -or ($kind -ne 'refresh' -and $method -ne 'GET')) { throw 'Invalid display request method.' }
       } else { throw 'Unknown display route.' }
