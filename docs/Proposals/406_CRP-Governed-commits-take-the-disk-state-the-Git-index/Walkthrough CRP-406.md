@@ -5,7 +5,7 @@ Purpose: Path taken and test evidence for CRP-406.
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Walkthrough CRP-406.md
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-15 14:28:25
+Date: 2026-12-15 14:43:43
 
 ---
 
@@ -51,3 +51,12 @@ Test evidence (2026-12-15 12:26:10):
 - Parser: `Invoke-LCM_Push.ps1`, `LCM_PushEligibility.psm1` 0 errors.
 - `lcm_doc_check.py gate --repo LCM_Inventory --items CRP-406`: exit 0.
 - Live test (operator Q8 a, 2026-12-15): `MSG_file_conversion` (non-governed, BUG-407 `.gitignore` entry) is a remaining repository of CRP-406 (review obligation `CRP-406::MSG_file_conversion`); after "accept 406", `PUBLISH` with `-Repositories LCM_Inventory` must report "Push widened to the repositories of the completed items: MSG_file_conversion", and CRP-406 becomes `pushed` only after that repository is on its remote.
+- Completion (2026-12-15, fixed inside the item): (1) `Complete-Review.ps1` 10.8.15 resolves a repository's review obligation right after its commit also while the item is open (the MSG_file_conversion commit 9cf23c7 left it open and LCM_AI refused "blocking 1 - REVIEW"); (2) `Submit-ReviewResult.ps1` 10.8.13 returns its receipt also when the content was already committed, so the rerun resolved the obligation with the existing HEAD; (3) version alignment (RULE-REV-007 (4)): `Update-ToolCatalog.ps1` wrote `Version: 10.0.1` into `docs/README.md`, now 10.8.16. `tests/ProposalCompletion.Tests.ps1` aligned to BUG-399 (remaining repository of a completed item: `SkipLifecycleSynchronization` True). Tests: Submit-related 32/32, ProposalCompletion 8/8. Commits: MSG_file_conversion 9cf23c7, LCM_AI 4644223, LCM_Inventory a5e0886.
+
+## Revision 3 (2026-12-15)
+
+- Revision 2 publish: `-Repositories LCM_Inventory` widened to LCM_AI ("Push widened to the repositories of the completed items (CRP-406 revision 2): LCM_AI"); LCM_AI and LCM_Inventory pushed; CRP-406 pushed 14:40:10. Before that, the single-name push crashed (`.Count` under StrictMode) and LCM_AI was unknown to the item (no obligation for repositories committed while the item was open); both fixed here, CRP-406 LCM_AI obligation backfilled (4644223).
+- DryRun `-Repositories MSG_file_conversion`: "Would create the private remote rgbigel/MSG_file_conversion and push 3 commit(s)".
+- DryRun without list: 7 remotes would be created (InstallFonts, MacriumTemplateUpdater, MSG_file_conversion, NextBootTray, OutlookVBAConversion, ReEnableRadeonRx580, TimeStamper); SystemConfiguration held.
+- `Invoke-Pester` LCM_PushEligibility, ProposalCompletion, CheckpointCommit: Passed=34 Failed=0. Parser 0 errors.
+- Live test (operator, PUBLISH after acceptance): the 7 private remotes appear on GitHub and the repositories are pushed with upstream.

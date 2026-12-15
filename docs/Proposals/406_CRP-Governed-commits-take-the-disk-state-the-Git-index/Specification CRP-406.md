@@ -5,8 +5,8 @@ Purpose: Governed commits take the disk state; the Git index is never a state of
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Specification CRP-406.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
-Date: 2026-12-15 14:12:33
+Status: In Review  
+Date: 2026-12-15 14:43:43
 
 ```yaml
 CRP-ID: CRP-406
@@ -14,10 +14,10 @@ Title: Governed commits take the disk state; the Git index is never a state of i
 Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
-Date: 2026-12-15 14:12:33
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Date: 2026-12-15 14:43:43
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 8
 App-ID: None
 ```
@@ -92,3 +92,13 @@ Gate 0:
 - Invariants: tooling-made bookkeeping commits are never a reason to report or block; the push itself is unchanged.
 - Exit criteria: test with an item holding commits in two repositories and a push naming one: the second is pushed too, or the item stays `completed`; never `pushed` with local accepted commits.
 - Non-Goals: convergence release of held repositories; push reporting layout.
+
+## 5. Revision 3 (operator 2026-12-15, Q9 a)
+
+Operator: "a push on a repo that has no remote is NORMAL: it will just create the remote"; visibility private.
+
+Gate 0:
+- Target state: PUBLISH treats a repository with commits but without a remote as a push target; it creates a private GitHub remote (owner of the `LCM_Inventory` remote, repository name = folder name; an existing GitHub repository of that name is linked instead) and the first push sets the upstream. Held repositories stay local.
+- Carried along (found at the revision 2 publish): a single `-Repositories` name stays an array (StrictMode `.Count` crash); `COMPLETE` records every repository committed with an item as a completed obligation, so the revision 2 pushed check knows all repositories of the item.
+- Exit criteria: DryRun lists "Would create the private remote" for every repository without a remote (held ones excepted); a single-name push runs; live: the next PUBLISH creates the 7 remotes and pushes them.
+- Non-Goals: changing the visibility of existing GitHub repositories; SystemConfiguration (held until convergence).

@@ -12,7 +12,7 @@
   Authors: GitHub Copilot, Claude
   Implementation Choices (CRP-406 revision 2): cases for the repositories of a completed item (origin plus completed
   review obligations), the widening of a narrower -Repositories list and the AheadRepositories basis of the pushed transition.
-  Version: 10.8.5
+  Version: 10.8.6
   Date: 2026-12-15
 #>
 
@@ -265,5 +265,24 @@ Describe 'Workspace push eligibility' {
     $source = Get-Content -LiteralPath $pushScript -Raw
     $source | Should -Match 'stillLocal = @\(\$plannedProposal\[0\]\.Repositories'
     $source | Should -Match '-ReviewObligations \$reviewObligations'
+  }
+
+  It 'creates a missing remote privately before the first push and keeps a single -Repositories name an array (CRP-406 revision 3)' {
+    $pushScript = Join-Path $PSScriptRoot '..\tools\Invoke-LCM_Push.ps1'
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($pushScript, [ref]$null, [ref]$null)
+    $ghCreate = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq 'gh' -and $n.Extent.Text -match '\brepo create\b' }, $true))
+    $ghCreate.Count | Should -Be 1
+    $ghCreate[0].Extent.Text | Should -Match '--private'
+    $ghCreate[0].Extent.Text | Should -Not -Match '--public'
+    $source = Get-Content -LiteralPath $pushScript -Raw
+    $source | Should -Match "'push', '-u', 'origin'"
+    $source | Should -Match '\$requestedRepositories = @\(if'
+    $source | Should -Match 'NeedsRemote'
+  }
+
+  It 'COMPLETE records every committed repository of an item as a completed obligation (CRP-406 revision 3)' {
+    $completeScript = Join-Path $PSScriptRoot '..\tools\Complete-Review.ps1'
+    $source = Get-Content -LiteralPath $completeScript -Raw
+    $source | Should -Match "Register-LcmCrossRepositoryReviewObligation -Id \`$p\.id -Repository \`$repository -Reason 'Repository committed with the item"
   }
 }

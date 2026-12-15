@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.10
+Version: 10.8.11
 Status: Authoritative Implementation  
-Date: 2026-12-15 14:23:11
+Date: 2026-12-15 14:43:43
 
 ---
 
@@ -256,7 +256,7 @@ component, at section level; details stay in each file's header.
 | `modules/FailureAnalysisHtml.psm1` | Builds the daemon-served failure-analysis snapshot page (`AnalyzeFailures` / `ShowFailureAnalysis`). |
 | `modules/LCM_CM.psm1` | Multi-repository state audit: classification, Git inspection, inventory data for `Invoke-LCM_Audit.ps1`. |
 | `modules/LCM_Context.psm1` | Resolves the authoritative LCM workspace context (workspace root, governed repositories). |
-| `modules/LCM_PushEligibility.psm1` | Resolves and validates the completed-proposal push cohort used by `Invoke-LCM_Push.ps1`. `Resolve-LCM_PushPlan -ReviewObligations` gives each completed proposal its `Repositories` (origin plus completed `review_obligations.repository`), widens a narrower `-Repositories` list to those still ahead (`WidenedRepositories`) and exposes `AheadRepositories`; `Invoke-LCM_Push.ps1` moves a proposal to `pushed` only when none of its repositories is still ahead (CRP-406 revision 2). |
+| `modules/LCM_PushEligibility.psm1` | Resolves and validates the completed-proposal push cohort used by `Invoke-LCM_Push.ps1`. `Resolve-LCM_PushPlan -ReviewObligations` gives each completed proposal its `Repositories` (origin plus completed `review_obligations.repository`), widens a narrower `-Repositories` list to those still ahead (`WidenedRepositories`) and exposes `AheadRepositories`; `Invoke-LCM_Push.ps1` moves a proposal to `pushed` only when none of its repositories is still ahead (CRP-406 revision 2). `Complete-Review.ps1` records every repository committed with an item as a completed obligation. A repository without a remote but with commits is a push target (`NeedsRemote`); step 4b runs `gh repo create <owner>/<name> --private --source <path> --remote origin` (or links an existing GitHub repository) and the first push uses `push -u` (CRP-406 revision 3). |
 | `modules/LcmAhkAtoms.psm1` | AutoHotkey v2 atoms: discovery and execution of registered AHK intents (e.g. the Macrium browse dialog). |
 | `modules/LcmDaemon/Classes/DaemonActionController.ps1` | Routes and executes the REST operations of the PowerShell desktop daemon. |
 | `modules/LcmDaemon/Classes/DaemonDto.ps1` | Typed data transfer objects of the daemon REST bridge. |

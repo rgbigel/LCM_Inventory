@@ -10,7 +10,7 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.15
+    Version: 10.8.16
     Date: 2026-12-15
     Implementation Choices (CRP-371 completion): for an item already completed, each remaining repository's review
              obligation is resolved right after its commit (before: only for open items, after the loop).
@@ -293,6 +293,16 @@ foreach ($m in $open) {
     foreach ($ob in @(Get-LcmProposalReviewObligations -Proposal $p -UnresolvedOnly)) {
         if ($commits.Contains([string]$ob.repository)) {
             $null = Complete-LcmCrossRepositoryReviewObligation -Id $p.id -Repository ([string]$ob.repository) -ReviewReceiptPath $receipts[[string]$ob.repository] -CommitSha $commits[[string]$ob.repository]
+        }
+    }    # CRP-406 revision 2: every repository committed with the item is recorded as a completed obligation (the origin
+    # repository excepted, Register returns nothing for it), so PUBLISH knows all repositories of the item
+    foreach ($repository in @($commits.Keys)) {
+        if (-not $commits[$repository]) { continue }
+        $known = @(Get-LcmProposalReviewObligations -Proposal $p | Where-Object { [string]$_.repository -eq $repository })
+        if ($known.Count -gt 0) { continue }
+        $registered = Register-LcmCrossRepositoryReviewObligation -Id $p.id -Repository $repository -Reason 'Repository committed with the item (CRP-406 revision 2).'
+        if ($null -ne $registered) {
+            $null = Complete-LcmCrossRepositoryReviewObligation -Id $p.id -Repository $repository -ReviewReceiptPath $receipts[$repository] -CommitSha $commits[$repository]
         }
     }
     $null = Move-LcmProposalLifecycleState -Id $m.id -State 'completed' -Details ("Review completed together with {0} ({1})." -f ($identities -join ', '), $(if ($shaText) { $shaText } else { 'no repository change' }))

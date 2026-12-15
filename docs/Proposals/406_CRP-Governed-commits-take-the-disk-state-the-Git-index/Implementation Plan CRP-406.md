@@ -5,7 +5,7 @@ Purpose: Concrete changes per file for CRP-406.
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Implementation Plan CRP-406.md
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-15 14:23:22
+Date: 2026-12-15 14:43:43
 
 ---
 
@@ -42,3 +42,12 @@ Per file, beyond Specification section 3:
 | `docs/Requirements.md` (10.8.8), `docs/Implementation.md` (10.8.10) | Requirement and module description. |
 
 Riding along (operator Q4 a, 2026-12-15): `LCM_AI/docs/LCM_Subsystem_Architecture.md` 10.8.2, contradictions with the implementation removed, status Draft.
+
+## Revision 3 (operator 2026-12-15, Q9 a)
+
+| File | Change |
+|:---|:---|
+| `tools/Invoke-LCM_Push.ps1` (10.8.14) | No-remote repositories with commits are push targets (`NeedsRemote`); step 4b creates the private remote via `gh repo create --private` (or links an existing one); first push `push -u`; DryRun reports only; single `-Repositories` name stays an array. |
+| `tools/Complete-Review.ps1` (10.8.16) | Every committed repository of an item becomes a completed obligation. |
+| `tests/LCM_PushEligibility.Tests.ps1` (10.8.6) | Remote creation (private, `push -u`, array), obligation recording. |
+| `docs/Requirements.md`, `docs/Implementation.md` | Requirement and description. |

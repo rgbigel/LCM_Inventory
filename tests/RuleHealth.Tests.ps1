@@ -18,7 +18,7 @@ Describe 'LCM Rule Health Diagnostics & Repair Engine' {
             $results = & $script:diagTool -TargetRepository 'LCM_Inventory' -WorkspaceRoot ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
             $wi = @($results | Where-Object { $_.Repository -eq 'LCM_Inventory' })
             $wi.Count | Should -Be 1
-            $wi[0].JunctionState | Should -Be 'Link Valid'
+            $wi[0].LinkState | Should -Be 'Link Valid'  # CRP-408: column JunctionState renamed
         }
     }
 

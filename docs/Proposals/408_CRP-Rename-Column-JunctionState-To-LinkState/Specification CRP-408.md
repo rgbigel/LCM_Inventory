@@ -5,7 +5,7 @@ Purpose: Rename Column JunctionState To LinkState
 Path: LCM_Inventory/docs/Proposals/408_CRP-Rename-Column-JunctionState-To-LinkState/Specification CRP-408.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-14 18:30:15
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-14 18:30:15
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```

@@ -8,8 +8,10 @@
     counts as validly linked; its .agents\rules is no static copy.
     Implementation Choices (BUG-407): the rule link is a relative directory symlink (a link is still recognised);
     link targets are resolved against the link's folder before the comparison with LCM_AI\.agents. States say 'Link'.
-    Version: 10.8.3
-    Date: 2026-12-14
+    Implementation Choices (CRP-408): the result column JunctionState is LinkState (workspace links are relative
+    symlinks, BUG-407; link is the umbrella term); its state values were already 'Link ...'.
+    Version: 10.8.4
+    Date: 2026-12-15
 #>
 
 [CmdletBinding()]
@@ -100,8 +102,8 @@ foreach ($dir in $childDirs) {
     
     # 1. Inspect .agents/rules
     $agentRulesPath = Join-Path $repoPath '.agents\rules'
-    $junctionState = 'Missing'
-    $junctionTarget = '-'
+    $linkState = 'Missing'
+    $linkTarget = '-'
     $isJunction = $false
     $duplicateCount = 0
     
@@ -109,11 +111,11 @@ foreach ($dir in $childDirs) {
         $files = @(Get-ChildItem -Path $agentRulesPath -File -Recurse -ErrorAction SilentlyContinue)
         if ($files.Count -gt 0) {
             $isJunction = $true
-            $junctionState = 'Canonical Hub'
-            $junctionTarget = 'Canonical Physical Hub'
+            $linkState = 'Canonical Hub'
+            $linkTarget = 'Canonical Physical Hub'
             $duplicateCount = 0
         } else {
-            $junctionState = 'Empty Hub'
+            $linkState = 'Empty Hub'
         }
     } elseif (Test-Path -LiteralPath $agentRulesPath) {
         $item = Get-Item -LiteralPath $agentRulesPath -Force
@@ -130,15 +132,15 @@ foreach ($dir in $childDirs) {
                     }
                 }
                 if ($isValid) {
-                    $junctionState = 'Link Valid'
-                    $junctionTarget = 'Canonical Hub'
+                    $linkState = 'Link Valid'
+                    $linkTarget = 'Canonical Hub'
                 } else {
-                    $junctionState = 'Link Invalid Target'
-                    $junctionTarget = $targetStr
+                    $linkState = 'Link Invalid Target'
+                    $linkTarget = $targetStr
                 }
             } else {
-                $junctionState = 'Link Valid'
-                $junctionTarget = 'Canonical Hub'
+                $linkState = 'Link Valid'
+                $linkTarget = 'Canonical Hub'
             }
         } else {
             # BUG-348: since BUG-338 the link is <repo>\.agents itself; .agents\rules is then a plain folder
@@ -149,11 +151,11 @@ foreach ($dir in $childDirs) {
             $agentsTarget = if ($agentsIsJunction -and $agentsItem.Target) { [System.IO.Path]::GetFullPath([string]@($agentsItem.Target)[0], $repoPath).TrimEnd('\') } else { '' }
             if ($agentsIsJunction -and $agentsTarget -ieq $canonicalAgents) {
                 $isJunction = $true
-                $junctionState = 'Link Valid'
-                $junctionTarget = 'Canonical Hub (.agents link)'
+                $linkState = 'Link Valid'
+                $linkTarget = 'Canonical Hub (.agents link)'
             } else {
             $isJunction = $false
-            $junctionState = 'Physical Folder'
+            $linkState = 'Physical Folder'
             $files = @(Get-ChildItem -Path $agentRulesPath -File -Recurse -ErrorAction SilentlyContinue)
             $duplicateCount = $files.Count
             }
@@ -191,11 +193,11 @@ foreach ($dir in $childDirs) {
     if (-not $isJunction -and $duplicateCount -gt 0) {
         $issues += "Physical Duplicate Files ($duplicateCount files)"
         $status = '🔴 Drift: Static Rule Copies'
-    } elseif ($junctionState -eq 'Missing') {
+    } elseif ($linkState -eq 'Missing') {
         $issues += 'Missing .agents rule link'
         $status = '🔴 Drift: Missing Link'
-    } elseif ($junctionState -eq 'Link Invalid Target') {
-        $issues += "Invalid Link Target ($junctionTarget)"
+    } elseif ($linkState -eq 'Link Invalid Target') {
+        $issues += "Invalid Link Target ($linkTarget)"
         $status = '🔴 Drift: Broken Link'
     }
     
@@ -215,7 +217,7 @@ foreach ($dir in $childDirs) {
     
     $results += [PSCustomObject]@{
         Repository       = $repoName
-        JunctionState    = $junctionState
+        LinkState        = $linkState
         PhysicalCopies   = if ($duplicateCount -gt 0) { "$duplicateCount file(s)" } else { 'None (Linked)' }
         AbsorbedLCM      = if ($absorbedVersion -match '^\d') { "v$absorbedVersion" } else { $absorbedVersion }
         LegacyResidue    = if ($hasLegacyResidue) { 'Present' } else { 'Clean' }
@@ -244,7 +246,7 @@ foreach ($r in $results) {
         [ConsoleColor]::Red
     }
 
-    Write-Host (" {0,-22} | {1,-18} | {2,-16} | {3,-16} | {4}" -f $r.Repository, $r.JunctionState, $r.PhysicalCopies, $r.AbsorbedLCM, $r.Status) -ForegroundColor $color
+    Write-Host (" {0,-22} | {1,-18} | {2,-16} | {3,-16} | {4}" -f $r.Repository, $r.LinkState, $r.PhysicalCopies, $r.AbsorbedLCM, $r.Status) -ForegroundColor $color
 }
 
 Write-Host "========================================================================================================" -ForegroundColor Cyan
