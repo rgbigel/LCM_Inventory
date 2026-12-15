@@ -19,6 +19,11 @@ param(
   Operator 2026-12-09: administrative data must always be committable.
 
   Implementation Choices (CRP-405): the version gate runs for every LCM core repository, not only LCM_AI.
+
+  Implementation Choices (CRP-406 revision 1, RULE-REV-001 item 7): a checkpoint commit (declared by the
+  environment variable LCM_COMMIT_KIND=checkpoint; GoodNight and the push bookkeeping commit) records the disk state
+  only; it runs neither the version gate nor the review gate and needs no authorization. Before, those tools used
+  git commit --no-verify, which also skipped every other hook check.
 #>
 
 Set-StrictMode -Version Latest
@@ -48,6 +53,11 @@ if (-not (Test-Path -LiteralPath $workspaceRoot)) {
 
 $resolvedRepositoryPath = (Resolve-Path -LiteralPath $RepositoryPath).Path
 $repositoryName = Split-Path $resolvedRepositoryPath -Leaf
+# CRP-406 revision 1 (RULE-REV-001 item 7): a checkpoint commit makes no review statement and changes no version.
+if ('checkpoint' -eq $env:LCM_COMMIT_KIND) {
+  Write-Host ('[REVIEW GATE] {0}: checkpoint commit (disk state only); no review authorization, no version gate (RULE-REV-001 item 7).' -f $repositoryName)
+  exit 0
+}
 Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmPackageVersion.psm1') -Force
 if (Test-LcmCoreRepository -RepositoryName $repositoryName) {
   Assert-LcmPackageVersion -RepositoryPath $resolvedRepositoryPath | Out-Null

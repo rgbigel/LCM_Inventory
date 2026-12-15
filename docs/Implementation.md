@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.8
+Version: 10.8.9
 Status: Authoritative Implementation  
-Date: 2026-12-14 18:17:27
+Date: 2026-12-15 12:25:46
 
 ---
 
@@ -78,7 +78,7 @@ All tools in `tools/` conform to `RULE-PS-008` (Headers), `RULE-PS-009` (Logging
 | **`Show-LcmAnalysisViewer.ps1`** | Renders the latest retained CON analysis evidence by default as an interactive, sortable, filterable LCM Analysis Viewer dashboard. | `-ReportPath <string>`, `-OutputPath <string>`, `-NoLaunch`, `-Help` |
 | **`Complete-ToolDocumentation.ps1`** | Runs CRP-121’s data-first dependency passes: forward `WIUD` call evidence, then reverse `WUD` caller evidence. | `-Pass1`, `-Pass2`, `-All`, `-VerifyOnly`, `-Help` |
 | **`Submit-ReviewResult.ps1`** | Programmatic acceptance hook recording review receipts into `data/reviews/`. | `-Repository <string>`, `-ReceiptPath <string>`, `-Help` |
-| **`Test-ReviewCommitGate.ps1`** | Git pre-commit validator for the current Macrium BCR-approved baseline and staged diff. | `-RepositoryPath <string>` |
+| **`Test-ReviewCommitGate.ps1`** | Git pre-commit validator for the current Macrium BCR-approved baseline and staged diff; passes checkpoint commits (`LCM_COMMIT_KIND=checkpoint`, section 3.2). | `-RepositoryPath <string>` |
 
 ---
 
@@ -119,6 +119,19 @@ The commit content is the disk state (CRP-406): `Submit-ReviewResult.ps1` takes 
 plus anything already in the Git index, minus the BCR exclusion rule - and stages them itself. Index leftovers
 of a failed attempt neither block a rerun nor leak excluded paths (an excluded, non-administrative leftover is
 taken back out). The index is never a state of its own; `-StagedOnly` (BUG-399) is retired.
+
+**Checkpoint commits (CRP-406 revision 1, `RULE-REV-001` item 7).** A commit is a checkpoint of the disk state, not a
+review statement. `Invoke-LCM_GoodNight.ps1` (step 5 and the final session snapshot) and the pre-push ledger
+projection commit of `Invoke-LCM_Push.ps1` set the environment variable `LCM_COMMIT_KIND=checkpoint` for their
+`git commit` and no longer use `--no-verify`. `Test-ReviewCommitGate.ps1` returns at once for such a commit: no
+review authorization, no version gate (`Assert-LcmPackageVersion`); the other hook checks (Guardrail scan) still run.
+A checkpoint commit changes no lifecycle state, review status or version; unverified work stays unverified.
+GoodNight checkpoints every Git repository below the git root that has changes (`Git_Repositories` plus every
+non-dot folder with `.git`, names with spaces included); before, a hard-coded list of 11 repositories left
+`LCM_Supervision`, `LCM_Tools` and all repositories outside it uncommitted. Tests: `tests/CheckpointCommit.Tests.ps1`.
+
+`Invoke-ProposalAction.ps1 -Preview` is defined for `bcr` only; any other action refuses it before dispatch and
+changes nothing (CRP-406 revision 1 item 7).
 
 ### 3.3 IDE Canvas Read-Only Work Queue Projection
 

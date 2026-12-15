@@ -8,17 +8,21 @@
            2. Save all: writes the session memory (Save-AllSessionMemory.ps1).
            3. Archives daemon-log evidence before any publish-owned maintenance can change it.
            4. Refreshes Control Hub data and AI governance exports (Update-Gemini.ps1, Show-LcmControl.ps1 -NoLaunch).
-           5. Commits the governed repositories (state Committed; no review gate, guardrail scan only).
+           5. Checkpoint commit of every Git repository below the git root that has changes (RULE-REV-001 item 7).
            6. Only with -Push: lockstep multi-repository publish (Invoke-LCM_Push.ps1).
            7. Logs structured [GOOD_NIGHT] audit receipt to cm_activity.log.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-11-10
+  Version: 10.8.3
+  Date: 2026-12-15
+  Implementation Choices (CRP-406 revision 1, operator 2026-12-15: a commit is a checkpoint of the state, not a
+           review statement): every Git repository below the git root is committed (was a hard-coded list of 11);
+           the commits declare LCM_COMMIT_KIND=checkpoint to the hook instead of --no-verify; SupportsShouldProcess
+           removed (RULE-PS-024).
   Rule: RULE-PS-001 - RULE-PS-021, RULE-LCM-014, RULE-LCM-030, RULE-REV-001
 #>
 
-[CmdletBinding(SupportsShouldProcess = $true)]
+[CmdletBinding()]
 param(
     [Parameter(Mandatory = $false, Position = 0, HelpMessage = 'Commit and audit reason for the end-of-day push')]
     [string]$Reason = 'chore(workspace): save all and good night - end of day synchronization',
@@ -52,7 +56,7 @@ if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt
     throw 'Invoke-LCM_GoodNight.ps1 requires PowerShell 7 (pwsh.exe). Windows PowerShell (powershell.exe) is not supported.'
 }
 
-$scriptVersion = '10.0.0'
+$scriptVersion = '10.8.3'
 $scriptName = 'Invoke-LCM_GoodNight'
 
 if ($Help) {
@@ -102,19 +106,9 @@ Write-Host '====================================================================
 # ------------------------------------------------------------------------------
 Write-Host "`n[1/6] Checking Repository Working-Tree Cleanliness..." -ForegroundColor Yellow
 
-$governedRepos = @(
-    'Git_Repositories',
-    'LCM_Inventory',
-    'LCM_AI',
-    'HaSSD06',
-    'HaSSD06_Inventory',
-    'AuthorizeMasterUser',
-    'BackgroundModifier',
-    'BGMSAMVInv',
-    'BootEntryManager',
-    'LCM_Shared',
-    'VolumeInventory'
-)
+# CRP-406 revision 1 (RULE-REV-001 item 7, RULE-LCM-030): every Git repository below the git root is checkpointed,
+# so that no state is forgotten; before, a hard-coded list of 11 repositories left the others uncommitted.
+$governedRepos = @('Git_Repositories') + @(Get-ChildItem -LiteralPath $gitRoot -Directory -Force | Where-Object { $_.Name -notlike '.*' -and (Test-Path -LiteralPath (Join-Path $_.FullName '.git')) } | ForEach-Object { $_.Name })
 
 $dirtyRepos = [System.Collections.Generic.List[string]]::new()
 
@@ -138,7 +132,7 @@ foreach ($repo in $governedRepos) {
 }
 
 if ($dirtyRepos.Count -gt 0) {
-    Write-Warning "Notice: $($dirtyRepos.Count) repository/repositories have uncommitted changes ($($dirtyRepos -join ', ')). Under RULE-REV-001, code changes require Gate 2 review prior to commit."
+    Write-Warning "Notice: $($dirtyRepos.Count) repository/repositories have uncommitted changes ($($dirtyRepos -join ', ')). They are committed as a checkpoint (RULE-REV-001 item 7); their review status does not change."
 }
 
 # ------------------------------------------------------------------------------
@@ -188,7 +182,7 @@ if (Test-Path -LiteralPath $controlScript) {
 # 5. Remote Push Pipeline (Lockstep Multi-Repo Push)
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
-# 5. Commit (state Committed; no review gate, guardrail scan only)
+# 5. Checkpoint commit (RULE-REV-001 item 7: disk state only, no review statement, no lifecycle or version change)
 # ------------------------------------------------------------------------------
 $commitFailed = [System.Collections.Generic.List[string]]::new()
 if (-not $NoCommit -and -not $DryRun) {
@@ -201,15 +195,17 @@ if (-not $NoCommit -and -not $DryRun) {
 if ($NoCommit) {
     Write-Host "`n[5/6] Skipping Commit (-NoCommit specified)." -ForegroundColor DarkGray
 } else {
-    Write-Host "`n[5/6] Committing governed repositories..." -ForegroundColor Yellow
+    Write-Host "`n[5/6] Checkpoint commit of every repository with changes..." -ForegroundColor Yellow
+    $env:LCM_COMMIT_KIND = 'checkpoint'
     foreach ($repo in $governedRepos) {
         $repoPath = if ($repo -eq 'Git_Repositories') { $gitRoot } else { Join-Path $gitRoot $repo }
         if (-not (Test-Path -LiteralPath (Join-Path $repoPath '.git'))) { continue }
         if (@(git -C $repoPath status --short 2>$null).Count -eq 0) { continue }
         if ($DryRun) { Write-Host "  [DryRun] would commit $repo" -ForegroundColor Gray; continue }
         git -C $repoPath add -A 2>&1 | Out-Null
-        # Good Night is unattended: no review gate (the operator is asleep). The guardrail scan above still applies.
-        git -C $repoPath commit --no-verify -m $Reason -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>' 2>&1 | Out-Null
+        # Checkpoint commit (CRP-406 revision 1): the hook skips review and version gate for LCM_COMMIT_KIND=checkpoint;
+        # all other hook checks run (no --no-verify). Unverified work stays unverified.
+        git -C $repoPath commit -m $Reason -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>' 2>&1 | Out-Null
         if ($LASTEXITCODE -eq 0) {
             Write-Host "  [OK] $repo committed." -ForegroundColor Green
         } else {
@@ -217,6 +213,7 @@ if ($NoCommit) {
             Write-Warning "$repo was not committed (hook or git refused); working tree left as is."
         }
     }
+    Remove-Item Env:LCM_COMMIT_KIND -ErrorAction SilentlyContinue
 }
 
 # The snapshot is refreshed after the commit step so that it records the final state.
@@ -224,7 +221,9 @@ if (-not $NoCommit -and -not $DryRun) {
     & $saveScript -Author $Author -Quiescent | Out-Null
     $aiRepo = Join-Path $gitRoot 'LCM_AI'
     git -C $aiRepo add -f -- .agents/ACTIVE_CONTEXT.md .agents/ACTIVE_SESSION.md 2>&1 | Out-Null
-    git -C $aiRepo commit --no-verify -m 'chore(memory): final session snapshot' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>' -- .agents/ACTIVE_CONTEXT.md .agents/ACTIVE_SESSION.md 2>&1 | Out-Null
+    $env:LCM_COMMIT_KIND = 'checkpoint'
+    git -C $aiRepo commit -m 'chore(memory): final session snapshot' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>' -- .agents/ACTIVE_CONTEXT.md .agents/ACTIVE_SESSION.md 2>&1 | Out-Null
+    Remove-Item Env:LCM_COMMIT_KIND -ErrorAction SilentlyContinue
 }
 
 # ------------------------------------------------------------------------------

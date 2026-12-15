@@ -5,7 +5,7 @@ Purpose: Concrete changes per file for CRP-406.
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Implementation Plan CRP-406.md
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-13 16:59:24
+Date: 2026-12-15 12:26:10
 
 ---
 
@@ -17,3 +17,17 @@ Date: 2026-12-13 16:59:24
 | LCM_Inventory | `tests/CommitPathSet.Tests.ps1` | new (5 tests incl. the 2026-12-13 deadlock) |
 | LCM_Inventory | `docs/Implementation.md` | section 3.2 (commit content = disk state), atoms row || LCM_AI | `.vscode/Invoke-LcmTask.ps1` (new), `.vscode/tasks.json`, `.vscode/settings.json`, `docs/Implementation.md` | root-relative `.vscode` (Q2 A) |
 | LCM_Inventory | `docs/Proposals/253_*`, `371_*` Specifications | operator remark and Q1 B recorded |
+
+## Revision 1 (2026-12-15): checkpoint commits
+
+Per file, beyond Specification section 3:
+- `LCM_AI/.agents/rules/ReviewCommitGovernancePolicy.md` 10.8.7: REV-001 item 1 names review-acceptance commits, new item 7 "Checkpoint Commits"; REV-003, REV-004, REV-007 (patch on the review-acceptance commit).
+- `InvariantRules.md` 10.8.4, `DocumentationStandardsPolicy.md` 10.8.5 (Commit Bumps, single-commit invariant, DOC-011 item 5), `PowerShellStandardsPolicy.md` 10.8.3: version increment bound to the review-acceptance commit.
+- `ProposalReviewFlowPolicy.md` 10.8.8: RULE-LCM-030 item 5 "GoodNight checkpoint".
+- RULE-AUTH-002 sync: `AGENTS.md`, `LCM_AI/docs/LCM-Rules-Cross-Reference.md` 10.8.10, five `.claude/rules` adapters, `translation/CANONICAL_HASHES.md` (`lcm_rule_drift.py --update-hashes`); `GEMINI.md` holds no affected text.
+- `LCM_Inventory/tools/Test-ReviewCommitGate.ps1`: early pass for `LCM_COMMIT_KIND=checkpoint` before version and review gate.
+- `Invoke-LCM_GoodNight.ps1` 10.8.3: repositories = `Git_Repositories` + every non-dot folder with `.git`; both commits set `LCM_COMMIT_KIND=checkpoint`, no `--no-verify`; `SupportsShouldProcess` removed (RULE-PS-024); `$scriptVersion` aligned.
+- `Invoke-LCM_Push.ps1` 10.8.12: ledger projection commit as checkpoint commit (the push itself unchanged, Non-Goal).
+- `Invoke-ProposalAction.ps1` 10.8.12: `-Preview` with an action other than `bcr` refuses before any mutation.
+- Main docs: `LCM_Inventory/docs/Implementation.md` 3.2, `Requirements.md` REQ-WINV-001.
+- Test: `LCM_Inventory/tests/CheckpointCommit.Tests.ps1` (new).

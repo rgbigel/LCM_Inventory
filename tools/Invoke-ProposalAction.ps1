@@ -22,8 +22,10 @@
     repositories as obligations without a lifecycle change (R1).
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Implementation Choices (CRP-359): bundle Specification paths come from Resolve-LcmBundleDocumentPath.
-    Version: 10.8.11
-    Date: 2026-12-14
+    Version: 10.8.12
+    Date: 2026-12-15
+    Implementation Choices (CRP-406 revision 1): -Preview is defined for bcr only; every other action refuses it before
+    dispatch, so a preview never changes the ledger.
     Implementation Choices (CRP-398 T1): legacy state and progress values map to lifecycle states through the
     lifecycle_aliases table (Resolve-LcmLifecycleAlias), no map literal here. The App actions (workon, app, apps,
     sync-apps, split-docs) call modules/LcmAppCatalog.psm1.
@@ -262,6 +264,12 @@ if ($Action -in @('do', 'proceed', 'advance', 'accept', 'accepted', 'commit', 'c
 
 if ($Granularity) {
     Set-ReviewGranularity -Granularity $Granularity | Out-Null
+}
+
+# CRP-406 revision 1 item 7: -Preview never mutates. It is defined for bcr only; any other action refuses before
+# dispatch (before, 'reinstate -Preview' ran the reinstate, 2026-12-15).
+if ($Preview -and $Action -ne 'bcr') {
+    throw "-Preview applies only to the bcr action; '$Action' was not executed and nothing was changed."
 }
 
 if ($Mode) {

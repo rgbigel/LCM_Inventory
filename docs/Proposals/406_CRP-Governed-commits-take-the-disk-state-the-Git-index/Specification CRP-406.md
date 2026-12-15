@@ -5,8 +5,8 @@ Purpose: Governed commits take the disk state; the Git index is never a state of
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Specification CRP-406.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Pushed  
-Date: 2026-12-13 16:53:07
+Status: In Review  
+Date: 2026-12-15 12:12:34
 
 ```yaml
 CRP-ID: CRP-406
@@ -14,10 +14,10 @@ Title: Governed commits take the disk state; the Git index is never a state of i
 Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
-Date: 2026-12-13 16:53:07
-Status: Pushed
-Plan-State: pushed
-Progress-State: pushed
+Date: 2026-12-15 12:12:34
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 8
 App-ID: None
 ```
@@ -47,3 +47,37 @@ Operator 2026-12-13 (during CRP-405 COMPLETE): LCM looks only at the disk, never
 - Q1 = A (retired). Question was: `-StagedOnly` (BUG-399) commits a deliberately staged subset of a repository. A) retire it (the disk state is always committed whole); B) keep it as the only, explicit exception.
 - Operator 2026-12-13: Git deadlocks met while completing an item are fixed inside that item; no new CRP is started for them (CRP-406 itself stays, as decided).
 - Scope addition (operator 2026-12-13 during Gate 2, Q2 A, with CRP-371 and the CRP-253 sandbox in mind): `.vscode` text references made root-relative before COMPLETE - `settings.json` paths use `${workspaceFolder}` (dead `SharedModules` search path removed), tasks name tools only through the new launcher `.vscode/Invoke-LcmTask.ps1` (one git-root lookup, no `LCM_Inventory` path in `tasks.json`), readiness pick list = the 11 repositories with `tools/Test-RepoReadiness.ps1`. Q1 B (junctions stay, the sandbox tool redirects them) recorded in CRP-253.
+
+## 3. Revision 1: a commit is a checkpoint, not a review statement
+
+### Absorbed Operator Remarks
+- Operator 2026-12-15: "at good night, anything non-verified (admin data) remains unverified. goodnight's goal is to "not forget" the state. Commit is a checkpoint of a state, not related to reviews (admin data). quality gates are completely different items."
+- Operator 2026-12-15: "fix any rules you think are "offended" by my previous clarification and propose corrections, as part of an existig bug or crp (not a new one)."
+- Settles ACTIVE_CONTEXT remark 2026-10-20 item 2 ("Conflicting commit routes", GoodNight `--no-verify` against the exact review authorization) and item 5 (lifecycle versus commit semantics).
+
+### Gate 0 Contract (revision 1)
+Target State:
+- Two kinds of commit, one disk: a **checkpoint commit** (GoodNight, push bookkeeping, administrative data) records the disk state so that nothing is forgotten; it makes no review statement, changes no lifecycle state and no version. A **review-acceptance commit** (COMPLETE / `Submit-ReviewResult.ps1`) records a review disposition (Gate 2) for exactly its item.
+- Review status lives in the ledger (`proposals.db`, review receipts), never in the commit history: unverified work stays unverified after any number of checkpoint commits.
+- Quality gates (syntax, readiness, tests) are separate from both: they bind state transitions (verified, Gate 2, COMPLETE, PUSH), not checkpoint commits.
+
+Invariants and Exit Criteria:
+- The rules below say so in the same change set (RULE-AUTH-002: AGENTS.md quick reference, `LCM-Rules-Cross-Reference.md`, `.claude/rules/`, `GEMINI.md`, drift hashes).
+- The pre-commit hook accepts a checkpoint commit without the review authorization and without `--no-verify`; a checkpoint commit never runs the version gate or bumps a version (test).
+- A checkpoint commit of a `held` / `rejected` item leaves its state unchanged and is not refused (test).
+
+Explicit Non-Goals:
+- No change to Gate 2, BCR, COMPLETE semantics or PUSH; no change to what GoodNight commits.
+- Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
+
+### Rules offended by the clarification, with proposed corrections
+1. **RULE-REV-001** (ReviewCommitGovernancePolicy item 1): "Every commit of code, config, tools, ... needs a prior validated review disposition". Correction: "Every **review-acceptance commit** (COMPLETE / `Submit-ReviewResult.ps1`) needs a prior validated review disposition ... A **checkpoint commit** (GoodNight, push bookkeeping, administrative data per RULE-EFF-002) records the disk state only; it needs no disposition, makes no review statement and changes no lifecycle state."
+2. **RULE-REV-003** item 2: "Committing or pushing changes in a rejected or deferred state IS FORBIDDEN unless ... forced override". Correction: "Review-acceptance commits and pushes ... forbidden ...; checkpoint commits stay allowed and leave the state `rejected` / `held` unchanged."
+3. **RULE-REV-004**: precedence of REV-001..003 over background execution policies. Correction: add "precedence applies to review-acceptance commits; checkpoint commits are not review actions."
+4. **RULE-REV-007** item "Commit (Patch +0.0.1): on commit completion, once per commit cycle"; **InvariantRules single-commit-version-increment-invariant** ("strictly bound to commit, not push"); **DocumentationStandardsPolicy** "Commit Bumps ... once per commit cycle"; **RULE-PS-008** "one version increment per commit cycle". Correction (all four): bind the increment to the **review-acceptance commit** of the item; checkpoint commits never increment.
+5. **RULE-LCM-030** (6) / LEARNED_ADVICE "Good Night ends at Committed": consistent; add the term "checkpoint commit" to RULE-LCM-030 so GoodNight's commit has a name.
+6. Tooling (no rule text): `Invoke-LCM_GoodNight.ps1` and `Invoke-LCM_Push.ps1` bookkeeping commit with `--no-verify`; target: the hook recognizes a declared checkpoint commit (e.g. `LCM_COMMIT_KIND=checkpoint`) and lets it through without skipping other hooks.
+
+7. Found on the way (2026-12-15): `Invoke-ProposalAction.ps1 -Action reinstate -Preview` executed the reinstate (ledger mutation at 12:12:11, `cm_activity.log` ACTION_DISPATCH) instead of only showing it. Target: `-Preview` never mutates (test).
+
+Review: Specification section 3 only (Gate 1).

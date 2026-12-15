@@ -5,7 +5,7 @@ Purpose: Path taken and test evidence for CRP-406.
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Walkthrough CRP-406.md
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-13 16:59:24
+Date: 2026-12-15 13:39:09
 
 ---
 
@@ -26,3 +26,19 @@ Date: 2026-12-13 16:59:24
 | `ProposalCompletion.Tests.ps1` | all passed except "commits only the remaining repositories of a completed item" (pre-existing since 2026-12-12, attention item) |
 | Parser (Submit-ReviewResult.ps1, Complete-Review.ps1, LcmReviewCompletionAtoms.psm1, test) | 0 errors || Launcher `Invoke-LcmTask.ps1`: real "Initialize ADMINMODE" from the root and from `BootEntryManager` (exit 0); unknown tool, folder outside the git root (skip messages); readiness at the root for `LCM_Supervision` (ran, passed); switch and named pass-through and positional pass-through (scratch tool) | OK after two fixes (array splat did not bind `-DiagnosticOnFailure`; positional value taken by the launcher - `PositionalBinding = $false`) |
 | `.vscode` JSON parse; absolute in-root paths in `.vscode` | OK; 0 (was 5); `LCM_Inventory` in `tasks.json`: 0 (was 6) |
+
+## Revision 1 (2026-12-15): checkpoint commits
+
+Path taken:
+- Operator 2026-12-15 `do 406` after Specification section 3 (Gate 1 accepted by `do`).
+- Found while answering the operator: `Invoke-LCM_GoodNight.ps1` committed only a hard-coded list of 11 repositories; that is why `MSG file conversion/.gitignore` (BUG-407 ignore entry) and `LCM_Supervision` stayed uncommitted after the 2026-12-14 GoodNight. Fixed here (all repositories), since "not forget the state" is the GoodNight goal of this revision.
+- `-Preview` defect (item 7): the refusal sits before `Set-LCMMode` / `Set-TestingMode` and the `ACTION_DISPATCH` log line, so nothing changes.
+- Not changed (Non-Goal): `Invoke-LCM_Push.ps1` `git push --no-verify` (push, not commit); the completion tool's refusal of repository names with spaces (`Register-LcmCrossRepositoryReviewObligation` ValidatePattern) - after this revision GoodNight checkpoints such repositories, the review-acceptance path is unchanged.
+
+Test evidence (2026-12-15 12:26:10):
+- `Invoke-Pester tests/CheckpointCommit.Tests.ps1`: Passed=6 Failed=0 (checkpoint passes gate without authorization; checkpoint skips version gate for an LCM core name; normal commit still `REVIEW GATE BLOCKED`; GoodNight repository set = Git_Repositories, LCM_AI, MSG file conversion, Plain (dot folder and non-repository excluded); no `git commit --no-verify` command in GoodNight or Push (AST); `-Preview reinstate` refuses, `cm_activity.log` unchanged).
+- `Invoke-Pester tests/MacriumBcrReview.Tests.ps1, tests/Test-LcmPushRequalification.Tests.ps1`: Passed=24 Failed=0.
+- Parser: `Invoke-LCM_GoodNight.ps1`, `Invoke-LCM_Push.ps1`, `Test-ReviewCommitGate.ps1`, `Invoke-ProposalAction.ps1`: 0 errors.
+- `lcm_rule_drift.py --update-hashes`: 5 rows updated, no drift. `Test-LCMRuleHealth.ps1`: exit 0, all repositories in compliance.
+- `lcm_doc_check.py gate --repo LCM_Inventory --repo LCM_AI --items CRP-406`: exit 0.
+- Live test (operator): next GoodNight commits every repository with changes without `--no-verify`; `git log -1` in `MSG_file_conversion` (renamed from `MSG file conversion` 2026-12-15, operator) shows the GoodNight message.

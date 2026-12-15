@@ -13,8 +13,10 @@
     Implementation Choices (BUG-348): -DryRun skips every mutating pre-push step (Update-Gemini export commit,
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
-    Version: 10.8.11
-    Date: 2026-12-14
+    Version: 10.8.12
+    Date: 2026-12-15
+    Implementation Choices (CRP-406 revision 1): the pre-push ledger projection commit is a checkpoint commit
+    (LCM_COMMIT_KIND=checkpoint, RULE-REV-001 item 7) instead of git commit --no-verify; other hook checks run.
     Implementation Choices (CRP-358 proposals step, operator 2026-12-01): one generic dump of every store
     (tools/lcm_db_store.py --action dump), then the row/text-file link check (warning only, RULE-EFF-002); the item
     texts in docs/Proposals/_blobs/ are internal representations of ledger columns, exempt from review, and are
@@ -301,7 +303,13 @@ if (-not $DryRun -and (Test-Path -LiteralPath $ledgerDumpScript)) {
     $ledgerDirty = @(git -C $inventoryRepoPath status --porcelain -- $ledgerPaths)
     if ($ledgerDirty.Count -gt 0) {
         git -C $inventoryRepoPath add -- $ledgerPaths
-        git -C $inventoryRepoPath commit --no-verify -m 'chore(ledger): pre-push SQL projections of proposals.db and tools.db, ledger item texts' -- $ledgerPaths | Out-Null
+        # CRP-406 revision 1 (RULE-REV-001 item 7): checkpoint commit, declared to the hook instead of --no-verify.
+        $env:LCM_COMMIT_KIND = 'checkpoint'
+        try {
+            git -C $inventoryRepoPath commit -m 'chore(ledger): pre-push SQL projections of proposals.db and tools.db, ledger item texts' -- $ledgerPaths | Out-Null
+        } finally {
+            Remove-Item Env:LCM_COMMIT_KIND -ErrorAction SilentlyContinue
+        }
         Write-Host '  -> Committed SQL ledger projections (bookkeeping, RULE-EFF-001).' -ForegroundColor Green
     }
 }

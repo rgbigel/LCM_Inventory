@@ -1,8 +1,8 @@
 # Workspace Configuration Management (CM) Inventory Dashboard
 
 Module: docs/INVENTORY_DASHBOARD.md
-Generated: 2026-12-09 21:14:04
-Global Baseline Version: **v10.8.4** (Source: LCM_AI)
+Generated: 2026-12-15 13:38:52
+Global Baseline Version: **v10.8.8** (Source: LCM_AI)
 
 ---
 
@@ -10,8 +10,8 @@ Global Baseline Version: **v10.8.4** (Source: LCM_AI)
 
 | Metric | Count | Description |
 | :--- | :---: | :--- |
-| **Total Directories Audited** | **33** | All child directories under Git_Repositories\ |
-| **Active Design Workshop** | **1** | LCM_AI (v10.8.4) |
+| **Total Directories Audited** | **33** | All child directories under `D:\Git_Repositories\ |
+| **Active Design Workshop** | **1** | LCM_AI (v10.8.8) |
 | **CM Repository** | **1** | LCM_Inventory |
 | **LCM Governed / Candidates** | **11** | Actively governed under LCM |
 | **Elevation Required Repositories** | **8** | Repositories requiring Administrator privileges |
@@ -33,29 +33,29 @@ Global Baseline Version: **v10.8.4** (Source: LCM_AI)
 | **`.github`** | Non-Git | `-` | `-` | clean | **not-lcm** | - | - | User | parent-infra |
 | **`.venv`** | Non-Git | `-` | `-` | clean | **not-lcm** | - | - | User | parent-infra |
 | **`.vscode`** | Non-Git | `-` | `-` | clean | **not-lcm** | - | - | User | parent-infra |
-| **`AuthorizeMasterUser`** | Git | `main` | `a032e42` | clean | **governed** | v10.8.4 | v10.8.4 | **Admin** | lcm-governed |
-| **`BackgroundModifier`** | Git | `main` | `9cee170` | clean | **governed** | v10.8.4 | v10.8.4 | **Admin** | lcm-governed |
-| **`BGMSAMVInv`** | Git | `main` | `8cf1a76` | clean | **governed** | v10.8.4 | v10.8.4 | User | lcm-governed |
-| **`BootEntryManager`** | Git | `main` | `f2aa4ef` | clean | **governed** | v10.8.4 | v10.8.4 | **Admin** | lcm-governed |
+| **`AuthorizeMasterUser`** | Git | `main` | `a781cd4` | clean | **governed** | v10.8.8 | v10.8.8 | **Admin** | lcm-governed |
+| **`BackgroundModifier`** | Git | `main` | `e74b29f` | clean | **governed** | v10.8.8 | v10.8.8 | **Admin** | lcm-governed |
+| **`BGMSAMVInv`** | Git | `main` | `53304f5` | clean | **governed** | v10.8.8 | v10.8.8 | User | lcm-governed |
+| **`BootEntryManager`** | Git | `main` | `8365bcc` | clean | **governed** | v10.8.8 | v10.8.8 | **Admin** | lcm-governed |
 | **`docs`** | Non-Git | `-` | `-` | clean | **not-lcm** | - | - | User | non-git |
-| **`HaSSD06`** | Git | `main` | `492aaa1` | clean | **not-lcm** | - | - | User | standard-git |
-| **`HaSSD06_Inventory`** | Git | `main` | `d257379` | clean | **not-lcm** | - | - | User | standard-git |
-| **`InstallFonts`** | Git | `main` | `32f5402` | clean | **not-lcm** | - | - | User | standard-git |
-| **`LCM_AI`** | Git | `main` | `223a9a2` | modified (1 files) | **governed** | v10.8.4 | v10.8.4 | User | active-design-workshop |
-| **`LCM_Inventory`** | Git | `main` | `2461a98` | modified (15 files) | **governed** | v10.8.4 | v10.8.4 | **Admin** | configuration-management |
-| **`LCM_Shared`** | Git | `main` | `d12a494` | clean | **governed** | v10.8.4 | v10.8.4 | User | lcm-governed |
-| **`LCM_Supervision`** | Git | `main` | `7f76314` | clean | **governed** | v10.8.4 | v10.8.4 | User | lcm-governed |
-| **`LCM_Tools`** | Git | `main` | `97d3393` | clean | **not-lcm** | - | - | User | standard-git |
-| **`MacriumTemplateUpdater`** | Git | `main` | `aa2c472` | clean | **not-lcm** | - | - | User | standard-git |
-| **`MSG file conversion`** | Git | `main` | `da554c3` | clean | **not-lcm** | - | - | User | standard-git |
-| **`NextBootTray`** | Git | `main` | `cd50cac` | clean | **not-lcm** | - | - | **Admin** | standard-git |
-| **`OneDriveMaintenance`** | Git | `main` | `ffa53a0` | clean | **not-lcm** | - | - | User | standard-git |
-| **`OutlookVBAConversion`** | Git | `main` | `6c39024` | clean | **not-lcm** | - | - | User | standard-git |
-| **`ReEnableRadeonRx580`** | Git | `main` | `3a23d0f` | clean | **not-lcm** | - | - | User | standard-git |
-| **`Rename_ByContent`** | Git | `HEAD` | `` | modified (9 files) | **governed** | v10.8.4 | v10.8.4 | User | lcm-governed |
-| **`RollingCalendar`** | Git | `main` | `d869fc9` | clean | **not-lcm** | - | - | **Admin** | standard-git |
+| **`HaSSD06`** | Git | `main` | `ffb73b1` | clean | **not-lcm** | - | - | User | standard-git |
+| **`HaSSD06_Inventory`** | Git | `main` | `2a56ba0` | clean | **not-lcm** | - | - | User | standard-git |
+| **`InstallFonts`** | Git | `main` | `4dfb176` | clean | **not-lcm** | - | - | User | standard-git |
+| **`LCM_AI`** | Git | `main` | `63ff34e` | modified (15 files) | **governed** | v10.8.8 | v10.8.8 | User | active-design-workshop |
+| **`LCM_Inventory`** | Git | `main` | `a162a1e` | modified (14 files) | **governed** | v10.8.8 | v10.8.8 | **Admin** | configuration-management |
+| **`LCM_Shared`** | Git | `main` | `429c4e7` | clean | **governed** | v10.8.8 | v10.8.8 | User | lcm-governed |
+| **`LCM_Supervision`** | Git | `main` | `922049b` | modified (2 files) | **governed** | v10.8.8 | v10.8.8 | User | lcm-governed |
+| **`LCM_Tools`** | Git | `main` | `5a0fd14` | clean | **not-lcm** | - | - | User | standard-git |
+| **`MacriumTemplateUpdater`** | Git | `main` | `1297562` | clean | **not-lcm** | - | - | User | standard-git |
+| **`MSG_file_conversion`** | Git | `main` | `da554c3` | modified (1 files) | **not-lcm** | - | - | User | standard-git |
+| **`NextBootTray`** | Git | `main` | `a50d19e` | clean | **not-lcm** | - | - | **Admin** | standard-git |
+| **`OneDriveMaintenance`** | Git | `main` | `58f4bc3` | clean | **not-lcm** | - | - | User | standard-git |
+| **`OutlookVBAConversion`** | Git | `main` | `8e9f007` | clean | **not-lcm** | - | - | User | standard-git |
+| **`ReEnableRadeonRx580`** | Git | `main` | `146561b` | clean | **not-lcm** | - | - | User | standard-git |
+| **`Rename_ByContent`** | Git | `main` | `6c1aec3` | clean | **governed** | v10.8.8 | v10.8.8 | User | lcm-governed |
+| **`RollingCalendar`** | Git | `main` | `5e5bb44` | clean | **not-lcm** | - | - | **Admin** | standard-git |
 | **`scratch`** | Non-Git | `-` | `-` | clean | **not-lcm** | - | - | User | non-git |
-| **`SystemConfiguration`** | Git | `main` | `c1433ec` | clean | **governed** | v10.8.4 | v10.8.4 | **Admin** | lcm-governed |
-| **`TimeStamper`** | Git | `main` | `60fe61f` | clean | **not-lcm** | - | - | User | standard-git |
-| **`VolumeInventory`** | Git | `main` | `7092295` | clean | **governed** | v10.8.4 | v10.8.4 | **Admin** | lcm-governed |
+| **`SystemConfiguration`** | Git | `main` | `268d7c1` | clean | **governed** | v10.8.8 | v10.8.8 | **Admin** | lcm-governed |
+| **`TimeStamper`** | Git | `main` | `58a8b53` | clean | **not-lcm** | - | - | User | standard-git |
+| **`VolumeInventory`** | Git | `main` | `bc1f02c` | clean | **governed** | v10.8.8 | v10.8.8 | **Admin** | lcm-governed |
 

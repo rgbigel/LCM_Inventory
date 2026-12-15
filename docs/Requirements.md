@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.6
+Version: 10.8.7
 Status: Authoritative Requirements  
-Date: 2026-12-14 18:17:27
+Date: 2026-12-15 12:25:46
 
 ---
 
@@ -24,6 +24,8 @@ Date: 2026-12-14 18:17:27
 ### REQ-WINV-001: Review Gate Enforcement (`RULE-REV-001`)
 - No automated tool or AI assistant `MAY` commit changes to Git repositories without explicit operator visual review through the Macrium BCR flow (`Invoke-MacriumBcrReview.ps1` and the Beyond Compare 5 `_LCM` profile).
 - Direct invocation of `git commit` outside the review runner is strictly prohibited during interactive development.
+- Checkpoint commits (`RULE-REV-001` item 7, CRP-406 revision 1) are no review action: GoodNight and the push bookkeeping commit record the disk state of every repository with changes, `MUST` declare themselves to the hook (`LCM_COMMIT_KIND=checkpoint`) instead of skipping hooks, and `MUST NOT` change lifecycle state, review status or versions.
+- A preview (`-Preview`) MUST NOT change the ledger.
 
 ### REQ-WINV-002: Audit Receipt Generation & Persistence (`RULE-REV-003`)
 - Every approved commit `MUST` produce an immutable audit receipt in `LCM_Inventory/data/reviews/review_<Repo>_<timestamp>.json`.
