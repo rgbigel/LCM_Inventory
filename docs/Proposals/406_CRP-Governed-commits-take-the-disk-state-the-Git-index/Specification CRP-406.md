@@ -5,8 +5,8 @@ Purpose: Governed commits take the disk state; the Git index is never a state of
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Specification CRP-406.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
-Date: 2026-12-15 14:43:43
+Status: In Review  
+Date: 2026-12-15 15:08:29
 
 ```yaml
 CRP-ID: CRP-406
@@ -14,10 +14,10 @@ Title: Governed commits take the disk state; the Git index is never a state of i
 Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
-Date: 2026-12-15 14:43:43
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Date: 2026-12-15 15:08:29
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 8
 App-ID: None
 ```
@@ -102,3 +102,16 @@ Gate 0:
 - Carried along (found at the revision 2 publish): a single `-Repositories` name stays an array (StrictMode `.Count` crash); `COMPLETE` records every repository committed with an item as a completed obligation, so the revision 2 pushed check knows all repositories of the item.
 - Exit criteria: DryRun lists "Would create the private remote" for every repository without a remote (held ones excepted); a single-name push runs; live: the next PUBLISH creates the 7 remotes and pushes them.
 - Non-Goals: changing the visibility of existing GitHub repositories; SystemConfiguration (held until convergence).
+
+## 6. Revision 4 (operator 2026-12-15, Q11 b, Q12 b)
+
+Found at the revision 3 publish: InstallFonts, MacriumTemplateUpdater, NextBootTray, TimeStamper already existed on GitHub (2026-04..07) with histories unrelated to the local ones (local re-initialized 2026-08-21, "initial LCM onboarding baseline"); the push was refused, and the remote step said "created" although it linked. Operator: local overwrites (Q11 b); NextBootTray private (Q12 b, done with `gh repo edit`).
+
+Gate 0:
+- Target state: `PUBLISH -Repositories <names> -OverwriteRemote` replaces the remote history of the named repositories outside the LCM core with the local one (fetch, `--force-with-lease`, upstream set); refused without `-Repositories` and for the LCM core. A remote without upstream is a push target whose push sets the upstream. The remote step says "linked" for an existing GitHub repository.
+- Exit criteria: the four repositories pushed (forced update) and tracking `origin/main`; core refusal tested.
+- Non-Goals: merging the old GitHub histories (operator chose overwrite).
+
+Revision 4 extension (operator 2026-12-15): "this test must be done for every repo published! add a rule if missing and safeguard that it is done. note: i said publish, not push!! they are not the same thing."
+- Target state: RULE-LCM-013 item 4 - publish is not push; every PUBLISH runs the general readiness check for each repository it publishes, before remote creation or push; a failing repository is not published; no bypass. The check covers the repository's own files (the git root scanned all child repositories).
+- Found by the check (2026-12-15): LCM_Supervision empty `scratch/` (removed); root `testResults.xml` (Pester output from 2026-10-15, tracked; deleted and ignored); OutlookVBAConversion 58 `scripts/*.py` (mechanically converted VBA, not compilable) - not published until fixed or excluded (operator decision).

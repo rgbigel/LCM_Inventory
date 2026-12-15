@@ -5,7 +5,7 @@ Purpose: Path taken and test evidence for CRP-406.
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Walkthrough CRP-406.md
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-15 14:43:43
+Date: 2026-12-15 15:08:29
 
 ---
 
@@ -60,3 +60,15 @@ Test evidence (2026-12-15 12:26:10):
 - DryRun without list: 7 remotes would be created (InstallFonts, MacriumTemplateUpdater, MSG_file_conversion, NextBootTray, OutlookVBAConversion, ReEnableRadeonRx580, TimeStamper); SystemConfiguration held.
 - `Invoke-Pester` LCM_PushEligibility, ProposalCompletion, CheckpointCommit: Passed=34 Failed=0. Parser 0 errors.
 - Live test (operator, PUBLISH after acceptance): the 7 private remotes appear on GitHub and the repositories are pushed with upstream.
+
+## Revision 4 (2026-12-15)
+
+- Revision 3 publish: MSG_file_conversion, OutlookVBAConversion, ReEnableRadeonRx580 got new private remotes and were pushed with upstream (live test passed); CRP-406 and CRP-408 pushed. InstallFonts, MacriumTemplateUpdater, NextBootTray, TimeStamper refused ("fetch first"): existing GitHub repositories, no common history (remote-only 1/4/19/2 commits).
+- NextBootTray switched to private (`gh repo edit --visibility private`), verified PRIVATE.
+- DryRun `-OverwriteRemote` on the four: targets listed with their local commits; `-Repositories LCM_AI -OverwriteRemote` refused ("never applies to the LCM core").
+- Real run (operator Q11 b): all four "+ ... main -> main (forced update)", upstream set; LCM_AI pushed along.
+- Found on the way and fixed before the real run: the upstream-setting push argument overrode the forced push (order); now `--force-with-lease -u` for overwritten repositories.
+- `Invoke-Pester tests/LCM_PushEligibility.Tests.ps1`: Passed=21 Failed=0. Parser 0. Drift check OK, Test-LCMRuleHealth exit 0.
+- Publish readiness (operator 2026-12-15): general check of all 17 repositories published today: 14 passed; LCM_Supervision (empty `scratch/`, removed), root (scope error: scanned child repositories; own files: `testResults.xml`, deleted and ignored), OutlookVBAConversion (58 converted VBA `.py`, open). After the scope correction the root passes.
+- Rule RULE-LCM-013 item 4 written (canonical 10.8.9, adapter 10.8.10, AGENTS.md, cross-reference 10.8.11, drift hashes, drift OK). Step 4a in `Invoke-LCM_Push.ps1`; DryRun: "[PUBLISH CHECK] [LCM_Inventory] general readiness passed" before the push line.
+- `Invoke-Pester` LCM_PushEligibility (23), CheckpointCommit, ProposalCompletion: Passed=37 Failed=0 (incl. nested-repository scope test in a throwaway repository).

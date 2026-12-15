@@ -12,7 +12,7 @@
   Authors: GitHub Copilot, Claude
   Implementation Choices (CRP-406 revision 2): cases for the repositories of a completed item (origin plus completed
   review obligations), the widening of a narrower -Repositories list and the AheadRepositories basis of the pushed transition.
-  Version: 10.8.6
+  Version: 10.8.8
   Date: 2026-12-15
 #>
 
@@ -284,5 +284,48 @@ Describe 'Workspace push eligibility' {
     $completeScript = Join-Path $PSScriptRoot '..\tools\Complete-Review.ps1'
     $source = Get-Content -LiteralPath $completeScript -Raw
     $source | Should -Match "Register-LcmCrossRepositoryReviewObligation -Id \`$p\.id -Repository \`$repository -Reason 'Repository committed with the item"
+  }
+
+  It 'overwrites a remote history only for named repositories outside the LCM core, with lease and upstream (CRP-406 revision 4)' {
+    $pushScript = Join-Path $PSScriptRoot '..\tools\Invoke-LCM_Push.ps1'
+    $source = Get-Content -LiteralPath $pushScript -Raw
+    $source | Should -Match "'push', '--force-with-lease', '-u', 'origin'"
+    $source | Should -Not -Match "'push', '--force',"
+    $source | Should -Match '-OverwriteRemote never applies to the LCM core'
+    $source | Should -Match '-OverwriteRemote needs -Repositories'
+    $source | Should -Match "linked the existing GitHub repository"
+    { & $pushScript -Repositories @('LCM_AI') -OverwriteRemote -DryRun 6>$null 3>$null } | Should -Throw '*never applies to the LCM core*'
+  }
+
+  It 'runs the general readiness check for every repository before remote creation and push, without bypass (RULE-LCM-013 item 4)' {
+    $pushScript = Join-Path $PSScriptRoot '..\tools\Invoke-LCM_Push.ps1'
+    $source = Get-Content -LiteralPath $pushScript -Raw
+    $check = $source.IndexOf('# 4a. Publish readiness')
+    $create = $source.IndexOf('# 4b. Create missing remotes')
+    $loop = $source.IndexOf('foreach ($repositoryState in $repositoryStates)')
+    $check | Should -BeGreaterThan 0
+    $check | Should -BeLessThan $create
+    $create | Should -BeLessThan $loop
+    $source | Should -Match "Test-GeneralReadiness\.ps1"
+    $source | Should -Match "-NotePropertyName 'SkipPush'"
+    $source | Should -Not -Match 'SkipReadiness|NoReadiness'
+  }
+
+  It 'checks only the repository''s own files: a broken file in a nested repository does not fail it, its own does (CRP-406 revision 4)' {
+    $root = Join-Path ([IO.Path]::GetTempPath()) ('lcm-ready-' + [guid]::NewGuid().ToString('N'))
+    try {
+      $null = New-Item -ItemType Directory -Path (Join-Path $root '.agents\rules') -Force
+      $null = New-Item -ItemType Directory -Path (Join-Path $root 'Child\.git') -Force
+      Set-Content -LiteralPath (Join-Path $root 'Child\broken.py') -Value 'def (' -NoNewline
+      $null = git -C $root init -q 2>&1
+      $readiness = Join-Path $PSScriptRoot '..\tools\Test-GeneralReadiness.ps1'
+      $first = try { & $readiness -RepositoryPath $root *>$null; '' } catch { $_.Exception.Message }
+      $first | Should -Not -Match 'Gate 4'
+      Set-Content -LiteralPath (Join-Path $root 'own_broken.py') -Value 'def (' -NoNewline
+      $second = try { & $readiness -RepositoryPath $root *>$null; '' } catch { $_.Exception.Message }
+      $second | Should -Match 'Gate 4'
+    } finally {
+      Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
+    }
   }
 }

@@ -13,8 +13,13 @@
     Implementation Choices (BUG-348): -DryRun skips every mutating pre-push step (Update-Gemini export commit,
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
-    Version: 10.8.14
+    Version: 10.8.15
     Date: 2026-12-15
+    Implementation Choices (CRP-406 revision 4, RULE-LCM-013 item 4): publish is not push - step 4a runs Test-GeneralReadiness.ps1
+    for every repository to be published (also under -DryRun, it only reads); a failing repository is not published (LCM core:
+    failed, so no item moves to pushed). -OverwriteRemote replaces the remote history of explicitly named
+    repositories outside the LCM core (fetch, then push --force-with-lease); refused without -Repositories or for the LCM core.
+    The remote step says 'linked' for an existing GitHub repository.
     Implementation Choices (CRP-406 revision 3): a repository without a remote gets a private GitHub remote (owner from
     the LCM_Inventory remote; an existing GitHub repository of that name is linked instead) and its first push sets the
     upstream; held repositories are excepted; -DryRun only reports. A single -Repositories name stays an array.
@@ -57,6 +62,9 @@ param(
     [Parameter(Mandatory = $false, HelpMessage = 'Force git push even if validation warnings exist')]
     [switch]$Force,
 
+    [Parameter(Mandatory = $false, HelpMessage = 'Replace the remote history of the named -Repositories (outside the LCM core) with the local one')]
+    [switch]$OverwriteRemote,
+
     [Parameter(Mandatory = $false, HelpMessage = 'Automatically execute stepwise requalification without interactive prompt')]
     [switch]$ForceRequalify,
 
@@ -90,13 +98,15 @@ if ($Help) {
     Write-Host "  Pushes all ahead workspace repositories to remote Git repositories in lockstep."
     Write-Host ""
     Write-Host "USAGE:" -ForegroundColor Yellow
-    Write-Host "  pwsh LCM_Inventory/tools/Invoke-LCM_Push.ps1 [[-Reason] <str>] [-Repositories <str[]>] [-SkipGemini] [-Force] [-DryRun] [-h]"
+    Write-Host "  pwsh LCM_Inventory/tools/Invoke-LCM_Push.ps1 [[-Reason] <str>] [-Repositories <str[]>] [-SkipGemini] [-Force] [-OverwriteRemote] [-DryRun] [-h]"
     Write-Host ""
     Write-Host "PARAMETERS:" -ForegroundColor Yellow
     Write-Host "  -Reason          : Commit reason and audit message"
     Write-Host "  -Repositories    : Specific repositories to push"
     Write-Host "  -SkipGemini      : Skip pre-push Gemini export"
     Write-Host "  -Force           : Force git push"
+    Write-Host "  -OverwriteRemote : Replace the remote history of the named -Repositories with the local one (forced push;"
+    Write-Host "                     only repositories outside the LCM core, operator decision per case)"
     Write-Host "  -DryRun          : Simulate push without modifying remotes"
     Write-Host "  -Help (-h, -?)   : Displays this help screen"
     Write-Host "==========================================================================" -ForegroundColor Cyan
@@ -149,6 +159,16 @@ $ledgerJson = Read-LcmProposalDocument -Path $proposalsFile  # CRP-358: the live
 $requestedProposalIds = @($targetProposalSet)
 # CRP-406 revision 2: @() keeps a single name an array (an if expression unrolls it to a string; .Count failed under StrictMode)
 $requestedRepositories = @(if ($null -eq $Repositories) { @() } else { @($Repositories | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) })
+# CRP-406 revision 4: -OverwriteRemote only for explicitly named repositories outside the LCM core (operator decision per case)
+if ($OverwriteRemote) {
+    if ($requestedRepositories.Count -eq 0) {
+        throw '-OverwriteRemote needs -Repositories with the repositories whose remote history is replaced; nothing was changed.'
+    }
+    $coreNamed = @($requestedRepositories | Where-Object { Test-LCM_CorePushRepository -RepositoryName $_ })
+    if ($coreNamed.Count -gt 0) {
+        throw "-OverwriteRemote never applies to the LCM core: $($coreNamed -join ', '); nothing was changed."
+    }
+}
 # BUG-380 B12: push targets are the repositories with commits ahead of their remote, governed or not.
 $allRepositoryStates = @(Get-LCM_PushRepositoryStates -WorkspaceRoot $workspaceRoot)
 # Operator 2026-11-20: governed repositories outside the LCM core are pushed only once converged to the active LCM version.
@@ -175,9 +195,17 @@ foreach ($noRemoteState in @($allRepositoryStates | Where-Object { $_.HasGit -an
         $noRemoteState | Add-Member -NotePropertyName 'NeedsRemote' -NotePropertyValue $true -Force
     }
 }
+# CRP-406 revision 4: a remote without upstream (e.g. a first push that failed) is a push target too; its push sets the upstream
+foreach ($noUpstreamState in @($allRepositoryStates | Where-Object { $_.HasGit -and $_.HasRemote -and -not $_.HasUpstream -and $_.Name -notin $heldNames })) {
+    $commitCount = [int](git -C $noUpstreamState.Path rev-list --count HEAD 2>$null)
+    if ($commitCount -gt 0) {
+        $noUpstreamState.AheadCount = $commitCount
+        $noUpstreamState | Add-Member -NotePropertyName 'NewRemote' -NotePropertyValue $true -Force
+    }
+}
 $aheadRepositories = @($allRepositoryStates | Where-Object { ($_.HasRemote -or ($_.PSObject.Properties['NeedsRemote'] -and $_.NeedsRemote)) -and $_.AheadCount -gt 0 } | ForEach-Object { $_.Name })
 foreach ($noUpstream in @($allRepositoryStates | Where-Object { $_.HasRemote -and -not $_.HasUpstream })) {
-    Write-Host "  [$($noUpstream.Name)] remote without upstream tracking branch: not pushed (set the upstream once by hand)." -ForegroundColor Yellow
+    Write-Host "  [$($noUpstream.Name)] remote without upstream tracking branch: its push sets the upstream (CRP-406 revision 4)." -ForegroundColor Yellow
 }
 if (@($aheadRepositories).Count -eq 0 -and @($requestedRepositories).Count -eq 0) {
     # BUG-389: nothing ahead is no failure (a GoodNight -Push on a quiet day must not fail).
@@ -370,10 +398,41 @@ $failedRepos = @()
 $failedNonGovernedRepos = @()
 
 # ------------------------------------------------------------------------------
+# 4a. Publish readiness (RULE-LCM-013 item 4, CRP-406 revision 4, operator 2026-12-15: publish is not push; every
+#     published repository passes the general readiness check first; a failing repository is not published; no bypass)
+# ------------------------------------------------------------------------------
+$readinessScript = Join-Path $workspaceRoot 'LCM_Inventory\tools\Test-GeneralReadiness.ps1'
+$readinessFailedRepos = @()
+foreach ($publishState in @($repositoryStates)) {
+    $readinessOutput = @()
+    $readinessPassed = $true
+    try {
+        $readinessOutput = @(& $readinessScript -RepositoryPath $publishState.Path 6>&1 2>&1 3>&1)
+    } catch {
+        $readinessPassed = $false
+        $readinessOutput += $_.Exception.Message
+    }
+    if ($readinessPassed) {
+        Write-Host "  [PUBLISH CHECK] [$($publishState.Name)] general readiness passed." -ForegroundColor Green
+        continue
+    }
+    $reason = [string]@($readinessOutput)[-1]
+    $reason = $reason -replace "^General readiness quality gate failed for '[^']+': ", ''
+    Write-Host "  [PUBLISH CHECK] [$($publishState.Name)] general readiness FAILED: $reason -> not published." -ForegroundColor Red
+    $publishState | Add-Member -NotePropertyName 'SkipPush' -NotePropertyValue $true -Force
+    $readinessFailedRepos += $publishState.Name
+    if (Test-LCM_CorePushRepository -RepositoryName $publishState.Name) {
+        $failedRepos += $publishState.Name
+    } else {
+        $failedNonGovernedRepos += $publishState.Name
+    }
+}
+
+# ------------------------------------------------------------------------------
 # 4b. Create missing remotes (CRP-406 revision 3, operator 2026-12-15: a push on a repository without a remote
 #     creates the remote; private, owner taken from the LCM_Inventory remote; held repositories excepted)
 # ------------------------------------------------------------------------------
-$noRemoteStates = @($repositoryStates | Where-Object { $_.PSObject.Properties['NeedsRemote'] -and $_.NeedsRemote })
+$noRemoteStates = @($repositoryStates | Where-Object { $_.PSObject.Properties['NeedsRemote'] -and $_.NeedsRemote -and -not ($_.PSObject.Properties['SkipPush'] -and $_.SkipPush) })
 if ($noRemoteStates.Count -gt 0) {
     $ownerUrl = [string](git -C (Join-Path $workspaceRoot 'LCM_Inventory') remote get-url origin 2>$null)
     $remoteOwner = if ($ownerUrl -match 'github\.com[:/]([^/]+)/') { $Matches[1] } else { '' }
@@ -395,7 +454,8 @@ if ($noRemoteStates.Count -gt 0) {
         $prevEAP = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
         $null = gh repo view $remoteName 2>&1
-        if (0 -eq $LASTEXITCODE) {
+        $remoteExisted = (0 -eq $LASTEXITCODE)
+        if ($remoteExisted) {
             $createOutput = git -C $noRemote.Path remote add origin ('https://github.com/{0}.git' -f $remoteName) 2>&1
         } else {
             $createOutput = gh repo create $remoteName --private --source $noRemote.Path --remote origin 2>&1
@@ -408,7 +468,8 @@ if ($noRemoteStates.Count -gt 0) {
             $noRemote | Add-Member -NotePropertyName 'SkipPush' -NotePropertyValue $true -Force
             continue
         }
-        Write-Host "  -> [$($noRemote.Name)] created private remote $remoteName; first push sets the upstream." -ForegroundColor Green
+        $remoteAction = if ($remoteExisted) { 'linked the existing GitHub repository' } else { 'created private remote' }
+        Write-Host "  -> [$($noRemote.Name)] $remoteAction $remoteName; first push sets the upstream." -ForegroundColor Green
         $noRemote.HasRemote = $true
         $noRemote | Add-Member -NotePropertyName 'NewRemote' -NotePropertyValue $true -Force
     }
@@ -437,7 +498,13 @@ foreach ($repositoryState in $repositoryStates) {
     # Operator review item 10: a non-governed repository is pushed as plain backup; LCM hooks do not apply there.
     $isGoverned = Test-LCM_GovernedPushRepository -RepositoryName $repoName -InventoryRepositories $inventoryRepositories
     $pushArguments = @('-C', $repoPath, 'push', 'origin', $branch)
-    if ($repositoryState.PSObject.Properties['NewRemote'] -and $repositoryState.NewRemote) {
+    if ($OverwriteRemote -and $repoName -in $requestedRepositories) {
+        # CRP-406 revision 4: the local history replaces the remote one (fetch first, so the lease checks the remote state just seen)
+        $null = git -C $repoPath fetch -q origin 2>&1
+        $pushArguments = @('-C', $repoPath, 'push', '--force-with-lease', '-u', 'origin', $branch)
+        Write-Host "    -> [$repoName] -OverwriteRemote: the local history replaces the remote history." -ForegroundColor Yellow
+    }
+    if ($repositoryState.PSObject.Properties['NewRemote'] -and $repositoryState.NewRemote -and -not ($OverwriteRemote -and $repoName -in $requestedRepositories)) {
         # CRP-406 revision 3: first push to a newly created remote sets the upstream
         $pushArguments = @('-C', $repoPath, 'push', '-u', 'origin', $branch)
     }

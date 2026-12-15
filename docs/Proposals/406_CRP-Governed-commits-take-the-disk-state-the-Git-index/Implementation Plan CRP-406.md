@@ -5,7 +5,7 @@ Purpose: Concrete changes per file for CRP-406.
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Implementation Plan CRP-406.md
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-15 14:43:43
+Date: 2026-12-15 15:00:51
 
 ---
 
@@ -51,3 +51,12 @@ Riding along (operator Q4 a, 2026-12-15): `LCM_AI/docs/LCM_Subsystem_Architectur
 | `tools/Complete-Review.ps1` (10.8.16) | Every committed repository of an item becomes a completed obligation. |
 | `tests/LCM_PushEligibility.Tests.ps1` (10.8.6) | Remote creation (private, `push -u`, array), obligation recording. |
 | `docs/Requirements.md`, `docs/Implementation.md` | Requirement and description. |
+
+## Revision 4 (operator 2026-12-15, Q11 b, Q12 b)
+
+| File | Change |
+|:---|:---|
+| `tools/Invoke-LCM_Push.ps1` (10.8.15) | `-OverwriteRemote` (named, non-core, `--force-with-lease -u`), remote without upstream = push target, "linked" message, help text. |
+| `tests/LCM_PushEligibility.Tests.ps1` (10.8.7) | Overwrite route and core refusal. |
+| `LCM_AI/.agents/rules/macro-definitions.md` (10.8.4), `.claude/rules/process/macro-definitions.md` (10.8.7) | PUBLISH rules: current push behaviour, `-OverwriteRemote` (RULE-LCM-021); outdated "completed targets only, LCM_Inventory ahead" corrected; drift hashes updated. |
+| `docs/Requirements.md` (10.8.10), `docs/Implementation.md` (10.8.12) | Requirement and description. |

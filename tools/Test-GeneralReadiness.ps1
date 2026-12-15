@@ -8,8 +8,10 @@
   reparse points, source file encoding, AST parser syntax, and secrets isolation.
   Path: LCM_Inventory/tools/Test-GeneralReadiness.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.4
-  Date: 2026-12-14
+  Version: 10.8.5
+  Date: 2026-12-15
+  Implementation Choices (CRP-406 revision 4): nested repositories (subfolders with their own .git) are excluded from the
+  file gates; the git root is checked only for its own files (it scanned every child repository before).
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 .PARAMETER RepositoryPath
   Target repository root path to audit. Defaults to current working directory.
@@ -51,6 +53,22 @@ Write-Host "=================================================================" -
 
 $gateFailures = [System.Collections.Generic.List[string]]::new()
 
+# CRP-406 revision 4: nested repositories (subfolders with their own .git, e.g. the child repositories below the git
+# root) belong to themselves; the check covers only the target repository's own files
+$nestedRepositoryPrefixes = @(
+  Get-ChildItem -LiteralPath $repoPath -Directory -Force -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '.git') } |
+    ForEach-Object { $_.FullName.TrimEnd('\') + '\' }
+)
+function Test-OwnRepositoryFile {
+  param([string]$FullName)
+  foreach ($prefix in $script:nestedRepositoryPrefixes) {
+    if ($FullName.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)) { return $false }
+  }
+  return $true
+}
+$script:nestedRepositoryPrefixes = $nestedRepositoryPrefixes
+
 # Gate 1: .agents/rules Reparse Point
 Write-Host "`n[Gate 1/7] Validating .agents/rules Reparse Point..." -ForegroundColor Yellow
 $rulesPath = Join-Path $repoPath '.agents\rules'
@@ -79,7 +97,7 @@ if (-not (Test-Path -LiteralPath $rulesPath)) {
 Write-Host "`n[Gate 2/7] Validating File Encodings (UTF-8 No-BOM)..." -ForegroundColor Yellow
 $bomFiles = [System.Collections.Generic.List[string]]::new()
 $codeFiles = @(Get-ChildItem -LiteralPath $repoPath -Include *.ps1,*.psm1,*.py,*.js,*.json -Recurse -File -ErrorAction SilentlyContinue |
-  Where-Object { $_.FullName -notmatch '\\(\.git|\.venv|scratch|node_modules|logs|data|docs\\Proposals)\\' })
+  Where-Object { $_.FullName -notmatch '\\(\.git|\.venv|scratch|node_modules|logs|data|docs\\Proposals)\\' -and (Test-OwnRepositoryFile -FullName $_.FullName) })
 
 foreach ($f in $codeFiles) {
   $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
@@ -102,7 +120,7 @@ if ($bomFiles.Count -gt 0) {
 # Gate 3: PowerShell AST Syntax Validation (RULE-PS-021)
 Write-Host "`n[Gate 3/7] Validating PowerShell AST Syntax..." -ForegroundColor Yellow
 $psFiles = @(Get-ChildItem -LiteralPath $repoPath -Include *.ps1,*.psm1,*.psd1 -Recurse -File -ErrorAction SilentlyContinue |
-  Where-Object { $_.FullName -notmatch '\\(\.git|\.venv|scratch|node_modules|logs|data)\\' })
+  Where-Object { $_.FullName -notmatch '\\(\.git|\.venv|scratch|node_modules|logs|data)\\' -and (Test-OwnRepositoryFile -FullName $_.FullName) })
 
 # Preload OOP module classes if present in dependency order
 $classDirs = @(Get-ChildItem -LiteralPath $repoPath -Directory -Recurse -ErrorAction SilentlyContinue |
@@ -141,7 +159,7 @@ if ($psErrors.Count -gt 0) {
 # Gate 4: Python Compilation Syntax Check (RULE-PY-001)
 Write-Host "`n[Gate 4/7] Validating Python Source Syntax..." -ForegroundColor Yellow
 $pyFiles = @(Get-ChildItem -LiteralPath $repoPath -Filter *.py -Recurse -File -ErrorAction SilentlyContinue |
-  Where-Object { $_.FullName -notmatch '\\(\.git|\.venv|scratch|node_modules|logs|data)\\' })
+  Where-Object { $_.FullName -notmatch '\\(\.git|\.venv|scratch|node_modules|logs|data)\\' -and (Test-OwnRepositoryFile -FullName $_.FullName) })
 
 if ($pyFiles.Count -gt 0) {
   $pyFailures = [System.Collections.Generic.List[string]]::new()
