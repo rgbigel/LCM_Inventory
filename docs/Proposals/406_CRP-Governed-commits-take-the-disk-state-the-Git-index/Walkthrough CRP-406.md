@@ -5,7 +5,7 @@ Purpose: Path taken and test evidence for CRP-406.
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Walkthrough CRP-406.md
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-15 13:39:09
+Date: 2026-12-15 14:28:25
 
 ---
 
@@ -42,3 +42,12 @@ Test evidence (2026-12-15 12:26:10):
 - `lcm_rule_drift.py --update-hashes`: 5 rows updated, no drift. `Test-LCMRuleHealth.ps1`: exit 0, all repositories in compliance.
 - `lcm_doc_check.py gate --repo LCM_Inventory --repo LCM_AI --items CRP-406`: exit 0.
 - Live test (operator): next GoodNight commits every repository with changes without `--no-verify`; `git log -1` in `MSG_file_conversion` (renamed from `MSG file conversion` 2026-12-15, operator) shows the GoodNight message.
+
+## Revision 2 (2026-12-15)
+
+- Trigger: the CRP-406 publish with `-Repositories Git_Repositories,LCM_AI,LCM_Inventory` marked CRP-371, CRP-398, BUG-407, BUG-409 pushed while 7 repositories still held their accepted commits; the operator then published them (second push).
+- `Invoke-Pester tests/LCM_PushEligibility.Tests.ps1, tests/CheckpointCommit.Tests.ps1`: Passed=24 Failed=0.
+- `Invoke-Pester tests/*Push*.Tests.ps1` (eligibility + requalification): Passed=27 Failed=0.
+- Parser: `Invoke-LCM_Push.ps1`, `LCM_PushEligibility.psm1` 0 errors.
+- `lcm_doc_check.py gate --repo LCM_Inventory --items CRP-406`: exit 0.
+- Live test (operator Q8 a, 2026-12-15): `MSG_file_conversion` (non-governed, BUG-407 `.gitignore` entry) is a remaining repository of CRP-406 (review obligation `CRP-406::MSG_file_conversion`); after "accept 406", `PUBLISH` with `-Repositories LCM_Inventory` must report "Push widened to the repositories of the completed items: MSG_file_conversion", and CRP-406 becomes `pushed` only after that repository is on its remote.

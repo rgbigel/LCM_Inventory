@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.7
+Version: 10.8.8
 Status: Authoritative Requirements  
-Date: 2026-12-15 12:25:46
+Date: 2026-12-15 14:23:11
 
 ---
 
@@ -46,7 +46,7 @@ Date: 2026-12-15 12:25:46
 
 ### REQ-WINV-005: Lockstep Multi-Repository Push (`RULE-LCM-013`)
 - `Invoke-WorkspacePush.ps1` `MUST` conduct pre-push validation (Gemini rules export and tool catalog synchronization).
-- It `MUST` iterate across all ahead repositories, execute `git push origin <branch>`, log structured audit records to `logs/cm_activity.log`, and transition completed proposals to `pushed`.
+- It `MUST` iterate across all ahead repositories, execute `git push origin <branch>`, log structured audit records to `logs/cm_activity.log`, and transition completed proposals to `pushed`. A completed proposal `MUST NOT` become `pushed` while one of its repositories (origin plus completed review obligations) still holds local commits; a `-Repositories` list narrower than those repositories `MUST` widen to them (lockstep; repositories held until LCM convergence excepted; CRP-406 revision 2).
 - **Directional Lockstep Invariant (`LCM_Shared` <-> `LCM_Inventory`)**: Any code, atom, or documentation change in `LCM_Shared` updates its repository version and commit hash, which `MUST` be reflected in `LCM_Inventory` (`inventory.json`). Therefore, pushing `LCM_Shared` without simultaneously pushing `LCM_Inventory` is prohibited. Conversely, pushing `LCM_Inventory` in isolation is valid for routine inventory data, audit receipts, and telemetry commits, *unless* an inventory tool change or contract update modifies/inspects `LCM_Shared`, which again couples both in lockstep.
 
 ### REQ-WINV-006: Runtime Presentation Artifact Isolation (`RULE-DSP-008` / `CRP-156`)

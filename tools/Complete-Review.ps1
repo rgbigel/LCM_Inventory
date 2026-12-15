@@ -10,8 +10,8 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.14
-    Date: 2026-12-14
+    Version: 10.8.15
+    Date: 2026-12-15
     Implementation Choices (CRP-371 completion): for an item already completed, each remaining repository's review
              obligation is resolved right after its commit (before: only for open items, after the loop).
     Implementation Choices (CRP-398 T1): the completable states (in_progress through completed) come from the lifecycle
@@ -264,11 +264,16 @@ foreach ($repository in $repositories) {
     $receipts[$repository] = if ($receipt.Count -and $receipt[-1].PSObject.Properties['ReviewReceiptPath']) { [string]$receipt[-1].ReviewReceiptPath } else { 'none (no receipt returned)' }
     # CRP-371 completion: the obligation of a remaining repository of a completed item is resolved right after its commit;
     # left open, the next repository's step refused ("blocking 1 - REVIEW component(s) remain")
-    if (0 -eq $open.Count -and $commits[$repository]) {
-        # the origin repository has no obligation (BUG-399): resolve only an open one
-        $fresh = @((Get-ProposalStore).proposals | Where-Object { [int]$_.id -eq [int]$members[0].id })[0]
-        if (@(Get-LcmProposalReviewObligations -Proposal $fresh -UnresolvedOnly | Where-Object { [string]$_.repository -eq $repository }).Count -gt 0) {
-            $null = Complete-LcmCrossRepositoryReviewObligation -Id $members[0].id -Repository $repository -ReviewReceiptPath $receipts[$repository] -CommitSha $commits[$repository]
+    # CRP-406 revision 2: the same holds while the item is still open (a remaining repository registered before
+    # completion, e.g. MSG_file_conversion): its obligation is resolved right after its commit, not after the loop
+    if ($commits[$repository]) {
+        $owners = @(if ($open.Count -gt 0) { $open } else { $members[0] })
+        foreach ($owner in $owners) {
+            # the origin repository has no obligation (BUG-399): resolve only an open one
+            $fresh = @((Get-ProposalStore).proposals | Where-Object { [int]$_.id -eq [int]$owner.id })[0]
+            if (@(Get-LcmProposalReviewObligations -Proposal $fresh -UnresolvedOnly | Where-Object { [string]$_.repository -eq $repository }).Count -gt 0) {
+                $null = Complete-LcmCrossRepositoryReviewObligation -Id $owner.id -Repository $repository -ReviewReceiptPath $receipts[$repository] -CommitSha $commits[$repository]
+            }
         }
     }
 }

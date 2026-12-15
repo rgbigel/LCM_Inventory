@@ -8,8 +8,8 @@
              plan mode, refusal before any change, remaining repositories of completed items; merged BUG findings.
     Path: LCM_Inventory/tests/ProposalCompletion.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.8.5
-    Date: 2026-11-18
+    Version: 10.8.6
+    Date: 2026-12-15
     Implementation Choices (CRP-357): the former Invoke-LcmItemReviewCompletion tests became Complete-Review tests.
 #>
 
@@ -108,7 +108,8 @@ if ($SkipLifecycleSynchronization) { [pscustomobject]@{ RepositoryName = $Reposi
     $null = & $script:tool -Target 'BUG-001' -Details 'leftover' -SubmitScriptPath $script:stub -WorkspaceRoot $script:workspaceRoot 6>$null
     $lines = @(Get-SubmitLines)
     $lines.Count | Should -Be 1
-    ($lines[0] -split '\|')[0..2] | Should -BeExactly @('LCM_AI', 'BUG-001', 'False')
+    # BUG-399: a remaining repository of a completed item is submitted without lifecycle synchronization
+    ($lines[0] -split '\|')[0..2] | Should -BeExactly @('LCM_AI', 'BUG-001', 'True')
     Get-TestState 'BUG-001' | Should -Be 'completed'
   }
 

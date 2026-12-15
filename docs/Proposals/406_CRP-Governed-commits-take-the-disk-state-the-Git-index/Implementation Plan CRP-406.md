@@ -5,7 +5,7 @@ Purpose: Concrete changes per file for CRP-406.
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Implementation Plan CRP-406.md
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-15 12:26:10
+Date: 2026-12-15 14:23:22
 
 ---
 
@@ -31,3 +31,14 @@ Per file, beyond Specification section 3:
 - `Invoke-ProposalAction.ps1` 10.8.12: `-Preview` with an action other than `bcr` refuses before any mutation.
 - Main docs: `LCM_Inventory/docs/Implementation.md` 3.2, `Requirements.md` REQ-WINV-001.
 - Test: `LCM_Inventory/tests/CheckpointCommit.Tests.ps1` (new).
+
+## Revision 2 (operator 2026-12-15, Q7 a)
+
+| File | Change |
+|:---|:---|
+| `modules/LCM_PushEligibility.psm1` (10.8.3) | `Resolve-LCM_PushPlan -ReviewObligations`: each completed proposal gets `Repositories` (origin plus completed review obligations); a narrower `-Repositories` list widens to those still ahead (`WidenedRepositories`); plan exposes `AheadRepositories` (held repositories never included). |
+| `tools/Invoke-LCM_Push.ps1` (10.8.13) | Passes the ledger's review obligations; notice when the push widens; the pushed transition skips an item while one of its repositories is still ahead ("stays completed"). |
+| `tests/LCM_PushEligibility.Tests.ps1` (10.8.5) | 3 cases: widening (held and foreign repositories excluded), still-local transition basis, push tool wiring. |
+| `docs/Requirements.md` (10.8.8), `docs/Implementation.md` (10.8.10) | Requirement and module description. |
+
+Riding along (operator Q4 a, 2026-12-15): `LCM_AI/docs/LCM_Subsystem_Architecture.md` 10.8.2, contradictions with the implementation removed, status Draft.

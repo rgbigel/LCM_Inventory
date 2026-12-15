@@ -13,8 +13,11 @@
     Implementation Choices (BUG-348): -DryRun skips every mutating pre-push step (Update-Gemini export commit,
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
-    Version: 10.8.12
+    Version: 10.8.13
     Date: 2026-12-15
+    Implementation Choices (CRP-406 revision 2): a completed item moves to pushed only when none of its repositories
+    (origin plus completed review obligations) is still ahead after the push; a narrower -Repositories list widens to
+    those repositories with a notice (lockstep, RULE-LCM-016).
     Implementation Choices (CRP-406 revision 1): the pre-push ledger projection commit is a checkpoint commit
     (LCM_COMMIT_KIND=checkpoint, RULE-REV-001 item 7) instead of git commit --no-verify; other hook checks run.
     Implementation Choices (CRP-358 proposals step, operator 2026-12-01): one generic dump of every store
@@ -167,7 +170,12 @@ if (@($aheadRepositories).Count -eq 0 -and @($requestedRepositories).Count -eq 0
     Write-Host '  -> No repository has commits ahead of its remote; nothing to push.' -ForegroundColor Green
     return
 }
-$pushPlan = Resolve-WorkspacePushPlan -Proposals @($ledgerJson.proposals) -AheadRepositories $aheadRepositories -RequestedRepositories $requestedRepositories -ProposalIds $requestedProposalIds -HeldRepositories @($heldRepositories | ForEach-Object { $_.Name })
+# CRP-406 revision 2: review obligations name every repository holding an item's accepted commits.
+$reviewObligations = @(if ($ledgerJson.PSObject.Properties['review_obligation_ledger'] -and $null -ne $ledgerJson.review_obligation_ledger -and $ledgerJson.review_obligation_ledger.PSObject.Properties['entries']) { $ledgerJson.review_obligation_ledger.entries })
+$pushPlan = Resolve-WorkspacePushPlan -Proposals @($ledgerJson.proposals) -AheadRepositories $aheadRepositories -RequestedRepositories $requestedRepositories -ProposalIds $requestedProposalIds -HeldRepositories @($heldRepositories | ForEach-Object { $_.Name }) -ReviewObligations $reviewObligations
+if (@($pushPlan.WidenedRepositories).Count -gt 0) {
+    Write-Host ('  -> Push widened to the repositories of the completed items (CRP-406 revision 2): {0}' -f (@($pushPlan.WidenedRepositories) -join ', ')) -ForegroundColor Green
+}
 
 # ------------------------------------------------------------------------------
 # RULE-DEC-005 Preflight: Stepwise Requalification & Dynamic Pre-Publish Triage
@@ -439,7 +447,13 @@ if ($cohortPushed) {
         $transitionCount = 0
         foreach ($p in $ledgerJson.proposals) {
             $plannedProposal = @($pushPlan.CompletedProposals | Where-Object { $_.Id -eq [int]$p.id })
-            if ($plannedProposal.Count -eq 0 -or $plannedProposal[0].Repository -notin $pushedRepos) {
+            if ($plannedProposal.Count -eq 0) {
+                continue
+            }
+            # CRP-406 revision 2: never pushed while one of the item's repositories is still ahead.
+            $stillLocal = @($plannedProposal[0].Repositories | Where-Object { $_ -in $pushPlan.AheadRepositories -and $_ -notin $pushedRepos })
+            if ($stillLocal.Count -gt 0) {
+                Write-Host ('  -> CRP-{0} stays completed: accepted commits not pushed in {1}.' -f $p.id, ($stillLocal -join ', ')) -ForegroundColor Yellow
                 continue
             }
 

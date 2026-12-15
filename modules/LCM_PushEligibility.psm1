@@ -22,8 +22,12 @@
   default; the audited CurrentLCMVersion is no convergence evidence (the audit stamps the shared baseline on every
   governed repository). A release needs an explicit convergence record, introduced with the first convergence CRP.
   Authors: GitHub Copilot, Claude
-  Version: 10.8.2
-  Date: 2026-11-20
+  Implementation Choices (CRP-406 revision 2): every completed proposal carries its repositories (origin plus the
+  repositories of its completed review obligations); a -Repositories list narrower than those repositories widens to
+  the ones still ahead (lockstep, RULE-LCM-016), and the plan exposes AheadRepositories so the pushed transition only
+  happens once none of the item's repositories is still ahead. Held repositories are never ahead targets.
+  Version: 10.8.3
+  Date: 2026-12-15
 #>
 
 Set-StrictMode -Version Latest
@@ -219,7 +223,11 @@ function Resolve-LCM_PushPlan {
 
     [Parameter(Mandatory = $false)]
     [AllowEmptyCollection()]
-    [string[]]$HeldRepositories = @()
+    [string[]]$HeldRepositories = @(),
+
+    [Parameter(Mandatory = $false)]
+    [AllowEmptyCollection()]
+    [object[]]$ReviewObligations = @()
   )
 
   # BUG-380 B12 (operator rule 2026-11-20): everything that was changed is pushed once it is completed and
@@ -275,7 +283,31 @@ function Resolve-LCM_PushPlan {
     throw "PUSH: requested repositories have no commits ahead of their remote: $($notAheadRepositories -join ', ')."
   }
 
+  # CRP-406 revision 2: the repositories of a completed proposal are its origin plus the repositories of its
+  # completed review obligations (where its accepted commits are).
+  $proposalRepositories = @{}
+  foreach ($proposal in $completedProposals) {
+    $names = @(ConvertTo-WorkspacePushRepositoryName -RepositoryName ([string]$proposal.origin_repo))
+    $names += @(
+      $ReviewObligations |
+        Where-Object { $null -ne $_ -and [int]$_.proposal_id -eq [int]$proposal.id -and [string]$_.status -eq 'completed' -and $_.repository } |
+        ForEach-Object { ConvertTo-WorkspacePushRepositoryName -RepositoryName ([string]$_.repository) }
+    )
+    $proposalRepositories[[int]$proposal.id] = @($names | Select-Object -Unique)
+  }
+
   $targetRepositories = @(if ($requestedTargets.Count -gt 0) { $requestedTargets } else { $aheadTargets })
+  # CRP-406 revision 2: a requested list narrower than the completed proposals widens to their repositories
+  # that are still ahead, so no item is marked pushed while its accepted commits stay local.
+  $widenedRepositories = @()
+  if ($requestedTargets.Count -gt 0) {
+    $widenedRepositories = @(
+      $proposalRepositories.Values | ForEach-Object { $_ } |
+        Where-Object { $_ -in $aheadTargets -and $_ -notin $requestedTargets } |
+        Select-Object -Unique
+    )
+    $targetRepositories = @($targetRepositories + $widenedRepositories)
+  }
   if ($targetRepositories.Count -eq 0) {
     throw 'PUSH: no repository has commits ahead of its remote; nothing to push.'
   }
@@ -289,12 +321,15 @@ function Resolve-LCM_PushPlan {
   [pscustomobject]@{
     TargetRepositories = @($targetRepositories)
     RequiredRepositories = @($requiredRepositories)
+    WidenedRepositories = @($widenedRepositories)
+    AheadRepositories = @($aheadTargets)
     CompletedProposalIds = @($completedProposals | ForEach-Object { $_.id })
     CompletedProposals = @(
       $completedProposals | ForEach-Object {
         [pscustomobject]@{
           Id = [int]$_.id
           Repository = ConvertTo-WorkspacePushRepositoryName -RepositoryName $_.origin_repo
+          Repositories = @($proposalRepositories[[int]$_.id])
           BundleRepository = Resolve-LCM_ProposalBundleRepository -RepositoryName $_.origin_repo
           BundlePath = Resolve-WorkspaceProposalBundlePath -Proposal $_ -RepositoryName $_.origin_repo
         }

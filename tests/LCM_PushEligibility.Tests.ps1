@@ -10,8 +10,10 @@
   origin_repo / affected_repos" encoded the retired eligibility rule; they are replaced by cases derived from
   the operator rule of 2026-11-20 (everything changed and committed is pushed, governed or not).
   Authors: GitHub Copilot, Claude
-  Version: 10.8.4
-  Date: 2026-11-20
+  Implementation Choices (CRP-406 revision 2): cases for the repositories of a completed item (origin plus completed
+  review obligations), the widening of a narrower -Repositories list and the AheadRepositories basis of the pushed transition.
+  Version: 10.8.5
+  Date: 2026-12-15
 #>
 
 Describe 'Workspace push eligibility' {
@@ -222,5 +224,46 @@ Describe 'Workspace push eligibility' {
     $result = Test-WorkspaceProposalBundlesInHead -PushPlan $pushPlan -RepositoryStates $repositoryStates -WarningVariable warnings -WarningAction SilentlyContinue
     $result | Should -BeFalse
     ($warnings -join ' ') | Should -Match 'not present.*HEAD'
+  }
+
+  It 'widens a narrower -Repositories list to the ahead repositories of a completed item (CRP-406 revision 2)' {
+    $proposals = @(
+      [pscustomobject]@{ id = 201; origin_repo = 'LCM_Inventory'; state = 'completed'; progress_state = 'completed' }
+    )
+    $obligations = @(
+      [pscustomobject]@{ proposal_id = 201; repository = 'LCM_Shared'; status = 'completed' },
+      [pscustomobject]@{ proposal_id = 201; repository = 'HeldRepo'; status = 'completed' },
+      [pscustomobject]@{ proposal_id = 999; repository = 'OtherRepo'; status = 'completed' }
+    )
+
+    $plan = Resolve-WorkspacePushPlan -Proposals $proposals -AheadRepositories @('LCM_Inventory', 'LCM_Shared', 'OtherRepo', 'HeldRepo') -RequestedRepositories @('LCM_Inventory') -HeldRepositories @('HeldRepo') -ReviewObligations $obligations
+
+    $plan.TargetRepositories | Should -Contain 'LCM_Shared'
+    $plan.TargetRepositories | Should -Not -Contain 'OtherRepo'
+    $plan.TargetRepositories | Should -Not -Contain 'HeldRepo'
+    $plan.WidenedRepositories | Should -Be @('LCM_Shared')
+    $plan.CompletedProposals[0].Repositories | Should -Be @('LCM_Inventory', 'LCM_Shared', 'HeldRepo')
+    $plan.AheadRepositories | Should -Not -Contain 'HeldRepo'
+  }
+
+  It 'leaves an item completed while one of its repositories stays ahead (transition basis, CRP-406 revision 2)' {
+    $proposals = @(
+      [pscustomobject]@{ id = 202; origin_repo = 'LCM_Inventory'; state = 'completed'; progress_state = 'completed' }
+    )
+    $obligations = @([pscustomobject]@{ proposal_id = 202; repository = 'LCM_Tools'; status = 'completed' })
+
+    $plan = Resolve-WorkspacePushPlan -Proposals $proposals -AheadRepositories @('LCM_Inventory', 'LCM_Tools') -ReviewObligations $obligations
+    $pushedRepos = @('LCM_Inventory')
+    $stillLocal = @($plan.CompletedProposals[0].Repositories | Where-Object { $_ -in $plan.AheadRepositories -and $_ -notin $pushedRepos })
+
+    $stillLocal | Should -Be @('LCM_Tools')
+    @($plan.WidenedRepositories).Count | Should -Be 0
+  }
+
+  It 'the push tool applies the still-local check before the pushed transition (CRP-406 revision 2)' {
+    $pushScript = Join-Path $PSScriptRoot '..\tools\Invoke-LCM_Push.ps1'
+    $source = Get-Content -LiteralPath $pushScript -Raw
+    $source | Should -Match 'stillLocal = @\(\$plannedProposal\[0\]\.Repositories'
+    $source | Should -Match '-ReviewObligations \$reviewObligations'
   }
 }

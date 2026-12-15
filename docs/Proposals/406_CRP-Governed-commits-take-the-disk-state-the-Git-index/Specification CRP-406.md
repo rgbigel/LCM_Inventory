@@ -5,8 +5,8 @@ Purpose: Governed commits take the disk state; the Git index is never a state of
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Specification CRP-406.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
-Date: 2026-12-15 12:12:34
+Status: In Review  
+Date: 2026-12-15 14:12:33
 
 ```yaml
 CRP-ID: CRP-406
@@ -14,10 +14,10 @@ Title: Governed commits take the disk state; the Git index is never a state of i
 Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
-Date: 2026-12-15 12:12:34
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Date: 2026-12-15 14:12:33
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 8
 App-ID: None
 ```
@@ -81,3 +81,14 @@ Explicit Non-Goals:
 7. Found on the way (2026-12-15): `Invoke-ProposalAction.ps1 -Action reinstate -Preview` executed the reinstate (ledger mutation at 12:12:11, `cm_activity.log` ACTION_DISPATCH) instead of only showing it. Target: `-Preview` never mutates (test).
 
 Review: Specification section 3 only (Gate 1).
+
+## 4. Revision 2 (operator 2026-12-15, Q7 a)
+
+Found at the CRP-406 publish: `Invoke-LCM_Push.ps1 -Repositories Git_Repositories,LCM_AI,LCM_Inventory` moved CRP-371, CRP-398, BUG-407 and BUG-409 to `pushed` although their accepted commits in LCM_Shared, LCM_Supervision, LCM_Tools, HaSSD06, HaSSD06_Inventory, OneDriveMaintenance and RollingCalendar were still local. Cause: the transition checks only the item's origin repository against the pushed set (`Invoke-LCM_Push.ps1`, "Transition only completed proposals"), not every repository that holds its accepted commits (`review_obligations.repository` / `commit_sha`).
+
+Gate 0:
+- Target state: an item becomes `pushed` only when every repository holding its accepted commits is on the remote; repositories waiting for LCM convergence are excepted (their commits stay local by design).
+- A `-Repositories` list narrower than the completed items it covers widens to their repositories (lockstep, RULE-LCM-016), with a notice.
+- Invariants: tooling-made bookkeeping commits are never a reason to report or block; the push itself is unchanged.
+- Exit criteria: test with an item holding commits in two repositories and a push naming one: the second is pushed too, or the item stays `completed`; never `pushed` with local accepted commits.
+- Non-Goals: convergence release of held repositories; push reporting layout.

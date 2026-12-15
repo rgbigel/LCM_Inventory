@@ -5,7 +5,7 @@ Purpose: Governance Vocabulary And Templates Out Of ProposalManager Into Tables
 Path: LCM_Inventory/docs/Proposals/398_CRP-Governance-Vocabulary-And-Templates-Out-Of-Proposa/Specification CRP-398.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-10 13:04:21
 
 ```yaml
@@ -16,9 +16,9 @@ Affected-Repos: LCM_Inventory
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 21:51:41
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 7
 App-ID: None
 ```

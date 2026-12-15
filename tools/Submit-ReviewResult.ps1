@@ -58,11 +58,11 @@ param(
     Implementation Choices (BUG-360): a tracked path under an ignored directory counts as staged when git add exits 1
     but leaves no unstaged change for it; an untracked ignored path still fails.
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
-    Version: 10.8.12
+    Version: 10.8.13
     Implementation Choices (CRP-405): the version gate (LcmPackageVersion.psm1) runs for every LCM core repository
       (LCM_AI, LCM_Inventory, LCM_Shared, LCM_Supervision, LCM_Tools): each component declares the method version M.m.
     Implementation Choices (CRP-366): the line-ending tool runs on the registered interpreter (RULE-PY-010).
-    Date: 2026-12-13
+    Date: 2026-12-15
     Implementation Choices (CRP-358 step 5): no staging exception for data/proposals/proposals.json (retired).
 
     Implementation Choices (CRP-332): before staging, every committable or already staged path is normalized to the
@@ -463,7 +463,9 @@ try {
     throw "Review result was committed, but the CRP lifecycle ledger could not be updated: $($_.Exception.Message)"
 }
 
-if ($commitCreated -and $SkipLifecycleSynchronization) {
+# CRP-406 revision 2: also when the reviewed content was already committed (no new commit), so the caller can
+# resolve the repository's review obligation with the existing HEAD
+if ($reviewAccepted -and $SkipLifecycleSynchronization) {
     [PSCustomObject]@{
         RepositoryName = $repoName
         ReviewReceiptPath = $finalReviewFile

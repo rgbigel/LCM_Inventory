@@ -4,9 +4,9 @@ Module: LCM_Inventory/docs/README.md
 Purpose: Authoritative index of all Lifecycle Model (LCM) and Subsystem tools with Role, ShortName, and User vs Developer classification.  
 Path: LCM_Inventory/docs/README.md  
 Authors: Rolf, LCM_AI Engine  
-Version: 10.8.2  
+Version: 10.8.16  
 Status: Authoritative Reference  
-Updated: 2026-12-14 18:33:24  
+Updated: 2026-12-15 14:02:12  
 
 ---
 
@@ -205,6 +205,7 @@ TestWorkspaceReadiness
 | **InteractiveDesktop** | [Invoke-InteractiveDesktop.ps1](file:///LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-InteractiveDesktop execution tool. | InteractiveDesktop |
 | **LcmAction** | [Invoke-LcmAction.ps1](file:///LCM_Inventory/tools/Invoke-LcmAction.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmAction execution tool. | LcmAction |
 | **LCMAudit** | [Invoke-LCM_Audit.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Audit.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Audit execution tool. | LCMAudit |
+| **lcmcatalogtables** | [lcm_catalog_tables.py](file:///LCM_Inventory/tools/lcm_catalog_tables.py) | Utility | LCM_Inventory | Python | Utility | lcm_catalog_tables execution tool. | lcmcatalogtables |
 | **lcmdbstore** | [lcm_db_store.py](file:///LCM_Inventory/tools/lcm_db_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_db_store execution tool. | lcmdbstore |
 | **LcmDecisionGate** | [Invoke-LcmDecisionGate.ps1](file:///LCM_Inventory/tools/Invoke-LcmDecisionGate.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmDecisionGate execution tool. | LcmDecisionGate |
 | **lcmdoccheck** | [lcm_doc_check.py](file:///LCM_Inventory/tools/lcm_doc_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_doc_check execution tool. | lcmdoccheck |
@@ -213,6 +214,7 @@ TestWorkspaceReadiness
 | **LCMGoodNight** | [Invoke-LCM_GoodNight.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodNight execution tool. | LCMGoodNight |
 | **LcmJunctionFixer** | [LcmJunctionFixer.ps1](file:///LCM_Tools/tools/LcmJunctionFixer.ps1) | Utility | LCM_Tools | PowerShell | Utility | LcmJunctionFixer execution tool. | LcmJunctionFixer |
 | **lcmjunctionguard** | [lcm_junction_guard.py](file:///LCM_Inventory/tools/lcm_junction_guard.py) | Utility | LCM_Inventory | Python | Utility | lcm_junction_guard execution tool. | lcmjunctionguard |
+| **lcmlifecycletables** | [lcm_lifecycle_tables.py](file:///LCM_Inventory/tools/lcm_lifecycle_tables.py) | Utility | LCM_Inventory | Python | Utility | lcm_lifecycle_tables execution tool. | lcmlifecycletables |
 | **lcmlivereview** | [lcm_live_review.py](file:///LCM_Inventory/tools/lcm_live_review.py) | Utility | LCM_Inventory | Python | Utility | lcm_live_review execution tool. | lcmlivereview |
 | **LCMMaintenance** | [Invoke-LCM_Maintenance.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Maintenance.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Maintenance execution tool. | LCMMaintenance |
 | **LcmMajorCleanup** | [Invoke-LcmMajorCleanup.ps1](file:///LCM_Inventory/tools/Invoke-LcmMajorCleanup.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmMajorCleanup execution tool. | LcmMajorCleanup |

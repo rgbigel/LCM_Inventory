@@ -11,10 +11,10 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory\tools\Update-ToolCatalog.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.15
+  Version: 10.8.16
   Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin; legacy
   true -> 3, false -> 1); controlled tools carry AllowedAtoms; new tools land at 0 unless admin code is found.
-  Date: 2026-12-14
+  Date: 2026-12-15
   Implementation Choices (CRP-358): the catalog and the intents are read from and written to tools.db through
   Get-LcmToolStoreDocument / Save-LcmToolStoreDocument (modules/LcmToolCatalog.psm1); the JSON files are retired.
   Implementation Choices (BUG-388): generated trampolines never start pwsh with -NoExit.
@@ -51,7 +51,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = "10.0.1"
+$scriptVersion = '10.8.16'
 $scriptName = "Update-ToolCatalog"
 
 # ------------------------------------------------------------------------------
