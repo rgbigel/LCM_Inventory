@@ -5,7 +5,7 @@ Purpose: Governed commits take the disk state; the Git index is never a state of
 Path: LCM_Inventory/docs/Proposals/406_CRP-Governed-commits-take-the-disk-state-the-Git-index/Specification CRP-406.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: In Review  
+Status: Completed  
 Date: 2026-12-15 14:12:33
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-15 14:12:33
-Status: In Review
-Plan-State: in_review
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 8
 App-ID: None
 ```
