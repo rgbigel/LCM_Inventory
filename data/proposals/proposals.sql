@@ -99,19 +99,19 @@ CREATE TABLE ledger_settings (
     value_kind TEXT NOT NULL CHECK (value_kind IN ('null', 'text', 'bool', 'int', 'real')),
     updated_at TEXT NOT NULL
 );
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('$schema', 'https://json-schema.org/draft/2020-12/schema', 'text', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('title', 'LCM Workspace Proposals Ledger', 'text', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('updated_at', '2026-12-15T14:33:48+01:00', 'text', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('review_granularity', 'tight', 'text', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('lcm_mode', 'active', 'text', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('last_proposal_id', '409', 'int', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('testing_mode', 'active', 'text', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('active_context', NULL, 'null', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('flow_mode', 'standard', 'text', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('always_proceed', '0', 'bool', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('minimal_tests', '0', 'bool', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('test_scope', 'full', 'text', '2026-12-15 14:33:48');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('review_obligation_ledger.version', '1', 'int', '2026-12-15 14:33:48');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('$schema', 'https://json-schema.org/draft/2020-12/schema', 'text', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('title', 'LCM Workspace Proposals Ledger', 'text', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('updated_at', '2026-12-15T14:38:51+01:00', 'text', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('review_granularity', 'tight', 'text', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('lcm_mode', 'active', 'text', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('last_proposal_id', '409', 'int', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('testing_mode', 'active', 'text', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('active_context', NULL, 'null', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('flow_mode', 'standard', 'text', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('always_proceed', '0', 'bool', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('minimal_tests', '0', 'bool', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('test_scope', 'full', 'text', '2026-12-15 14:38:53');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('review_obligation_ledger.version', '1', 'int', '2026-12-15 14:38:53');
 
 -- table: lifecycle_actions
 CREATE TABLE lifecycle_actions (
@@ -7094,6 +7094,7 @@ INSERT INTO "review_obligation_reasons" ("entry_seq", "seq", "reason") VALUES (4
 INSERT INTO "review_obligation_reasons" ("entry_seq", "seq", "reason") VALUES (45, 1, 'Remaining repository of a completed item (CRP-346 R1, CRP-357).');
 INSERT INTO "review_obligation_reasons" ("entry_seq", "seq", "reason") VALUES (46, 0, 'Remaining repository of a completed item (CRP-346 R1, CRP-357).');
 INSERT INTO "review_obligation_reasons" ("entry_seq", "seq", "reason") VALUES (47, 0, 'CRP-406 revision 2 live test (operator 2026-12-15 Q8 a): BUG-407 .gitignore entry in a non-governed repository; PUBLISH with -Repositories LCM_Inventory must widen to it.');
+INSERT INTO "review_obligation_reasons" ("entry_seq", "seq", "reason") VALUES (48, 0, 'Repository committed with the item (CRP-406 revision 2; backfilled for the revision 2 completion).');
 
 -- table: review_obligations
 CREATE TABLE review_obligations (
@@ -7159,6 +7160,7 @@ INSERT INTO "review_obligations" ("entry_seq", "obligation_id", "proposal_id", "
 INSERT INTO "review_obligations" ("entry_seq", "obligation_id", "proposal_id", "repository", "status", "reason", "bcr_identity", "discovered_at", "completed_at", "last_observed_at", "review_receipt", "commit_sha", "resolution_note") VALUES (45, 'CRP-371::VolumeInventory', 371, 'VolumeInventory', 'completed', 'CRP-371 changes and BUG-407 .gitignore entries in a repository outside the LCM core (operator Gate 2 acceptance 2026-12-14).', 'CRP-371', '2026-12-14 19:26:29', '2026-12-14 19:29:42', '2026-12-14 19:28:18', 'D:\Git_Repositories\LCM_Inventory\data\reviews\review_VolumeInventory_20261214_192823.json', 'bc1f02c', NULL);
 INSERT INTO "review_obligations" ("entry_seq", "obligation_id", "proposal_id", "repository", "status", "reason", "bcr_identity", "discovered_at", "completed_at", "last_observed_at", "review_receipt", "commit_sha", "resolution_note") VALUES (46, 'CRP-371::Git_Repositories', 371, 'Git_Repositories', 'completed', 'Remaining repository of a completed item (CRP-346 R1, CRP-357).', 'CRP-371', '2026-12-14 19:31:12', '2026-12-14 19:31:18', NULL, 'D:\Git_Repositories\LCM_Inventory\data\reviews\review_Git_Repositories_20261214_193118.json', '97350dc', NULL);
 INSERT INTO "review_obligations" ("entry_seq", "obligation_id", "proposal_id", "repository", "status", "reason", "bcr_identity", "discovered_at", "completed_at", "last_observed_at", "review_receipt", "commit_sha", "resolution_note") VALUES (47, 'CRP-406::MSG_file_conversion', 406, 'MSG_file_conversion', 'completed', 'CRP-406 revision 2 live test (operator 2026-12-15 Q8 a): BUG-407 .gitignore entry in a non-governed repository; PUBLISH with -Repositories LCM_Inventory must widen to it.', 'CRP-406', '2026-12-15 14:28:18', '2026-12-15 14:33:00', NULL, 'D:\Git_Repositories\LCM_Inventory\data\reviews\review_MSG_file_conversion_20261215_143300.json', '9cf23c7d5a05452f0f5166154bd754a9b5d01d79', NULL);
+INSERT INTO "review_obligations" ("entry_seq", "obligation_id", "proposal_id", "repository", "status", "reason", "bcr_identity", "discovered_at", "completed_at", "last_observed_at", "review_receipt", "commit_sha", "resolution_note") VALUES (48, 'CRP-406::LCM_AI', 406, 'LCM_AI', 'completed', 'Repository committed with the item (CRP-406 revision 2; backfilled for the revision 2 completion).', 'CRP-406', '2026-12-15 14:38:49', '2026-12-15 14:38:51', NULL, 'D:\Git_Repositories\LCM_Inventory\data\reviews\review_LCM_AI_20261215_143305.json', '4644223', NULL);
 
 -- table: strategies
 CREATE TABLE strategies (
