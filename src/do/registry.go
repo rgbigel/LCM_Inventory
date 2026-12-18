@@ -7,7 +7,7 @@ DESCRIPTION    : Standard display registry (CRP-410): routes, artifacts, rendera
                  (LCM_Inventory/data/tools/standard_displays.json; the daemon has no SQLite driver).
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-15
-LAST MODIFIED  : 2026-12-15
+LAST MODIFIED  : 2026-12-18
 VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
@@ -16,7 +16,9 @@ CHANGE LOG:
 2026-12-15 - 10.2.14: CRP-410 initial: the export is re-read when its modification time changes, so a new
                       display needs no daemon restart; artifact paths are git-root relative and must stay
                       inside the git root; pages get the Back target (meta lcm-display-parent) and
-                      /assets/lcm-display-nav.js injected.
+                      /assets/lcm-display-nav.js injected; every display page (the home page too) gets the
+                      script, a renderable display also its id (meta lcm-display-refresh-id) for the Refresh
+                      button (operator live test 2026-12-18).
 ================================================================================
 */
 
@@ -135,14 +137,21 @@ func displayArtifactFile(gitRoot string, entry *displayEntry) string {
 	return full
 }
 
-// injectDisplayNav adds the Back target and the navigation script after <head> (no Back for the home page).
+// injectDisplayNav adds the navigation script after <head>: the Back target (none for the home page) and, for a
+// renderable display, its id for the Refresh button.
 func injectDisplayNav(html string, entry *displayEntry) string {
-	if entry == nil || entry.BackURL == "" {
+	if entry == nil {
 		return html
 	}
-	back := strings.NewReplacer("&", "&amp;", "\"", "&quot;", "<", "&lt;", ">", "&gt;").Replace(entry.BackURL)
-	tag := "\n  <meta name=\"lcm-display-parent\" content=\"" + back + "\">" +
-		"\n  <script src=\"/assets/lcm-display-nav.js\" defer></script>"
+	esc := strings.NewReplacer("&", "&amp;", "\"", "&quot;", "<", "&lt;", ">", "&gt;")
+	tag := ""
+	if entry.BackURL != "" {
+		tag += "\n  <meta name=\"lcm-display-parent\" content=\"" + esc.Replace(entry.BackURL) + "\">"
+	}
+	if entry.Renderable {
+		tag += "\n  <meta name=\"lcm-display-refresh-id\" content=\"" + esc.Replace(entry.DisplayID) + "\">"
+	}
+	tag += "\n  <script src=\"/assets/lcm-display-nav.js\" defer></script>"
 	lower := strings.ToLower(html)
 	headIdx := strings.Index(lower, "<head")
 	if headIdx == -1 {

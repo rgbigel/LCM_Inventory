@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/410_CRP-Display-Home-Page-And-Display-Hierarc
 Authors: Rolf, Claude  
 Version: 10.8.0  
 Status: In Progress  
-Date: 2026-12-15 17:47:28
+Date: 2026-12-18 20:41:52
 
 ---
 
@@ -43,8 +43,40 @@ Date: 2026-12-15 17:47:28
   `ControlHubSafety` (pre-existing, attention item 2026-12-14).
 - `lcm_doc_check.py gate` LCM_Inventory: exit 0; `lcm_rule_drift.py`: no drift.
 
+## Live-test corrections O1-O13 (operator "GO" 2026-12-18, Specification T6)
+
+- Daemon 10.2.14 rebuilt (`go build`, task `LCM_DesktopDaemon_rgbig` restarted twice, `/health` ONLINE); home, tools,
+  rules, dates, ha_inventory, supervision, tool_intents refreshed through `POST /displays/refresh/<id>` (all Current).
+- O10: `do.exe "pwsh -NoProfile -File LCM_Inventory\tools\Show-ToolIntents.ps1 -h" -sync` (local path) -> tools.db
+  `tool_intents` rows with `call_count > 0`: 0 before, 3 after (the three intents of that script). First attempt with
+  only the daemon hook counted nothing: the call ran on the local path (`Path: local`), hence `POST /intent_call`.
+- Headless Edge (CDP, 1400x800), each display: header group / arrow / focus:
+  - home: Theme, Refresh (no Back); title and filters frozen while the page scrolls, column headers below them.
+  - tools: Theme, Print / PDF, Refresh, Help & Legend, Back; subsystem shown as text.
+  - rules: Light Mode, Print / Preview, Refresh, Back in the header; one version tag.
+  - tool_intents: Theme, Refresh, Help & Legend, Back; arrow on "Calls"; focus on the table area.
+  - atoms: Theme, Refresh, Back; arrow on "Callers (scan)".
+  - dates: Light, Print, Refresh, Back; Inspect dialog `z-index` 1000, drawn above the table header (screenshot).
+  - ha_inventory: Light Mode, Print / PDF Export, Refresh, Back; active tab scrolls (focus on it, scroll bar shown);
+    arrow on "Current Status".
+  - supervision: Theme, Refresh, Back (former "Back to CM Hub" now leads to the parent); Errors card "Latest run of each
+    task - 5 earlier run(s) with errors in the ledger"; arrow on "Actions".
+  - readiness (no header): group fixed at the top right; inventory, hub, strategies: group in the header.
+- O5 frozen top of Tool Intents: not reproducible (1600x900 and 900x650 keep title, filters and column headers).
+- O6 needs the real desktop (window to the front): live test.
+
+## Mechanical checks (live-test corrections)
+
+- `gofmt -l` empty, `go vet` clean, `go test` ok; Parser 0 errors (LcmStandardDisplay.psm1, LcmToolCatalog.psm1,
+  Show-Rules.ps1, Show-HaInventoryApp.ps1); `py_compile` and flake8 clean (Show-Home.py); `node --check`
+  lcm-display-nav.js, lcm-tool-explorer.js.
+
 ## Live tests (operator)
 
 - Open `ShowHome` (or `http://127.0.0.1:9876/`): groups, filters, Open links, "Choose report".
 - From ShowAtoms press Back three times: Tool Intents -> Tool Explorer -> Home (LCM_Inventory group).
 - Back in Control Hub, Dates, Readiness, Supervision Hub.
+- Corrections O1-O13: Refresh and the uniform button group on every display; ShowHome frozen top; open ShowHome (or any
+  display) twice: the second call brings the window to the front; arrow on the last visible column in a narrow window;
+  Tool Intents counters grow after calls (Refresh); Dates Inspect dialog; HaSSD06 inventory scrolling with keys;
+  Supervision Errors card text.

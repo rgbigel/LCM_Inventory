@@ -7,10 +7,14 @@
   Path: modules/LcmStandardDisplay.psm1
   Authors: Rolf, Copilot
   Version: 10.8.2
-  Date: 2026-12-15 17:41:31
+  Date: 2026-12-18 20:00:00
   Implementation Choices (CRP-410): any display id of the registry is accepted (the daemon answers an unknown id with
   "Unknown display identity"); failure-analysis and snapshot open a retained snapshot.
   Implementation Choices (CRP-363 T3): display identity atoms (ShowAtoms).
+  Implementation Choices (CRP-410 live test O6): before a browser window is opened, a visible window whose title
+  starts with the page title (without its version part) is brought to the front through the daemon (/foreground);
+  only when none is found a new window opens. A display open in a background tab of a browser window is not found
+  (the window title shows the active tab only).
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -70,6 +74,21 @@ function Open-LcmStandardDisplay {
   }
   $page = Invoke-WebRequest -Uri $url -TimeoutSec 5 -ErrorAction Stop
   if ($page.StatusCode -ne 200 -or $page.Headers['Content-Type'] -notmatch 'text/html') { throw "Standard Display is unavailable: $url" }
+  $titleMatch = [regex]::Match([string]$page.Content, '(?is)<title>\s*(.*?)\s*</title>')
+  $windowTitle = ''
+  if ($titleMatch.Success) { $windowTitle = ([System.Net.WebUtility]::HtmlDecode($titleMatch.Groups[1].Value) -split ' \(| - ')[0].Trim() }
+  if (-not $Pane -and $windowTitle.Length -ge 6) {
+    try {
+      $body = @{ title = $windowTitle; waitMs = 0 } | ConvertTo-Json -Compress
+      $front = Invoke-RestMethod -Uri "$origin/foreground" -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 5 -ErrorAction Stop
+      if ($front.found) {
+        Write-Host "[ACTION] Standard Display already open, brought to the front: $windowTitle ($url)"
+        return
+      }
+    } catch {
+      Write-Warning ('Window lookup failed, opening a new window: {0}' -f $_.Exception.Message)
+    }
+  }
   $dispatcher = Join-Path $root 'tools\Invoke-InteractiveDesktop.ps1'
   if (-not (Test-Path -LiteralPath $dispatcher -PathType Leaf)) { throw "Interactive desktop dispatcher not found: $dispatcher" }
   & $dispatcher -FilePath $url -Pane:$Pane

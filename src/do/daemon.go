@@ -5,7 +5,7 @@ PACKAGE        : main
 DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and telemetry.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-15
+LAST MODIFIED  : 2026-12-18
 VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
@@ -31,7 +31,9 @@ CHANGE LOG:
                       standard_displays): routes, /displays/<kind>/<id>, artifacts (git-root relative) and the
                       render list; no hard-coded display list any more. GET / from a browser (Accept text/html)
                       serves the home page (ShowHome), other clients keep the status JSON. Display and snapshot
-                      pages get the Back target of their parent display (lcm-display-nav.js).
+                      pages get the Back target of their parent display (lcm-display-nav.js). Live test
+                      2026-12-18: every /execute command is queued for the intent call statistics
+                      (intentcalls.go), synchronous with its duration, asynchronous with 0.
 2026-12-15 - 10.2.13: CRP-363 display identity atoms (ShowAtoms, SHOW_ATOMS.html: /atoms, /show_atoms,
                       /show_atoms.html, /displays/<kind>/atoms); atoms, tool_intents and intents are renderable, so a
                       refresh re-renders them like the other displays (before, tool_intents was only re-read).
@@ -155,6 +157,7 @@ func RunDaemon(port int) error {
 	daemonMux.HandleFunc("/action_log", handleLog)
 	daemonMux.HandleFunc("/telemetry", handleLog)
 	daemonMux.HandleFunc("/report_incident", handleLog)
+	daemonMux.HandleFunc("/intent_call", handleIntentCall) // CRP-410 O10: statistics of local do.exe calls
 
 	daemonMux.HandleFunc("/logs", handleGetLogs)
 	daemonMux.HandleFunc("/action_logs", handleGetLogs)
@@ -305,6 +308,7 @@ func handleExecute(w http.ResponseWriter, r *http.Request) {
 			Caller:     daemonCaller(r),
 			Decision:   decision,
 		})
+		queueIntentCall(cmdStr, durMs) // CRP-410 O10
 
 		writeJSON(w, http.StatusOK, resp)
 		return
@@ -339,6 +343,7 @@ func handleExecute(w http.ResponseWriter, r *http.Request) {
 		Caller:     daemonCaller(r),
 		Decision:   decision,
 	})
+	queueIntentCall(cmdStr, 0) // CRP-410 O10
 
 	writeJSON(w, http.StatusOK, resp)
 }

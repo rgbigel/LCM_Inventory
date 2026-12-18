@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/410_CRP-Display-Home-Page-And-Display-Hierarc
 Authors: Rolf, Claude  
 Version: 10.8  
 Status: In Review  
-Date: 2026-12-15 17:26:34
+Date: 2026-12-18 20:41:52
 
 ```yaml
 CRP-ID: CRP-410
@@ -62,6 +62,13 @@ T5 Subsystem level and App column (operator 2026-12-15, Q4 a): the home page gro
 T4 Registration from the registry: the daemon routes, the render list and the PowerShell display lists take the
 displays from the registry (export), so a new display is registered in one place.
 
+T6 Live-test corrections (operator 2026-12-18, items O1-O13 of the Implementation Plan; operator "GO"): every display
+has Refresh and one uniform group of the standard header buttons (Theme, Print, Refresh, Help, Back), keyboard
+scrolling of its main area and a marker when columns lie to the right; ShowHome keeps title and filters frozen; an open
+display window is brought to the front instead of opening a second one; intent call counters count; the display
+defects found (Tool Explorer subsystem dropdown, Rules header, Dates dialog, HaSSD06 inventory scrolling, Supervision
+error counts) are fixed. Affected repositories widen to LCM_Inventory, HaSSD06_Inventory, LCM_Supervision.
+
 ### Invariants and Exit Criteria
 
 - Every display reachable on port 9876 before the change stays reachable under its current routes.
@@ -72,7 +79,7 @@ displays from the registry (export), so a new display is registered in one place
 
 ### Explicit Non-Goals
 
-- No redesign of the displays themselves beyond the Back control and their registry entry.
+- No redesign of the displays themselves beyond the Back control, their registry entry and the T6 corrections.
 - No new displays other than the home page.
 
 ## 3. Proposed Registry Content (for operator decision Q2)

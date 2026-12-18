@@ -11,10 +11,13 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-Rules.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.4
-  Date: 2026-12-14
+  Version: 10.8.5
+  Date: 2026-12-18
   Implementation Choices (BUG-356): toolbar button "Refresh" calls refreshRules() (re-render through the display
   daemon, same as F5); RULE-DSP-003 refresh control.
+  Implementation Choices (CRP-410 live test O8 / O9): the header carries one version tag (LCM-Show / Template); the
+  static badge "LCM 10.0.0" is gone; Theme, Print and Refresh move into the uniform header group of
+  lcm-display-nav.js with Back.
 .PARAMETER Domain
   Pre-filter by governance domain (e.g. 'Proposal & Review Flow', 'PowerShell Standards', 'Security', 'All'). Defaults to 'All'.
 .PARAMETER Filter
@@ -1149,7 +1152,6 @@ $htmlTemplate = @'
     </div>
     <div class="header-badges">
       <span class="badge badge-primary" id="total-badge">19 Rules Loaded</span>
-      <span class="badge badge-success">LCM 10.0.0</span>
     </div>
   </header>
 

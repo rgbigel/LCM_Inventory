@@ -1,6 +1,8 @@
 /**
- * LCM Tool Explorer Client Application (10.0.4)
- * Date: 2026-12-14 18:17:27
+ * LCM Tool Explorer Client Application (10.8.0)
+ * Date: 2026-12-18 20:00:00
+ * Implementation Choices (CRP-410 live test O3): the header subsystem is a text showing the active Subsystem column
+ *   filter (showHeaderSubsystem), no dropdown.
  * Implementation Choices (CRP-361): "Code editor" starts VS Code as itself through the DO (no /open_editor).
  * Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 shown as TBD / granted / controlled / admin
  *   (legacy booleans: true = admin, false = granted); filter, badge, editor and modal use the words; a run never adds
@@ -981,6 +983,12 @@
         if (cardSub) cardSub.innerText = isAll ? 'Complete Catalog' : 'Selected Subsystem';
     }
 
+    // CRP-410 O3: the header shows the active subsystem filter; it is chosen in the Subsystem column filter.
+    function showHeaderSubsystem(value) {
+        const el = document.getElementById('header-subsystem-select');
+        if (el) el.textContent = (!value || value === 'All') ? 'All' : value;
+    }
+
     function filterBySubsystem(subsystemName) {
         document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
         const card = document.getElementById('card-subsystem');
@@ -988,8 +996,7 @@
         resetColumnFilters(false);
         const grp = document.getElementById('group-select');
         if (grp) grp.value = subsystemName;
-        const headerGrp = document.getElementById('header-subsystem-select');
-        if (headerGrp) headerGrp.value = subsystemName;
+        showHeaderSubsystem(subsystemName);
         setAudienceTab('All');
         applyFilters();
         showToast('🔍 Filtered to ' + (subsystemName === 'All' ? 'All Subsystems' : subsystemName + ' Subsystem'));
@@ -1130,12 +1137,7 @@
         sessionStorage.setItem('lcm_tools_internal_filter', isFilteringInternal ? '1' : '0');
         sessionStorage.setItem('lcm_tools_show_filter', isShowToolsButtonOn ? '1' : '0');
 
-        const headerGrp = document.getElementById('header-subsystem-select');
-        if (headerGrp && headerGrp.value !== groupVal && groupVal !== 'All' && groupVal !== '') {
-            headerGrp.value = groupVal;
-        } else if (headerGrp && groupVal === 'All') {
-            headerGrp.value = 'All';
-        }
+        showHeaderSubsystem(groupVal);
 
         let filtered = toolsData.filter(t => {
             const matchesIntern = (s) => typeof s === 'string' && s.trim().toLowerCase().startsWith('intern');
@@ -1305,7 +1307,7 @@
         if (document.getElementById('noexit-select')) document.getElementById('noexit-select').value = 'All';
         if (document.getElementById('category-select')) document.getElementById('category-select').value = 'All';
         if (document.getElementById('desc-filter')) document.getElementById('desc-filter').value = '';
-        if (document.getElementById('header-subsystem-select')) document.getElementById('header-subsystem-select').value = 'All';
+        showHeaderSubsystem('All');
         currentAudience = 'All';
         if (apply) applyFilters();
     }
@@ -1340,8 +1342,7 @@
             btnInt.innerHTML = '<span style="font-size: 16px; line-height: 1;">🔒</span> Intern';
         }
 
-        const headerGrp = document.getElementById('header-subsystem-select');
-        if (headerGrp) headerGrp.value = 'All';
+        showHeaderSubsystem('All');
 
         const presetSelect = document.getElementById('filter-presets-select');
         if (presetSelect) presetSelect.value = '';
@@ -3001,7 +3002,7 @@
             resetColumnFilters(false);
             if (document.getElementById('group-select')) document.getElementById('group-select').value = initGrp;
             if (document.getElementById('audience-select')) document.getElementById('audience-select').value = initAud;
-            if (document.getElementById('header-subsystem-select')) document.getElementById('header-subsystem-select').value = initGrp;
+            showHeaderSubsystem(initGrp);
         } else {
             // Window was refreshed: retain active filters without resetting
             const savedShowFilter = sessionStorage.getItem('lcm_tools_show_filter');

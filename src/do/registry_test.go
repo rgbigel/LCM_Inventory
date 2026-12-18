@@ -6,13 +6,13 @@ DESCRIPTION    : Tests of the standard display registry (CRP-410): route and id 
                  containment, Back target injection, home page for browsers at /.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-15
-LAST MODIFIED  : 2026-12-15
+LAST MODIFIED  : 2026-12-18
 VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
 CHANGE LOG:
-2026-12-15 - 10.2.14: CRP-410 initial.
+2026-12-15 - 10.2.14: CRP-410 initial; 2026-12-18 home page gets the script and the Refresh id, no Back.
 ================================================================================
 */
 
@@ -83,8 +83,15 @@ func TestInjectDisplayNav(t *testing.T) {
 	if !strings.Contains(out, `<meta name="lcm-display-parent" content="/tools">`) || !strings.Contains(out, "/assets/lcm-display-nav.js") {
 		t.Fatalf("nav not injected: %s", out)
 	}
-	if injectDisplayNav("<head>", lookupDisplayByID("home")) != "<head>" {
+	if !strings.Contains(out, `<meta name="lcm-display-refresh-id" content="tool_intents">`) {
+		t.Fatalf("refresh id not injected: %s", out)
+	}
+	home := injectDisplayNav("<head>", lookupDisplayByID("home"))
+	if strings.Contains(home, "lcm-display-parent") {
 		t.Fatal("home page must not get a Back")
+	}
+	if !strings.Contains(home, "/assets/lcm-display-nav.js") || !strings.Contains(home, `content="home"`) {
+		t.Fatalf("home page needs the Refresh: %s", home)
 	}
 }
 

@@ -10,8 +10,8 @@
   Purpose: Loads the governed tool catalog and generates the HTTP-backed Tool Explorer.
   Path: tools/modules/LcmToolCatalog.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.8
-  Date: 2026-12-14 18:17:27
+  Version: 10.8.9
+  Date: 2026-12-18 20:00:00
   Implementation Choices (BUG-375, superseded by CRP-358): Update-LcmToolIntentCall writes to an isolated store when
   the test redirect is set (now LCM_TOOLS_DB_PATH), never to the live store.
   Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin); the admin
@@ -21,6 +21,8 @@
   go through tools/sync_tool_catalog_db.py (PowerShell has no SQLite driver here) and keep the document shape the JSON
   files had; Update-LcmToolIntentCall writes the statistics columns (record-call). LCM_TOOLS_DB_PATH redirects the store
   for tests (an isolated copy, never the live store).
+  Implementation Choices (CRP-410 live test O3, CRP-358 live test 5): the header shows the active subsystem filter as
+  text; the subsystem is chosen in the Subsystem column filter (the former header dropdown changed nothing).
 #>
 
 Set-StrictMode -Version Latest
@@ -318,10 +320,7 @@ function Build-LcmToolIndexHtml {
                     <span>• Host:</span>
                     <strong style="color: var(--text-primary);">$computerName</strong>
                     <span>• Subsystem:</span>
-                    <select class="subsystem-highlight-badge" id="header-subsystem-select" onchange="window.LcmTools.filterBySubsystem(this.value)" style="cursor: pointer; border: none; background: rgba(88, 166, 255, 0.15); border-radius: 4px;">
-                        <option value="All">All</option>
-                        $groupOptionsHtml
-                    </select>
+                    <span class="subsystem-highlight-badge" id="header-subsystem-select" title="Active subsystem filter (choose it in the Subsystem column filter)" style="border: none; background: rgba(88, 166, 255, 0.15); border-radius: 4px; padding: 1px 6px;">All</span>
                 </div>
             </div>
             <div class="header-actions" style="margin-left: auto; display: flex; align-items: center; gap: 8px;">

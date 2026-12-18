@@ -8,7 +8,7 @@ Purpose: ShowHome Standard Display (CRP-410): the master home page of all standa
 Path: LCM_Inventory/tools/Show-Home.py
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-15
+Date: 2026-12-18
 ShortName: ShowHome
 Implementation Choices (CRP-410):
   - Data: tools.db table standard_displays (lcm_display_registry.load: subsystem, Back URL), App catalog table
@@ -20,6 +20,8 @@ Implementation Choices (CRP-410):
   - Without --no-launch the display opens through Open-LcmStandardDisplay (port 9876, no file fallback).
   - Each subsystem group ends with a placeholder row "Data design" (operator 2026-12-15, Q5 a); CRP-411 defines and
     builds the data design display per subsystem. The placeholder is not a registered display and is not counted.
+  - The top part (title, filters) stays frozen while the page scrolls, the column headers stick below it
+    (operator live test 2026-12-18, RULE-DSP-004); Refresh comes from lcm-display-nav.js like on every display.
 """
 
 import argparse
@@ -132,8 +134,14 @@ PAGE = """<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/standardtabledisplay.css">
 <script src="/assets/lcm-display-freshness.js" defer></script>
 <style>
-  html, body { overflow: auto !important; height: auto !important; max-height: none !important; }
+  html { overflow: auto !important; height: auto !important; }
+  body { overflow: visible !important; height: auto !important; max-height: none !important; }
   .container { height: auto !important; max-height: none !important; overflow: visible !important; }
+  .frozen { position: sticky; top: 0; z-index: 60; background: var(--bg-primary); padding-bottom: 2px; }
+  .frozen header { margin-bottom: 6px; }
+  .group { scroll-margin-top: var(--frozen-h, 0px); }
+  .table-container { overflow: visible !important; }
+  #home-table-area thead, #home-table-area th { top: var(--frozen-h, 0px) !important; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 12px; }
   .toolbar select { padding: 5px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); }
   .group { margin-bottom: 18px; }
@@ -154,6 +162,7 @@ PAGE = """<!DOCTYPE html>
 </head>
 <body class="light-theme">
 <div class="container" id="home-table-area">
+  <div class="frozen" id="frozen">
   <header>
     <div>
       <h1>LCM Home <span id="count" style="font-size:12px"></span></h1>
@@ -164,6 +173,7 @@ PAGE = """<!DOCTYPE html>
   <div class="toolbar">
     <label>Subsystem <select id="fsub" onchange="render()"><option value="">All subsystems</option></select></label>
     <label>App <select id="fapp" onchange="render()"><option value="">All Apps</option><option value="-">(no App)</option></select></label>
+  </div>
   </div>
   <div id="groups"></div>
   <div id="snapshots" class="group">
@@ -239,6 +249,12 @@ PAGE = """<!DOCTYPE html>
   document.getElementById('tree').innerHTML = '<div><strong>LCM Home (ShowHome)</strong></div>' + subs.map(function (s) {
     return '<div style="padding-left:28px">&#9500;&#9472; <strong>' + esc(s) + '</strong> <span class="note">(subsystem group)</span></div>' + branch(null, s, 2);
   }).join('');
+  function frozenHeight() {
+    document.documentElement.style.setProperty('--frozen-h', document.getElementById('frozen').offsetHeight + 'px');
+  }
+  frozenHeight();
+  window.addEventListener('resize', frozenHeight);
+  if (window.ResizeObserver) new ResizeObserver(frozenHeight).observe(document.getElementById('frozen'));
   render();
   if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { t.scrollIntoView(); } }
 </script>

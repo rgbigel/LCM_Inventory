@@ -6,14 +6,16 @@ DESCRIPTION    : DO-Little (CRP-361): decides whether a do.exe call runs locally
                  client or through the desktop daemon, and runs the local path.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-19
-LAST MODIFIED  : 2026-11-19
-VERSION        : 10.2.8
+LAST MODIFIED  : 2026-12-18
+VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================
 CHANGE LOG:
 2026-11-19 - 10.2.8: CRP-361 segment 1: routeDecision (T2), local path with the caller's
                      own token (T3), one log format for both paths (T4, log part).
+2026-12-18 - 10.2.14: CRP-410 live test O10: the local path reports each call to the daemon's
+                     intent call statistics (clientReportIntentCall, intentcalls.go; T4 statistics part).
 ================================================================================
 Implementation Choices (CRP-361):
   - routeDecision is pure and exists once; client and daemon are the same binary, so the
@@ -28,8 +30,8 @@ Implementation Choices (CRP-361):
     a session without a desktop (session 0).
   - Daemon-only cases never fall back to the local path when the daemon is down; the
     client reports the reason instead.
-Caveats: intent call statistics (T4) are not updated yet; they follow the elimination of the
-  JSON table copies (operator 2026-11-19).
+Caveats: intent call statistics (T4) of the local path go through the daemon (POST /intent_call);
+  without a running daemon they are skipped (CRP-410).
 ================================================================================
 */
 
@@ -123,6 +125,7 @@ func runLocal(cmdStr string, syncMode, noExit bool, timeoutSec int, reason strin
 			DurationMs: durMs, Status: status, Elevated: false, Stdout: stdout, Stderr: stderr,
 			Path: routeLocal, Caller: caller, Decision: reason,
 		})
+		clientReportIntentCall(cmdStr, durMs) // CRP-410 O10
 		if stdout != "" {
 			_, _ = os.Stdout.WriteString(stdout)
 			if !strings.HasSuffix(stdout, "\n") {
@@ -150,6 +153,7 @@ func runLocal(cmdStr string, syncMode, noExit bool, timeoutSec int, reason strin
 		Timestamp: time.Now().Format("2006-01-02 15:04:05"), Command: cmdStr, Status: "DISPATCHED",
 		DurationMs: time.Since(start).Milliseconds(), Path: routeLocal, Caller: caller, Decision: reason,
 	})
+	clientReportIntentCall(cmdStr, 0) // CRP-410 O10
 	fmt.Printf("[DISPATCHED] Command: %s (Elevated: false, NoExit: %t, Status: DISPATCHED, Path: local)\n", cmdStr, noExit)
 	return 0, nil
 }
