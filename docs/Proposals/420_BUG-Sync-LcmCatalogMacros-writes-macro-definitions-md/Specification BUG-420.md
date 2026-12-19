@@ -5,7 +5,7 @@ Purpose: Sync-LcmCatalogMacros writes macro-definitions.md with CRLF line ending
 Path: LCM_Inventory/docs/Proposals/420_BUG-Sync-LcmCatalogMacros-writes-macro-definitions-md/Specification BUG-420.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-19 20:18:37
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-19 20:18:37
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```

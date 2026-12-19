@@ -20,6 +20,11 @@
       "caller_anchor": null,
       "listed": false,
       "renderable": true,
+      "data_views": [
+        "home"
+      ],
+      "template_path": null,
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": null
     },
@@ -43,6 +48,13 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [
+        "tool_catalog"
+      ],
+      "template_path": null,
+      "format_paths": [
+        "LCM_Inventory/modules/LcmToolCatalog.psm1"
+      ],
       "subsystem": "LCM_Inventory",
       "back_url": "/home#LCM_Inventory"
     },
@@ -67,6 +79,12 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [
+        "proposals",
+        "documents"
+      ],
+      "template_path": "LCM_Inventory/assets/CM_CONTROL_HUB.html",
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": "/home#LCM_Inventory"
     },
@@ -90,6 +108,9 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [],
+      "template_path": null,
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": "/home#LCM_Inventory"
     },
@@ -117,6 +138,11 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [
+        "intents"
+      ],
+      "template_path": null,
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": "/tools"
     },
@@ -140,6 +166,11 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [
+        "atoms"
+      ],
+      "template_path": null,
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": "/tool_intents"
     },
@@ -163,6 +194,11 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [
+        "proposals"
+      ],
+      "template_path": "LCM_Inventory/assets/CM_CRP_DATES_READONLY.html",
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": "/hub"
     },
@@ -185,6 +221,12 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [
+        "strategies",
+        "proposals"
+      ],
+      "template_path": "LCM_Inventory/assets/ShowStrategies.html",
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": "/hub"
     },
@@ -206,6 +248,9 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [],
+      "template_path": "LCM_Inventory/assets/LCM_INVENTORY_VIEWER.html",
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": "/home#LCM_Inventory"
     },
@@ -228,6 +273,9 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [],
+      "template_path": null,
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": "/inventory"
     },
@@ -247,6 +295,9 @@
       "caller_anchor": "snapshots",
       "listed": true,
       "renderable": false,
+      "data_views": [],
+      "template_path": null,
+      "format_paths": [],
       "subsystem": "LCM_Inventory",
       "back_url": "/hub"
     },
@@ -269,6 +320,9 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
+      "data_views": [],
+      "template_path": "LCM_Supervision/assets/SUPERVISION_HUB.html",
+      "format_paths": [],
       "subsystem": "LCM_Supervision",
       "back_url": "/home#LCM_Supervision"
     },
@@ -291,8 +345,38 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
-      "subsystem": "HaSSD06_Inventory",
-      "back_url": "/home#HaSSD06_Inventory"
+      "data_views": [],
+      "template_path": null,
+      "format_paths": [],
+      "subsystem": "HaSSD06",
+      "back_url": "/home#HaSSD06"
+    },
+    {
+      "display_id": "live_review",
+      "title": "Live Review",
+      "macro": "ShowLiveReview",
+      "renderer_path": "LCM_Inventory/tools/Show-LiveReview.py",
+      "render_arguments": null,
+      "template": "Show-LiveReview.py / SHOW_LIVE_REVIEW.html",
+      "artifact_path": "LCM_Inventory/data/artifacts/SHOW_LIVE_REVIEW.html",
+      "routes": [
+        "/live_review",
+        "/livereview"
+      ],
+      "display_aliases": [],
+      "significance": 13,
+      "parent_display_id": "hub",
+      "caller_display_id": null,
+      "caller_anchor": null,
+      "listed": true,
+      "renderable": true,
+      "data_views": [
+        "live_review"
+      ],
+      "template_path": null,
+      "format_paths": [],
+      "subsystem": "LCM_Inventory",
+      "back_url": "/hub"
     }
   ]
 }

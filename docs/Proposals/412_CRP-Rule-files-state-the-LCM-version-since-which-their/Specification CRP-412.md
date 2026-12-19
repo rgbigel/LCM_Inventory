@@ -5,7 +5,7 @@ Purpose: Rule files state the LCM version since which their rule text is unchang
 Path: LCM_Inventory/docs/Proposals/412_CRP-Rule-files-state-the-LCM-version-since-which-their/Specification CRP-412.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-19 14:08:10
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-19 14:08:10
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```
