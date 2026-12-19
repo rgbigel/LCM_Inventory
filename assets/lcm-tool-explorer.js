@@ -1,6 +1,9 @@
 /**
  * LCM Tool Explorer Client Application (10.8.0)
- * Date: 2026-12-18 20:00:00
+ * Date: 2026-12-19 13:27:35
+ * Implementation Choices (CRP-410 live test O14, O15): colors come from the --te-* tokens of LCMToolCatalog.css (dark
+ *   and light values), no hard-coded hex colors; the Execution Output renders ANSI SGR colors (ansiToHtml) and strips
+ *   other control sequences.
  * Implementation Choices (CRP-410 live test O3): the header subsystem is a text showing the active Subsystem column
  *   filter (showHeaderSubsystem), no dropdown.
  * Implementation Choices (CRP-361): "Code editor" starts VS Code as itself through the DO (no /open_editor).
@@ -253,8 +256,8 @@
                 btn.classList.add('active');
                 btn.innerHTML = '<span style="font-size: 16px; line-height: 1;">📁</span> Mode: Code';
                 btn.style.borderColor = 'var(--accent)';
-                btn.style.background = 'rgba(88, 166, 255, 0.2)';
-                btn.style.color = '#79c0ff';
+                btn.style.background = 'var(--te-blue-soft)';
+                btn.style.color = 'var(--te-link)';
                 if (thName) {
                     thName.innerHTML = 'Source File <span class="sort-icon">⇅</span>';
                 }
@@ -296,7 +299,7 @@
             if (t.Audience === 'User') {
                 audBadge = '<span class="badge badge-user">User</span>';
             } else if (t.Audience === 'Internal') {
-                audBadge = '<span class="badge badge-internal" style="background: #8957e5; color: #fff; font-weight: 600;">Internal</span>';
+                audBadge = '<span class="badge badge-internal badge-internal-solid">Internal</span>';
             }
             const admLevel = adminLevel(t.Admin); // CRP-343
             const admBadge = '<span class="badge ' + (admLevel === 3 ? 'badge-admin-yes' : 'badge-admin-no') + '" title="Tool permission (CRP-343): ' + adminWord(t.Admin) + '">' + ['❔', '👤', '🔐', '🛡️'][admLevel] + ' ' + adminWord(t.Admin) + '</span>';
@@ -359,8 +362,8 @@
                 actionButtonsHtml = 
                     '<div class="action-btns">' +
                         '<span class="badge-no-entry" title="Tool execution blocked pending Set or Reset" style="font-size: 15px; cursor: default; user-select: none;">⛔</span>' +
-                        '<button class="btn-action btn-revert" onclick="window.LcmTools.revertTool(' + safeIdx + ')" title="Reset changes, restore baseline, lift blockade" style="background: #0d1117 !important; color: #f85149 !important; border-color: rgba(248, 81, 73, 0.4) !important; font-weight: 700;">Reset</button>' +
-                        '<button class="btn-action btn-finalize" onclick="window.LcmTools.finalizeTool(' + safeIdx + ')" title="Set changes permanently, lift blockade" style="background: #0d1117 !important; color: #3fb950 !important; border-color: rgba(63, 185, 80, 0.4) !important; font-weight: 700;">Set</button>' +
+                        '<button class="btn-action btn-revert" onclick="window.LcmTools.revertTool(' + safeIdx + ')" title="Reset changes, restore baseline, lift blockade" style="font-weight: 700;">Reset</button>' +
+                        '<button class="btn-action btn-finalize" onclick="window.LcmTools.finalizeTool(' + safeIdx + ')" title="Set changes permanently, lift blockade" style="font-weight: 700;">Set</button>' +
                     '</div>';
             } else {
                 actionButtonsHtml = 
@@ -386,7 +389,7 @@
                 '<td style="text-align: center;">' + actionButtonsHtml + '</td>' +
                 '<td class="cell-editable" onclick="window.LcmTools.openCellEditor(' + safeIdx + ', \'SubSystem\', event)" title="Click to edit SubSystem"><span class="badge badge-subsystem">' + (t.SubSystem || t.Subsystem || t.Group || t.Domain || '') + '</span></td>' +
                 '<td class="col-desc cell-editable" onclick="window.LcmTools.openCellEditor(' + safeIdx + ', \'Description\', event)" title="Click to edit Description" style="cursor: pointer;">' + (t.Description || '') + '</td>' +
-                '<td class="cell-editable" onclick="window.LcmTools.openCellEditor(' + safeIdx + ', \'Category\', event)" style="color: #c9d1d9;">' + (t.Category || 'General') + '</td>' +
+                '<td class="cell-editable" onclick="window.LcmTools.openCellEditor(' + safeIdx + ', \'Category\', event)">' + (t.Category || 'General') + '</td>' +
                 '<td class="cell-editable" onclick="window.LcmTools.openCellEditor(' + safeIdx + ', \'Audience\', event)">' + audBadge + '</td>' +
                 '<td style="text-align: center;">' + extDisplay + '</td>' +
                 '<td class="cell-editable" onclick="window.LcmTools.openCellEditor(' + safeIdx + ', \'Admin\', event)">' + admBadge + '</td>' +
@@ -599,7 +602,7 @@
             const safe = escapeHtml(alias);
             return '<span class="shortname-pill active-alias" style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;">' +
                 '💬 ' + safe +
-                '<button type="button" onclick="window.LcmTools.removeModalAlias(' + i + ')" style="background: none; border: none; color: #f85149; font-weight: bold; cursor: pointer; padding: 0 2px; font-size: 12px;" title="Remove alias ' + safe + '">×</button>' +
+                '<button type="button" onclick="window.LcmTools.removeModalAlias(' + i + ')" style="background: none; border: none; color: var(--te-red); font-weight: bold; cursor: pointer; padding: 0 2px; font-size: 12px;" title="Remove alias ' + safe + '">×</button>' +
                 '</span>';
         }).join('');
     }
@@ -641,13 +644,13 @@
 
         if (statusMsg && btnDelete) {
             if (count <= 1) {
-                statusMsg.innerHTML = `<span style="color: #f85149; font-weight: 700;">⚠️ Disallowed (Last-Alias Protection)</span>: <code>${activeRenameTool.ShortName || activeRenameTool.Name}</code> is the only short-name launcher for this script. Every script must retain at least one short name.`;
+                statusMsg.innerHTML = `<span class="te-text-err">⚠️ Disallowed (Last-Alias Protection)</span>: <code>${activeRenameTool.ShortName || activeRenameTool.Name}</code> is the only short-name launcher for this script. Every script must retain at least one short name.`;
                 btnDelete.disabled = true;
                 btnDelete.style.opacity = '0.45';
                 btnDelete.style.cursor = 'not-allowed';
                 btnDelete.title = 'Disallowed: Last short name for this script.';
             } else {
-                statusMsg.innerHTML = `<span style="color: #3fb950; font-weight: 700;">✓ Safe to delete</span>: Found <strong>${count}</strong> short-name launchers for this script. Deleting this alias leaves <strong>${count - 1}</strong> active launcher(s) intact.`;
+                statusMsg.innerHTML = `<span class="te-text-ok">✓ Safe to delete</span>: Found <strong>${count}</strong> short-name launchers for this script. Deleting this alias leaves <strong>${count - 1}</strong> active launcher(s) intact.`;
                 btnDelete.disabled = false;
                 btnDelete.style.opacity = '1.0';
                 btnDelete.style.cursor = 'pointer';
@@ -1649,6 +1652,76 @@
         }
     }
 
+    // CRP-410 O15: tool output is shown with its ANSI SGR colors as styled spans (.ansi-* classes, palette per theme);
+    // other control sequences (cursor moves, erase, OSC window titles) are removed. ESC arrives as U+001B or already
+    // replaced by U+FFFD; a bare "[36;1m" (ESC lost on the way) is recognized when it carries at least one number.
+    const ANSI_SEQ = /(?:\u001b|\ufffd)\[([0-9;]*)m|\[((?:[0-9]{1,3};)*[0-9]{1,3})m|(?:\u001b|\ufffd)\[[0-9;?]*[A-Za-z]|(?:\u001b|\ufffd)\][^\u0007\u001b]*(?:\u0007|\u001b\\)?/g;
+    const ANSI_CTRL = /[\u0000-\u0008\u000b-\u001f\u007f]/g;
+
+    function ansiToHtml(raw) {
+        const text = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        const st = { bold: false, dim: false, italic: false, underline: false, fg: null, bg: null };
+        let out = '';
+        let last = 0;
+
+        function emit(chunk) {
+            const clean = chunk.replace(ANSI_CTRL, '');
+            if (!clean) return;
+            const cls = [];
+            if (st.bold) cls.push('ansi-bold');
+            if (st.dim) cls.push('ansi-dim');
+            if (st.italic) cls.push('ansi-italic');
+            if (st.underline) cls.push('ansi-underline');
+            if (st.fg !== null) cls.push('ansi-fg-' + st.fg);
+            if (st.bg !== null) cls.push('ansi-bg-' + st.bg);
+            const safe = escapeHtml(clean);
+            out += cls.length ? '<span class="' + cls.join(' ') + '">' + safe + '</span>' : safe;
+        }
+
+        function applySgr(params) {
+            const codes = params === '' ? [0] : params.split(';').map((n) => parseInt(n, 10) || 0);
+            for (let i = 0; i < codes.length; i++) {
+                const c = codes[i];
+                if (c === 0) {
+                    st.bold = false; st.dim = false; st.italic = false; st.underline = false; st.fg = null; st.bg = null;
+                } else if (c === 1) st.bold = true;
+                else if (c === 2) st.dim = true;
+                else if (c === 3) st.italic = true;
+                else if (c === 4) st.underline = true;
+                else if (c === 22) { st.bold = false; st.dim = false; }
+                else if (c === 23) st.italic = false;
+                else if (c === 24) st.underline = false;
+                else if (c >= 30 && c <= 37) st.fg = c - 30;
+                else if (c === 39) st.fg = null;
+                else if (c >= 40 && c <= 47) st.bg = c - 40;
+                else if (c === 49) st.bg = null;
+                else if (c >= 90 && c <= 97) st.fg = c - 90 + 8;
+                else if (c >= 100 && c <= 107) st.bg = c - 100 + 8;
+                else if (c === 38 || c === 48) {
+                    // 256-color index below 16 maps to the basic palette; other extended colors are skipped
+                    if (codes[i + 1] === 5) {
+                        const n = codes[i + 2];
+                        if (n !== undefined && n < 16) { if (c === 38) st.fg = n; else st.bg = n; }
+                        i += 2;
+                    } else if (codes[i + 1] === 2) {
+                        i += 4;
+                    }
+                }
+            }
+        }
+
+        ANSI_SEQ.lastIndex = 0;
+        let m;
+        while ((m = ANSI_SEQ.exec(text)) !== null) {
+            emit(text.slice(last, m.index));
+            const params = (m[1] !== undefined) ? m[1] : m[2];
+            if (params !== undefined) applySgr(params);
+            last = ANSI_SEQ.lastIndex;
+        }
+        emit(text.slice(last));
+        return out;
+    }
+
     function showExecutionFeedback(target, exitCode, durationMs, stdout, stderr, isRunning = false) {
         const drawer = document.getElementById('executionFeedbackDrawer');
         const body = document.getElementById('executionFeedbackBody');
@@ -1681,16 +1754,18 @@
             }
         }
 
-        let text = '';
-        if (stdout) text += stdout;
-        if (stderr) {
-            if (text) text += '\n--- STDERR ---\n';
-            text += stderr;
+        if (!stdout && !stderr) {
+            body.innerText = isSuccess ? '(Command exited with code 0 and produced no stdout output)' : '(Command failed with no output)';
+        } else {
+            // CRP-410 O15: ANSI colors rendered, stderr marked; copy (innerText) yields the plain text
+            let html = '';
+            if (stdout) html += ansiToHtml(stdout);
+            if (stderr) {
+                if (stdout) html += '<span class="drawer-stderr-sep">--- STDERR ---</span>';
+                html += '<span class="drawer-stderr">' + ansiToHtml(stderr) + '</span>';
+            }
+            body.innerHTML = html;
         }
-        if (!text) {
-            text = isSuccess ? '(Command exited with code 0 and produced no stdout output)' : '(Command failed with no output)';
-        }
-        body.innerText = text;
 
         if (!isSuccess || (stderr && String(stderr).trim().length > 0)) {
             drawer.classList.remove('collapsed');
@@ -2052,7 +2127,7 @@
             controlHtml = '<label style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">Edit SubSystem:</label>' +
                 '<select id="inline-edit-input" onchange="window.LcmTools.handleCellEditSelectChange(\'Subsystems\', this)">' +
                 allGroups.map(g => '<option value="' + g + '" ' + (g === curGroup ? 'selected' : '') + '>' + g + '</option>').join('') +
-                '<option value="__NEW__" style="color: #58a6ff; font-weight: 700;">+ New...</option>' +
+                '<option value="__NEW__" class="te-option-new">+ New...</option>' +
                 '</select>';
         } else if (field === 'Audience') {
             controlHtml = '<label style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">Edit Audience:</label>' +
@@ -2073,7 +2148,7 @@
             controlHtml = '<label style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">Edit Category:</label>' +
                 '<select id="inline-edit-input" onchange="window.LcmTools.handleCellEditSelectChange(\'Categories\', this)">' +
                 allCats.map(c => '<option value="' + c + '" ' + (c === curCat ? 'selected' : '') + '>' + c + '</option>').join('') +
-                '<option value="__NEW__" style="color: #58a6ff; font-weight: 700;">+ New...</option>' +
+                '<option value="__NEW__" class="te-option-new">+ New...</option>' +
                 '</select>';
         } else if (field === 'Description') {
             if (!isAutoSyncEnabled()) {
@@ -2476,8 +2551,8 @@
             btn.innerHTML = '<span style="font-size: 16px; line-height: 1;">📊</span> ShowTools';
             if (isShowToolsButtonOn) {
                 btn.classList.add('active');
-                btn.style.background = '#238636';
-                btn.style.color = '#ffffff';
+                btn.style.background = 'var(--te-solid-green)';
+                btn.style.color = 'var(--te-on-solid)';
                 if (presetSelect && isManualShowToolsFilter) presetSelect.value = 'preset_show_tools';
             } else {
                 btn.classList.remove('active');
@@ -2524,8 +2599,8 @@
             btn.innerHTML = '<span style="font-size: 16px; line-height: 1;">🔒</span> Intern';
             if (isFilteringInternal) {
                 btn.classList.add('active');
-                btn.style.background = '#8957e5';
-                btn.style.color = '#ffffff';
+                btn.style.background = 'var(--te-violet-solid)';
+                btn.style.color = 'var(--te-on-solid)';
                 btn.title = 'Internal tools are currently included in view. Click to exclude.';
             } else {
                 btn.classList.remove('active');
@@ -2584,7 +2659,7 @@
         options = Array.from(new Set(options)).sort();
 
         select.innerHTML = options.map(o => '<option value="' + escapeHtml(o) + '">' + escapeHtml(o) + '</option>').join('') +
-            '<option value="__CUSTOM__" style="color: #58a6ff; font-weight: 700;">+ Custom Value...</option>';
+            '<option value="__CUSTOM__" class="te-option-new">+ Custom Value...</option>';
     }
 
     function handleMassEditSelectChange(sel) {
@@ -2855,8 +2930,8 @@
             isFilteringShowTools = true;
             if (btnShow) {
                 btnShow.classList.add('active');
-                btnShow.style.background = 'var(--accent, #58a6ff)';
-                btnShow.style.color = '#ffffff';
+                btnShow.style.background = 'var(--accent)';
+                btnShow.style.color = 'var(--te-on-solid)';
             }
         } else {
             isFilteringShowTools = false;

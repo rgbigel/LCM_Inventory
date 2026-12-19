@@ -1,7 +1,24 @@
 /**
  * LCM Table Print & PDF Export Atom (LcmTablePrintAtom)
  * Version: 10.8.0
- * Date: 2026-10-13
+ * Date: 2026-12-19 14:00:31
+ * Implementation Choices (CRP-410 live test, print preview): the live preview lays the table out on sheets of the
+ *   chosen paper size and orientation (width in mm, margins as padding) and marks every page break with a band and
+ *   the repeated column header (rows measured, break rows inserted; removed before printing and on exit). Grayscale
+ *   no longer filters colors (colored text on tinted chips turned grey on light grey): text black, chips and headers
+ *   white with dark borders. Printing unclamps the window-height layout (html / body / container overflow hidden)
+ *   that kept the print to one clipped page; body carries lcm-printing while printing. Preview and printing set the
+ *   display's light theme (body.light-theme) for their duration (removed again only when the atom added it), so every
+ *   display prints with its light colors. A table wider than the sheet is scaled down in the preview (CSS zoom), as
+ *   the browser shrinks it to the page width when printing; page breaks are measured on the scaled rows.
+ *   Printing from inside the preview (button or Ctrl+P): the preview styles apply to the screen only, and the preview
+ *   layout (sheet width, padding, zoom, break rows) is suspended before printing and restored afterwards; before,
+ *   the 297 mm sheet and the zoom went into the print (tiny font, cut lines, dark background).
+ *   Footer (operator 2026-12-19: header block useful, footer with date, time and page number wanted): the page margin
+ *   carries no title line any more (it doubled the display's header block); its bottom carries "Printed <date time> |
+ *   Data <date>", the subsystem and "page / pages" (CSS margin boxes: Chromium browsers; Firefox-based browsers such as
+ *   Zen ignore them and print their own footer, option "Print headers and footers"); the bottom margin is at least
+ *   10 mm so a footer fits; the end block of the list shows print and data time instead of a fixed "1 / 1".
  * 
  * Modular, zero-dependency Print & PDF Export engine for any HTML table display.
  * Provides live WYSIWYG A4/Letter paper preview with a non-blocking floating toolbar,
@@ -29,6 +46,9 @@
     theme: 'color',
     includeHeader: true
   };
+
+  // Paper sizes in mm, portrait (width, height)
+  var PAPER_MM = { A4: [210, 297], Letter: [215.9, 279.4], Legal: [215.9, 355.6], A3: [297, 420] };
 
   var activeConfig = {
     documentTitle: 'LCM Data Catalog',
@@ -148,7 +168,7 @@
       document.head.appendChild(dynamicStyle);
     }
 
-    var monoFilter = (prefs.theme === 'mono') ? '.badge, .tool-ext-badge, th, td { filter: grayscale(100%) !important; }' : '';
+    var monoFilter = (prefs.theme === 'mono') ? monoRules('') : '';
     var headerDisp = (!prefs.includeHeader) ? '.print-header, #lcm-print-header-block, #print-header-block { display: none !important; }' : '';
 
     var dateText = (typeof activeConfig.getDate === 'function')
@@ -173,16 +193,19 @@
       '@media print {' +
       '@page { ' +
       'size: ' + prefs.paperSize + ' ' + prefs.orientation + '; ' +
-      'margin: ' + marginVal + '; ' +
-      '@top-left { content: "' + titleText.replace(/"/g, '') + '"; font-size: 8pt; font-weight: 700; color: #222; } ' +
-      '@top-center { content: "' + modeText.replace(/"/g, '') + '"; font-size: 8pt; font-weight: 700; color: #222; } ' +
-      '@top-right { content: "' + fileNameText.replace(/"/g, '') + '"; font-size: 8pt; font-family: monospace; color: #222; } ' +
-      '@bottom-left { content: "' + dateText.replace(/"/g, '') + '"; font-size: 8pt; font-family: monospace; color: #444; } ' +
-      '@bottom-center { content: "' + subsystemText.replace(/"/g, '') + '"; font-size: 8pt; font-weight: 600; color: #444; } ' +
-      '@bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; font-family: monospace; color: #444; } ' +
+      'margin: ' + marginVal + ' ' + marginVal + ' ' + bottomMarginMm(prefs) + 'mm ' + marginVal + '; ' +
+      '@bottom-left { content: "Printed ' + nowStamp() + ' | Data ' + dateText.replace(/"/g, '') + '"; font-size: 8pt; font-family: monospace; color: #222; } ' +
+      '@bottom-center { content: "' + (titleText + ' - ' + subsystemText).replace(/"/g, '') + '"; font-size: 8pt; font-weight: 600; color: #222; } ' +
+      '@bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; font-family: monospace; font-weight: 700; color: #222; } ' +
       '}' +
       'body { font-size: ' + fontSize + ' !important; background: #fff !important; color: #000 !important; padding: 0 !important; }' +
-      activeConfig.tableSelector + ' { width: 100% !important; font-size: ' + fontSize + ' !important; }' +
+      'html, html body, html body .container, html body .table-container { height: auto !important; max-height: none !important; overflow: visible !important; }' +
+      'html, body, .container { display: block !important; }' +
+      '.execution-feedback-drawer, .metrics-grid, .lcm-std-controls { display: none !important; }' +
+      'thead { display: table-header-group !important; }' +
+      'tr { break-inside: avoid !important; page-break-inside: avoid !important; }' +
+      '.lcm-preview-break { display: none !important; }' +
+      activeConfig.tableSelector + ' { width: 100% !important; min-width: 0 !important; font-size: ' + fontSize + ' !important; }' +
       'th { padding: ' + cellPadding + ' !important; font-size: ' + fontSize + ' !important; }' +
       'td { padding: ' + cellPadding + ' !important; font-size: ' + fontSize + ' !important; }' +
       monoFilter +
@@ -191,8 +214,171 @@
       '}' +
       'body.live-preview-mode .table-container { font-size: ' + fontSize + ' !important; }' +
       'body.live-preview-mode th, body.live-preview-mode td { padding: ' + cellPadding + ' !important; font-size: ' + fontSize + ' !important; }' +
-      (prefs.theme === 'mono' ? 'body.live-preview-mode .badge, body.live-preview-mode .tool-ext-badge, body.live-preview-mode th, body.live-preview-mode td { filter: grayscale(100%) !important; }' : '') +
+      (prefs.theme === 'mono' ? monoRules('body.live-preview-mode ') : '') +
       (!prefs.includeHeader ? 'body.live-preview-mode .print-header, body.live-preview-mode #lcm-print-header-block, body.live-preview-mode #print-header-block { display: none !important; }' : '');
+
+    layoutPreviewPages(prefs);
+  }
+
+  // Grayscale: black text, white chips and headers with dark borders (a grayscale filter left grey on light grey)
+  function monoRules(prefix) {
+    var p = prefix || '';
+    var sel = function (list) { return list.map(function (s) { return p + s; }).join(', '); };
+    return sel(['th', 'td', 'th *', 'td *', '.print-header *']) + ' { color: #000 !important; filter: none !important; text-shadow: none !important; }' +
+      sel(['th']) + ' { background: #fff !important; border-bottom: 1.5px solid #000 !important; }' +
+      sel(['td [class*="badge"]', 'td [class*="pill"]', 'td .tool-ext-badge', 'td code']) +
+      ' { background: #fff !important; border: 1px solid #555 !important; box-shadow: none !important; }';
+  }
+
+  function nowStamp() {
+    var d = new Date();
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+  }
+
+  // Bottom page margin: at least 10 mm, room for the footer
+  function bottomMarginMm(prefs) {
+    return Math.max(marginMm(prefs), 10);
+  }
+
+  function marginMm(prefs) {
+    if (prefs.margins === 'zero') return 0;
+    return prefs.margins === 'small' ? 6 : 12;
+  }
+
+  function paperMm(prefs) {
+    var d = PAPER_MM[prefs.paperSize] || PAPER_MM.A4;
+    return prefs.orientation === 'portrait' ? { w: d[0], h: d[1] } : { w: d[1], h: d[0] };
+  }
+
+  function mmToPx(mm) {
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0;width:100mm;height:1px;';
+    document.body.appendChild(probe);
+    var perMm = probe.getBoundingClientRect().width / 100;
+    document.body.removeChild(probe);
+    return mm * (perMm || 3.78);
+  }
+
+  var addedLightTheme = false;
+  // Light theme for preview / print; removed only when this atom added it
+  function forceLightTheme(on) {
+    if (!document.body) return;
+    if (on) {
+      if (!document.body.classList.contains('light-theme')) {
+        document.body.classList.add('light-theme');
+        addedLightTheme = true;
+      }
+    } else if (addedLightTheme) {
+      document.body.classList.remove('light-theme');
+      addedLightTheme = false;
+    }
+  }
+
+  function clearPreviewPages() {
+    var old = document.querySelectorAll('.lcm-preview-break');
+    for (var i = 0; i < old.length; i++) {
+      if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
+    }
+  }
+
+  // Before printing: no preview sheet width / padding / zoom / break rows in the print layout
+  function suspendPreviewLayout() {
+    clearPreviewPages();
+    var container = document.querySelector('.table-container');
+    if (!container) return;
+    container.style.removeProperty('width');
+    container.style.removeProperty('max-width');
+    container.style.removeProperty('padding');
+    var table = container.querySelector(activeConfig.tableSelector || 'table') || container.querySelector('table');
+    if (table) table.style.removeProperty('zoom');
+  }
+
+  function setPageCount(count) {
+    var label = document.getElementById('lcm-bar-pages');
+    if (label) label.textContent = count ? (count + (count === 1 ? ' page' : ' pages')) : '';
+  }
+
+  // Live preview: sheets of the chosen paper size / orientation with visible page breaks and repeated headers
+  function layoutPreviewPages(prefs) {
+    clearPreviewPages();
+    var container = document.querySelector('.table-container');
+    if (!container) return;
+    var anyTable = container.querySelector(activeConfig.tableSelector || 'table') || container.querySelector('table');
+    if (anyTable) anyTable.style.removeProperty('zoom');
+    if (!document.body.classList.contains('live-preview-mode')) {
+      container.style.removeProperty('width');
+      container.style.removeProperty('max-width');
+      container.style.removeProperty('padding');
+      setPageCount(0);
+      return;
+    }
+    var paper = paperMm(prefs);
+    var m = marginMm(prefs);
+    container.style.setProperty('max-width', 'none', 'important');
+    container.style.setProperty('width', paper.w + 'mm', 'important');
+    container.style.setProperty('padding', m + 'mm', 'important');
+
+    var table = container.querySelector(activeConfig.tableSelector || 'table') || container.querySelector('table');
+    if (!table || !table.tBodies.length) { setPageCount(1); return; }
+    var tbody = table.tBodies[0];
+    var pagePx = mmToPx(paper.h - m - bottomMarginMm(prefs));
+    var marginPx = mmToPx(m);
+    var bottomPx = mmToPx(bottomMarginMm(prefs));
+    var contentW = container.clientWidth - 2 * marginPx;
+    if (table.scrollWidth > contentW + 1 && contentW > 0) {
+      table.style.setProperty('zoom', Math.max(0.5, contentW / table.scrollWidth).toFixed(4));
+    }
+    var heightOf = function (el) { return el.getBoundingClientRect().height; };
+
+    var headRows = table.tHead ? Array.prototype.filter.call(table.tHead.rows, function (r) { return heightOf(r) > 0; }) : [];
+    var headH = headRows.reduce(function (sum, r) { return sum + heightOf(r); }, 0);
+    var colCount = 1;
+    if (headRows.length) {
+      colCount = Array.prototype.reduce.call(headRows[0].cells, function (sum, c) { return sum + (c.colSpan || 1); }, 0);
+    }
+    var printHeader = document.getElementById('lcm-print-header-block') || document.getElementById('print-header-block') ||
+      document.querySelector('.print-header');
+    var printHeaderH = printHeader ? heightOf(printHeader) : 0;
+
+    var rows = Array.prototype.filter.call(tbody.rows, function (r) { return heightOf(r) > 0; });
+    var heights = rows.map(heightOf);
+    var used = printHeaderH + headH;
+    var page = 1;
+
+    function gapRow(restPx, label) {
+      var tr = document.createElement('tr');
+      tr.className = 'lcm-preview-break';
+      var td = document.createElement('td');
+      td.className = 'lcm-preview-gap';
+      td.colSpan = colCount;
+      var zoom = parseFloat(table.style.zoom) || 1;
+      td.innerHTML = '<div style="height:' + Math.max(0, Math.round(restPx / zoom)) + 'px"></div>' +
+        (label ? '<div class="lcm-preview-edge" style="margin:0 -' + m + 'mm;">' + label + '</div>' +
+          '<div style="height:' + Math.round(marginPx / zoom) + 'px"></div>' : '');
+      tr.appendChild(td);
+      return tr;
+    }
+
+    rows.forEach(function (row, i) {
+      var rh = heights[i];
+      if (used + rh > pagePx && used > headH + 1) {
+        page++;
+        tbody.insertBefore(gapRow(pagePx - used + bottomPx, 'Page ' + page), row);
+        headRows.forEach(function (hr) {
+          var clone = hr.cloneNode(true);
+          clone.className = (clone.className ? clone.className + ' ' : '') + 'lcm-preview-break lcm-preview-head';
+          clone.removeAttribute('id');
+          var withId = clone.querySelectorAll('[id]');
+          for (var k = 0; k < withId.length; k++) withId[k].removeAttribute('id');
+          tbody.insertBefore(clone, row);
+        });
+        used = headH;
+      }
+      used += rh;
+    });
+    tbody.appendChild(gapRow(pagePx - used, ''));
+    setPageCount(page);
   }
 
   function injectModalDOM() {
@@ -277,6 +463,7 @@
       '<div style="display: flex; align-items: center; gap: 14px;">' +
       '<div style="display: flex; align-items: center; gap: 6px; font-weight: 700; color: #79c0ff;">' +
       '<span style="font-size: 16px;">📄</span> Document Preview Mode' +
+      '<span id="lcm-bar-pages" style="font-weight: 600; color: #c9d1d9; margin-left: 6px;"></span>' +
       '</div>' +
       '<div style="display: flex; align-items: center; gap: 8px;">' +
       '<select id="lcm-bar-paper-size" style="background: #0d1117; border: 1px solid #30363d; color: #c9d1d9; padding: 4px 8px; border-radius: 4px; font-size: 12px;">' +
@@ -395,6 +582,7 @@
     var style = document.createElement('style');
     style.id = 'lcm-live-preview-style';
     style.innerHTML =
+      '@media screen {' +
       'body.live-preview-mode {' +
       'background: #2b2e35 !important;' +
       'padding-top: 65px !important;' +
@@ -457,8 +645,24 @@
       'body.live-preview-mode .col-filter-row,' +
       'body.live-preview-mode .action-btns,' +
       'body.live-preview-mode th:last-child,' +
-      'body.live-preview-mode td:last-child {' +
+      'body.live-preview-mode td:last-child,' +
+      'body.live-preview-mode .execution-feedback-drawer {' +
       'display: none !important;' +
+      '}' +
+      'body.live-preview-mode table { min-width: 0 !important; }' +
+      'html.live-preview-mode { height: auto !important; max-height: none !important; overflow: auto !important; }' +
+      'html.live-preview-mode body.live-preview-mode, body.live-preview-mode .container { height: auto !important; max-height: none !important; overflow: visible !important; display: block !important; }' +
+      'body.live-preview-mode .table-container { height: auto !important; flex: none !important; }' +
+      'body.live-preview-mode tr.lcm-preview-break > td.lcm-preview-gap {' +
+      'display: table-cell !important; padding: 0 !important; border: none !important; background: transparent !important;' +
+      '}' +
+      'body.live-preview-mode tr.lcm-preview-break:hover > td.lcm-preview-gap { background: transparent !important; }' +
+      'body.live-preview-mode .lcm-preview-edge {' +
+      'height: 24px; background: #2b2e35; color: #c9d1d9; font: 600 11px -apple-system, \'Segoe UI\', sans-serif;' +
+      'display: flex; align-items: center; justify-content: center; letter-spacing: .04em;' +
+      '}' +
+      'body.live-preview-mode tr.lcm-preview-break .lcm-preview-edge { color: #c9d1d9 !important; background: #2b2e35 !important;' +
+      '}' +
       '}';
     document.head.appendChild(style);
   }
@@ -547,9 +751,9 @@
     var subEl = footer.querySelector('#print-footer-subsystem') || footer.querySelector('#lcm-print-footer-subsystem');
     var pageEl = footer.querySelector('#print-footer-page') || footer.querySelector('#lcm-print-footer-page');
 
-    if (dateEl) dateEl.innerText = dateText;
+    if (dateEl) dateEl.innerText = 'Printed ' + nowStamp() + ' | Data ' + dateText;
     if (subEl) subEl.innerText = subsystemText;
-    if (pageEl) pageEl.innerText = '1 / 1';
+    if (pageEl) pageEl.innerText = 'End of list';
   }
 
   function notifyDaemon(action, prefs) {
@@ -592,6 +796,8 @@
     closeModal();
     injectLivePreviewStyles();
     document.body.classList.add('live-preview-mode');
+    document.documentElement.classList.add('live-preview-mode');
+    forceLightTheme(true);
 
     var toolbar = document.getElementById('lcm-print-preview-toolbar');
     if (toolbar) toolbar.style.display = 'flex';
@@ -600,6 +806,7 @@
     syncControlsWithPrefs(prefs);
     applyPrefsToDOM(prefs);
     updateHeaderMetadata();
+    layoutPreviewPages(prefs);
     notifyDaemon('live_preview', prefs);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -607,6 +814,9 @@
 
   function exitLivePreview() {
     document.body.classList.remove('live-preview-mode');
+    document.documentElement.classList.remove('live-preview-mode');
+    forceLightTheme(false);
+    layoutPreviewPages(getSavedPrefs());
     var toolbar = document.getElementById('lcm-print-preview-toolbar');
     if (toolbar) toolbar.style.display = 'none';
     closeModal();
@@ -634,7 +844,9 @@
     }
 
     setTimeout(function () {
+      suspendPreviewLayout();
       window.print();
+      layoutPreviewPages(prefs);
       if (typeof activeConfig.onAfterPrint === 'function') {
         activeConfig.onAfterPrint();
       }
@@ -643,6 +855,22 @@
 
   function init(options) {
     activeConfig = Object.assign({}, activeConfig, options || {});
+    // Every print (button or Ctrl+P): light print colors via body.lcm-printing, preview break rows hidden
+    window.addEventListener('beforeprint', function () {
+      document.body.classList.add('lcm-printing');
+      forceLightTheme(true);
+      applyPrefsToDOM(getSavedPrefs());
+      updateHeaderMetadata();
+      suspendPreviewLayout();
+    });
+    window.addEventListener('afterprint', function () {
+      document.body.classList.remove('lcm-printing');
+      if (document.body.classList.contains('live-preview-mode')) {
+        layoutPreviewPages(getSavedPrefs());
+      } else {
+        forceLightTheme(false);
+      }
+    });
     injectModalDOM();
     injectLivePreviewStyles();
 

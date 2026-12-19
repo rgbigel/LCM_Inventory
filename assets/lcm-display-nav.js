@@ -1,12 +1,11 @@
 /*
   Module: assets/lcm-display-nav.js
   Purpose: Common navigation layer of every standard display (CRP-410): hierarchical Back, Refresh, one uniform
-           group of the standard header buttons, keyboard scrolling of the main table area, and a marker on the last
-           visible column header when more columns lie to the right.
+           group of the standard header buttons and keyboard scrolling of the main table area.
   Path: LCM_Inventory/assets/lcm-display-nav.js
   Authors: Rolf, Claude
   Version: 10.8.0
-  Date: 2026-12-18
+  Date: 2026-12-19
   Implementation Choices (CRP-410): the DO daemon injects this script into every served display page, with
   <meta name="lcm-display-parent" content="<url>"> (target from table standard_displays; none for the home page) and,
   for a renderable display, <meta name="lcm-display-refresh-id" content="<display id>">.
@@ -20,7 +19,8 @@
     a dialog, a table or marked data-lcm-keep stay where they are; other header buttons stay in place.
   - Keyboard (O12): when the page itself does not scroll, the largest scrolling area gets the focus at load, so
     Up / Down / Page Up / Page Down / Home / End scroll it.
-  - More columns (O7): a table wider than its visible area marks the header of its last visible column with an arrow.
+  - More columns (O7): removed on 2026-12-19; the operator dropped the requirement (the arrow was not visible in the
+    live test).
 */
 (function () {
   'use strict';
@@ -194,54 +194,9 @@
     best.style.outline = 'none';
     best.focus({ preventScroll: true });
   }
-  function horizontalScroller(table) {
-    for (var n = table.parentElement; n && n !== document.body; n = n.parentElement) {
-      if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll|hidden/.test(getComputedStyle(n).overflowX)) return n;
-    }
-    return null;
-  }
-  var markScheduled = false;
-  function markMoreColumns() {
-    markScheduled = false;
-    var tables = document.querySelectorAll('table');
-    for (var i = 0; i < tables.length; i++) {
-      var table = tables[i];
-      var row = table.tHead && table.tHead.rows[0];
-      if (!row || !visible(table)) continue;
-      var scroller = horizontalScroller(table);
-      var right = scroller ? scroller.getBoundingClientRect().right - (scroller.offsetWidth - scroller.clientWidth)
-        : document.documentElement.clientWidth;
-      var target = null;
-      if (table.getBoundingClientRect().right > right + 2) {
-        for (var c = 0; c < row.cells.length; c++) {
-          var rect = row.cells[c].getBoundingClientRect();
-          if (rect.width && rect.left < right - 8) target = row.cells[c];
-        }
-      }
-      var marks = row.querySelectorAll('.lcm-more-right');
-      for (var m = 0; m < marks.length; m++) {
-        if (marks[m].parentElement !== target) marks[m].parentElement.removeChild(marks[m]);
-      }
-      if (target && !target.querySelector('.lcm-more-right')) {
-        if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
-        var mark = document.createElement('span');
-        mark.className = 'lcm-more-right';
-        mark.textContent = '\u25b6';
-        mark.setAttribute('aria-hidden', 'true');
-        target.appendChild(mark);
-      }
-    }
-  }
-  function scheduleMark() {
-    if (markScheduled) return;
-    markScheduled = true;
-    window.requestAnimationFrame(markMoreColumns);
-  }
   function installStyle() {
     var style = document.createElement('style');
-    style.textContent = '.lcm-more-right{position:absolute;right:3px;top:50%;transform:translateY(-50%);' +
-      'font-size:11px;line-height:1;color:var(--accent,#2f81f7);opacity:.9;pointer-events:none;}' +
-      '@media print{.lcm-more-right,.lcm-std-controls{display:none!important;}}';
+    style.textContent = '@media print{.lcm-std-controls{display:none!important;}}';
     document.head.appendChild(style);
   }
   window.addEventListener('keydown', function (ev) {
@@ -253,19 +208,6 @@
     installStyle();
     applyNav();
     window.setTimeout(focusMainScroller, 300);
-    scheduleMark();
-    window.addEventListener('resize', scheduleMark);
-    document.addEventListener('scroll', scheduleMark, true);
-    document.addEventListener('click', function () { window.setTimeout(scheduleMark, 50); }, true);
-    if (window.MutationObserver) {
-      new MutationObserver(function (records) {
-        for (var i = 0; i < records.length; i++) {
-          var t = records[i].target;
-          if (!(t.classList && t.classList.contains('lcm-more-right')) && !(records[i].addedNodes[0] &&
-            records[i].addedNodes[0].className === 'lcm-more-right')) { scheduleMark(); return; }
-        }
-      }).observe(document.body, { childList: true, subtree: true });
-    }
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', apply);

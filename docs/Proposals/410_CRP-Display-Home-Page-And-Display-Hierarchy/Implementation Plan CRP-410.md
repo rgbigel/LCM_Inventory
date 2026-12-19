@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/410_CRP-Display-Home-Page-And-Display-Hierarc
 Authors: Rolf, Claude  
 Version: 10.8.0  
 Status: In Progress  
-Date: 2026-12-18 20:49:35
+Date: 2026-12-19 15:03:46
 
 ---
 
@@ -33,34 +33,79 @@ O3 `LcmToolCatalog.psm1` + `lcm-tool-explorer.js`; O6 `Open-LcmStandardDisplay`;
 `LCM_Supervision/assets/SUPERVISION_HUB.html`. O5 "top not frozen" was not reproducible (headless Edge
 1600x900 and 900x650: title, filters and column headers stay); open for the live test.
 
-- O1 ShowHome has no Refresh button; Refresh needed on every display (RULE-DSP-003). Drafted on disk, not built or
+- DONE (live test passed, operator 2026-12-19) - O1 ShowHome has no Refresh button; Refresh needed on every display (RULE-DSP-003). Drafted on disk, not built or
   checked: daemon injects lcm-display-nav.js into the home page too plus meta lcm-display-refresh-id (registry.go,
   registry_test.go); lcm-display-nav.js adds a Refresh button where a page has none (adapter refresh, else POST
   /displays/refresh/<id> + reload, else reload; F5 the same).
-- O2 ShowHome: the top part of the scroll area (title, filters) must stay frozen; column headers stick below it
+- DONE (live test passed, operator 2026-12-19) - O2 ShowHome: the top part of the scroll area (title, filters) must stay frozen; column headers stick below it
   (RULE-DSP-004). Drafted in Show-Home.py, not rendered or checked.
-- O3 Tool Explorer: the subsystem selection at the top is still a dropdown (operator: "subsystem at the top is still
+- DONE (live test passed, operator 2026-12-19) - O3 Tool Explorer: the subsystem selection at the top is still a dropdown (operator: "subsystem at the top is still
   dropdown").
-- O4 Position of Theme and the other header buttons must be uniform across all displays.
-- O5 Tool Intents: no Refresh and the top part is not frozen (same as O1 / O2).
-- O6 Opening ShowHome opens a new window although a home window is already open; same for the other displays
+- DONE (live test passed, operator 2026-12-19) - O4 Position of Theme and the other header buttons must be uniform across all displays.
+- DONE (live test passed, operator 2026-12-19) - O5 Tool Intents: no Refresh and the top part is not frozen (same as O1 / O2).
+- carried into CRP-414 (operator 2026-12-19, browser extension) - O6 Opening ShowHome opens a new window although a home window is already open; same for the other displays
   (expected: reuse / bring the existing window to the front).
-- O7 Tables wider than the window: show a small arrow in the header of the last visible column when more columns lie
+- DROPPED (operator 2026-12-19) - O7 Tables wider than the window: show a small arrow in the header of the last visible column when more columns lie
   to the right (operator asks whether this is possible).
-- O8 Rules Explorer header repeats too many version tags.
-- O9 Rules display (ShowRules): header incomplete, the standard buttons are missing.
-- O10 Tool Intents: all counters still show 0.
-- O11 Proposal & CRP Dates: the Inspect dialog (e.g. CRP-410 state history) is cut through by the table's sticky column
+- DONE (live test passed, operator 2026-12-19) - O8 Rules Explorer header repeats too many version tags.
+- DONE (live test passed, operator 2026-12-19) - O9 Rules display (ShowRules): header incomplete, the standard buttons are missing.
+- DONE (live test passed, operator 2026-12-19) - O10 Tool Intents: all counters still show 0.
+- DONE (live test passed, operator 2026-12-19) - O11 Proposal & CRP Dates: the Inspect dialog (e.g. CRP-410 state history) is cut through by the table's sticky column
   header and filter row, which are drawn on top of the dialog (stacking order: sticky thead above the modal);
   operator screenshot 2026-12-18.
-- O12 HaSSD06 Subsystem Inventory: no Up / Down / Top (navigation key or button) support, and no scroll bar visible or
+- carried into CRP-414 (live test, HaSSD06 not testable yet) - O12 HaSSD06 Subsystem Inventory: no Up / Down / Top (navigation key or button) support, and no scroll bar visible or
   working.
-- O13 "Workspace Status Observations & Telemetry Ledger" reports that errors occurred, but the Workspace Supervision Hub
+- DONE (live test passed, operator 2026-12-19) - O13 "Workspace Status Observations & Telemetry Ledger" reports that errors occurred, but the Workspace Supervision Hub
   shows no errors (the two displays disagree).
 
 ## Open Items, round 2 (operator live test 2026-12-18; collect, process on the operator's go)
 
-- O14 Tool Explorer, light mode: very strange text colors; standardize the colors and avoid faint contrast, in light
+- DONE (live test passed, operator 2026-12-19) - O14 Tool Explorer, light mode: very strange text colors; standardize the colors and avoid faint contrast, in light
   mode especially.
-- O15 Tool Explorer, Execution Output: formatting "not nice"; ANSI color sequences (e.g. `[36;1m`) appear as
+- DONE (live test passed, operator 2026-12-19) - O15 Tool Explorer, Execution Output: formatting "not nice"; ANSI color sequences (e.g. `[36;1m`) appear as
   replaced characters instead of being rendered or stripped.
+- DONE (live test passed, operator 2026-12-19) - Done on the operator's GO 2026-12-19: O14 (`assets/LCMToolCatalog.css`: every color a `--te-*` token with a dark
+  and a light value, light mode on the canonical RULE-DSP-001 palette incl. the base variables of this display;
+  inline hex colors in `lcm-tool-explorer.js` and `LcmToolCatalog.psm1` replaced by tokens or classes); O15
+  (`ansiToHtml` in `lcm-tool-explorer.js`: SGR colors rendered as `.ansi-*` spans with a palette per theme, other
+  control sequences stripped, ESC also as U+FFFD or lost; stderr marked; the drawer follows the theme).
+- DONE (live test passed, operator 2026-12-19) - O16 Inventory Explorer does not react to the theme change (operator live test 2026-12-19).
+- DONE (live test passed, operator 2026-12-19) - O17 Control Hub has no theme button (operator live test 2026-12-19; RULE-DSP-002: Light/Dark switch in the topbar).
+- DONE (live test passed, operator 2026-12-19) - Done on the operator's GO 2026-12-19: O16 (`assets/LCM_INVENTORY_VIEWER.html`: light palette on the RULE-DSP-001
+  tokens under `body.light-theme`, fixed colors made tokens, saved theme applied on load, key `lcm_theme` shared with
+  the other displays); O17 (`assets/CM_CONTROL_HUB.html`: "Theme" button in the topbar, theme applied in the head
+  before the first paint, dark mode of the canonical tokens and of the fixed light surfaces and chips; light stays
+  the default).
+- DONE (live test passed, operator 2026-12-19) - O18 Tool Explorer print preview in grayscale: text on light grey, not enough contrast (operator live test 2026-12-19).
+- DONE (live test passed, operator 2026-12-19) - O19 Tool Explorer print preview ignores the landscape / portrait choice and shows one very long page without page
+  breaks (operator live test 2026-12-19; RULE-DSP-007: @page, repeating thead, break-inside: avoid).
+- DONE (live test passed, operator 2026-12-19) - Done on the operator's GO 2026-12-19 (O18, O19): `assets/lcm-table-print-atom.js` (shared by every display with
+  Print): live preview on sheets of the chosen paper size and orientation with page-break bands and repeated column
+  headers, too-wide tables scaled to the sheet, page count in the toolbar; grayscale = black text on white chips and
+  headers (no grayscale filter); printing unclamps the window-height layout; light theme during preview and print.
+  `assets/StandardTableDisplay.css`: light variants of the column badges (subsystem, role, user, dev, admin, NoExit).
+  `modules/LcmToolCatalog.psm1`: no inline overflow on the table container.
+
+## Live test 2026-12-19, round 3 (operator)
+
+- O7 (arrow on the last visible column): requirement dropped by the operator ("I guess it can't be done"); the arrow
+  code is removed from `assets/lcm-display-nav.js`.
+- O10 (Tool Intents counters): counters did not rise; cause: `record_call` (`tools/sync_tool_catalog_db.py`) compared
+  the whole command line with the intent key, so a call with arguments ("BootIdentity -h") was never counted. Fixed:
+  the program is the first token; unit test `tests/test_tool_intent_record_call.py`. Counted are calls through the DO
+  (`do.exe`, Tool Explorer runs); opening a display by macro is not a DO call.
+- O12 (HaSSD06 inventory keyboard scrolling): operator cannot test yet (HaSSD06 not saved yet); stays open.
+- O6 (second open brings the existing window to the front): does not work. Cause: the operator's browser is Zen; a
+  display is found by its window title, and Windows shows only the active tab's title of each browser window, so a
+  display in a background tab is never found (documented limitation). Operator 2026-12-19: carried over to CRP-414
+  (browser extension); CRP-410 keeps the title-based reuse (works for a display that is the active tab of its window).
+- Print header and footer (operator 2026-12-19): the display's print header block stays; a footer with date, time and
+  page number is wanted. Done: page margin without the title line (it doubled the header block); bottom margin box
+  "Printed <date time> | Data <date>", "<display> - <subsystem>", "page / pages" (Chromium browsers); bottom margin at
+  least 10 mm; the list's end block shows print and data time ("End of list" instead of a fixed "1 / 1"). Zen /
+  Firefox ignore CSS margin boxes and print their own footer (print option "Print headers and footers": date and
+  page x of y).
+- Operator 2026-12-19: all remaining live-test behaviour found OK (round 1 corrections, Execution Output colors,
+  CRP-363); HaSSD06 inventory keyboard scrolling not testable yet.
+- Found on the way: BUG-413 (BootIdentity fails at start, missing LCM_Tools Modules LoggingTools.psm1), registered,
+  not started.

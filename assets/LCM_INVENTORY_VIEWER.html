@@ -1,7 +1,10 @@
 <!--
   Template: LCM_INVENTORY_VIEWER.html
   Version: 10.8.3
-  Date: 2026-12-15 16:58:27
+  Date: 2026-12-19 13:41:18
+  Implementation Choices (CRP-410 live test O16): the theme switch changed only a body class without light colors;
+  now body.light-theme remaps the palette to the canonical RULE-DSP-001 light tokens (fixed colors became tokens),
+  and the saved choice (lcm_theme, shared with the other displays; lcm_theme_mode kept) is applied on load.
   Implementation Choices (CRP-361): "Edit" starts Notepad++ through the DO (no /open_editor).
 -->
 <!DOCTYPE html>
@@ -29,6 +32,30 @@
             --danger: #f85149;
             --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
             --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --hover-bg: #30363d;
+            --code-fg: #79c0ff;
+            --row-line: rgba(240, 246, 252, 0.05);
+        }
+
+        /* CRP-410 O16: light mode on the canonical RULE-DSP-001 tokens */
+        body.light-theme {
+            --bg-primary: #edf1ef;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f6f8f7;
+            --border: #ccd5d1;
+            --text-primary: #172127;
+            --text-secondary: #33434a;
+            --text-muted: #5d6b72;
+            --accent: #176b87;
+            --accent-purple: #6b4c8d;
+            --accent-cyan: #0b6e75;
+            --success: #2d764d;
+            --warning: #9a6510;
+            --danger: #a53d36;
+            --card-shadow: 0 2px 8px rgba(23, 33, 39, 0.06);
+            --hover-bg: #e6ebe8;
+            --code-fg: #176b87;
+            --row-line: #e5eae7;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -96,7 +123,7 @@
             gap: 6px;
             transition: all 0.2s ease;
         }
-        .btn:hover { background: #30363d; border-color: var(--accent); }
+        .btn:hover { background: var(--hover-bg); border-color: var(--accent); }
         .btn-primary { background: #238636; border-color: rgba(240, 246, 252, 0.1); color: #fff; }
         .btn-primary:hover { background: #2ea043; }
 
@@ -181,13 +208,13 @@
         }
         .scrollable-table td {
             padding: 10px 14px;
-            border-bottom: 1px solid rgba(240, 246, 252, 0.05);
+            border-bottom: 1px solid var(--row-line);
             color: var(--text-primary);
             vertical-align: middle;
         }
         .scrollable-table tr:hover { background: rgba(88, 166, 255, 0.04); }
 
-        .code-cell { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; color: #79c0ff; }
+        .code-cell { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; color: var(--code-fg); }
         .badge {
             display: inline-block;
             padding: 2px 7px;
@@ -216,7 +243,7 @@
             align-items: center;
             gap: 3px;
         }
-        .act-btn:hover { background: #30363d; border-color: var(--accent); }
+        .act-btn:hover { background: var(--hover-bg); border-color: var(--accent); }
         .act-btn-danger:hover { background: rgba(248, 81, 73, 0.2); border-color: var(--danger); color: var(--danger); }
         .act-btn-purple:hover { background: rgba(188, 140, 255, 0.2); border-color: var(--accent-purple); color: var(--accent-purple); }
 
@@ -787,14 +814,30 @@
             }
         }
 
-        function toggleThemeLocal() {
-            const isLight = document.body.classList.toggle("light-theme");
-            localStorage.setItem("lcm_theme_mode", isLight ? "light" : "dark");
+        // CRP-410 O16: one apply function for load and toggle; shared key lcm_theme (lcm_theme_mode kept)
+        function applyThemeLocal(theme) {
+            const isLight = theme === "light";
+            if (document.body && document.body.classList) document.body.classList.toggle("light-theme", isLight);
+            if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+            try {
+                localStorage.setItem("lcm_theme", isLight ? "light" : "dark");
+                localStorage.setItem("lcm_theme_mode", isLight ? "light" : "dark");
+            } catch (e) { /* storage blocked */ }
             const icon = document.getElementById("theme-icon");
             const label = document.getElementById("theme-label");
             if (icon) icon.textContent = isLight ? "🌙" : "☀️";
             if (label) label.textContent = isLight ? "Dark Mode" : "Light Mode";
         }
+
+        function toggleThemeLocal() {
+            applyThemeLocal(document.body && document.body.classList.contains("light-theme") ? "dark" : "light");
+        }
+
+        (function initThemeLocal() {
+            let saved = null;
+            try { saved = localStorage.getItem("lcm_theme") || localStorage.getItem("lcm_theme_mode"); } catch (e) { saved = null; }
+            applyThemeLocal(saved === "light" ? "light" : "dark");
+        })();
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'F5' || e.code === 'F5') {

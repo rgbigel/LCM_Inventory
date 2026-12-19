@@ -11,7 +11,7 @@
   Path: tools/modules/LcmToolCatalog.psm1
   Authors: Rolf, Copilot
   Version: 10.8.9
-  Date: 2026-12-18 20:00:00
+  Date: 2026-12-19 13:27:35
   Implementation Choices (BUG-375, superseded by CRP-358): Update-LcmToolIntentCall writes to an isolated store when
   the test redirect is set (now LCM_TOOLS_DB_PATH), never to the live store.
   Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin); the admin
@@ -23,6 +23,10 @@
   for tests (an isolated copy, never the live store).
   Implementation Choices (CRP-410 live test O3, CRP-358 live test 5): the header shows the active subsystem filter as
   text; the subsystem is chosen in the Subsystem column filter (the former header dropdown changed nothing).
+  Implementation Choices (CRP-410 live test O14): inline colors of the page template use the --te-* tokens of
+  LCMToolCatalog.css (dark and light values) instead of dark-only hex colors.
+  Implementation Choices (CRP-410 live test, print): the table container has no inline overflow (an inline !important
+  beat the print rule and kept the print to one clipped page); LCMToolCatalog.css sets the screen scrolling.
 #>
 
 Set-StrictMode -Version Latest
@@ -320,7 +324,7 @@ function Build-LcmToolIndexHtml {
                     <span>• Host:</span>
                     <strong style="color: var(--text-primary);">$computerName</strong>
                     <span>• Subsystem:</span>
-                    <span class="subsystem-highlight-badge" id="header-subsystem-select" title="Active subsystem filter (choose it in the Subsystem column filter)" style="border: none; background: rgba(88, 166, 255, 0.15); border-radius: 4px; padding: 1px 6px;">All</span>
+                    <span class="subsystem-highlight-badge" id="header-subsystem-select" title="Active subsystem filter (choose it in the Subsystem column filter)" style="border: none; border-radius: 4px; padding: 1px 6px;">All</span>
                 </div>
             </div>
             <div class="header-actions" style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
@@ -421,7 +425,7 @@ function Build-LcmToolIndexHtml {
         </div>
 
         <!-- Data Table with Column Filters Aligned Directly Above Columns -->
-        <div class="table-container" style="flex: 1 1 auto; min-height: 0; overflow-y: auto !important; overflow-x: auto !important; width: 100%;">
+        <div class="table-container" style="flex: 1 1 auto; min-height: 0; width: 100%;">
             <!-- Dynamic Print Header for Paper & PDF Output -->
             <div class="print-header" id="print-header-block">
                 <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; border-bottom: 2px solid #222; padding-bottom: 5px; margin-bottom: 6px;">
@@ -457,15 +461,15 @@ function Build-LcmToolIndexHtml {
                         </th>
                         <th style="text-align: center;">
                             <div style="display: flex; gap: 4px; justify-content: center; align-items: center;">
-                                <button class="col-filter-reset-btn" onclick="window.LcmTools.resetColumnFilters()" title="Reset All Column Selectors" style="background: #0d1117 !important; color: #f85149 !important; border: 1px solid rgba(248, 81, 73, 0.4) !important; font-size: 11px; padding: 2px 6px; font-weight: 700;">↺ Reset</button>
-                                <button class="btn-action" id="btn-set-all" onclick="window.LcmTools.finalizeAllBlocked()" title="Finalize and unblock all pending tools across table" style="background: #0d1117 !important; color: #3fb950 !important; border: 1px solid rgba(63, 185, 80, 0.4) !important; font-size: 11px; padding: 2px 6px; font-weight: 700;">SetAll</button>
+                                <button class="col-filter-reset-btn" onclick="window.LcmTools.resetColumnFilters()" title="Reset All Column Selectors" style="font-size: 11px; padding: 2px 6px; font-weight: 700;">↺ Reset</button>
+                                <button class="btn-action btn-set" id="btn-set-all" onclick="window.LcmTools.finalizeAllBlocked()" title="Finalize and unblock all pending tools across table" style="font-size: 11px; padding: 2px 6px; font-weight: 700;">SetAll</button>
                             </div>
                         </th>
                         <th>
                             <select class="col-filter-select" id="subsystem-select" onchange="window.LcmTools.handleSelectFilterChange('Subsystems', this)">
                                 <option value="All">All SubSystems</option>
                                 $subsystemOptionsHtml
-                                <option value="__NEW__" style="color: #58a6ff; font-weight: 700;">+ New...</option>
+                                <option value="__NEW__" class="te-option-new">+ New...</option>
                             </select>
                         </th>
                         <th>
@@ -475,7 +479,7 @@ function Build-LcmToolIndexHtml {
                             <select class="col-filter-select" id="category-select" onchange="window.LcmTools.handleSelectFilterChange('Categories', this)">
                                 <option value="All">All Categories</option>
                                 $categoryOptionsHtml
-                                <option value="__NEW__" style="color: #58a6ff; font-weight: 700;">+ New...</option>
+                                <option value="__NEW__" class="te-option-new">+ New...</option>
                             </select>
                         </th>
                         <th>
@@ -599,7 +603,7 @@ function Build-LcmToolIndexHtml {
             </div>
             <div style="margin-bottom: 14px;">
                 <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 4px;">2. Primary Short-Name Command (LCM_Inventory/DoT/&lt;ShortName&gt;.cmd)</label>
-                <input type="text" id="rename-input-short" style="width: 100%; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; color: #7ee787; font-family: 'JetBrains Mono', monospace; font-size: 12px;">
+                <input type="text" id="rename-input-short" style="width: 100%; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; color: var(--te-code); font-family: 'JetBrains Mono', monospace; font-size: 12px;">
             </div>
             <div style="margin-bottom: 16px; padding: 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px;">
                 <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); display: block; margin-bottom: 6px;">3. Additional Command Aliases</label>
@@ -699,7 +703,7 @@ function Build-LcmToolIndexHtml {
                             <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Command Line Preview / Custom Arguments</label>
                             <span id="run-char-count" style="font-size: 11px; color: var(--text-secondary);"></span>
                         </div>
-                        <textarea id="run-cmd-input" style="width: 100%; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #7ee787; outline: none; resize: vertical; min-height: 55px;" oninput="window.LcmTools.validateRunCommand()"></textarea>
+                        <textarea id="run-cmd-input" style="width: 100%; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--te-code); outline: none; resize: vertical; min-height: 55px;" oninput="window.LcmTools.validateRunCommand()"></textarea>
                     </div>
 
                     <!-- Validation Error Alert -->
@@ -732,7 +736,7 @@ function Build-LcmToolIndexHtml {
 
                     <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);">
                         <div style="font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">EXAMPLE EXECUTION SYNTAX</div>
-                        <div id="run-help-example-box" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #7ee787; background: #0d1117; padding: 8px 10px; border-radius: 6px; word-break: break-all;"></div>
+                        <div id="run-help-example-box" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--te-code); background: var(--te-code-bg); padding: 8px 10px; border-radius: 6px; word-break: break-all;"></div>
                     </div>
                 </div>
             </div>
@@ -814,7 +818,7 @@ function Build-LcmToolIndexHtml {
                             <strong>Subsystem Developer Tool:</strong> Automation building blocks, AST linters, and governance modules.
                         </div>
                         <div>
-                            <span class="badge badge-internal" style="background: #8957e5; color: #fff; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">🔒 Internal</span>
+                            <span class="badge badge-internal badge-internal-solid" style="padding: 2px 6px; border-radius: 4px; margin-right: 6px;">🔒 Internal</span>
                             <strong>Diagnostic / Subsystem Internal:</strong> Diagnostic tools toggled via the <code>Int.</code> toolbar button.
                         </div>
                     </div>

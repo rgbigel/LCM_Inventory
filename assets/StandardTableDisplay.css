@@ -460,6 +460,12 @@ body.light-theme .badge-muted, body.light-theme .badge-secondary { background: r
 .badge-admin-no  { background: rgba(63, 185, 80, 0.15); color: #7ee787; border: 1px solid rgba(63, 185, 80, 0.4); }
 .badge-noexit-true { background: rgba(248, 81, 73, 0.15); color: #ff7b72; border: 1px solid rgba(248, 81, 73, 0.4); }
 .badge-noexit-false { background: rgba(63, 185, 80, 0.15); color: #7ee787; border: 1px solid rgba(63, 185, 80, 0.4); }
+/* CRP-410 live test (light mode, print): light variants of the column badges, same hues as the badge-* light set */
+body.light-theme .badge-group, body.light-theme .badge-subsystem { background: rgba(130, 80, 223, 0.10); color: #8250df; border-color: rgba(130, 80, 223, 0.35); }
+body.light-theme .badge-role { background: rgba(9, 105, 218, 0.10); color: #0969da; border-color: rgba(9, 105, 218, 0.35); }
+body.light-theme .badge-user, body.light-theme .badge-admin-no, body.light-theme .badge-noexit-false { background: rgba(26, 127, 55, 0.10); color: #1a7f37; border-color: rgba(26, 127, 55, 0.35); }
+body.light-theme .badge-dev { background: rgba(87, 96, 106, 0.10); color: #57606a; border-color: rgba(87, 96, 106, 0.3); }
+body.light-theme .badge-admin-yes, body.light-theme .badge-noexit-true { background: rgba(207, 34, 46, 0.10); color: #cf222e; border-color: rgba(207, 34, 46, 0.35); }
 
 /* Modals & Dialogs */
 .modal-overlay {

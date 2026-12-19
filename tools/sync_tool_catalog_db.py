@@ -8,7 +8,10 @@ Path: LCM_Inventory/tools/sync_tool_catalog_db.py
 Authors: Rolf, LCM_AI Engine, Claude
 Version: 10.8.13
 Status: Production Engine
-Date: 2026-12-15 17:20:00
+Date: 2026-12-19 14:25:22
+Implementation Choices (CRP-410 live test, Tool Intents counters): record-call matches a command with arguments by its
+first token ("BootIdentity -h" -> BootIdentity; a quoted first token is unquoted); before, the whole command line was
+compared with the intent key, so only bare names or calls naming a script file were counted.
 Implementation Choices (CRP-410, 2026-12-15): the schema setup creates table standard_displays (display registry,
 tools/lcm_display_registry.py); every store write inserts missing seed rows and rewrites data/tools/standard_displays.json.
 Implementation Choices (CRP-363 T3/T4, 2026-12-15): every store write refreshes atom_calls from the call scan
@@ -739,7 +742,9 @@ def record_call(db_path, target, duration_ms, timestamp):
     clean = (target or "").strip()
     if not clean:
         return 0
-    name = os.path.basename(clean.replace("\\", "/"))
+    # CRP-410 live test: the program is the first token of the command line (arguments are not part of the name)
+    first = clean[1:].split('"', 1)[0] if clean.startswith('"') else clean.split(None, 1)[0]
+    name = os.path.basename(first.replace("\\", "/"))
     match = re.search(r"(?i)([A-Za-z0-9_\-\.]+\.(?:ps1|cmd|bat|py))", clean)
     if match:
         name = match.group(1)

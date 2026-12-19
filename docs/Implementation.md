@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Implementation.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 10.8.13
 Status: Authoritative Implementation  
-Date: 2026-12-18 20:41:28
+Date: 2026-12-19 14:57:09
 
 ---
 
@@ -282,7 +282,7 @@ component, at section level; details stay in each file's header.
 | `assets/lcm-table-print-atom.js` | Table print and PDF export atom of the displays. |
 | `assets/lcm-display-freshness.js` | Standard Display revision delivery over port 9876 and IDE webview hosting. |
 | `assets/lcm-tool-explorer.js` | Client application of the Tool Explorer (`ToolExplorer`). |
-| `assets/LCMToolCatalog.css` | Styles of the tool catalog display (summary cards as filters). |
+| `assets/LCMToolCatalog.css` | Styles of the tool catalog display (summary cards as filters); color tokens `--te-*` (dark in `:root`, light in `body.light-theme` on the RULE-DSP-001 palette) and the ANSI classes `.ansi-*` of Execution Output. |
 | `assets/LCM_INVENTORY_VIEWER.html` | Template of the Workspace Inventory Explorer display. |
 | `assets/CM_CRP_DATES_READONLY.html` | Template of the read-only CRP dates display. |
 | `src/do/auth.go` | DO daemon caller authentication: per-boot key file, key check on state-changing routes (CRP-343). |
@@ -419,8 +419,8 @@ No file below the git root names the root by its absolute path (drive and root f
     `.header-container`; a page without a header gets the group fixed at the top right).
   - Keyboard: when the page itself does not scroll, the largest scrolling area gets the focus at load (Up / Down /
     Page Up / Page Down / Home / End scroll it).
-  - More columns: the header cell of the last visible column of a table wider than its visible area carries `▶`
-    (`.lcm-more-right`; recomputed on scroll, resize, click and DOM changes; hidden in print).
+  - More columns: removed on 2026-12-19 (the operator dropped the requirement; the arrow was not visible in the
+    live test).
 - DO daemon 10.2.14 (`src/do/registry.go`): routes, `/displays/<kind>/<id>`, artifacts and the render list come from
   the export (re-read when it changes; no restart for a new display); `GET /` with `Accept: text/html` serves the
   home page, other clients keep the status JSON; every display and snapshot page gets the navigation script, the
@@ -428,7 +428,8 @@ No file below the git root names the root by its absolute path (drive and root f
 - Intent call statistics (`src/do/intentcalls.go`): every command of `/execute` and every local `do.exe` call
   (`route.go` `clientReportIntentCall` -> `POST /intent_call`) is queued (256, never blocking) and written by one
   worker through `Update-LcmToolIntentCall` (`sync_tool_catalog_db.py --action record-call`) into `tool_intents`
-  (`call_count`, `last_called_at`, `last_duration_ms`); ShowToolIntents shows them. Without a daemon the local call
+  (`call_count`, `last_called_at`, `last_duration_ms`); a command line counts for the intent of its program (first
+  token, or a script file named in it); ShowToolIntents shows them. Without a daemon the local call
   is not counted.
 - `Open-LcmStandardDisplay`: before opening a browser window, `POST /foreground` with the page title (without its
   version part); a found window is brought to the front and no new one opens. A display in a background tab of a
@@ -437,7 +438,19 @@ No file below the git root names the root by its absolute path (drive and root f
   (`showHeaderSubsystem`, `assets/lcm-tool-explorer.js`; chosen in the Subsystem column filter); Rules Explorer header
   carries one version tag (static `LCM 10.0.0` badge removed); Dates dialog `z-index: 1000` (above the sticky table
   header of `StandardTableDisplay.css`, 50 / 51); ShowHome keeps title and filters frozen (`.frozen`, column headers
-  stick below at `--frozen-h`).
+  stick below at `--frozen-h`). Tool Explorer colors come only from the `--te-*` tokens of `assets/LCMToolCatalog.css`;
+  Execution Output renders ANSI SGR colors (`ansiToHtml`, `assets/lcm-tool-explorer.js`) and strips other control
+  sequences. Theme (RULE-DSP-002): every display keeps the choice in `localStorage` `lcm_theme` (`lcm_theme_mode`
+  written too); Control Hub: "Theme" button, `data-theme` set in the head, dark mode by `:root[data-theme="dark"]`
+  (light default); Inventory Explorer: `body.light-theme` token block, choice applied on load.
+  Print (`assets/lcm-table-print-atom.js`, RULE-DSP-007): live preview on sheets of the chosen paper size and
+  orientation (mm), rows measured, break rows (`.lcm-preview-break`: band "Page n" and repeated header) inserted and
+  removed before printing and on exit, too-wide tables scaled with `zoom`; grayscale = black text, white chips and
+  headers; printing unclamps html / body / container height and overflow; preview and print set `body.light-theme`
+  for their duration (`body.lcm-printing` while printing). Page margin: no title line (the display's header block
+  prints once on page 1); bottom margin (at least 10 mm) with "Printed <date time> | Data <date>", "<display> -
+  <subsystem>" and "page / pages" (CSS margin boxes, Chromium browsers; Firefox-based browsers print their own
+  footer through the print option "Print headers and footers").
 - PowerShell: `Get-LcmDisplayRegistry` / `Test-LcmDisplayId` (`modules/LcmDisplayDependencies.psm1`; a workspace
   without its own export, e.g. a test fixture, uses the module's registry); `Get-LcmDisplayDefinitions` takes
   renderer, artifact and render arguments from it (the map there keeps only freshness inputs);

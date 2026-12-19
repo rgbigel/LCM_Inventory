@@ -5,7 +5,7 @@ Purpose: Unit tests for CRP-410: display registry (tools/lcm_display_registry.py
 Path: LCM_Inventory/tests/test_lcm_display_registry.py
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-15
+Date: 2026-12-19
 Implementation Choices (CRP-410): stdlib unittest on a throw-away tools.db with a minimal tools table. Run:
   python -I -m unittest discover -s LCM_Inventory/tests -p "test_*.py"
 """
@@ -117,10 +117,10 @@ class NavScriptTests(unittest.TestCase):
     def test_back_script_rules(self):
         with open(os.path.join(INVENTORY, 'assets', 'lcm-display-nav.js'), encoding='utf-8') as fh:
             text = fh.read()
-        self.assertIn('meta[name="lcm-display-parent"]', text)
+        self.assertIn("meta('lcm-display-parent')", text)  # CRP-410 O4: meta() helper reads the parent
         self.assertIn('btn-back-nav', text)
         self.assertIn("insideModal(el)", text)
-        self.assertIn("data-lcm-back", text)
+        self.assertIn("data-lcm-keep", text)  # CRP-410 O4: marker that keeps a control in place
 
     def test_daemon_has_no_hard_coded_display_routes(self):
         with open(os.path.join(INVENTORY, 'src', 'do', 'daemon.go'), encoding='utf-8') as fh:

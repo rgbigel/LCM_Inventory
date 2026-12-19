@@ -1,7 +1,11 @@
 <!--
   Template: CM_CONTROL_HUB.html
   Version: 10.8.13
-  Date: 2026-12-15 17:11:27
+  Date: 2026-12-19 13:41:18
+  Implementation Choices (CRP-410 live test O17): Light/Dark switch (RULE-DSP-002): "Theme" button in the topbar
+  (grouped by lcm-display-nav.js), choice in localStorage lcm_theme (also lcm_theme_mode, shared with the other
+  displays), applied in the head before the first paint (html data-theme); light stays the default; dark mode
+  remaps the canonical tokens and the few fixed light surfaces and chips.
   Implementation Choices (CRP-363 T5): topbar and header actions wrap when the window is narrower than the header
   (before, the right part of the header was cut without a scroll bar).
   Implementation Choices (CRP-358 step 4): the priority fallback runs Invoke-ProposalAction.ps1 -Action priority (governed
@@ -61,6 +65,19 @@
       });
     })();
   </script>
+  <script>
+    // CRP-410 O17: Light/Dark theme (RULE-DSP-002); shared key lcm_theme, light is the default of the Control Hub
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('lcm_theme') || localStorage.getItem('lcm_theme_mode'); } catch (e) { saved = null; }
+      document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+    })();
+    function toggleHubTheme() {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('lcm_theme', next); localStorage.setItem('lcm_theme_mode', next); } catch (e) { /* storage blocked */ }
+    }
+  </script>
   <style>
     :root {
       --ink: #172127;
@@ -83,6 +100,58 @@
       --mono: "IBM Plex Mono", Consolas, monospace;
       --sans: "IBM Plex Sans", "Segoe UI", sans-serif;
     }
+
+    /* CRP-410 O17: dark mode of the canonical tokens and of the fixed light surfaces / chips */
+    :root[data-theme="dark"] {
+      --ink: #e6edf3;
+      --muted: #9fb0b7;
+      --canvas: #0f1a1e;
+      --surface: #16242a;
+      --surface-soft: #1c2d34;
+      --line: #2c3f46;
+      --line-strong: #42616a;
+      --blue: #5fb3cf;
+      --blue-soft: #173540;
+      --green: #6cc58f;
+      --green-soft: #18352a;
+      --amber: #e0b04f;
+      --amber-soft: #3a2e14;
+      --red: #ef8a80;
+      --red-soft: #3d1f1d;
+      --violet: #b79ad9;
+      --violet-soft: #2c2340;
+      color-scheme: dark;
+    }
+    :root[data-theme="dark"] .filter-query-input,
+    :root[data-theme="dark"] .th-filter-select,
+    :root[data-theme="dark"] .inline-prio-select { background: var(--surface-soft); color: var(--ink); }
+    :root[data-theme="dark"] .filter-query-input::placeholder { color: var(--muted); }
+    :root[data-theme="dark"] .proposal-table td { border-bottom-color: var(--line); }
+    :root[data-theme="dark"] .proposal-table tr:hover td { background: #1f3239; }
+    :root[data-theme="dark"] .proposal-table tr.selected td { background: #1d3a44; }
+    :root[data-theme="dark"] .prio-badge:hover { background: var(--line); }
+    :root[data-theme="dark"] .selected-item { border-top-color: var(--line); }
+    :root[data-theme="dark"] .btn-passive { color: #7d8f96 !important; background: #1a282d !important; border-color: var(--line) !important; }
+    :root[data-theme="dark"] .btn-passive:hover { color: #9fb0b7 !important; background: #22343a !important; border-color: var(--line-strong) !important; }
+    :root[data-theme="dark"] .state-open { background: #22343a; color: #b8c7cd; border-color: #42616a; }
+    :root[data-theme="dark"] .state-published { background: #18352a; color: #8fd4a0; border-color: #2d764d; }
+    :root[data-theme="dark"] .state-withdrawn,
+    :root[data-theme="dark"] .state-superseded { background: #1f2a2e; color: #9fb0b7; border-color: #3a4b52; }
+    :root[data-theme="dark"] .cohort-badge { background: #2c2340; color: #cdb6ee; border-color: #7c5cb0; }
+    :root[data-theme="dark"] .cohort-card { background: #221c31; border-color: #5b4685; }
+    :root[data-theme="dark"] .cohort-card-actions button { background: var(--surface); color: #cdb6ee; border-color: #7c5cb0; }
+    :root[data-theme="dark"] .workspace-switch-button.switch-on,
+    :root[data-theme="dark"] .sw-badge-gov,
+    :root[data-theme="dark"] .pill-switch-tests { background: #18352a; color: #8fd4a0; border-color: #2d764d; }
+    :root[data-theme="dark"] .workspace-switch-button.switch-off,
+    :root[data-theme="dark"] .sw-badge-danger { background: #3d1f1d; color: #f2a39b; border-color: #a53d36; }
+    :root[data-theme="dark"] .workspace-switch-button.switch-active,
+    :root[data-theme="dark"] .sw-badge-active,
+    :root[data-theme="dark"] .pill-switch-doit { background: #3a2e14; color: #ecc477; border-color: #9a6510; }
+    :root[data-theme="dark"] .workspace-switch-button.switch-idle,
+    :root[data-theme="dark"] .pill-switch-held { background: #1f2a2e; color: #9fb0b7; border-color: #3a4b52; }
+    :root[data-theme="dark"] .workspace-switch-button.switch-analysis { background: #2c2340; color: #cdb6ee; border-color: #7c5cb0; }
+    :root[data-theme="dark"] .workspace-switch-button.switch-pending { background: repeating-linear-gradient(-45deg, #1f2a2e, #1f2a2e 6px, #26353b 6px, #26353b 12px); color: #b8c7cd; border-color: #42616a; }
 
     * { box-sizing: border-box; }
     html { scrollbar-gutter: stable; }
@@ -1107,6 +1176,7 @@
       <span id="daemonStatusText">REST Daemon Port 9876 Online</span>
     </div>
     <div class="header-actions">
+      <button class="top-button" id="btnTheme" onclick="toggleHubTheme()" title="Switch Light/Dark mode (RULE-DSP-002)"><span class="btn-icon">🌓</span> Theme</button>
       <button class="top-button" id="btnRefresh" title="Re-query proposal ledger from daemon"><span class="btn-icon">🔄</span> Refresh</button>
       <button class="top-button" id="btnStrategies" onclick="window.location.href='ShowStrategies.html'" title="Open LCM Strategy Engine dashboard (CRP-324)"><span class="btn-icon">🗺️</span> Strategies</button>
       <button class="top-button" id="btnActivityLogs" title="View the activity and audit log"><span class="btn-icon">📋</span> Activity / Audit Log</button>
