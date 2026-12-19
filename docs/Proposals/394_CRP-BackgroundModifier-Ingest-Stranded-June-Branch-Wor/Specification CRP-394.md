@@ -5,7 +5,7 @@ Purpose: BackgroundModifier Ingest Stranded June Branch Work Into Main
 Path: LCM_Inventory/docs/Proposals/394_CRP-BackgroundModifier-Ingest-Stranded-June-Branch-Wor/Specification CRP-394.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Suggested  
+Status: Held  
 Date: 2026-12-09 17:20:37
 
 ```yaml
@@ -16,9 +16,9 @@ Affected-Repos: BackgroundModifier
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 17:20:37
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: Held
+Plan-State: held
+Progress-State: blocked
 Priority: 1
 App-ID: None
 ```

@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.16
+Version: 10.8.17
 Status: Authoritative Implementation  
-Date: 2026-12-19 19:52:08
+Date: 2026-12-19 20:20:33
 
 ---
 
@@ -524,6 +524,15 @@ No file below the git root names the root by its absolute path (drive and root f
 - Measured 2026-12-19 (Walkthrough CRP-382): refresh hub 5071 ms -> 3 ms, dates 4619 ms -> 3 ms; page hub 5.29 MB ->
   220 KB, dates 5.08 MB -> 13 KB; data hub about 20 ms (1 MB). S4: refresh 3-18 ms (before: tools 1785, tool_intents
   1281, atoms 953, home 1392 ms); data 37-209 ms, cached 4-73 ms.
+### 3.14 Catalog Macro Sync (CRP-280, BUG-420)
+
+- `tools/Sync-LcmCatalogMacros.ps1` (`-SubAction Sync|List|Add|Update|Retire|Validate`, `-DryRun`,
+  `-MacroFilePath`, `-CatalogPath`): writes the managed section of every catalogued `Show*` tool into
+  `.agents/rules/macro-definitions.md` (RULE-LCM-021) and keeps the manual macros.
+- Line endings (BUG-420): the file is read as LF (a CRLF file is normalized when read) and every write joins with LF
+  (newline-lf, BUG-365); Sync ends the document with exactly one LF, so a repeated sync leaves the file unchanged
+  (the Claude adapter hash taken after a sync stays valid through the completion's line-ending normalization).
+- Tests: `tests/Sync-LcmCatalogMacros.Tests.ps1` (10, incl. LF on every write, Update in a CRLF file, repeated sync).
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)

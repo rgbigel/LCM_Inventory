@@ -9,8 +9,13 @@
            macro lifecycle management conforming to CRP-280, RULE-PS-001 - 025, and RULE-LCM-021.
   Path: LCM_Inventory/tools/Sync-LcmCatalogMacros.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-14
+  Version: 10.8.3
+  Date: 2026-12-19
+  Implementation Choices (BUG-420): every write (Sync, Add, Update, Retire) joins lines with LF, the policy of
+  Markdown files (newline-lf, BUG-365); before, CRLF joins turned macro-definitions.md into a CRLF file on every sync,
+  the completion normalized it back to LF and the rule drift hash taken after the sync no longer matched. A file read
+  with CRLF is normalized to LF first, so Update and Retire find their block in either form. Sync ends the document
+  with exactly one LF (before, every run added an empty line at the end).
 .PARAMETER CatalogPath
   Optional catalog document (test fixture). Default: the tool catalog in LCM_Inventory/data/tools/tools.db.
 .PARAMETER MacroFilePath
@@ -83,7 +88,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = '10.0.0'
+$scriptVersion = '10.8.3'
 $scriptName = 'Sync-LcmCatalogMacros'
 
 if ($Help) {
@@ -139,7 +144,8 @@ function Parse-MacroDefinitionsFile {
     throw "Macro definitions file not found: $FilePath"
   }
 
-  $rawText = [System.IO.File]::ReadAllText($FilePath, [System.Text.Encoding]::UTF8)
+  # BUG-420: a file written with CRLF before is read as LF, so blocks found by text match the joined lines
+  $rawText = [System.IO.File]::ReadAllText($FilePath, [System.Text.Encoding]::UTF8) -replace "`r`n", "`n"
   $lines = @($rawText -split "\r?\n")
 
   $beforeManaged = @()
@@ -255,7 +261,7 @@ function Format-MacroEntry {
       $output += "  - $r"
     }
   }
-  return ($output -join "`r`n")
+  return ($output -join "`n")
 }
 
 function Build-ManagedShowSection {
@@ -300,7 +306,7 @@ function Build-ManagedShowSection {
     $sectionLines += ""
   }
 
-  return ($sectionLines -join "`r`n")
+  return ($sectionLines -join "`n")
 }
 
 # ------------------------------------------------------------------------------
@@ -438,7 +444,7 @@ switch ($SubAction) {
     }
 
     # Append before managed section or at end
-    $updatedText = $parsedDoc.RawText.TrimEnd() + "`r`n`r`n" + $formattedEntry + "`r`n"
+    $updatedText = $parsedDoc.RawText.TrimEnd() + "`n`n" + $formattedEntry + "`n"
     [System.IO.File]::WriteAllText($MacroFilePath, $updatedText, [System.Text.UTF8Encoding]::new($false))
     Write-Host "[SUCCESS] Added manual macro '$Name' to $($MacroFilePath)." -ForegroundColor Green
     return
@@ -472,7 +478,7 @@ switch ($SubAction) {
       Rules       = $updRules
     }
 
-    $oldBlock = ($curr.RawLines -join "`r`n")
+    $oldBlock = ($curr.RawLines -join "`n")
     if ($DryRun) {
       Write-Host "[DRY-RUN] Would update macro '$($curr.Name)':" -ForegroundColor Yellow
       Write-Host $newBlock -ForegroundColor White
@@ -496,14 +502,14 @@ switch ($SubAction) {
     }
 
     $curr = $existing[0]
-    $oldBlock = ($curr.RawLines -join "`r`n")
+    $oldBlock = ($curr.RawLines -join "`n")
     if ($DryRun) {
       Write-Host "[DRY-RUN] Would retire (remove) macro '$($curr.Name)':" -ForegroundColor Yellow
       Write-Host $oldBlock -ForegroundColor DarkGray
       return
     }
 
-    $newContent = $parsedDoc.RawText.Replace($oldBlock, "").Trim() + "`r`n"
+    $newContent = $parsedDoc.RawText.Replace($oldBlock, "").Trim() + "`n"
     [System.IO.File]::WriteAllText($MacroFilePath, $newContent, [System.Text.UTF8Encoding]::new($false))
     Write-Host "[SUCCESS] Retired manual macro '$Name' from $($MacroFilePath)." -ForegroundColor Green
     return
@@ -591,13 +597,13 @@ switch ($SubAction) {
     # Construct complete document
     $newDocument = $null
     if ($parsedDoc.ManagedFound) {
-      $beforeText = ($parsedDoc.BeforeManaged -join "`r`n").TrimEnd()
-      $afterText = ($parsedDoc.AfterManaged -join "`r`n").TrimStart()
-      $newDocument = "$beforeText`r`n`r`n$sectionStartMarker`r`n$managedSectionContent`r`n$sectionEndMarker"
+      $beforeText = ($parsedDoc.BeforeManaged -join "`n").TrimEnd()
+      $afterText = ($parsedDoc.AfterManaged -join "`n").Trim()  # BUG-420: trailing empty lines are not carried over
+      $newDocument = "$beforeText`n`n$sectionStartMarker`n$managedSectionContent`n$sectionEndMarker"
       if (-not [string]::IsNullOrWhiteSpace($afterText)) {
-        $newDocument += "`r`n`r`n$afterText"
+        $newDocument += "`n`n$afterText"
       }
-      $newDocument += "`r`n"
+      $newDocument += "`n"
     } else {
       # Append managed section before legacy markers or at end
       $currentText = $parsedDoc.RawText.TrimEnd()
@@ -606,9 +612,9 @@ switch ($SubAction) {
         $idx = $currentText.IndexOf($legacyMarker)
         $firstPart = $currentText.Substring(0, $idx).TrimEnd()
         $secondPart = $currentText.Substring($idx)
-        $newDocument = "$firstPart`r`n`r`n$sectionStartMarker`r`n$managedSectionContent`r`n$sectionEndMarker`r`n`r`n$secondPart`r`n"
+        $newDocument = "$firstPart`n`n$sectionStartMarker`n$managedSectionContent`n$sectionEndMarker`n`n$secondPart`n"
       } else {
-        $newDocument = "$currentText`r`n`r`n$sectionStartMarker`r`n$managedSectionContent`r`n$sectionEndMarker`r`n"
+        $newDocument = "$currentText`n`n$sectionStartMarker`n$managedSectionContent`n$sectionEndMarker`n"
       }
     }
 
@@ -622,7 +628,9 @@ switch ($SubAction) {
       return
     }
 
-    # Write canonical file with UTF-8 without BOM and CRLF
+    # Write canonical file with UTF-8 without BOM and LF (newline-lf, BUG-365; BUG-420), ending with exactly one LF so a
+    # repeated sync changes nothing
+    $newDocument = $newDocument.TrimEnd() + "`n"
     [System.IO.File]::WriteAllText($MacroFilePath, $newDocument, [System.Text.UTF8Encoding]::new($false))
     Write-Host "[SUCCESS] Synchronized $($eligibleTools.Count) Show* macros into $($MacroFilePath)." -ForegroundColor Green
   }

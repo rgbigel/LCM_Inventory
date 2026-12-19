@@ -5,22 +5,32 @@ Purpose: Drift check between the canonical rules (LCM_AI/.agents/rules/) and the
          file inventory and tier, adapter hash table, Source version citation, coverage of the defined rule IDs.
 Path: LCM_Inventory/tools/lcm_rule_drift.py
 Authors: Rolf, Claude
-Version: 10.8.4
+Version: 10.8.5
 Status: Production Engine
-Date: 2026-12-09
+Date: 2026-12-19
 Implementation Choices (CRP-400, operator 2026-12-09): replaces the lost scratch Test-ClaudeAdapterDrift.ps1 named in the
          RULE-AUTH-001 [Claude] annotation. Run only where drift can arise: Submit-ReviewResult.ps1 calls it for an LCM_AI
          commit whose staged manifest touches .agents/rules/, .claude/rules/ or the hash table; any finding refuses the
          commit. --update-hashes rewrites the hash table after an accepted canonical rule change (no hand edits).
          The tier map mirrors RULE-AUTH-004. Retired together with the adapter copy by CRP-339 (one rule set).
+Implementation Choices (CRP-412, RULE-DOC-003): every canonical rule file and adapter projection carries
+         `Content-Since: <M.m.p>` after `Version:`: the version since which its rule text (the file without frontmatter
+         and header) is unchanged. The check compares the rule text with HEAD: changed text -> Content-Since must be
+         the file's Version; header-only change -> Content-Since must stay. --update-hashes sets it that way before
+         hashing; --fill-content-since sets it once from the file history (git log --follow): the Version of the
+         oldest revision with the same rule text; text unchanged back to the first tracked revision ->
+         `<= <version> (history before the move not traced)`. Header layouts of older revisions (HTML comment
+         blocks, no separator line) are skipped before comparing.
 Usage:
-  lcm_rule_drift.py [--root ROOT]                  check (exit 0 = no drift, 1 = findings)
-  lcm_rule_drift.py --update-hashes [--root ROOT]  rewrite the hash table rows, then check
+  lcm_rule_drift.py [--root ROOT]                        check (exit 0 = no drift, 1 = findings)
+  lcm_rule_drift.py --update-hashes [--root ROOT]        set Content-Since, rewrite the hash table rows, then check
+  lcm_rule_drift.py --fill-content-since [--root ROOT]   first fill of Content-Since from the history, then check
 """
 
 import argparse
 import hashlib
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -40,6 +50,9 @@ RULE_ID = re.compile(r'RULE-[A-Z]+-\d{3}(?:\.\d+)?')
 DEFINING_LINE = re.compile(r'^\s*(?:#{2,6}\s.*?|[-*]\s+[*`]*|\*\*|\|\s*[*`]*)RULE-[A-Z]+-\d{3}')
 HASH_ROW = re.compile(r'^\| (\S+\.md) \| ([0-9A-F]{16}) \|$')
 VERSION_LINE = re.compile(r'(?m)^Version:\s*(\d+\.\d+\.\d+)')
+CONTENT_SINCE = re.compile(r'(?m)^Content-Since:[ \t]*(.*?)[ \t]*$')
+HEADER_FIELD = re.compile(r'^(Module|Purpose|Path|Source|Authors|Version|Content-Since|Status|Date)\s*:')
+NOT_TRACED = ' (history before the move not traced)'
 
 
 def default_root() -> Path:
@@ -49,6 +62,136 @@ def default_root() -> Path:
 
 def short_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()[:16]
+
+
+def rule_body(text: str) -> str:
+    """The rule text of a rule file: without YAML frontmatter, the title line, comment lines before it and the header
+    fields (up to the separator line `---`, or up to the last header field in older layouts); lines right-trimmed."""
+    lines = text.replace('\r\n', '\n').split('\n')
+    i = 0
+    if lines and lines[0].strip() == '---':
+        i = next((k + 1 for k in range(1, len(lines)) if lines[k].strip() == '---'), 0)
+    title = next((k for k in range(i, min(len(lines), i + 20)) if lines[k].startswith('# ')), None)
+    if title is not None:
+        end = next((k for k in range(title + 1, min(len(lines), title + 30)) if lines[k].strip() == '---'), None)
+        if end is not None:
+            i = end + 1
+        else:
+            i = title + 1
+            while i < len(lines) and (not lines[i].strip() or HEADER_FIELD.match(lines[i])):
+                i += 1
+    body = [ln.rstrip() for ln in lines[i:]]
+    return '\n'.join(body).strip('\n')
+
+
+def git(repo: Path, *args: str) -> str | None:
+    """Output of a read-only git command in repo, None when it fails."""
+    result = subprocess.run(['git', '-C', str(repo)] + list(args), capture_output=True, encoding='utf-8',
+                            errors='replace')
+    return result.stdout if result.returncode == 0 else None
+
+
+def version_of(text: str | None) -> str | None:
+    match = VERSION_LINE.search(text or '')
+    return match.group(1) if match else None
+
+
+def content_since_of(text: str | None) -> str | None:
+    match = CONTENT_SINCE.search(text or '')
+    return match.group(1) if match else None
+
+
+def set_content_since(text: str, value: str) -> str:
+    """Write `Content-Since: value` after the Version line (same trailing line break style), or replace it."""
+    if CONTENT_SINCE.search(text):
+        return CONTENT_SINCE.sub(lambda m: m.group(0).replace(m.group(1), value, 1) if m.group(1) else
+                                 'Content-Since: ' + value, text, count=1)
+    match = re.search(r'(?m)^Version:[^\n]*?( *)$', text)
+    if match is None:
+        return text
+    line = 'Content-Since: ' + value + match.group(1)
+    return text[:match.end()] + '\n' + line + text[match.end():]
+
+
+def content_since_history(repo: Path, rel: str) -> tuple[str, str]:
+    """(Content-Since, evidence) from the file history: the Version of the oldest revision whose rule text equals the
+    current one; unchanged back to the first tracked revision -> '<= v (history before the move not traced)'."""
+    current = (repo / rel).read_text(encoding='utf-8')
+    body = rule_body(current)
+    log = git(repo, 'log', '--follow', '--name-only', '--format=%x00%H %cs', '--', rel) or ''
+    entries = []
+    for chunk in log.split('\x00')[1:]:
+        head, _, names = chunk.partition('\n')
+        name = next((n.strip() for n in names.splitlines() if n.strip()), rel)
+        entries.append((head.split(' ')[0], head.split(' ')[1] if ' ' in head else '', name))
+    since, evidence, reached_end = None, 'working tree (text changed since HEAD)', True
+    for commit, day, name in entries:
+        old = git(repo, 'show', commit + ':' + name)
+        if old is None or rule_body(old) != body:
+            reached_end = False
+            break
+        since = version_of(old) or since
+        evidence = '{0} {1} {2}'.format(commit[:7], day, name)
+    if since is None:
+        return version_of(current) or '?', evidence
+    if reached_end:
+        return '<= ' + since + NOT_TRACED, evidence
+    return since, evidence
+
+
+def rule_files(lcm_ai: Path) -> list[str]:
+    """Repository-relative paths of the canonical rule files and the adapter projections."""
+    files = sorted((lcm_ai / '.agents' / 'rules').glob('*.md')) + sorted((lcm_ai / '.claude' / 'rules').rglob('*.md'))
+    return [p.relative_to(lcm_ai).as_posix() for p in files]
+
+
+def expected_content_since(lcm_ai: Path, rel: str, text: str) -> str | None:
+    """Content-Since the file must carry by its change against HEAD; None when only the first fill can tell."""
+    head = git(lcm_ai, 'show', 'HEAD:' + rel)
+    if head is None or rule_body(head) != rule_body(text):
+        return version_of(text)
+    return content_since_of(head)
+
+
+def content_since_findings(lcm_ai: Path) -> list[str]:
+    findings = []
+    for rel in rule_files(lcm_ai):
+        text = (lcm_ai / rel).read_text(encoding='utf-8')
+        actual = content_since_of(text)
+        if actual is None:
+            head = git(lcm_ai, 'show', 'HEAD:' + rel)
+            if head is None or content_since_of(head) is not None:  # new file, or the line was removed
+                findings.append(f'{rel}: no Content-Since line (RULE-DOC-003)')
+            continue  # not filled yet (before the first fill, --fill-content-since)
+        expected = expected_content_since(lcm_ai, rel, text)
+        if expected is not None and actual != expected:
+            findings.append(f'{rel}: Content-Since {actual}, expected {expected} (rule text '
+                            + ('changed' if expected == version_of(text) else 'unchanged') + ' against HEAD)')
+    return findings
+
+
+def update_content_since(lcm_ai: Path) -> int:
+    changed = 0
+    for rel in rule_files(lcm_ai):
+        path = lcm_ai / rel
+        text = path.read_text(encoding='utf-8')
+        expected = expected_content_since(lcm_ai, rel, text)
+        if expected is not None and content_since_of(text) != expected:
+            path.write_text(set_content_since(text, expected), encoding='utf-8', newline='\n')
+            changed += 1
+    return changed
+
+
+def fill_content_since(lcm_ai: Path) -> list[tuple[str, str, str]]:
+    report = []
+    for rel in rule_files(lcm_ai):
+        value, evidence = content_since_history(lcm_ai, rel)
+        path = lcm_ai / rel
+        text = path.read_text(encoding='utf-8')
+        if content_since_of(text) != value:
+            path.write_text(set_content_since(text, value), encoding='utf-8', newline='\n')
+        report.append((rel, value, evidence))
+    return report
 
 
 def defined_ids(text: str) -> set[str]:
@@ -128,6 +271,9 @@ def check(lcm_ai: Path) -> list[str]:
     mentioned = {base(i) for p in canonical.values() for i in RULE_ID.findall(p.read_text(encoding='utf-8'))}
     for rule_id in sorted(mentioned - adapter_ids):
         findings.append(f'{rule_id}: mentioned in the canonical rules, absent from the whole adapter')
+
+    # 5. Content-Since of every rule file (CRP-412, RULE-DOC-003)
+    findings.extend(content_since_findings(lcm_ai))
     return findings
 
 
@@ -153,10 +299,17 @@ def update_hashes(lcm_ai: Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description='Rule drift check: canonical rules vs Claude adapter (CRP-400).')
     parser.add_argument('--root', type=Path, default=default_root(), help='workspace root (default: from this file)')
-    parser.add_argument('--update-hashes', action='store_true', help='rewrite the hash table rows, then check')
+    parser.add_argument('--update-hashes', action='store_true',
+                        help='set Content-Since by the change against HEAD, rewrite the hash table rows, then check')
+    parser.add_argument('--fill-content-since', action='store_true',
+                        help='first fill of Content-Since from the file history, then check')
     args = parser.parse_args()
     lcm_ai = args.root / 'LCM_AI'
-    if args.update_hashes:
+    if args.fill_content_since:
+        for rel, value, evidence in fill_content_since(lcm_ai):
+            print(f'[FILL] {rel} | Content-Since: {value} | {evidence}')
+    if args.update_hashes or args.fill_content_since:
+        print(f'[INFO] Content-Since lines set: {update_content_since(lcm_ai)}')
         print(f'[INFO] hash table rows updated: {update_hashes(lcm_ai)}')
     findings = check(lcm_ai)
     for finding in findings:

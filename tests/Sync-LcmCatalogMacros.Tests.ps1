@@ -3,9 +3,10 @@
 # =====================================================================
 # Module: Sync-LcmCatalogMacros.Tests
 # Purpose: Pester tests for Catalog-Synced Show Command Macros and Managed Alias Maintenance
-# Authors: Rolf, LCM_AI Engine
-# Version: 10.8.1
-# Date: 2026-12-14
+# Authors: Rolf, LCM_AI Engine, Claude
+# Version: 10.8.2
+# Date: 2026-12-19
+# Implementation Choices (BUG-420): every write leaves LF only; Update finds its block in a CRLF file and writes LF.
 # =====================================================================
 
 Set-StrictMode -Version Latest
@@ -107,6 +108,41 @@ MACRO: ShowCustomManual
     & $toolScript -MacroFilePath $tempMacroFile -SubAction Retire -Name 'MyNewMacro'
     $content = Get-Content -LiteralPath $tempMacroFile -Raw
     $content | Should -Not -Match 'MACRO: MyNewMacro'
+  }
+
+  It 'Writes LF line endings only on every write (BUG-420)' {
+    & $toolScript -CatalogPath $tempCatalogFile -MacroFilePath $tempMacroFile
+    [System.IO.File]::ReadAllText($tempMacroFile).Contains("`r") | Should -BeFalse
+    & $toolScript -MacroFilePath $tempMacroFile -SubAction Add -Name 'LfMacro' -Syntax 'LfMacro' -Description 'LF test' -Target 'LCM_Inventory/tools/Show-LastLog.ps1'
+    [System.IO.File]::ReadAllText($tempMacroFile).Contains("`r") | Should -BeFalse
+    & $toolScript -MacroFilePath $tempMacroFile -SubAction Update -Name 'LfMacro' -Description 'LF updated'
+    $raw = [System.IO.File]::ReadAllText($tempMacroFile)
+    $raw.Contains("`r") | Should -BeFalse
+    $raw | Should -Match 'LF updated'
+    & $toolScript -MacroFilePath $tempMacroFile -SubAction Retire -Name 'LfMacro'
+    $raw = [System.IO.File]::ReadAllText($tempMacroFile)
+    $raw.Contains("`r") | Should -BeFalse
+    $raw | Should -Not -Match 'MACRO: LfMacro'
+  }
+
+  It 'Updates a block in a file that still has CRLF line endings and writes it as LF (BUG-420)' {
+    & $toolScript -MacroFilePath $tempMacroFile -SubAction Add -Name 'CrlfMacro' -Syntax 'CrlfMacro' -Description 'CRLF test' -Target 'LCM_Inventory/tools/Show-LastLog.ps1'
+    $crlfText = ([System.IO.File]::ReadAllText($tempMacroFile)) -replace "`n", "`r`n"
+    [System.IO.File]::WriteAllText($tempMacroFile, $crlfText, [System.Text.UTF8Encoding]::new($false))
+    & $toolScript -MacroFilePath $tempMacroFile -SubAction Update -Name 'CrlfMacro' -Description 'CRLF updated'
+    $raw = [System.IO.File]::ReadAllText($tempMacroFile)
+    $raw | Should -Match 'CRLF updated'
+    $raw | Should -Not -Match 'CRLF test'
+    $raw.Contains("`r") | Should -BeFalse
+    & $toolScript -MacroFilePath $tempMacroFile -SubAction Retire -Name 'CrlfMacro'
+  }
+
+  It 'Changes nothing on a repeated sync (BUG-420)' {
+    & $toolScript -CatalogPath $tempCatalogFile -MacroFilePath $tempMacroFile
+    $first = [System.IO.File]::ReadAllText($tempMacroFile)
+    & $toolScript -CatalogPath $tempCatalogFile -MacroFilePath $tempMacroFile
+    [System.IO.File]::ReadAllText($tempMacroFile) | Should -BeExactly $first
+    $first.EndsWith("`n`n") | Should -BeFalse
   }
 
   It 'Fails closed when target script is missing' {
