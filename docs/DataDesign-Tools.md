@@ -4,9 +4,9 @@ Module: docs/DataDesign-Tools.md
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Tool Catalog.  
 Path: LCM_Inventory/docs/DataDesign-Tools.md  
 Authors: Rolf, LCM_AI Governance  
-Version: 10.8.11  
+Version: 10.8.12  
 Status: Authoritative Data Specification  
-Date: 2026-12-19 18:52:32  
+Date: 2026-12-19 19:52:08  
 
 ---
 
@@ -172,6 +172,8 @@ CREATE TABLE IF NOT EXISTS standard_displays (
   the table, also an empty one (display not live), is kept. The export carries `format_paths` (`FORMAT_SOURCES` in
   `lcm_display_registry.py`, e.g. `LCM_Inventory/modules/LcmToolCatalog.psm1` for `tools`): further files whose change
   is a format change. Check: every format source exists.
+- CRP-419 (2026-12-19): seed row `live_review` (Live Review, `ShowLiveReview`, `tools/Show-LiveReview.py`,
+  `/live_review,/livereview`, significance 13, parent `hub`, `data_views` = `live_review`); 14 rows, 0 findings.
 ### 2.5 Entity Relationship Diagram (implemented, CRP-358 / CRP-363)
 
 ```mermaid

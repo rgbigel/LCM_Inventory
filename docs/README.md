@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.16  
 Status: Authoritative Reference  
-Updated: 2026-12-19 18:49:55  
+Updated: 2026-12-19 19:48:51  
 
 ---
 
@@ -63,6 +63,7 @@ TestWorkspaceReadiness
 | **ShowCmdAnalysis** | [Show-CmdFolderAnalysis.ps1](file:///LCM_Inventory/tools/Show-CmdFolderAnalysis.ps1) | GUI | LCM_Inventory | PowerShell | Tool Analysis | Interactive HTML viewer analyzing all legacy batch scripts and modern PowerShell tool equivalents. | ShowCmdAnalysis |
 | **ShowHaInventory** | [Show-HaInventory.ps1](file:///LCM_Inventory/tools/Show-HaInventory.ps1) | GUI | LCM_Inventory | PowerShell | Subsystem GUI | Generates and launches the authoritative Home Assistant HaSSD06 Subsystem Viewer dashboard. | ShowHaInventory |
 | **ShowHome** | [Show-Home.py](file:///LCM_Inventory/tools/Show-Home.py) | GUI | LCM_Inventory | Python | Standard Displays | Master home page of all standard displays by subsystem and significance, with call-up and display hierarchy (CRP-410). | ShowHome |
+| **ShowLiveReview** | [Show-LiveReview.py](file:///LCM_Inventory/tools/Show-LiveReview.py) | GUI | LCM_Inventory | Python | Standard Displays | Guided operator live review: steps of an item's Live Test table, answered on the page and recorded in proposals.db (CRP-419). | ShowLiveReview |
 | **SuperController** | [Show-SuperController.ps1](file:///LCM_Inventory/tools/Show-SuperController.ps1) | GUI | LCM | PowerShell | Navigation | Workspace AI Super-Controller unified navigation dispatcher for ToolsExplorer and ShowCM. | SuperController |
 | **ToolsExplorer** | [Show-ToolsExplorer.ps1](file:///LCM_Inventory/tools/Show-ToolsExplorer.ps1) | GUI | LCM_Inventory | PowerShell | Tool Discovery | Opens the modern interactive LCM Tool Explorer dashboard in the browser or terminal. | ToolsExplorer |
 | **FixMouseFlickerInvariants** | [@22-FixMouseFlickerInvariants.ps1](file:///SystemConfiguration/Source/@22-FixMouseFlickerInvariants.ps1) | Invariants | SystemConfiguration | PowerShell | Hardware Stability | Enforces AMD Radeon RX 580 ULPS disabled, DWM MPO OverlayTestMode=5, and PowerToys hook locks. | FixMouseFlickerInvariants |

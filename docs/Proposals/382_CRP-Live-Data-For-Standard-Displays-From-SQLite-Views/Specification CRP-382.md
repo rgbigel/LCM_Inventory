@@ -5,7 +5,7 @@ Purpose: Live Data For Standard Displays From SQLite Views
 Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-SQLite-Views/Specification CRP-382.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-19 17:29:22
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-12-09 21:01:41
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```

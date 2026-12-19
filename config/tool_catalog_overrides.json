@@ -1,4 +1,13 @@
 {
+  "Show-LiveReview.py": {
+    "ShortName": "ShowLiveReview",
+    "Admin": 1,
+    "Audience": "User",
+    "Role": "GUI",
+    "Category": "Standard Displays",
+    "Description": "Guided operator live review: steps of an item's Live Test table, answered on the page and recorded in proposals.db (CRP-419).",
+    "Example": "ShowLiveReview"
+  },
   "Show-Home.py": {
     "ShortName": "ShowHome",
     "Admin": 1,

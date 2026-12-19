@@ -8,7 +8,7 @@ DESCRIPTION    : Standard display registry (CRP-410): routes, artifacts, rendera
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-15
 LAST MODIFIED  : 2026-12-19
-VERSION        : 10.2.16
+VERSION        : 10.2.17
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -21,6 +21,7 @@ CHANGE LOG:
                       button (operator live test 2026-12-18).
 2026-12-19 - 10.2.15: CRP-382 S2 data_views (live display: data from the data service), renderer_path and
                       template_path; formatStale tells a format change (render) from a data change (no render).
+2026-12-19 - 10.2.17: CRP-419 renderSource: source of a rendered display (render <renderer file>).
 2026-12-19 - 10.2.16: CRP-382 S4 format_paths: further format sources (e.g. the module building the Tool Explorer
                       page) count for formatStale like renderer and template.
 ================================================================================
@@ -31,6 +32,7 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -171,6 +173,14 @@ func formatStale(gitRoot string, entry *displayEntry) bool {
 		}
 	}
 	return false
+}
+
+// renderSource names the source of a rendered display's data: the render of its renderer (CRP-419, RULE-DSP-017).
+func renderSource(entry *displayEntry) string {
+	if entry == nil || entry.RendererPath == "" {
+		return "render"
+	}
+	return "render " + path.Base(entry.RendererPath)
 }
 
 // injectDisplayNav adds the navigation script after <head>: the Back target (none for the home page) and, for a

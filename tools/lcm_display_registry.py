@@ -7,7 +7,7 @@ Purpose: Registry of the standard displays (CRP-410): table standard_displays of
          display modules (they have no SQLite access of their own).
 Path: LCM_Inventory/tools/lcm_display_registry.py
 Authors: Rolf, Claude
-Version: 10.8.2
+Version: 10.8.3
 Date: 2026-12-19
 Implementation Choices (CRP-410):
   - The table is owned by the database (like runtimes): seed rows are inserted only when a display id is missing,
@@ -31,6 +31,8 @@ Implementation Choices (CRP-382 S4):
   - format_paths (export only, FORMAT_SOURCES): further files whose change is a format change, e.g. the module that
     builds the Tool Explorer page; renderer and template are compared anyway. A renderer that holds its page itself
     (Show-Home.py, Show-Atoms.py, Show-ToolIntents.ps1) has no template file.
+Implementation Choices (CRP-419): seed row live_review (ShowLiveReview, parent hub, significance 13, live data view
+  live_review).
 Caveats: check() returns findings; it does not repair the table.
 """
 
@@ -108,11 +110,14 @@ SEED = [
     ('ha_inventory', 'HaSSD06 Inventory', 'ShowHaInventoryApp', 'HaSSD06_Inventory/tools/Show-HaInventoryApp.ps1',
      None, 'Show-HaInventoryApp.ps1 / SHOW_HA_INVENTORY.html', 'HaSSD06_Inventory/data/artifacts/SHOW_HA_INVENTORY.html',
      '/ha_inventory,/show_ha_inventory', None, 12, None, None, None, 1, 1),
+    ('live_review', 'Live Review', 'ShowLiveReview', INV + 'tools/Show-LiveReview.py', None,
+     'Show-LiveReview.py / SHOW_LIVE_REVIEW.html', ART + 'SHOW_LIVE_REVIEW.html', '/live_review,/livereview', None, 13,
+     'hub', None, None, 1, 1),
 ]
 
 # CRP-382: views of the live displays, written where data_views is NULL (S2: hub, dates; S4: tool and strategy displays).
 DATA_VIEWS = {'hub': 'proposals,documents', 'dates': 'proposals', 'tools': 'tool_catalog', 'tool_intents': 'intents',
-              'atoms': 'atoms', 'home': 'home', 'strategies': 'strategies,proposals'}
+              'atoms': 'atoms', 'home': 'home', 'strategies': 'strategies,proposals', 'live_review': 'live_review'}
 # CRP-382 S4: further format sources besides renderer and template (git-root relative).
 FORMAT_SOURCES = {'tools': ('LCM_Inventory/modules/LcmToolCatalog.psm1',)}
 

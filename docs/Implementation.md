@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.15
+Version: 10.8.16
 Status: Authoritative Implementation  
-Date: 2026-12-19 18:52:32
+Date: 2026-12-19 19:52:08
 
 ---
 
@@ -483,7 +483,12 @@ No file below the git root names the root by its absolute path (drive and root f
   - Ends itself when the daemon does not answer `/ping` three times (20 s apart) or its code (or the imported store
     code: store engines, `sync_tool_catalog_db.py`, `sync_proposals_db.py`, `lcm_display_registry.py`, `Show-Atoms.py`,
     `Show-Home.py`) changes; log `data/logs/lcm/lcm_data_service-<start>.log` (start, stop reason, errors).
-  - CLI: `lcm_data_service.py views`, `lcm_data_service.py view <name>` (one payload view as JSON).
+  - CLI: `lcm_data_service.py views`, `lcm_data_service.py view <name>` (one payload view as JSON),
+    `lcm_data_service.py query <view> [term ...] [--fields a,b] [--limit n]` (CRP-419: JSON lines, one per matching
+    row with the matched fields and an excerpt; tokens `term`, `!term`, `field:value`, `field:!value`, all must hold;
+    rows of list views and the entries of the ledger, intents, tool catalog, home and live review documents).
+  - View `live_review` (CRP-419): latest non-superseded run per item (30 newest) with its steps, from the tables of
+    `tools/lcm_live_review.py` in `proposals.db`.
 - DO daemon 10.2.16 (`src/do/dataservice.go`): checks the service every 15 s and starts it when it does not answer
   (at most every 30 s); a data request waits up to 8 s for it; `POST /stop` stops it too. `GET /data/<view>[?args]`
   passes the service's answer through (`/data/health`, `/data/views`; unknown view 404, no service 503).
@@ -506,6 +511,16 @@ No file below the git root names the root by its absolute path (drive and root f
   (`Open-LcmStandardDisplay`), before from the file. Displays whose data is not in a database keep their renderer:
   rules (rule files), inventory (`inventory.json`), readiness, failure-analysis, supervision, ha_inventory.
 - GoodMorning reports `[DATA SERVICE]` through `/data/health`; no answer is an attention item.
+- CRP-419 (RULE-DSP-017): daemon 10.2.17 names the source of a rendered display (`source`: `render <renderer>`,
+  `renderSource`), so every badge shows time and source; readiness, supervision and ha_inventory carry the display id
+  and the revision adapter; the adapter treats a page without `LcmDisplayApply` as current when its presentation
+  revision matches (a re-render reloads the page).
+- Live review page (CRP-419, CRP-386 option B): `tools/Show-LiveReview.py` (ShowLiveReview, display `live_review`,
+  `/live_review`, parent hub, live view `live_review`): runs and steps; Passed / Failed / Skipped with note, Continue /
+  Fix now / Defer for a failed step, Start run, Write to Walkthrough. Every answer runs
+  `DoT/lcmlivereview.cmd` (`lcm_live_review.py record|dispose|start|render`) synchronously through `/api/action`,
+  then the page reloads its data (read-after-write); item ids `CRP-nnn` / `BUG-nnn` only, results and dispositions
+  fixed words, note text Base64 (`--note-b64`).
 - Measured 2026-12-19 (Walkthrough CRP-382): refresh hub 5071 ms -> 3 ms, dates 4619 ms -> 3 ms; page hub 5.29 MB ->
   220 KB, dates 5.08 MB -> 13 KB; data hub about 20 ms (1 MB). S4: refresh 3-18 ms (before: tools 1785, tool_intents
   1281, atoms 953, home 1392 ms); data 37-209 ms, cached 4-73 ms.

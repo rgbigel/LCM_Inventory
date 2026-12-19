@@ -7,7 +7,7 @@ Purpose: Resident read-only data service of the standard displays (CRP-382 decis
          DO daemon only (its client key); the daemon starts it, restarts it and stops it.
 Path: LCM_Inventory/tools/lcm_data_service.py
 Authors: Rolf, Claude
-Version: 10.8.1
+Version: 10.8.2
 Status: Production Engine
 Date: 2026-12-19
 Implementation Choices (CRP-382 S4): views of the tool and strategy displays reuse the code of their former renderers
@@ -34,6 +34,10 @@ Implementation Choices (CRP-382 S1):
     the store writes them after its database commit, so a revision of the database file alone could keep an export
     taken between commit and text write (old prose) until the next ledger write. The export itself runs in one read
     transaction (lcm_proposal_store.export_document), so it never mixes rows from before and after a write.
+Implementation Choices (CRP-419): `query` (CLI, read-only) prints one JSON line per matching row of a payload view
+  (list rows; entries of the intents, ledger, tool catalog and home documents) with the fields that matched; tokens as
+  in the displays (term, !term, field:value, field:!value; all must hold). View live_review: the latest run per item
+  with its steps (tables of tools/lcm_live_review.py), for the guided live review page.
 Caveats: the document index is rescanned at most every 10 s (about 50 ms per scan); a new document appears in the
 index within that time. The service answers the operator's own processes only (key file in the user profile).
 """
@@ -61,7 +65,7 @@ import lcm_proposal_store  # noqa: E402
 import sync_proposals_db  # noqa: E402
 import sync_tool_catalog_db  # noqa: E402
 
-VERSION = "10.8.1"
+VERSION = "10.8.2"
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 INVENTORY_ROOT = os.path.dirname(TOOLS_DIR)
 GIT_ROOT = os.path.dirname(INVENTORY_ROOT)
@@ -104,10 +108,12 @@ VIEWS = {
     "intents": ("intents", "tools.db", "tool intents document with call statistics"),
     "strategies": ("strategies", "proposals.db", "strategies with their CRPs"),
     "home": ("home", "tools.db, proposals.db, failure-analysis reports", "rows and reports of the home page"),
+    "live_review": ("live_review", "proposals.db", "latest live review run per item with its steps"),
 }
 # Views a display payload may combine (single-document views need arguments and are queried on demand).
 PAYLOAD_VIEWS = ("proposals", "documents", "user_tools", "developer_tools", "tool_intents_summary", "atoms",
-                 "tool_catalog", "intents", "strategies", "home")
+                 "tool_catalog", "intents", "strategies", "home", "live_review")
+LIVE_REVIEW_RUNS = 30  # latest runs shown on the live review page
 # Tool Explorer: the runner itself is not listed (Show-ToolsExplorer.ps1, CRP-182).
 EXPLORER_STEMS = ("show-toolsexplorer", "toolsexplorer", "toolexplorer")
 EXPLORER_SHORT_NAMES = ("toolsexplorer", "toolexplorer")
@@ -222,6 +228,78 @@ def tool_catalog_view(db_path):
             "options": {"Subsystems": lists["Subsystems"], "Categories": lists["Categories"]}}
 
 
+def live_review_view(db_path):
+    """Latest non-superseded run per item (newest first) with its steps; empty before the first run."""
+    conn = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
+    try:
+        conn.row_factory = sqlite3.Row
+        names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if not {"live_review_runs", "live_review_steps"} <= names:
+            return {"runs": []}
+        runs, seen = [], set()
+        for r in conn.execute("SELECT run_id, crp_id, started_at, finished_at, state FROM live_review_runs "
+                              "WHERE state <> 'superseded' ORDER BY run_id DESC"):
+            if r["crp_id"] in seen:
+                continue
+            seen.add(r["crp_id"])
+            runs.append(dict(r, steps=[]))
+            if len(runs) >= LIVE_REVIEW_RUNS:
+                break
+        by_run = {r["run_id"]: r for r in runs}
+        if by_run:
+            marks = ",".join("?" for _ in by_run)
+            for s in conn.execute("SELECT run_id, step_no, action, expected, gate0_clause, result, disposition, note, "
+                                  "environment, recorded_at FROM live_review_steps WHERE run_id IN (" + marks + ") "
+                                  "ORDER BY run_id, step_no", list(by_run)):
+                by_run[s["run_id"]]["steps"].append(dict(s))
+        return {"runs": runs}
+    finally:
+        conn.close()
+
+
+def view_rows(name, data):
+    """Rows of a payload view for the query action."""
+    if name == "proposals":
+        return list(data.get("proposals", []))
+    if name == "intents":
+        return [dict({"intent": key}, **value) for key, value in data.get("intents", {}).items()]
+    if name == "tool_catalog":
+        return list(data.get("tools", []))
+    if name == "home":
+        return list(data.get("displays", []))
+    if name == "live_review":
+        return list(data.get("runs", []))
+    return list(data) if isinstance(data, list) else [data]
+
+
+def match_row(row, terms, width=60):
+    """Search tokens of the displays (term, !term, field:value, field:!value; all must hold). Returns the matched
+    fields with a text excerpt, or None when the row does not match."""
+    flat = {k: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False) for k, v in row.items()}
+    matched = {}
+    for term in terms:
+        neg = term.startswith("!")
+        text = term[1:] if neg else term
+        field = None
+        if ":" in text:
+            field, text = text.split(":", 1)
+            if text.startswith("!"):
+                neg, text = not neg, text[1:]
+        text = text.lower()
+        if not text:
+            continue
+        hits = [f for f in flat if (field is None or f.lower() == field.lower()) and text in flat[f].lower()]
+        if neg and hits:
+            return None
+        if not neg and not hits:
+            return None
+        for f in ([] if neg else hits):
+            at = flat[f].lower().find(text)
+            start = max(0, at - width // 2)
+            matched[f] = flat[f][start:at + len(text) + width // 2]
+    return matched
+
+
 def default_key_path():
     base = os.environ.get("LOCALAPPDATA") or os.environ.get("TEMP") or "."
     return os.path.join(base, "LCM", "do.key")
@@ -286,7 +364,7 @@ class DataStore:
             return [self.proposals_db], [self.blobs_root]  # text files are written after the database commit
         if kind in ("sqlite", "tool_catalog", "intents", "atoms"):
             return [self.tools_db], []
-        if kind == "strategies":
+        if kind in ("strategies", "live_review"):
             return [self.proposals_db], []
         if kind == "home":
             return [self.tools_db, self.proposals_db], [self.snapshot_root]
@@ -334,6 +412,8 @@ class DataStore:
         if kind == "home":
             return {"displays": show_home.build_rows(self.tools_db, self.proposals_db),
                     "snapshots": show_home.load_snapshots(self.snapshot_root)}
+        if kind == "live_review":
+            return live_review_view(self.proposals_db)
         raise KeyError(name)
 
     def document(self, key):
@@ -623,6 +703,9 @@ def print_help():
     print("  lcm_data_service.py serve [--port 9877] [--daemon-port 9876]   (started by the DO daemon)")
     print("  lcm_data_service.py view <name>                                (prints one payload view as JSON)")
     print("  lcm_data_service.py views                                      (lists the registered views)")
+    print("  lcm_data_service.py query <view> [term ...] [--fields a,b] [--limit n]")
+    print("                     JSON lines: one per matching row with the matched fields; tokens term, !term,")
+    print("                     field:value, field:!value (all must hold); read-only, for agents and research")
     print("Views: " + ", ".join(sorted(VIEWS)))
     print("The service answers only requests carrying the DO daemon key (X-LCM-Key); pages read through the")
     print("daemon route /data/<view>. It exits when the daemon stops answering or its code changes.")
@@ -633,14 +716,38 @@ def main(argv):
         print_help()
         return 0
     parser = argparse.ArgumentParser(prog="lcm_data_service.py", add_help=False)
-    parser.add_argument("action", choices=("serve", "view", "views"))
+    parser.add_argument("action", choices=("serve", "view", "views", "query"))
     parser.add_argument("name", nargs="?")
+    parser.add_argument("terms", nargs="*")
+    parser.add_argument("--fields", default="")
+    parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--daemon-port", type=int, default=DEFAULT_DAEMON_PORT)
     args = parser.parse_args(argv)
     if args.action == "views":
         for name, (kind, source, desc) in sorted(VIEWS.items()):
             print("{0:<22} {1:<16} {2:<36} {3}".format(name, kind, source, desc))
+        return 0
+    if args.action == "query":
+        if args.name not in PAYLOAD_VIEWS:
+            print("[ERROR] not a payload view: {0} (payload views: {1})".format(args.name, ", ".join(PAYLOAD_VIEWS)),
+                  file=sys.stderr)
+            return 1
+        fields = [f.strip() for f in args.fields.split(",") if f.strip()]
+        blob, rev, as_of = DataStore().view_bytes(args.name)
+        shown = total = 0
+        for row in view_rows(args.name, json.loads(blob)):
+            total += 1
+            matched = match_row(row, args.terms)
+            if matched is None:
+                continue
+            shown += 1
+            out = {f: row.get(f) for f in fields} if fields else row
+            sys.stdout.write(json.dumps({"view": args.name, "row": out, "matched": matched}, ensure_ascii=False) + "\n")
+            if args.limit and shown >= args.limit:
+                break
+        print("[SUMMARY] lcm_data_service.py query view={0} rows={1} matched={2} asOf={3} source={4}".format(
+            args.name, total, shown, stamp_text(as_of), VIEWS[args.name][1]), file=sys.stderr)
         return 0
     if args.action == "view":
         if args.name not in PAYLOAD_VIEWS:

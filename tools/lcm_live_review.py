@@ -7,25 +7,29 @@ Purpose: Guided operator live review (CRP-386, option A): the AI guides the step
          section "Operator Live Test" and tells the acceptance review (AR) whether the live review is complete.
 Path: LCM_Inventory/tools/lcm_live_review.py
 Authors: Rolf, Claude
-Version: 10.8.5
+Version: 10.8.6
 Status: Production Engine
-Date: 2026-12-01 18:25:00
+Date: 2026-12-19 19:45:35
 Implementation Choices (CRP-386): the step script is the "Live Test" table of the item's Specification (columns #,
 Action, Expected, Gate 0); tables live_review_runs / live_review_steps in proposals.db (schema setup through
 guarded_schema_setup: automatic restructuring backup; publish projection in proposals.sql at push); a failed step
 is added to the running item's Specification section "Live Review Findings" (learned advice B1: no new ticket);
 the AI records only what the operator answered (never `passed` on its own). LCM_PROPOSALS_DB_PATH redirects the
 store and LCM_PROPOSALS_DIR the bundle root for tests.
+Implementation Choices (CRP-419): --note-b64 (record, dispose) takes the note Base64-encoded (UTF-8); the live review
+page (Show-LiveReview.py) uses it, so no page text reaches the command line as such.
 Usage:
   lcm_live_review.py start  <ID>
-  lcm_live_review.py record <ID> <step> passed|failed|skipped [--note TEXT] [--env TEXT]
-  lcm_live_review.py dispose <ID> <step> continue|fix_now|defer [--note TEXT]
+  lcm_live_review.py record <ID> <step> passed|failed|skipped [--note TEXT | --note-b64 B64] [--env TEXT]
+  lcm_live_review.py dispose <ID> <step> continue|fix_now|defer [--note TEXT | --note-b64 B64]
   lcm_live_review.py status <ID>
   lcm_live_review.py render <ID>
   lcm_live_review.py check  <ID>      exit 0 = complete or no script, 1 = open or failed
 """
 
 import argparse
+import base64
+import binascii
 import glob
 import os
 import re
@@ -320,14 +324,21 @@ def main():
     rec.add_argument("step", type=int)
     rec.add_argument("result", choices=RESULTS)
     rec.add_argument("--note")
+    rec.add_argument("--note-b64", dest="note_b64")
     rec.add_argument("--env")
     dis = sub.add_parser("dispose")
     dis.add_argument("item")
     dis.add_argument("step", type=int)
     dis.add_argument("disposition", choices=DISPOSITIONS)
     dis.add_argument("--note")
+    dis.add_argument("--note-b64", dest="note_b64")
     args = ap.parse_args()
     item = norm_id(args.item)
+    if getattr(args, "note_b64", None):
+        try:
+            args.note = base64.b64decode(args.note_b64, validate=True).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            sys.exit("--note-b64 is not Base64-encoded UTF-8 text")
     if args.cmd == "start":
         cmd_start(item)
     elif args.cmd == "record":

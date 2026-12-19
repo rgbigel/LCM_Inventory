@@ -1,6 +1,9 @@
 /**
  * Standard Display revision delivery, port 9876 and IDE webview hosting.
- * Authors: Rolf, Copilot, Claude. Version: 10.8.1. Date: 2026-12-19 18:48:06.
+ * Authors: Rolf, Copilot, Claude. Version: 10.8.2. Date: 2026-12-19 19:45:35.
+ * Implementation Choices (CRP-419, RULE-DSP-017): readiness, supervision and ha_inventory carry the badge too; a page
+ * without a data adapter (rendered display) is current when its presentation revision matches (a re-render always
+ * changes the presentation and reloads the page), so it needs no LcmDisplayApply.
  * Implementation Choices (CRP-382 S4): tool_intents, atoms, home and strategies are live displays too.
  * Implementation Choices (CRP-382 T4): a live display's status names the time and the source of its data
  * (publishedAt, source); the badge shows both.
@@ -14,7 +17,8 @@
     : 'http://127.0.0.1:9876';
   const displayId = document.querySelector('meta[name="lcm-display-id"]')?.content;
   if (!displayId) return; // Historical evidence viewers do not reconcile live data.
-  const allowed = ['tools', 'rules', 'inventory', 'hub', 'dates', 'tool_intents', 'atoms', 'home', 'strategies'];
+  const allowed = ['tools', 'rules', 'inventory', 'hub', 'dates', 'tool_intents', 'atoms', 'home', 'strategies',
+    'readiness', 'supervision', 'ha_inventory', 'live_review'];
   if (!allowed.includes(displayId)) throw new Error('Unknown Standard Display identity.');
   const key = 'lcm-display-view:' + displayId;
   let revision = '';
@@ -104,6 +108,11 @@
         }
         sessionStorage.setItem(key, JSON.stringify(capture()));
         location.reload(); // Only presentation transitions reload; data applies in place.
+        return;
+      }
+      if (typeof window.LcmDisplayApply !== 'function') { // CRP-419: rendered page, its data is the page itself
+        revision = status.revision;
+        show('Current', dataLabel(status));
         return;
       }
       const published = await query('/displays/data/' + displayId);
