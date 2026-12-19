@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.17
+Version: 10.8.18
 Status: Authoritative Implementation  
-Date: 2026-12-19 20:20:33
+Date: 2026-12-19 20:31:52
 
 ---
 
@@ -533,6 +533,21 @@ No file below the git root names the root by its absolute path (drive and root f
   (newline-lf, BUG-365); Sync ends the document with exactly one LF, so a repeated sync leaves the file unchanged
   (the Claude adapter hash taken after a sync stays valid through the completion's line-ending normalization).
 - Tests: `tests/Sync-LcmCatalogMacros.Tests.ps1` (10, incl. LF on every write, Update in a CRLF file, repeated sync).
+### 3.15 Rule Drift Check And Content-Since (CRP-400, CRP-412)
+
+- `tools/lcm_rule_drift.py` compares the canonical rules (`LCM_AI/.agents/rules/`) with the Claude adapter
+  (`LCM_AI/.claude/rules/`): inventory and tier (RULE-AUTH-004), hash table `translation/CANONICAL_HASHES.md`, cited
+  Source version, rule ID coverage and (CRP-412) the `Content-Since` line of every rule file and adapter
+  projection (RULE-DOC-003 item 3). `Submit-ReviewResult.ps1` runs the check for every LCM_AI commit that touches
+  rule files; a finding refuses the commit.
+- Content-Since: `rule_body` is the file without frontmatter, title, comment lines before it and header (up to
+  `---`, or up to the last header field in older layouts). Against HEAD: changed rule text -> the file's Version;
+  header-only change -> the value stays. `--update-hashes` sets it that way, then rewrites the hash rows;
+  `--fill-content-since` set it once from `git log --follow` (Version of the oldest revision with the same rule
+  text; unchanged back to the first revision in LCM_AI -> `<= <version> (history before the move not traced)`).
+  Before the first fill a missing line was reported only for new files.
+- Tests: `tests/test_lcm_rule_drift.py` (rule text across header layouts, fill from a test history, maintenance
+  against HEAD, missing line).
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)
