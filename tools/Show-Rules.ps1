@@ -11,8 +11,12 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-Rules.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.5
-  Date: 2026-12-18
+  Version: 10.8.6
+  Date: 2026-12-19
+  Implementation Choices (BUG-418): after printing (also a cancelled print dialog) the reader's reflow trick hands the
+  display back to its class (style.removeProperty('display')); before, it left an inline display:flex, so the X only
+  removed the open class while the reader stayed on screen, and the cleared active rule made Print Document, Edit and
+  Copy do nothing.
   Implementation Choices (BUG-356): toolbar button "Refresh" calls refreshRules() (re-render through the display
   daemon, same as F5); RULE-DSP-003 refresh control.
   Implementation Choices (CRP-410 live test O8 / O9): the header carries one version tag (LCM-Show / Template); the
@@ -1738,7 +1742,7 @@ $htmlTemplate = @'
         if (overlay && overlay.classList.contains('open')) {
           overlay.style.display = 'none';
           void overlay.offsetHeight; // force DOM reflow
-          overlay.style.display = 'flex';
+          overlay.style.removeProperty('display'); // BUG-418: the open class shows the reader, closeModal hides it
         }
       });
     });

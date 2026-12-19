@@ -1,6 +1,8 @@
 /**
  * Standard Display revision delivery, port 9876 and IDE webview hosting.
- * Authors: Rolf, Copilot, Claude. Version: 10.0.3. Date: 2026-11-18 21:31:29.
+ * Authors: Rolf, Copilot, Claude. Version: 10.8.0. Date: 2026-12-19 17:29:22.
+ * Implementation Choices (CRP-382 T4): a live display's status names the time and the source of its data
+ * (publishedAt, source); the badge shows both.
  * Implementation Choices (BUG-356): the status badge sits inside the page header (header.topbar or the first
  * header), so it covers no page content; without a header it is fixed at the top right.
  */
@@ -37,6 +39,9 @@
       Object.assign(badge.style, { position: 'fixed', top: '4px', right: '8px', zIndex: '100000', background: '#fff', color: '#333' });
       document.body.appendChild(badge);
     }
+  }
+  function dataLabel(status) {
+    return (status.publishedAt || '') + (status.source ? ' \u00b7 data: ' + status.source : '');
   }
   function show(state, detail) {
     badge.dataset.state = state;
@@ -89,7 +94,7 @@
       if (!['Current', 'Updating', 'Stale', 'Failed', 'Disconnected'].includes(status.state)) throw new Error('Invalid display publication status.');
       if (status.state === 'Current' && (!status.revision || !status.presentationRevision)) throw new Error('Current publication has no verified revision identity.');
       const applying = status.state === 'Current' && status.revision !== revision;
-      show(applying ? 'Updating' : status.state, applying ? 'Applying published revision' : (status.error || status.publishedAt || 'Awaiting publication'));
+      show(applying ? 'Updating' : status.state, applying ? 'Applying published revision' : (status.error || dataLabel(status) || 'Awaiting publication'));
       if (status.state !== 'Current' || !status.revision || status.revision === revision) return;
       if (presentation && status.presentationRevision !== presentation) {
         if (document.querySelector('.modal.open, #lcm-global-error-banner, #errorModal.open')) {
@@ -115,7 +120,7 @@
       presentation = status.presentationRevision;
       const saved = sessionStorage.getItem(key);
       if (saved) { restore(JSON.parse(saved)); sessionStorage.removeItem(key); }
-      show('Current', status.publishedAt);
+      show('Current', dataLabel(status));
     } catch (error) {
       if (error.status === 409) show('Updating', 'Publication changed during reconciliation; retrying.');
       else {

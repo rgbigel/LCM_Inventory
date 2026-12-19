@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Module: tools/lcm_data_service.py
+Purpose: Resident read-only data service of the standard displays (CRP-382 decision C): answers registered views of
+         proposals.db and tools.db and the document sources of the proposal displays as JSON on 127.0.0.1, for the
+         DO daemon only (its client key); the daemon starts it, restarts it and stops it.
+Path: LCM_Inventory/tools/lcm_data_service.py
+Authors: Rolf, Claude
+Version: 10.8.0
+Status: Production Engine
+Date: 2026-12-19
+Implementation Choices (CRP-382 S1):
+  - Only registered views are served (VIEWS); no SQL comes from the network. A view is either a SQLite view of
+    tools.db, the ledger document of proposals.db (lcm_proposal_store.export_document, the shape the displays read),
+    or a file source of the proposal displays (document index, one document, activity log, review receipts).
+  - Every query opens a short read-only connection (mode=ro, busy timeout 5 s) and closes it: a resident open handle
+    would block the atomic replace of a database file on Windows (lcm_db_store restore, os.replace). Change
+    detection uses the file's modification time and size; a view's result is cached until its revision changes.
+  - Caller authentication: the X-LCM-Key header must equal the DO daemon's per-boot key (%LOCALAPPDATA%\\LCM\\do.key,
+    re-read when the file changes); requests with browser markers (Origin, Sec-Fetch-*) are refused, so a web page
+    cannot query the service directly (it reads through the daemon's same-origin /data route).
+  - Lifecycle: the daemon starts the service non-elevated through its DoT launcher and checks /health; the service
+    exits when the daemon no longer answers (3 checks, 20 s apart) and when its own code or the store code it imports
+    changes (the daemon then starts the new code), so no orphan and no stale code stays resident.
+  - WAL stays off (operator decision 2026-12-19): the store engine replaces database files atomically, and a WAL
+    side file left next to a replaced database could be applied to the new one.
+  - The ledger revision also covers the proposal text files (docs/Proposals/_blobs: newest time and entry count):
+    the store writes them after its database commit, so a revision of the database file alone could keep an export
+    taken between commit and text write (old prose) until the next ledger write. The export itself runs in one read
+    transaction (lcm_proposal_store.export_document), so it never mixes rows from before and after a write.
+Caveats: the document index is rescanned at most every 10 s (about 50 ms per scan); a new document appears in the
+index within that time. The service answers the operator's own processes only (key file in the user profile).
+"""
+
+import argparse
+import hashlib
+import hmac
+import json
+import os
+import sqlite3
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: sibling helpers also under -I
+import lcm_proposal_store  # noqa: E402
+
+VERSION = "10.8.0"
+TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
+INVENTORY_ROOT = os.path.dirname(TOOLS_DIR)
+GIT_ROOT = os.path.dirname(INVENTORY_ROOT)
+PROPOSALS_DB = os.path.join(INVENTORY_ROOT, "data", "proposals", "proposals.db")
+TOOLS_DB = os.path.join(INVENTORY_ROOT, "data", "tools", "tools.db")
+ACTIVITY_LOG = os.path.join(INVENTORY_ROOT, "logs", "cm_activity.log")
+REVIEWS_DIR = os.path.join(INVENTORY_ROOT, "data", "reviews")
+PLANS_DIR = os.path.join(INVENTORY_ROOT, "data", "proposals", "plans")
+BLOBS_ROOT = os.path.join(GIT_ROOT, *lcm_proposal_store.TEXT_ROOT.split("/"))  # prose columns of the ledger
+LOG_DIR = os.path.join(INVENTORY_ROOT, "data", "logs", "lcm")
+DEFAULT_PORT = 9877
+DEFAULT_DAEMON_PORT = 9876
+KEY_HEADER = "X-LCM-Key"
+DOCUMENT_TTL = 10.0
+WATCH_INTERVAL = 20.0
+WATCH_FAILURES = 3
+# Code whose change ends the service (the daemon starts the new code).
+WATCHED_CODE = (os.path.abspath(__file__), os.path.join(TOOLS_DIR, "lcm_proposal_store.py"),
+                os.path.join(TOOLS_DIR, "lcm_db_store.py"))
+# Repository documents of the proposal displays (same set the Control Hub renderer gathered before CRP-382).
+ROOT_DOCS = ("Architecture.md", "Requirements.md", "Implementation.md", "README.md")
+DOCS_DOCS = ("Architecture.md", "Requirements.md", "Implementation.md", "CM_POLICIES.md")
+SKIPPED_DIRS = ("tools", "scratch", "data", "logs")
+
+# Registered views: name -> (kind, source, description). kind: sqlite (a view of tools.db), ledger, documents,
+# document, activity_log, review_receipts.
+VIEWS = {
+    "proposals": ("ledger", "proposals.db", "ledger document (proposals, cohorts, obligations, settings)"),
+    "documents": ("documents", "workspace documents", "keys of the repository and proposal documents"),
+    "document": ("document", "workspace documents", "one document by key (?key=)"),
+    "activity_log": ("activity_log", "LCM_Inventory/logs/cm_activity.log", "CM activity log text"),
+    "review_receipts": ("review_receipts", "LCM_Inventory/data/reviews", "receipts of one item (?tag=&sha=&names=)"),
+    "user_tools": ("sqlite", "tools.db:v_user_tools", "tools of the operator audience"),
+    "developer_tools": ("sqlite", "tools.db:v_developer_tools", "tools of the developer audience"),
+    "tool_intents_summary": ("sqlite", "tools.db:v_tool_intents_summary", "tool intents with call statistics"),
+    "atoms": ("sqlite", "tools.db:v_atoms", "atoms"),
+}
+# Views a display payload may combine (single-document views need arguments and are queried on demand).
+PAYLOAD_VIEWS = ("proposals", "documents", "user_tools", "developer_tools", "tool_intents_summary", "atoms")
+
+
+def now_text():
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def stamp_text(ns):
+    return datetime.fromtimestamp(ns / 1e9).strftime("%Y-%m-%d %H:%M:%S") if ns else ""
+
+
+def file_mark(path):
+    """(mtime_ns, size) of a file, (0, 0) when missing."""
+    try:
+        st = os.stat(path)
+        return st.st_mtime_ns, st.st_size
+    except OSError:
+        return 0, 0
+
+
+def tree_mark(root):
+    """(newest mtime_ns, entry count) of a folder tree (folders included, so a deletion counts); (0, 0) if missing."""
+    newest, count = 0, 0
+    stack = [root]
+    while stack:
+        folder = stack.pop()
+        try:
+            with os.scandir(folder) as entries:
+                for entry in entries:
+                    newest = max(newest, entry.stat().st_mtime_ns)
+                    count += 1
+                    if entry.is_dir():
+                        stack.append(entry.path)
+        except OSError:
+            continue
+    return newest, count
+
+
+def default_key_path():
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("TEMP") or "."
+    return os.path.join(base, "LCM", "do.key")
+
+
+class ServiceLog:
+    """Start, stop and error lines (no per-request lines: the displays poll every 2.5 s)."""
+
+    def __init__(self, path):
+        self.path = path
+        self.lock = threading.Lock()
+        if path:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+
+    def write(self, level, text):
+        if not self.path:
+            return
+        with self.lock:
+            with open(self.path, "a", encoding="utf-8", newline="\n") as fh:
+                fh.write("[" + now_text() + "] [" + level + "] " + text + "\n")
+
+
+class DataStore:
+    """Registered views with revision-keyed caches."""
+
+    def __init__(self, git_root=GIT_ROOT, proposals_db=PROPOSALS_DB, tools_db=TOOLS_DB, blobs_root=BLOBS_ROOT):
+        self.git_root = git_root
+        self.proposals_db = proposals_db
+        self.blobs_root = blobs_root
+        self.tools_db = tools_db
+        self.lock = threading.Lock()
+        self.cache = {}  # view -> (revision, json bytes, as_of)
+        self.doc_index = None  # (scanned_at, keys, revision, as_of_ns)
+
+    # ------------------------------------------------------------------ revisions
+    def _documents(self):
+        with self.lock:
+            if self.doc_index is not None and time.monotonic() - self.doc_index[0] < DOCUMENT_TTL:
+                return self.doc_index
+        keys, newest = scan_documents(self.git_root)
+        digest = hashlib.sha1("\n".join(keys).encode("utf-8") + str(newest).encode("ascii")).hexdigest()[:16]
+        entry = (time.monotonic(), keys, digest, newest)
+        with self.lock:
+            self.doc_index = entry
+        return entry
+
+    def revision(self, name):
+        """(revision, as_of_ns) of a payload view."""
+        kind, source, _ = VIEWS[name]
+        if kind == "ledger":
+            mark = file_mark(self.proposals_db)
+            texts = tree_mark(self.blobs_root)  # text files are written after the database commit
+            return "{0}-{1}-{2}-{3}".format(mark[0], mark[1], texts[0], texts[1]), max(mark[0], texts[0])
+        if kind == "sqlite":
+            mark = file_mark(self.tools_db)
+            return "{0}-{1}".format(*mark), mark[0]
+        if kind == "documents":
+            _, _, digest, newest = self._documents()
+            return digest, newest
+        raise KeyError(name)
+
+    def combined_revision(self, names):
+        parts, newest = [], 0
+        for name in names:
+            rev, as_of = self.revision(name)
+            parts.append(name + "=" + rev)
+            newest = max(newest, as_of)
+        return hashlib.sha1("|".join(parts).encode("utf-8")).hexdigest()[:20], newest
+
+    # ------------------------------------------------------------------ view data
+    def view_bytes(self, name):
+        """JSON bytes of a payload view (cached by revision)."""
+        rev, as_of = self.revision(name)
+        with self.lock:
+            hit = self.cache.get(name)
+        if hit is not None and hit[0] == rev:
+            return hit[1], rev, as_of
+        data = self._load(name)
+        blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        with self.lock:
+            self.cache[name] = (rev, blob, as_of)
+        return blob, rev, as_of
+
+    def _load(self, name):
+        kind, source, _ = VIEWS[name]
+        if kind == "ledger":
+            return lcm_proposal_store.export_document(self.proposals_db)
+        if kind == "documents":
+            return self._documents()[1]
+        if kind == "sqlite":
+            view = source.split(":", 1)[1]
+            return query_view(self.tools_db, view)
+        raise KeyError(name)
+
+    def document(self, key):
+        """Content of one indexed document; None when the key is not in the index (no path from the network)."""
+        keys = self._documents()[1]
+        if key not in keys:
+            with self.lock:
+                self.doc_index = None  # a new document may have appeared since the last scan
+            keys = self._documents()[1]
+            if key not in keys:
+                return None
+        path = os.path.join(self.git_root, *key.split("/"))
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+
+    def activity_log(self):
+        if not os.path.exists(ACTIVITY_LOG):
+            return ""
+        with open(ACTIVITY_LOG, "r", encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+
+    def review_receipts(self, tag, sha, names):
+        """Receipts of one item: a declared receipt file name, the item tag or its commit SHA in the content."""
+        found = []
+        if not os.path.isdir(REVIEWS_DIR):
+            return found
+        tag, sha = (tag or "").strip(), (sha or "").strip().lower()
+        wanted = {n.strip().lower() for n in names if n.strip()}
+        for entry in sorted(os.scandir(REVIEWS_DIR), key=lambda e: e.name):
+            if not entry.is_file() or not entry.name.lower().endswith(".json"):
+                continue
+            with open(entry.path, "r", encoding="utf-8", errors="replace") as fh:
+                content = fh.read()
+            if (entry.name.lower() in wanted or (tag and tag in content) or (sha and sha in content.lower())):
+                rel = os.path.relpath(entry.path, self.git_root).replace("\\", "/")
+                found.append({"path": rel, "content": content})
+        return found
+
+
+def scan_documents(git_root):
+    """Keys (git-root relative, '/') of the repository documents and proposal documents; newest mtime_ns."""
+    keys, newest = [], 0
+
+    def add(path, key):
+        nonlocal newest
+        keys.append(key)
+        newest = max(newest, file_mark(path)[0])
+
+    for entry in sorted(os.scandir(git_root), key=lambda e: e.name):
+        if not entry.is_dir() or entry.name.startswith(".") or entry.name in SKIPPED_DIRS:
+            continue
+        repo = entry.name
+        for leaf in ROOT_DOCS:
+            path = os.path.join(entry.path, leaf)
+            if os.path.isfile(path):
+                add(path, repo + "/" + leaf)
+        path = os.path.join(entry.path, "install", "Installation.md")
+        if os.path.isfile(path):
+            add(path, repo + "/install/Installation.md")
+        for leaf in DOCS_DOCS:
+            path = os.path.join(entry.path, "docs", leaf)
+            if os.path.isfile(path):
+                add(path, repo + "/docs/" + leaf)
+        proposals = os.path.join(entry.path, "docs", "Proposals")
+        if os.path.isdir(proposals):
+            for folder, subdirs, files in os.walk(proposals):
+                subdirs.sort()
+                newest = max(newest, file_mark(folder)[0])
+                for leaf in sorted(files):
+                    if leaf.lower().endswith(".md"):
+                        path = os.path.join(folder, leaf)
+                        add(path, os.path.relpath(path, git_root).replace("\\", "/"))
+    if os.path.isdir(PLANS_DIR):
+        for folder, subdirs, files in os.walk(PLANS_DIR):
+            subdirs.sort()
+            for leaf in sorted(files):
+                if leaf.lower().endswith(".md"):
+                    path = os.path.join(folder, leaf)
+                    add(path, os.path.relpath(path, git_root).replace("\\", "/"))
+    return keys, newest
+
+
+def query_view(db_path, view):
+    """Rows of a registered SQLite view (short read-only connection)."""
+    conn = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
+    try:
+        conn.row_factory = sqlite3.Row
+        return [dict(r) for r in conn.execute('SELECT * FROM "' + view.replace('"', '""') + '"')]
+    finally:
+        conn.close()
+
+
+class KeyCheck:
+    """Compares the presented key with the daemon key file (re-read when the file changes)."""
+
+    def __init__(self, path):
+        self.path = path
+        self.mark = None
+        self.key = ""
+        self.lock = threading.Lock()
+
+    def current(self):
+        mark = file_mark(self.path)
+        with self.lock:
+            if mark != self.mark:
+                try:
+                    with open(self.path, "r", encoding="ascii", errors="replace") as fh:
+                        self.key = fh.read().strip()
+                except OSError:
+                    self.key = ""
+                self.mark = mark
+            return self.key
+
+    def valid(self, presented):
+        key = self.current()
+        return bool(key) and bool(presented) and hmac.compare_digest(presented.encode("utf-8"), key.encode("utf-8"))
+
+
+def make_handler(service):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "LcmDataService/" + VERSION
+
+        def log_message(self, fmt, *args):  # noqa: D401 - silence per-request logging
+            return
+
+        def _send(self, status, body, headers=None):
+            data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            for k, v in (headers or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _authorized(self):
+            if any(self.headers.get(h) for h in ("Origin", "Sec-Fetch-Site", "Sec-Fetch-Mode")):
+                self._send(403, {"error": "browser requests are refused; read through the DO daemon /data route"})
+                return False
+            if not service.keys.valid(self.headers.get(KEY_HEADER, "")):
+                self._send(401, {"error": "missing or invalid daemon key"})
+                return False
+            return True
+
+        def do_GET(self):
+            if not self._authorized():
+                return
+            url = urllib.parse.urlsplit(self.path)
+            query = urllib.parse.parse_qs(url.query)
+            parts = [p for p in url.path.split("/") if p]
+            try:
+                if parts == ["health"]:
+                    self._send(200, {"status": "ONLINE", "version": VERSION, "pid": os.getpid(),
+                                     "uptimeSec": int(time.monotonic() - service.started),
+                                     "views": sorted(VIEWS)})
+                elif parts == ["views"]:
+                    self._send(200, {name: {"kind": v[0], "source": v[1], "description": v[2]}
+                                     for name, v in sorted(VIEWS.items())})
+                elif parts == ["revision"] or parts == ["payload"]:
+                    names = [n for n in (query.get("views", [""])[0]).split(",") if n]
+                    bad = [n for n in names if n not in PAYLOAD_VIEWS]
+                    if not names or bad:
+                        self._send(404, {"error": "unknown or non-payload view(s): " + ",".join(bad or ["(none)"])})
+                        return
+                    self._payload(parts[0], names)
+                elif len(parts) == 2 and parts[0] == "view":
+                    self._view(parts[1], query)
+                else:
+                    self._send(404, {"error": "unknown path"})
+            except Exception as exc:  # report, never crash the resident service
+                service.log.write("ERROR", "GET " + self.path + ": " + repr(exc))
+                self._send(500, {"error": str(exc)})
+
+        def _payload(self, what, names):
+            store = service.store
+            rev, as_of = store.combined_revision(names)
+            source = ", ".join(VIEWS[n][1] for n in names)
+            info = {"revision": rev, "asOf": stamp_text(as_of), "source": source}
+            if what == "revision":
+                self._send(200, info)
+                return
+            pieces = []
+            for name in names:
+                blob, _, _ = store.view_bytes(name)
+                pieces.append(json.dumps(name).encode("utf-8") + b":" + blob)
+            body = b"{" + b",".join(pieces) + b"}"
+            rev_after, _ = store.combined_revision(names)
+            headers = {"X-LCM-Data-Revision": rev_after if rev_after == rev else "changed-" + rev_after,
+                       "X-LCM-Data-AsOf": info["asOf"], "X-LCM-Data-Source": urllib.parse.quote(source)}
+            self._send(200, body, headers)
+
+        def _view(self, name, query):
+            if name not in VIEWS:
+                self._send(404, {"error": "unknown view: " + name})
+                return
+            store = service.store
+            kind, source, _ = VIEWS[name]
+            as_of_text = now_text()
+            if name in PAYLOAD_VIEWS:
+                blob, rev, as_of = store.view_bytes(name)
+                body = (b'{"view":' + json.dumps(name).encode() + b',"source":' + json.dumps(source).encode()
+                        + b',"asOf":' + json.dumps(stamp_text(as_of)).encode() + b',"revision":'
+                        + json.dumps(rev).encode() + b',"data":' + blob + b"}")
+                self._send(200, body)
+                return
+            if kind == "document":
+                key = query.get("key", [""])[0]
+                content = store.document(key)
+                if content is None:
+                    self._send(404, {"error": "document not in the index: " + key})
+                    return
+                data = {"key": key, "content": content}
+            elif kind == "activity_log":
+                data = store.activity_log()
+            else:  # review_receipts
+                names = query.get("names", [""])[0].split(",")
+                data = store.review_receipts(query.get("tag", [""])[0], query.get("sha", [""])[0], names)
+            self._send(200, {"view": name, "source": source, "asOf": as_of_text, "data": data})
+
+        def do_POST(self):
+            if not self._authorized():
+                return
+            if urllib.parse.urlsplit(self.path).path.strip("/") == "stop":
+                self._send(200, {"status": "STOPPING"})
+                service.stop("stop requested by the daemon")
+                return
+            self._send(404, {"error": "unknown path"})
+
+    return Handler
+
+
+class Service:
+    def __init__(self, port, daemon_port, key_path, log_path, store=None):
+        self.port = port
+        self.daemon_port = daemon_port
+        self.keys = KeyCheck(key_path)
+        self.log = ServiceLog(log_path)
+        self.store = store or DataStore()
+        self.started = time.monotonic()
+        self.server = None
+        self.reason = ""
+        self.code_marks = {p: file_mark(p) for p in WATCHED_CODE}
+        self.stopping = threading.Event()
+
+    def stop(self, reason):
+        if self.stopping.is_set():
+            return
+        self.reason = reason
+        self.stopping.set()
+        threading.Thread(target=self.server.shutdown, daemon=True).start()
+
+    def watch(self):
+        """Ends the service when the daemon is gone or the code changed."""
+        failures = 0
+        while not self.stopping.wait(WATCH_INTERVAL):
+            changed = [p for p, m in self.code_marks.items() if file_mark(p) != m]
+            if changed:
+                self.stop("code changed: " + ", ".join(os.path.basename(p) for p in changed))
+                return
+            try:
+                with urllib.request.urlopen("http://127.0.0.1:{0}/ping".format(self.daemon_port), timeout=5) as resp:
+                    failures = 0 if resp.status == 200 else failures + 1
+            except OSError:
+                failures += 1
+            if failures >= WATCH_FAILURES:
+                self.stop("DO daemon on port {0} does not answer".format(self.daemon_port))
+                return
+
+    def serve(self, watch=True):
+        self.server = ThreadingHTTPServer(("127.0.0.1", self.port), make_handler(self))
+        self.server.daemon_threads = True
+        self.log.write("INFO", "lcm_data_service {0} listening on 127.0.0.1:{1} (pid {2})".format(
+            VERSION, self.port, os.getpid()))
+        if watch:
+            threading.Thread(target=self.watch, daemon=True).start()
+        try:
+            self.server.serve_forever()
+        finally:
+            self.server.server_close()
+            self.log.write("SUMMARY", "lcm_data_service {0} stopped: {1}".format(VERSION, self.reason or "server ended"))
+
+
+def print_help():
+    print("lcm_data_service.py - resident read-only data service of the standard displays (CRP-382)")
+    print("Usage:")
+    print("  lcm_data_service.py serve [--port 9877] [--daemon-port 9876]   (started by the DO daemon)")
+    print("  lcm_data_service.py view <name>                                (prints one payload view as JSON)")
+    print("  lcm_data_service.py views                                      (lists the registered views)")
+    print("Views: " + ", ".join(sorted(VIEWS)))
+    print("The service answers only requests carrying the DO daemon key (X-LCM-Key); pages read through the")
+    print("daemon route /data/<view>. It exits when the daemon stops answering or its code changes.")
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help", "-?", "help"):
+        print_help()
+        return 0
+    parser = argparse.ArgumentParser(prog="lcm_data_service.py", add_help=False)
+    parser.add_argument("action", choices=("serve", "view", "views"))
+    parser.add_argument("name", nargs="?")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--daemon-port", type=int, default=DEFAULT_DAEMON_PORT)
+    args = parser.parse_args(argv)
+    if args.action == "views":
+        for name, (kind, source, desc) in sorted(VIEWS.items()):
+            print("{0:<22} {1:<16} {2:<36} {3}".format(name, kind, source, desc))
+        return 0
+    if args.action == "view":
+        if args.name not in PAYLOAD_VIEWS:
+            print("[ERROR] not a payload view: {0} (payload views: {1})".format(args.name, ", ".join(PAYLOAD_VIEWS)),
+                  file=sys.stderr)
+            return 1
+        blob, rev, as_of = DataStore().view_bytes(args.name)
+        sys.stdout.write(blob.decode("utf-8") + "\n")
+        print("[SUMMARY] lcm_data_service.py view={0} revision={1} asOf={2} bytes={3}".format(
+            args.name, rev, stamp_text(as_of), len(blob)), file=sys.stderr)
+        return 0
+    log_path = os.path.join(LOG_DIR, "lcm_data_service-" + datetime.now().strftime("%Y%m%d_%H%M%S") + ".log")
+    service = Service(args.port, args.daemon_port, default_key_path(), log_path)
+    try:
+        service.serve()
+    except OSError as exc:
+        print("[ERROR] cannot listen on 127.0.0.1:{0}: {1}".format(args.port, exc), file=sys.stderr)
+        service.log.write("ERROR", "cannot listen on 127.0.0.1:{0}: {1}".format(args.port, exc))
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

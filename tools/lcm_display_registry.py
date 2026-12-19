@@ -7,8 +7,8 @@ Purpose: Registry of the standard displays (CRP-410): table standard_displays of
          display modules (they have no SQLite access of their own).
 Path: LCM_Inventory/tools/lcm_display_registry.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-15
+Version: 10.8.1
+Date: 2026-12-19
 Implementation Choices (CRP-410):
   - The table is owned by the database (like runtimes): seed rows are inserted only when a display id is missing,
     existing rows are never overwritten; rows are never deleted (archived_at).
@@ -19,6 +19,12 @@ Implementation Choices (CRP-410):
   - caller_display_id / caller_anchor: the display needs outside settings first; the home page opens the caller page
     instead (failure-analysis: the report list of the home page, operator Q3 a).
   - The export is a generated artifact (RULE-EFF-001 class), rewritten on every store write and by --action export.
+Implementation Choices (CRP-382 S2):
+  - Column data_views (comma-separated, like routes) names the data service views a display reads; a display with
+    data views is live: the daemon renders it only on a format change and serves its data from the service. The
+    column is added with the views of hub and dates (DATA_VIEWS) when it is missing; later values are the table's.
+  - The export carries template_path: the file named after ' / ' in the template column, below the assets folder
+    of the renderer's repository, when it exists (the daemon compares it with the artifact for a format change).
 Caveats: check() returns findings; it does not repair the table.
 """
 
@@ -48,6 +54,7 @@ CREATE TABLE IF NOT EXISTS standard_displays (
     caller_anchor TEXT,
     listed INTEGER NOT NULL DEFAULT 1 CHECK (listed IN (0, 1)),
     renderable INTEGER NOT NULL DEFAULT 1 CHECK (renderable IN (0, 1)),
+    data_views TEXT,
     archived_at TEXT,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 )
@@ -97,6 +104,9 @@ SEED = [
      '/ha_inventory,/show_ha_inventory', None, 12, None, None, None, 1, 1),
 ]
 
+# CRP-382: views of the live displays, written once when the data_views column is added.
+DATA_VIEWS = {'hub': 'proposals,documents', 'dates': 'proposals'}
+
 COLUMNS = ('display_id', 'title', 'macro', 'renderer_path', 'render_arguments', 'template', 'artifact_path', 'routes',
            'display_aliases', 'significance', 'parent_display_id', 'caller_display_id', 'caller_anchor', 'listed',
            'renderable')
@@ -107,8 +117,13 @@ def _norm(path):
 
 
 def ensure_schema(conn):
-    """Create the table when missing (schema only)."""
+    """Create the table when missing; add the data_views column (CRP-382) with the views of the live displays."""
     conn.execute(SCHEMA)
+    columns = [c[1] for c in conn.execute('PRAGMA table_info(standard_displays)')]
+    if 'data_views' not in columns:
+        conn.execute('ALTER TABLE standard_displays ADD COLUMN data_views TEXT')
+        for display_id, views in DATA_VIEWS.items():
+            conn.execute('UPDATE standard_displays SET data_views = ? WHERE display_id = ?', (views, display_id))
 
 
 def ensure_seed(conn, now_iso):
@@ -123,9 +138,11 @@ def load(conn):
     """Return the active displays as dicts with subsystem and Back URL resolved."""
     subsystems = {_norm(p): s for p, s in conn.execute('SELECT relative_path, subsystem FROM tools')}
     rows = []
-    for values in conn.execute('SELECT {0} FROM standard_displays WHERE archived_at IS NULL ORDER BY significance'.format(
-            ', '.join(COLUMNS))):
-        item = dict(zip(COLUMNS, values))
+    for values in conn.execute('SELECT {0}, data_views FROM standard_displays WHERE archived_at IS NULL '
+                               'ORDER BY significance'.format(', '.join(COLUMNS))):
+        item = dict(zip(COLUMNS + ('data_views',), values))
+        item['data_views'] = [v.strip() for v in (item['data_views'] or '').split(',') if v.strip()]
+        item['template_path'] = template_path(item)
         item['subsystem'] = subsystems.get(_norm(item['renderer_path'])) or item['renderer_path'].split('/', 1)[0]
         item['routes'] = [r.strip() for r in (item['routes'] or '').split(',') if r.strip()]
         item['display_aliases'] = [a.strip() for a in (item['display_aliases'] or '').split(',') if a.strip()]
@@ -136,6 +153,15 @@ def load(conn):
     for item in rows:
         item['back_url'] = back_url(item, by_id)
     return rows
+
+
+def template_path(item):
+    """Git-root relative template file of a display ('<renderer repo>/assets/<name after ' / '>'), None if absent."""
+    parts = str(item.get('template') or '').split(' / ', 1)
+    if len(parts) != 2 or '/' in parts[1] or '<' in parts[1]:
+        return None
+    rel = item['renderer_path'].split('/', 1)[0] + '/assets/' + parts[1].strip()
+    return rel if os.path.isfile(os.path.join(GIT_ROOT, *rel.split('/'))) else None
 
 
 def back_url(item, by_id):
@@ -167,6 +193,8 @@ def check(rows):
             cur = by_id.get(cur['parent_display_id'])
         if r['renderable'] and not r['artifact_path']:
             findings.append('{0}: renderable without artifact_path'.format(r['display_id']))
+        if r.get('data_views') and not r.get('template_path'):
+            findings.append('{0}: live display without a template file'.format(r['display_id']))
     owners = {}
     for r in rows:
         for key in r['routes'] + ['id:' + a for a in r['display_aliases'] + [r['display_id']]]:

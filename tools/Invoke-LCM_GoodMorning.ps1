@@ -19,8 +19,10 @@
            5. Prints the confirmation the AI must give before working.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.8.8
-  Date: 2026-12-12 19:06:20
+  Version: 10.8.9
+  Date: 2026-12-19 17:29:22
+  Implementation Choices (CRP-382 S1): [DATA SERVICE] reports the health of the standard display data service through
+  the daemon (/data/health; the daemon starts the service when it does not answer); no answer is an attention item.
   Implementation Choices (CRP-397): [BASELINE] lists the mounted BCR baselines with their identity (last cm_activity.log
   entry inside the image, read from the drive) and image file when known, and the pin; a pinned baseline that is no
   longer mounted (restart, unmount outside LCM) is reported. Read-only: bcr acts on it.
@@ -247,6 +249,15 @@ if (Test-LcmDoFrontEnd) {
     } else {
         $attention.Add(('DO front-end does not answer on 127.0.0.1:9876 and could not be started via task {0}.' -f $doTask))
     }
+}
+
+# --- 1d. Data service of the standard displays (CRP-382) ---------------------
+Write-Host "`n[DATA SERVICE] standard display data (started and checked by the daemon)" -ForegroundColor Yellow
+try {
+    $dataHealth = Invoke-RestMethod -Uri 'http://127.0.0.1:9876/data/health' -TimeoutSec 15 -ErrorAction Stop
+    Write-Host ('  Running (version {0}, pid {1}).' -f $dataHealth.version, $dataHealth.pid) -ForegroundColor Green
+} catch {
+    $attention.Add(('Data service of the standard displays does not answer through the daemon (/data/health): {0}' -f $_.Exception.Message))
 }
 
 # --- 1b. Baseline Telemetry (Unconditional) -----------------------------------

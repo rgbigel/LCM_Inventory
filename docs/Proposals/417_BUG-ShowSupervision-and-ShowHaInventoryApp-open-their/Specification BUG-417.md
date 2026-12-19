@@ -5,7 +5,7 @@ Purpose: ShowSupervision and ShowHaInventoryApp open their page from disk instea
 Path: LCM_Inventory/docs/Proposals/417_BUG-ShowSupervision-and-ShowHaInventoryApp-open-their/Specification BUG-417.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-19 15:33:33
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-19 15:33:33
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 6
 App-ID: None
 ```

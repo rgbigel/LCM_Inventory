@@ -8,11 +8,15 @@
              Absorbs and consolidates Show-CmControlHub and Show-CrpDates into a single canonical tool.
     Path: tools/Show-LcmControl.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.8.6
+    Version: 10.8.7
+    Implementation Choices (CRP-382 S3): the Control Hub and Dates artifacts are data-free templates (T1); the pages
+    load the ledger and the document index from the daemon (/displays/data/<id>, data service views) and fetch a
+    document, the activity log or review receipts on demand (/data/<view>). The render runs only on a format
+    change; before, every refresh baked the ledger, every document and both activity logs in (about 5 MB, 5 s).
     Implementation Choices (CRP-398 T4): the App catalog of the payload is the export of the catalog tables of proposals.db
     (tools/lcm_catalog_tables.py export-apps; data/catalog/apps.json retired), same shape as before.
     Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-    Date: 2026-12-14 18:17:27
+    Date: 2026-12-19 17:23:27
 .PARAMETER ReviewMode
     Opens the Control Hub filtered directly to pending visual reviews requiring Beyond Compare action.
 .PARAMETER DatesMode
@@ -199,8 +203,6 @@ function Write-TimingLog {
 }
 
 $proposalsFile = Join-Path $workspaceRoot "LCM_Inventory\data\proposals\proposals.db"
-$activeLogFile = Join-Path $workspaceRoot "LCM_Inventory\logs\cm_activity.log"
-$historyLogFile = Join-Path $workspaceRoot "LCM_Inventory\logs\history\cm_activity_v5_v6_history.log"
 $htmlTemplateFile = Join-Path $workspaceRoot "LCM_Inventory\assets\CM_CONTROL_HUB.html"
 if ($DatesMode) {
     $htmlTemplateFile = Join-Path $workspaceRoot "LCM_Inventory\assets\CM_CRP_DATES_READONLY.html"
@@ -347,119 +349,9 @@ if (-not (Test-Path -LiteralPath $htmlTemplateFile)) {
     throw "CM Control Hub HTML template not found at: $htmlTemplateFile"
 }
 
-Write-TimingLog "Loading proposals ledger and activity logs..."
-$proposalsDoc = Read-LcmProposalDocument -Path $proposalsFile
-$activeLogRaw = if (Test-Path -LiteralPath $activeLogFile) { Get-Content -LiteralPath $activeLogFile -Raw -Encoding UTF8 } else { "" }
-$historyLogRaw = if (Test-Path -LiteralPath $historyLogFile) { Get-Content -LiteralPath $historyLogFile -Raw -Encoding UTF8 } else { "" }
-
-# Gather tripartite and module documentation for in-browser review
-Write-TimingLog "Gathering repository tripartite docs..."
-$docsCache = [ordered]@{}
-$repoDirs = Get-ChildItem -LiteralPath $workspaceRoot -Directory | Where-Object { -not ($_.Name.StartsWith(".") -or $_.Name -in @("tools", "scratch", "data", "logs")) }
-
-foreach ($r in $repoDirs) {
-    $rName = $r.Name
-    $docCandidates = @(
-        (Join-Path $r.FullName "Architecture.md"),
-        (Join-Path $r.FullName "Requirements.md"),
-        (Join-Path $r.FullName "Implementation.md"),
-        (Join-Path $r.FullName "install\Installation.md"),
-        (Join-Path $r.FullName "README.md"),
-        (Join-Path $r.FullName "docs\Architecture.md"),
-        (Join-Path $r.FullName "docs\Requirements.md"),
-        (Join-Path $r.FullName "docs\Implementation.md"),
-        (Join-Path $r.FullName "docs\CM_POLICIES.md")
-    )
-    foreach ($cand in $docCandidates) {
-        if (Test-Path -LiteralPath $cand) {
-            $rel = "$rName/" + (Split-Path $cand -Leaf)
-            if ($cand -like "*\install\*") { $rel = "$rName/install/Installation.md" }
-            elseif ($cand -like "*\docs\*") { $rel = "$rName/docs/" + (Split-Path $cand -Leaf) }
-            $docsCache[$rel] = Get-Content -LiteralPath $cand -Raw -Encoding UTF8
-        }
-    }
-}
-
-# Gather Proposal Markdown documents across all workspace repositories
-Write-TimingLog "Gathering proposal markdown documents..."
-foreach ($r in $repoDirs) {
-    $rDocsDir = Join-Path $r.FullName "docs\Proposals"
-    if (Test-Path -LiteralPath $rDocsDir) {
-        $propFiles = Get-ChildItem -LiteralPath $rDocsDir -Filter "*.md" -Recurse
-        foreach ($pf in $propFiles) {
-            $rel = $pf.FullName.Substring($workspaceRoot.Length).TrimStart('\').Replace('\', '/')
-            $docsCache[$rel] = Get-Content -LiteralPath $pf.FullName -Raw -Encoding UTF8
-        }
-    }
-}
-
-$proposalPlansDir = Join-Path $workspaceRoot "LCM_Inventory\data\proposals\plans"
-if (Test-Path -LiteralPath $proposalPlansDir) {
-    $proposalPlanFiles = Get-ChildItem -LiteralPath $proposalPlansDir -Filter "*.md" -Recurse
-    foreach ($proposalPlanFile in $proposalPlanFiles) {
-        $relativePlanPath = $proposalPlanFile.FullName.Substring($workspaceRoot.Length).TrimStart('\').Replace('\', '/')
-        $docsCache[$relativePlanPath] = Get-Content -LiteralPath $proposalPlanFile.FullName -Raw -Encoding UTF8
-    }
-}
-
-$reviewReceipts = @()
-$reviewReceiptsDir = Join-Path $workspaceRoot "LCM_Inventory\data\reviews"
-if (Test-Path -LiteralPath $reviewReceiptsDir) {
-    foreach ($reviewReceiptFile in Get-ChildItem -LiteralPath $reviewReceiptsDir -Filter "*.json" -File) {
-        try {
-            $reviewReceipts += [ordered]@{
-                path    = $reviewReceiptFile.FullName.Substring($workspaceRoot.Length).TrimStart('\').Replace('\', '/')
-                content = Get-Content -LiteralPath $reviewReceiptFile.FullName -Raw -Encoding UTF8
-            }
-        } catch {
-            throw "Unable to read review receipt '$($reviewReceiptFile.FullName)': $($_.Exception.Message)"
-        }
-    }
-}
-Write-TimingLog "Gathered $($docsCache.Count) total documents into cache."
-
-# Compile Document Metadata Catalog
-function Get-CompiledDocMetadata {
-    param([string]$Name, [string]$Content)
-    $role = "Specification"
-    $version = "10.0.0"
-    $date = (Get-Date).ToString("yyyy-MM-dd")
-    $reviewState = "COMPLETED"
-
-    if ($Content -match '(?ms)<---\s*DOX\s*(.*?)\s*--->') {
-        $metaBlock = $Matches[1]
-        if ($metaBlock -match '(?i)Role\s*:\s*([^\r\n]+)') { $role = $Matches[1].Trim() }
-        if ($metaBlock -match '(?i)Version\s*:\s*([^\r\n]+)') { $version = $Matches[1].Trim() }
-        if ($metaBlock -match '(?i)Date\s*:\s*([^\r\n]+)') { $date = $Matches[1].Trim() }
-        if ($metaBlock -match '(?i)ReviewStatus\s*:\s*([^\r\n]+)') { $reviewState = $Matches[1].Trim().ToUpper() }
-    }
-    return [ordered]@{
-        name        = $Name
-        role        = $role
-        version     = $version
-        date        = $date
-        reviewState = $reviewState
-    }
-}
-
-$compiledCatalog = [ordered]@{}
-foreach ($k in $docsCache.Keys) {
-    $leafName = Split-Path $k -Leaf
-    $itemContent = $docsCache[$k]
-    $meta = Get-CompiledDocMetadata -Name $leafName -Content $itemContent
-    $entry = [ordered]@{
-        name        = $meta.name
-        key         = $k
-        role        = $meta.role
-        version     = $meta.version
-        date        = $meta.date
-        reviewState = $meta.reviewState
-    }
-    $compiledCatalog[$k] = $entry
-    if (-not $compiledCatalog.Contains($leafName)) {
-        $compiledCatalog[$leafName] = $entry
-    }
-}
+# CRP-382 S3: the page is a static template; it loads its rows from the daemon data route (/displays/data/<id>,
+# views of the data service) at load and on Refresh. The artifact holds no ledger, documents, logs or receipts.
+Write-TimingLog "Compiling live template (no data payload)..."
 
 # Resolve active LCM baseline
 $lcmBaseline = "10.0.0"
@@ -474,25 +366,11 @@ if (Test-Path -LiteralPath $sessionFile) {
 
 $compiledTimestamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
 
-# CRP-398 T4: App catalog from the catalog tables of proposals.db
-Import-Module -Name (Join-Path $workspaceRoot 'LCM_Inventory\modules\LcmRuntimeAtoms.psm1')
-$appsCatalogOut = @(& (Get-LcmRuntimePath -Key 'python') -I (Join-Path $workspaceRoot 'LCM_Inventory\tools\lcm_catalog_tables.py') --action export-apps 2>&1)
-$appsCatalogRaw = if (0 -eq $LASTEXITCODE) { ($appsCatalogOut | Where-Object { $_ -is [string] }) -join "`n" } else {
-    Write-Warning ('App catalog export failed: {0}' -f ($appsCatalogOut -join ' | '))
-    '{"total_apps":0,"apps":[]}'
-}
-
-Write-TimingLog "Serializing documents and compiling JSON injection blocks..."
 $displayPayload = [ordered]@{
-    proposals      = $proposalsDoc
-    appsCatalog    = $appsCatalogRaw | ConvertFrom-Json
-    activeLog      = $activeLogRaw
-    historyLog     = $historyLogRaw
-    docs           = $docsCache
-    reviewReceipts = @($reviewReceipts)
-    compiledCatalog = $compiledCatalog
-} | ConvertTo-Json -Depth 16 -Compress
-$displayPayload = $displayPayload.Replace('<', '\u003c')
+    proposals = [ordered]@{ proposals = @() }
+    documents = @()
+    live      = $true
+} | ConvertTo-Json -Depth 4 -Compress
 
 $htmlContent = Get-Content -LiteralPath $htmlTemplateFile -Raw -Encoding UTF8
 $htmlContent = $htmlContent.Replace('{"__lcm_unrendered_template__":true}', $displayPayload)
@@ -511,7 +389,7 @@ $htmlContent = $htmlContent.Replace('{{SHOW_VERSION}}', "v$scriptVersion")
 $htmlContent = $htmlContent.Replace('{{TEMPLATE_VERSION}}', "v$templateVersion")
 $htmlContent = $htmlContent.Replace('LCM Control Hub Developer Template - Render Required', "LCM Control Hub ($dualVersion)")
 $htmlContent = $htmlContent.Replace('{{HUB_TITLE}}', "LCM Control Hub ($dualVersion)")
-$htmlContent = $htmlContent.Replace('{{HUB_VERSION_SUBTITLE}}', "Constructed by Show-LcmControl v$scriptVersion | Template: v$templateVersion | Baseline: $lcmBaseline | Compiled: $compiledTimestamp")
+$htmlContent = $htmlContent.Replace('{{HUB_VERSION_SUBTITLE}}', "Constructed by Show-LcmControl v$scriptVersion | Template: v$templateVersion | Baseline: $lcmBaseline | Template compiled: $compiledTimestamp | Data: live")
 $htmlContent = $htmlContent.Replace('{{LCM_BASELINE}}', $lcmBaseline)
 $htmlContent = $htmlContent.Replace('{{COMPILE_DATE}}', $compiledTimestamp)
 

@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-
 Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: In Progress  
-Date: 2026-12-09 21:01:41
+Date: 2026-12-19 17:29:22
 
 ```yaml
 CRP-ID: CRP-382
@@ -93,16 +93,23 @@ actions ran asynchronously) was fixed in BUG-380 on 2026-11-20 (operator Q-B13 A
 
 - Running task (operator 2026-11-20): set to in_progress (DOIT).
 - T3 for the tool displays done with CRP-358: ShowToolIntents, the Tool Explorer (`Get-LcmToolCatalogData`) and the display dependency lists read tools.db; no tool display reads a JSON store. Proposal displays follow with the `proposals.json` step of CRP-358.
-- Open item: `tests/ControlHubSafety.Tests.ps1` ("orders row action groups ...") expects `if (prio === 0) return false;`, which the Control Hub template accepted today under BUG-380 no longer contains (stale test, no defect); rebuild the check from the display requirements when the Control Hub moves to live data (T1/T2).
+- Open item: `tests/ControlHubSafety.Tests.ps1` ("orders row action groups ...") expects `if (prio === 0) return false;`, which the Control Hub template accepted today under BUG-380 no longer contains (stale test, no defect); rebuild the check from the display requirements when the Control Hub moves to live data (T1/T2). DONE 2026-12-19 (S3): the check is rebuilt from the display requirements (data-free artifact, on-demand documents, receipts and activity log, live registry entries); with it the two other stale expectations of the same file (hard-coded `/hub` route and artifact path, retired by CRP-410); `ControlHubSafety.Tests.ps1` 11/11.
 - Data service (decision C, resident Python service next to the daemon) still to be built; it also carries CRP-387's long-running parts (operator: "permanently running task interface").
 
 ## Open Items From The SQLite Search/Locking Review (2026-11-20 17:39:43, operator choice A)
 
-- WAL mode (`PRAGMA journal_mode = WAL`) plus explicit `busy_timeout` in the data service and the store engines, so the resident reader never blocks writers. Check first: WAL keeps `-wal` / `-shm` side files; a Macrium image taken without a checkpoint may hold the latest writes only in the side file - checkpoint (`PRAGMA wal_checkpoint(TRUNCATE)`) before backup, e.g. in GoodNight.
+- WAL mode (`PRAGMA journal_mode = WAL`) plus explicit `busy_timeout` in the data service and the store engines, so the resident reader never blocks writers. Check first: WAL keeps `-wal` / `-shm` side files; a Macrium image taken without a checkpoint may hold the latest writes only in the side file - checkpoint (`PRAGMA wal_checkpoint(TRUNCATE)`) before backup, e.g. in GoodNight. Status 2026-12-19 (S1): `busy_timeout` set (5 s, every data service connection); WAL not switched on. DROPPED (operator 2026-12-19: WAL stays off). Reason: the store engine replaces database files atomically (`lcm_db_store.restore`, `os.replace`), and a WAL side file left next to a replaced database can be applied to the new one; the data service holds no open connection, so readers block writers only for the length of one query (ledger export about 150 ms, only after a change). With WAL off two read-path fixes (operator 2026-12-19): the ledger revision covers the text files written after the commit, and the export runs in one read transaction.
 - A read-only `query` action of the data service that returns JSON lines, for agents and research (token search with field context).
-- Not adopted (no need at about 1,000 rows; avoid unnecessary complexity): FTS5 index with triggers, jsonb storage, a separate SQLite MCP server. The committed `.sql` projections with full row documents keep ripgrep / Everything search.
+- Not adopted (no need at about 1,000 rows; avoid unnecessary complexity): FTS5 index with triggers, jsonb storage, a separate SQLite MCP server. The committed `.sql` projections with full row documents keep ripgrep / Everything search. DROPPED (operator choice A 2026-11-20: not adopted).
 
-- Correction (status 2026-11-20 20:48:28, operator decision in CRP-358): the `.sql` files are publish projections only and are not a text-search mechanism; textual lookup goes through `.md` / small `.json` files linked two-way from the tables. The sentence "The committed `.sql` projections with full row documents keep ripgrep / Everything search" above no longer applies.
+- Correction (status 2026-11-20 20:48:28, operator decision in CRP-358): the `.sql` files are publish projections only and are not a text-search mechanism; textual lookup goes through `.md` / small `.json` files linked two-way from the tables. The sentence "The committed `.sql` projections with full row documents keep ripgrep / Everything search" above no longer applies. DONE (decision record of CRP-358, nothing to build).
+
+## Open Item From The Live Test (operator 2026-12-19)
+
+- Rule title RULE-DSP-002 "Antigravity-IDE Light Mode Default & Dynamic Theme Persistence" is misleading (not related
+  to the IDE; operator 2026-12-19); the same wording in `DisplayStandardsPolicy.md` lines 34, 35 and 48
+  ("Antigravity-IDE-like Light Mode"). Correct with S5 (rule text, ADMINMODE, RULE-AUTH-002 sync), e.g. "Light
+  Mode Default & Theme Persistence" and "canonical light palette".
 
 ## Absorbed From CRP-386 (operator 2026-12-01)
 
@@ -115,4 +122,5 @@ actions ran asynchronously) was fixed in BUG-380 on 2026-11-20 (operator Q-B13 A
 
 - The DO records the intent call statistics in the tools.db table for both paths (daemon and local), and
   `Update-LcmToolIntentCall` (`modules/LcmToolCatalog.psm1`) is aligned or retired; needs the SQLite access of the Go
-  daemon (driver decision of this CRP) [source: CRP-358 Specification, from CRP-361 T4]
+  daemon (driver decision of this CRP) [source: CRP-358 Specification, from CRP-361 T4]. DONE with CRP-410 (live test
+  2026-12-18/19): daemon queue and local path (`POST /intent_call`) -> `Update-LcmToolIntentCall` -> `record_call`.

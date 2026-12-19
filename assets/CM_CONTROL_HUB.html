@@ -1,7 +1,15 @@
 <!--
   Template: CM_CONTROL_HUB.html
-  Version: 10.8.13
-  Date: 2026-12-19 13:41:18
+  Version: 10.8.14
+  Date: 2026-12-19 18:33:56
+  Implementation Choices (CRP-382 live test 2026-12-19): the Strategies button opens the registered route /strategies;
+  before, 'ShowStrategies.html' is no daemon route, the daemon answered its status JSON and the browser showed it in
+  its JSON viewer (JSON / Raw Data / Headers) without the page buttons.
+  Implementation Choices (CRP-382 S3): live data. The rendered page is a template without data; the revision adapter
+  (lcm-display-freshness.js) loads the ledger and the document keys from /displays/data/hub (data service) at load,
+  on Refresh and when the data revision changes; a document, the activity log and review receipts are fetched when
+  shown (/data/document, /data/activity_log, /data/review_receipts). Before, the render baked the ledger, every
+  document, both activity logs and all receipts into the page (about 5 MB, 5 s per refresh).
   Implementation Choices (CRP-410 live test O17): Light/Dark switch (RULE-DSP-002): "Theme" button in the topbar
   (grouped by lcm-display-nav.js), choice in localStorage lcm_theme (also lcm_theme_mode, shared with the other
   displays), applied in the head before the first paint (html data-theme); light stays the default; dark mode
@@ -1178,7 +1186,7 @@
     <div class="header-actions">
       <button class="top-button" id="btnTheme" onclick="toggleHubTheme()" title="Switch Light/Dark mode (RULE-DSP-002)"><span class="btn-icon">🌓</span> Theme</button>
       <button class="top-button" id="btnRefresh" title="Re-query proposal ledger from daemon"><span class="btn-icon">🔄</span> Refresh</button>
-      <button class="top-button" id="btnStrategies" onclick="window.location.href='ShowStrategies.html'" title="Open LCM Strategy Engine dashboard (CRP-324)"><span class="btn-icon">🗺️</span> Strategies</button>
+      <button class="top-button" id="btnStrategies" onclick="window.location.href='/strategies'" title="Open LCM Strategy Engine dashboard (CRP-324)"><span class="btn-icon">🗺️</span> Strategies</button>
       <button class="top-button" id="btnActivityLogs" title="View the activity and audit log"><span class="btn-icon">📋</span> Activity / Audit Log</button>
       <button class="top-button" id="btnDatesLedger" title="Open CRP lifecycle dates ledger"><span class="btn-icon">📅</span> Dates</button>
       <button class="top-button" id="btnHelp" title="Show policy and keyboard shortcuts"><span class="btn-icon">❓</span> Help</button>
@@ -1767,9 +1775,9 @@
 
     // Application State
     let proposalsData = displayPayload.proposals || { proposals: [] };
-    let docsCache = displayPayload.docs || {};
-    let reviewReceipts = Array.isArray(displayPayload.reviewReceipts) ? displayPayload.reviewReceipts : [];
-    let activeLog = displayPayload.activeLog || "";
+    // CRP-382 S3: the page loads its data from the daemon (/displays/data/hub: ledger and document keys); a document,
+    // the activity log and review receipts are fetched when shown (/data/<view>).
+    let documentKeys = Array.isArray(displayPayload.documents) ? displayPayload.documents : [];
 
     let selectedIds = new Set();
     let activeItemTarget = "";
@@ -4312,7 +4320,7 @@
       if (!proposal) return [];
       const tag = proposal.crp_id || proposal.cr_id || `CRP-${proposal.id}`;
       const bundleDir = (proposal.bundle_dir || "").replace(/\\/g, "/").toLowerCase();
-      return Object.keys(docsCache).filter(key => {
+      return documentKeys.filter(key => {
         const normalizedKey = key.replace(/\\/g, "/").toLowerCase();
         return (bundleDir && normalizedKey.includes(bundleDir)) ||
           normalizedKey.includes(`/proposals/${tag.toLowerCase()}`) ||
@@ -4386,7 +4394,7 @@
       const repo = (p.origin_repo && !String(p.origin_repo).startsWith("LCM_")) ? p.origin_repo : "LCM_Inventory";
       const base = `${repo}/${p.bundle_dir}`.replace(/\\/g, "/");
       // CRP-359: "<Kind> <ID>.md" first, legacy names as fallback.
-      const keys = Object.keys(docsCache).map(k => k.replace(/\\/g, "/"));
+      const keys = documentKeys.map(k => k.replace(/\\/g, "/"));
       const kinds = [["Specification", "Specification.md"], ["Implementation Plan", "Implementation_Plan.md"], ["Walkthrough", "Walkthrough.md"]];
       const resolved = kinds.map(([prefix, legacy]) => {
         const named = `${prefix} ${tag}.md`;
@@ -4417,6 +4425,14 @@
     // root), then the daemon's /foreground waits for its window and brings it to the front, which a program started
     // by the background daemon cannot do by itself. No PowerShell step (no console window), no AHK.
     const NOTEPAD_EXE = "C:\\Program Files\\Notepad++\\notepad++.exe";
+
+    // CRP-382 S3: one view of the data service through the daemon; throws with the daemon's message.
+    async function fetchDataView(pathAndQuery) {
+      const res = await fetch(DAEMON_URL + "/data/" + pathAndQuery, { cache: "no-store" });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || ("HTTP " + res.status));
+      return body;
+    }
 
     function postDoCommand(command) {
       return fetch(DAEMON_URL + "/api/action", {
@@ -4450,21 +4466,22 @@
       openInNotepadPlusPlus([filePath], "Notepad++", "opened.");
     }
 
-    function showReviewReceipt(id) {
+    async function showReviewReceipt(id) {
       const proposal = (proposalsData.proposals || []).find(x => x.id === id);
       const tag = proposal?.crp_id || proposal?.cr_id || `CRP-${id}`;
-      const declaredPaths = [
+      const declaredNames = [
         proposal?.bcr_review_receipt,
         proposal?.bcr_resolution_receipt
-      ].filter(Boolean).map(path => path.replace(/\\/g, "/").toLowerCase());
+      ].filter(Boolean).map(path => path.replace(/\\/g, "/").split("/").pop().toLowerCase());
       const commitSha = (proposal?.commit_sha || "").toLowerCase();
-      const receipts = reviewReceipts.filter(receipt => {
-        const path = (receipt.path || "").toLowerCase();
-        const content = receipt.content || "";
-        return declaredPaths.some(declared => path.endsWith(declared.split("/").pop())) ||
-          content.includes(tag) ||
-          (commitSha && content.toLowerCase().includes(commitSha));
-      });
+      let receipts;
+      try {
+        const query = new URLSearchParams({ tag, sha: commitSha, names: declaredNames.join(",") });
+        receipts = (await fetchDataView("review_receipts?" + query.toString())).data || [];
+      } catch (err) {
+        showToast(`Review receipts unavailable: ${err.message || err}`, "error");
+        return;
+      }
       if (receipts.length === 0) {
         showDocumentModal(
           `🧾 Review Receipts: ${tag}`,
@@ -4492,14 +4509,29 @@
     }
 
 
-    function showRepoDocs(repoName) {
-      const docKey = Object.keys(docsCache).find(k => k.startsWith(repoName + "/Architecture.md") || k.startsWith(repoName + "/README.md"));
-      const content = docKey ? docsCache[docKey] : `No compiled Architecture.md found for repository: ${repoName}`;
+    async function showRepoDocs(repoName) {
+      const docKey = documentKeys.find(k => k.startsWith(repoName + "/Architecture.md") || k.startsWith(repoName + "/README.md"));
+      let content = `No Architecture.md or README.md found for repository: ${repoName}`;
+      if (docKey) {
+        try {
+          content = (await fetchDataView("document?key=" + encodeURIComponent(docKey))).data.content;
+        } catch (err) {
+          showToast(`Document unavailable: ${err.message || err}`, "error");
+          return;
+        }
+      }
 
       showDocumentModal(`📁 Repository Docs: ${repoName}`, content, null, docKey);
     }
 
-    function showActivityLogs() {
+    async function showActivityLogs() {
+      let activeLog;
+      try {
+        activeLog = (await fetchDataView("activity_log")).data;
+      } catch (err) {
+        showToast(`Activity log unavailable: ${err.message || err}`, "error");
+        return;
+      }
       $("docModalTitle").innerText = `📋 Activity Log: cm_activity.log`;
       $("docModalBody").innerText = activeLog || "Activity log is empty.";
       $("btnEditNotepad").onclick = () => openFileInNotepadPlusPlus("LCM_Inventory/logs/cm_activity.log");
@@ -4607,9 +4639,7 @@ REST DAEMON BRIDGE:
       }
       const previousScope = $("scopeSelect")?.value || "";
       proposalsData = payload.proposals;
-      docsCache = payload.docs || {};
-      reviewReceipts = Array.isArray(payload.reviewReceipts) ? payload.reviewReceipts : [];
-      activeLog = payload.activeLog || "";
+      documentKeys = Array.isArray(payload.documents) ? payload.documents : [];
       const availableIds = new Map(proposalsData.proposals.map(proposal => [String(proposal.id), proposal.id]));
       selectedIds = new Set([...selectedIds]
         .filter(id => availableIds.has(String(id)))

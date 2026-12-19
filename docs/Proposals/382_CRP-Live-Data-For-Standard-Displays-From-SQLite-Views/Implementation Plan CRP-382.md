@@ -5,8 +5,8 @@ Purpose: Segments and concrete changes per file for T1..T4 of CRP-382 (decision 
 Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-SQLite-Views/Implementation Plan CRP-382.md  
 Authors: Rolf, Claude  
 Version: 10.8.0  
-Status: Draft  
-Date: 2026-12-19 15:26:49
+Status: In Progress (S1-S3 implemented)  
+Date: 2026-12-19 17:29:22
 
 ---
 
@@ -73,6 +73,19 @@ Exit criterion of the Specification: opening and refreshing well under 1 s, no r
 - Guided live review page (from CRP-386) once S1/S2 exist.
 - Intent call statistics for both DO paths: DONE with CRP-410 (daemon queue -> `Update-LcmToolIntentCall` ->
   `record_call`; first-token matching fixed 2026-12-19).
+
+## Segment Status (2026-12-19, operator GO on S1-S3)
+
+- S1 implemented: `tools/lcm_data_service.py` (port 9877, launcher `DoT/lcmdataservice.cmd`), daemon supervision
+  (`src/do/dataservice.go`), GoodMorning `[DATA SERVICE]`. Deviation from the plan: WAL stays off (operator
+  2026-12-19): the store engine replaces database files atomically, and a WAL side file left next to a replaced
+  database can be applied to the new one. Read-path fixes (operator 2026-12-19): ledger revision includes the text
+  files (`_blobs`), `export_document` in one read transaction (`lcm_proposal_store.py` 10.8.5). Each query uses its own short read-only
+  connection instead of a resident open one (an open handle blocks the atomic replace on Windows).
+- S2 implemented: `GET /data/<view>`; registry column `data_views` (hub, dates) and export field `template_path`.
+- S3 implemented: Control Hub and Dates as data-free templates, data through `/displays/data/<id>` (data revision),
+  documents / activity log / receipts on demand; `ControlHubSafety.Tests.ps1` stale checks rebuilt.
+- Next: operator live test of hub and dates, then S4 (remaining displays).
 
 ## Order and Pauses
 

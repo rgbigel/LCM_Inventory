@@ -7,8 +7,8 @@ DESCRIPTION    : Standard display registry (CRP-410): routes, artifacts, rendera
                  (LCM_Inventory/data/tools/standard_displays.json; the daemon has no SQLite driver).
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-15
-LAST MODIFIED  : 2026-12-18
-VERSION        : 10.2.14
+LAST MODIFIED  : 2026-12-19
+VERSION        : 10.2.15
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -19,6 +19,8 @@ CHANGE LOG:
                       /assets/lcm-display-nav.js injected; every display page (the home page too) gets the
                       script, a renderable display also its id (meta lcm-display-refresh-id) for the Refresh
                       button (operator live test 2026-12-18).
+2026-12-19 - 10.2.15: CRP-382 S2 data_views (live display: data from the data service), renderer_path and
+                      template_path; formatStale tells a format change (render) from a data change (no render).
 ================================================================================
 */
 
@@ -44,6 +46,9 @@ type displayEntry struct {
 	Renderable      bool     `json:"renderable"`
 	BackURL         string   `json:"back_url"`
 	Subsystem       string   `json:"subsystem"`
+	RendererPath    string   `json:"renderer_path"`
+	TemplatePath    string   `json:"template_path"`
+	DataViews       []string `json:"data_views"`
 }
 
 type displayRegistry struct {
@@ -135,6 +140,33 @@ func displayArtifactFile(gitRoot string, entry *displayEntry) string {
 		return ""
 	}
 	return full
+}
+
+// isLiveDisplay reports a display that reads its data from the data service (CRP-382 T1/T2).
+func isLiveDisplay(entry *displayEntry) bool {
+	return entry != nil && len(entry.DataViews) > 0
+}
+
+// formatStale reports a missing artifact or one older than its renderer or template: only a format change needs a
+// render; a data change does not (CRP-382 T1).
+func formatStale(gitRoot string, entry *displayEntry) bool {
+	art := displayArtifactFile(gitRoot, entry)
+	if art == "" {
+		return true
+	}
+	fi, err := os.Stat(art)
+	if err != nil {
+		return true
+	}
+	for _, rel := range []string{entry.RendererPath, entry.TemplatePath} {
+		if rel == "" {
+			continue
+		}
+		if si, err := os.Stat(filepath.Join(gitRoot, filepath.FromSlash(rel))); err == nil && si.ModTime().After(fi.ModTime()) {
+			return true
+		}
+	}
+	return false
 }
 
 // injectDisplayNav adds the navigation script after <head>: the Back target (none for the home page) and, for a

@@ -6,9 +6,9 @@ Purpose: Blob-free proposal ledger in proposals.db: import of the ledger documen
          and text files (docs/Proposals/_blobs/), export of the document from them, and the round-trip verification.
 Path: LCM_Inventory/tools/lcm_proposal_store.py
 Authors: Rolf, Claude
-Version: 10.8.4
+Version: 10.8.5
 Status: Production Engine
-Date: 2026-12-01 18:05:00
+Date: 2026-12-19 17:38:43
 Implementation Choices (CRP-358 proposals step; design docs/DataDesign-Proposals.md section 2.4 incl. delta
 2026-12-01, accepted by the operator 2026-12-01): import is idempotent and replaces the whole ledger content in one
 transaction (it is the one-time migration from proposals.json and, after the switch of ProposalManager.psm1, the
@@ -18,6 +18,9 @@ state_history held as one object, id as string, primary_app as int). A value the
 import (no silent loss). raw_json is no longer written (step 5, 2026-12-01; the column stays, empty).
 Prose columns live in docs/Proposals/_blobs/<nnn>_<CRP-ID>/<column_name>.md (document_summary: .json); the files are
 internal representations, exempt from review and committed by the push (operator 2026-12-01).
+Implementation Choices (CRP-382 S1): export_document reads all tables in one read transaction (shared lock until the
+end), so a write between its queries cannot mix old and new rows; with the rollback journal a writer waits for the
+export (about 150 ms for the whole ledger).
 """
 
 import argparse
@@ -740,6 +743,7 @@ def export_document(db_path=DB_PATH, texts=True):
     conn = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
     conn.row_factory = sqlite3.Row
     try:
+        conn.execute("BEGIN")  # CRP-382: one read snapshot for all queries (ended by close)
         kinds = {}
         for r in conn.execute("SELECT crp_id, column_name, kind FROM proposal_column_kinds"):
             kinds.setdefault(r["crp_id"], {})[r["column_name"]] = r["kind"]

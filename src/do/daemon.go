@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and telemetry.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-18
-VERSION        : 10.2.14
+LAST MODIFIED  : 2026-12-19
+VERSION        : 10.2.15
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -27,6 +27,11 @@ CHANGE LOG:
 2026-12-01 - 10.2.10: CRP-358 step 5 GET /proposals.json serves the export of proposals.db (launcher
                       lcmproposalstore.cmd, explorer token); proposals.json is no longer read; a failed
                       export answers 500 instead of an empty ledger.
+2026-12-19 - 10.2.15: CRP-382 the daemon starts and supervises the data service (dataservice.go) and stops it on
+                      /stop; GET /data/<view> reads through it. A live display (registry data_views) renders only
+                      on a format change (artifact older than renderer or template); its status revision,
+                      publishedAt (time of the data) and source come from the service, /displays/data/<id> is
+                      the service payload; a data change needs no render.
 2026-12-15 - 10.2.14: CRP-410 the standard displays come from the registry (registry.go, export of tools.db table
                       standard_displays): routes, /displays/<kind>/<id>, artifacts (git-root relative) and the
                       render list; no hard-coded display list any more. GET / from a browser (Accept text/html)
@@ -64,6 +69,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"os"
@@ -97,6 +103,7 @@ func RunDaemon(port int) error {
 	if err := initDaemonKey(); err != nil { // CRP-343
 		return err
 	}
+	go superviseDataService() // CRP-382 S1
 
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -165,6 +172,7 @@ func RunDaemon(port int) error {
 
 	// Standard Displays & Assets (CRP-310 / CRP-309 / StandardDisplayFreshness)
 	daemonMux.HandleFunc("/displays/", handleDisplays)
+	daemonMux.HandleFunc("/data/", handleData) // CRP-382 S2
 	daemonMux.HandleFunc("/assets/", handleAssets)
 
 	// CRP-410: display routes come from the registry (registry.go); handleStatusOrPing serves them.
@@ -227,7 +235,7 @@ func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
 		StandardDisplays: 1,
 		User:             GetCurrentUsername(),
 		WorkingSetMB:     workingSetMB,
-		Version:          "10.2.14",
+		Version:          "10.2.15",
 		SessionID:        GetCurrentSessionID(),
 		LogFile:          logPath,
 		Port:             GetDaemonPort(),
@@ -679,6 +687,7 @@ func handleStop(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, map[string]string{"status": "STOPPING"})
+	stopDataService() // CRP-382 S1
 
 	go func() {
 		time.Sleep(200 * time.Millisecond)
@@ -883,12 +892,16 @@ func handleDisplays(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// CRP-335: a refresh request rebuilds the display from its current data before the revision is computed.
+	// CRP-382: a live display renders only on a format change; its data comes from the data service.
+	live := isLiveDisplay(entry)
 	if kind == "refresh" {
 		if r.Method != http.MethodPost {
 			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Display refresh requires POST"})
 			return
 		}
-		if err := renderDisplay(gitRoot, entry.DisplayID); err != nil {
+		if live && !formatStale(gitRoot, entry) {
+			// no render: data changes reach the page through the data revision
+		} else if err := renderDisplay(gitRoot, entry.DisplayID); err != nil {
 			writeJSON(w, http.StatusOK, map[string]interface{}{
 				"state":     "Failed",
 				"error":     err.Error(),
@@ -908,6 +921,11 @@ func handleDisplays(w http.ResponseWriter, r *http.Request) {
 	}
 	revision := fmt.Sprintf("rev-%d", modTime)
 	presRev := fmt.Sprintf("pres-%d", modTime)
+
+	if live && (kind == "refresh" || kind == "status" || kind == "data") {
+		serveLiveDisplay(w, kind, id, entry, presRev)
+		return
+	}
 
 	switch kind {
 	case "refresh", "status":
@@ -964,6 +982,41 @@ func handleDisplays(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// serveLiveDisplay answers status, refresh and data of a live display from the data service (CRP-382 T2/T4): the
+// revision is the data revision, publishedAt the time of the data, source names its origin.
+func serveLiveDisplay(w http.ResponseWriter, kind string, id string, entry *displayEntry, presRev string) {
+	if kind == "data" {
+		body, rev, err := displayDataPayload(entry)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("X-LCM-Display-Revision", "data-"+rev)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(body)
+		return
+	}
+	rev, err := displayDataRevision(entry)
+	if err != nil {
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"state":     "Failed",
+			"error":     err.Error(),
+			"statusUrl": "/displays/status/" + id,
+		})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"state":                "Current",
+		"error":                "",
+		"revision":             "data-" + rev.Revision,
+		"presentationRevision": presRev,
+		"statusUrl":            "/displays/status/" + id,
+		"publishedAt":          rev.AsOf,
+		"source":               rev.Source,
+	})
+}
+
 func handleDisplayPage(entry *displayEntry) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// BUG-348: no cross-origin read access; only pages served by this daemon (same origin) read it.
@@ -977,6 +1030,11 @@ func handleDisplayPage(entry *displayEntry) http.HandlerFunc {
 		}
 
 		gitRoot := GetGitRoot()
+		if isLiveDisplay(entry) && formatStale(gitRoot, entry) { // CRP-382: the template changed
+			if err := renderDisplay(gitRoot, entry.DisplayID); err != nil {
+				log.Printf("render of live display %s failed: %v", entry.DisplayID, err)
+			}
+		}
 		artifactPath := displayArtifactFile(gitRoot, entry)
 		dataBytes, err := os.ReadFile(artifactPath)
 		if artifactPath == "" || err != nil {

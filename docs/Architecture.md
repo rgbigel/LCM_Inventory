@@ -4,9 +4,9 @@ Module: docs/Architecture.md
 Purpose: Authoritative architectural specification for LCM_Inventory, the central Configuration Management (CM), proposal ledger, and review-gating engine of the Lifecycle Model (LCM).  
 Path: LCM_Inventory/docs/Architecture.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.5
+Version: 10.8.6
 Status: Authoritative Architecture  
-Date: 2026-12-15 17:46:44
+Date: 2026-12-19 17:29:22
 
 ---
 
@@ -39,6 +39,22 @@ display therefore reflects completion without client-side ledger reconstruction,
 a manual browser refresh, a second hub launch, or timer-based polling. Batch
 and cohort completion persist their complete group before rendering and
 publishing one event.
+
+Status (CRP-382, 2026-12-19): the paragraphs above describe the retired PowerShell daemon. Today the Go DO daemon
+serves the displays, and the Control Hub and the Dates display hold no data of their own: the page is a template that
+loads its rows from the daemon, which reads them from a resident data service (views of `proposals.db` and
+`tools.db`, started and supervised by the daemon). The open page checks the data revision every 2.5 s and applies a
+new one in place; its header shows the time and source of the data. A data change needs no render; only a template
+change renders the page again.
+
+```mermaid
+flowchart LR
+    Page["Display page (hub, dates)"] -- "GET /displays/data/<id>, /data/<view>" --> Daemon["DO daemon :9876"]
+    Daemon -- "key, read-only views" --> Service["lcm_data_service.py :9877"]
+    Service --> P[(proposals.db)]
+    Service --> T[(tools.db)]
+    Service --> F["documents, activity log, receipts"]
+```
 
 ---
 

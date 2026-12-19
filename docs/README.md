@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.16  
 Status: Authoritative Reference  
-Updated: 2026-12-19 15:24:30  
+Updated: 2026-12-19 17:23:06  
 
 ---
 
@@ -210,6 +210,7 @@ TestWorkspaceReadiness
 | **LcmAction** | [Invoke-LcmAction.ps1](file:///LCM_Inventory/tools/Invoke-LcmAction.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmAction execution tool. | LcmAction |
 | **LCMAudit** | [Invoke-LCM_Audit.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Audit.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Audit execution tool. | LCMAudit |
 | **lcmcatalogtables** | [lcm_catalog_tables.py](file:///LCM_Inventory/tools/lcm_catalog_tables.py) | Utility | LCM_Inventory | Python | Utility | lcm_catalog_tables execution tool. | lcmcatalogtables |
+| **lcmdataservice** | [lcm_data_service.py](file:///LCM_Inventory/tools/lcm_data_service.py) | Utility | LCM_Inventory | Python | Utility | lcm_data_service execution tool. | lcmdataservice |
 | **lcmdbstore** | [lcm_db_store.py](file:///LCM_Inventory/tools/lcm_db_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_db_store execution tool. | lcmdbstore |
 | **LcmDecisionGate** | [Invoke-LcmDecisionGate.ps1](file:///LCM_Inventory/tools/Invoke-LcmDecisionGate.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmDecisionGate execution tool. | LcmDecisionGate |
 | **lcmdoccheck** | [lcm_doc_check.py](file:///LCM_Inventory/tools/lcm_doc_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_doc_check execution tool. | lcmdoccheck |

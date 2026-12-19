@@ -4,9 +4,9 @@ Module: docs/DataDesign-Tools.md
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Tool Catalog.  
 Path: LCM_Inventory/docs/DataDesign-Tools.md  
 Authors: Rolf, LCM_AI Governance  
-Version: 10.8.9  
+Version: 10.8.10  
 Status: Authoritative Data Specification  
-Date: 2026-12-15 17:46:44  
+Date: 2026-12-19 17:29:22  
 
 ---
 
@@ -149,6 +149,7 @@ CREATE TABLE IF NOT EXISTS standard_displays (
     caller_anchor TEXT,                  -- section of the caller page (failure-analysis: home#snapshots)
     listed INTEGER NOT NULL DEFAULT 1 CHECK (listed IN (0, 1)),      -- 0 = not a row of the home page (home)
     renderable INTEGER NOT NULL DEFAULT 1 CHECK (renderable IN (0, 1)),
+    data_views TEXT,                     -- CRP-382: comma-separated data service views; set = live display
     archived_at TEXT,                    -- archive mark; rows are never deleted
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -161,6 +162,11 @@ CREATE TABLE IF NOT EXISTS standard_displays (
 - Check (`lcm_display_registry.py`, part of `sync_tool_catalog_db.py --action verify`): home row present, parents
   and callers exist, no parent cycle, routes and ids unique, renderable rows have an artifact.
 - State 2026-12-15: 13 rows (home + 12 listed: 10 LCM_Inventory, 1 LCM_Supervision, 1 HaSSD06), 0 findings.
+- `data_views` (CRP-382, added 2026-12-19 by `ensure_schema` with `hub` = `proposals,documents` and `dates` =
+  `proposals`; restructuring backup `scratch/db-backups/tools-20261219_172304_387868.sql`): a display with data
+  views is live (data from the data service `tools/lcm_data_service.py`, no render on a data change). The export
+  also carries `data_views` as a list and `template_path` (the file after ' / ' in `template`, below the assets
+  folder of the renderer's repository, when it exists); check: a live display needs a template file.
 ### 2.5 Entity Relationship Diagram (implemented, CRP-358 / CRP-363)
 
 ```mermaid

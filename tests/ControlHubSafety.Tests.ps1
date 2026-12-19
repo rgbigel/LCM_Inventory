@@ -7,9 +7,14 @@
   Module: ControlHubSafety.Tests
   Purpose: Protect Control Hub and Standard Display integration invariants.
   Path: tests/ControlHubSafety.Tests.ps1
-  Authors: Rolf, Copilot
-  Version: 10.8.1
-  Date: 2026-11-19
+  Authors: Rolf, Copilot, Claude
+  Version: 10.8.2
+  Date: 2026-12-19
+  Implementation Choices (CRP-382 S3): the stale checks are rebuilt from the display requirements: the artifact is a
+  data-free template (T1: no ledger, documents, logs or receipts baked in); the page reads the ledger and document keys
+  from the daemon and fetches documents, the activity log and review receipts on demand (T2); hub and dates are live
+  displays of the registry export. The check for 'if (prio === 0) return false;' is dropped: the template accepted
+  under BUG-380 sorts open work by priority (checked by the preset and sort expectations) and no longer has it.
   Implementation Choices (BUG-364): expectations follow the operator-accepted template (daemon endpoint /api/action, -Pane on Open-LcmStandardDisplay, Proceed via the ITEM selector); live-ledger checks accept completed or pushed.
 #>
 
@@ -156,7 +161,6 @@ Describe 'Control Hub rendered-artifact safety' {
     $template | Should -Match 'if \(preset !== "open"\) return;'
     $template | Should -Match 'activeSort = "prio-desc";'
     $template | Should -Match 'if \(activeRailFilter === "open" \|\| activeRailFilter === "openbusiness"\)'
-    $template | Should -Match 'if \(prio === 0\) return false;'
     $template | Should -Match '\.proposal-table \{ width: 100%; table-layout: fixed;'
     $template | Should -Match 'const workspaceSwitchAtoms = Object\.freeze\('
     $template | Should -Match 'function invokeWorkspaceSwitchAtom\(atomName\)'
@@ -190,8 +194,12 @@ Describe 'Control Hub rendered-artifact safety' {
     $template | Should -Not -Match 'innerText = `\$\{workQueueCount\} result\$\{workQueueCount === 1 \? "" : "s"\} / CRP ID order`'
     $template | Should -Match 'return "Committed";'  # CRP-354: label shortened (operator 2026-11-18)
     $template | Should -Match '\.plan-state-text \{ white-space: pre-line; \}'
-    $renderer | Should -Match 'reviewReceipts\s*=\s*@\(\$reviewReceipts\)'
-    $renderer | Should -Match 'LCM_Inventory\\data\\reviews'
+    # CRP-382 T2: receipts, documents and the activity log are fetched when shown, never baked into the artifact
+    $template | Should -Match 'fetchDataView\("review_receipts\?"'
+    $template | Should -Match 'fetchDataView\("document\?key="'
+    $template | Should -Match 'fetchDataView\("activity_log"\)'
+    $template | Should -Not -Match 'docsCache'
+    $renderer | Should -Not -Match 'LCM_Inventory\\data\\reviews|reviewReceipts|cm_activity\.log'
   }
 
   It 'renders colored workspace switches beside Work Queue instead of in item actions' {
@@ -273,12 +281,22 @@ Describe 'Control Hub rendered-artifact safety' {
     $artifact | Should -Match '<script id="lcm-display-data" type="application/json">'
     $artifact | Should -Match '<meta name="lcm-display-id" content="hub">'
     $payloadMatch.Success | Should -BeTrue
-    $payloadText.Contains('\u003chead>') | Should -BeTrue
-    $payloadText | Should -Not -Match '<head>'
-    @($payload.docs.PSObject.Properties | Where-Object { $_.Value -like '*Open Review COH-<head>*' }).Count | Should -BeGreaterThan 0
-    $httpModule | Should -Match "'/hub'='hub'"
+    # CRP-382 T1: a data-free template; the rows come from the data service through the daemon
+    $payload.live | Should -BeTrue
+    @($payload.proposals.proposals).Count | Should -Be 0
+    @($payload.documents).Count | Should -Be 0
+    $payload.PSObject.Properties.Name | Should -Not -Contain 'docs'
+    (Get-Item -LiteralPath $artifactPath).Length | Should -BeLessThan 600KB
+    $registry = Get-Content -LiteralPath (Join-Path $script:repositoryRoot 'data\tools\standard_displays.json') -Raw | ConvertFrom-Json
+    $hubEntry = @($registry.displays | Where-Object { $_.display_id -eq 'hub' })[0]
+    $datesEntry = @($registry.displays | Where-Object { $_.display_id -eq 'dates' })[0]
+    @($hubEntry.data_views) | Should -Be @('proposals', 'documents')
+    @($datesEntry.data_views) | Should -Be @('proposals')
+    $hubEntry.template_path | Should -Be 'LCM_Inventory/assets/CM_CONTROL_HUB.html'
+    $httpModule | Should -Match 'Get-LcmDisplayRegistry -WorkspaceRoot'  # CRP-410: routes come from the display registry
     $httpModule | Should -Match 'Get-LcmDisplayPayload -Html \$html'
     $coordinator | Should -Match 'Rendered display has no structured data payload'
-    $dependencies | Should -Match 'Artifact = Join-Path \$root ''data\\artifacts\\CM_CONTROL_HUB\.html'''
+    $dependencies | Should -Match 'Get-LcmDisplayRegistry'  # CRP-410: artifacts come from the display registry
+    $hubEntry.artifact_path | Should -Be 'LCM_Inventory/data/artifacts/CM_CONTROL_HUB.html'
   }
 }

@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.13
+Version: 10.8.14
 Status: Authoritative Implementation  
-Date: 2026-12-19 14:57:09
+Date: 2026-12-19 17:29:22
 
 ---
 
@@ -457,6 +457,42 @@ No file below the git root names the root by its absolute path (drive and root f
   `Invoke-LcmDisplayRender.ps1` passes the render arguments as switches; `LcmDisplayHttp.psm1` routes from the
   registry; `Open-LcmStandardDisplay` accepts any id (the daemon refuses unknown ones). A new display = one registry
   row (seed in `lcm_display_registry.py` or an SQL insert) plus its renderer.
+### 3.13 Live Display Data (CRP-382, segments S1-S3)
+
+- `tools/lcm_data_service.py` (launcher `DoT/lcmdataservice.cmd`): resident read-only data service on
+  `127.0.0.1:9877`, started non-elevated by the DO daemon. Endpoints (all need header `X-LCM-Key` = the daemon key
+  of `%LOCALAPPDATA%\LCM\do.key`; requests with `Origin` / `Sec-Fetch-*` are refused): `GET /health`, `GET /views`,
+  `GET /view/<name>[?args]` (`{view, source, asOf, revision, data}`), `GET /revision?views=a,b`
+  (`{revision, asOf, source}`), `GET /payload?views=a,b` (object of the views; headers `X-LCM-Data-Revision`,
+  `X-LCM-Data-AsOf`, `X-LCM-Data-Source`), `POST /stop`.
+  - Registered views only (`VIEWS`): `proposals` (ledger document of `proposals.db`,
+    `lcm_proposal_store.export_document`), `documents` (keys of the repository documents, proposal documents and
+    proposal plans; rescanned at most every 10 s), `document?key=` (one indexed document), `activity_log`
+    (`logs/cm_activity.log`), `review_receipts?tag=&sha=&names=` (receipts of one item from `data/reviews/`),
+    `user_tools`, `developer_tools`, `tool_intents_summary`, `atoms` (views of `tools.db`).
+  - Each query opens a short `mode=ro` connection (busy timeout 5 s) and closes it, so no open handle blocks the
+    atomic replace of a database file; results are cached until the revision (file time and size) changes. The
+    ledger revision also covers `docs/Proposals/_blobs` (newest time and entry count, about 15 ms): the store writes
+    the text files after its commit. `lcm_proposal_store.export_document` reads in one read transaction (no mix of
+    rows from before and after a write; a writer waits for the export). WAL stays off (operator 2026-12-19).
+  - Ends itself when the daemon does not answer `/ping` three times (20 s apart) or its code (or the imported store
+    code) changes; log `data/logs/lcm/lcm_data_service-<start>.log` (start, stop reason, errors).
+  - CLI: `lcm_data_service.py views`, `lcm_data_service.py view <name>` (one payload view as JSON).
+- DO daemon 10.2.15 (`src/do/dataservice.go`): checks the service every 15 s and starts it when it does not answer
+  (at most every 30 s); a data request waits up to 8 s for it; `POST /stop` stops it too. `GET /data/<view>[?args]`
+  passes the service's answer through (`/data/health`, `/data/views`; unknown view 404, no service 503).
+- Live displays (registry column `data_views`, today `hub` and `dates`): `POST /displays/refresh/<id>` renders only on
+  a format change (artifact missing or older than `renderer_path` or `template_path`, `formatStale`); status and refresh
+  answer the data revision (`data-<revision>`), `publishedAt` = time of the data, `source`;
+  `/displays/data/<id>` is the service payload of the display's views. `lcm-display-freshness.js` (unchanged polling,
+  2.5 s) applies a new data revision in place through the page's `LcmDisplayApply`; its badge shows time and source
+  of the data (T4).
+- `tools/Show-LcmControl.ps1` renders the Control Hub and Dates templates without data (payload `{proposals:
+  {proposals: []}, documents: [], live: true}`); the Control Hub fetches a document, the activity log and review
+  receipts when shown (`fetchDataView`, `assets/CM_CONTROL_HUB.html`).
+- GoodMorning reports `[DATA SERVICE]` through `/data/health`; no answer is an attention item.
+- Measured 2026-12-19 (Walkthrough CRP-382): refresh hub 5071 ms -> 3 ms, dates 4619 ms -> 3 ms; page hub 5.29 MB ->
+  220 KB, dates 5.08 MB -> 13 KB; data hub about 20 ms (1 MB).
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)
