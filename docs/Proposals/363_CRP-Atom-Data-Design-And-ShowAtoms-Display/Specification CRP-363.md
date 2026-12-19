@@ -5,7 +5,7 @@ Purpose: Atom Data Design And ShowAtoms Display
 Path: LCM_Inventory/docs/Proposals/363_CRP-Atom-Data-Design-And-ShowAtoms-Display/Specification CRP-363.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-15 17:10:22
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-11-19 10:34:00
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```
