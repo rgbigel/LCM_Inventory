@@ -10,8 +10,10 @@
   Purpose: Loads the governed tool catalog and generates the HTTP-backed Tool Explorer.
   Path: tools/modules/LcmToolCatalog.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.9
-  Date: 2026-12-19 13:27:35
+  Version: 10.8.10
+  Date: 2026-12-19 18:48:06
+Implementation Choices (CRP-382 S4): the metric cards User, Admin, Invariants and Customizations carry ids, so the live
+data of the Tool Explorer (data service view tool_catalog) updates them in the open page.
   Implementation Choices (BUG-375, superseded by CRP-358): Update-LcmToolIntentCall writes to an isolated store when
   the test redirect is set (now LCM_TOOLS_DB_PATH), never to the live store.
   Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin); the admin
@@ -346,12 +348,12 @@ function Build-LcmToolIndexHtml {
             </div>
             <div class="metric-card" id="card-user" onclick="window.LcmTools.filterByCard('user')">
                 <div class="metric-label">User Operations</div>
-                <div class="metric-value">$($metrics.User)</div>
+                <div class="metric-value" id="card-user-value">$($metrics.User)</div>
                 <div class="metric-sub">Operator Tools</div>
             </div>
             <div class="metric-card" id="card-admin" onclick="window.LcmTools.filterByCard('admin')">
                 <div class="metric-label">Admin Required</div>
-                <div class="metric-value">$($metrics.Admin)</div>
+                <div class="metric-value" id="card-admin-value">$($metrics.Admin)</div>
                 <div class="metric-sub">🛡️ Elevated</div>
             </div>
             <div class="metric-card" id="card-subsystem" onclick="void(0)" style="cursor: default;" title="Statistics for currently selected Subsystem">
@@ -361,12 +363,12 @@ function Build-LcmToolIndexHtml {
             </div>
             <div class="metric-card" id="card-invariants" onclick="window.LcmTools.filterByCard('invariants')">
                 <div class="metric-label">System Invariants</div>
-                <div class="metric-value">$($metrics.Invariants)</div>
+                <div class="metric-value" id="card-invariants-value">$($metrics.Invariants)</div>
                 <div class="metric-sub">Hardened Settings</div>
             </div>
             <div class="metric-card" id="card-customizations" onclick="window.LcmTools.filterByCard('customizations')">
                 <div class="metric-label">Customizations</div>
-                <div class="metric-value">$($metrics.Customizations)</div>
+                <div class="metric-value" id="card-customizations-value">$($metrics.Customizations)</div>
                 <div class="metric-sub">UI &amp; Setup Tweaks</div>
             </div>
         </div>

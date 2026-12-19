@@ -7,8 +7,8 @@ Purpose: ShowHome Standard Display (CRP-410): the master home page of all standa
          need outside settings first open their caller page (failure analysis: the list of retained reports).
 Path: LCM_Inventory/tools/Show-Home.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-18
+Version: 10.8.1
+Date: 2026-12-19
 ShortName: ShowHome
 Implementation Choices (CRP-410):
   - Data: tools.db table standard_displays (lcm_display_registry.load: subsystem, Back URL), App catalog table
@@ -22,6 +22,9 @@ Implementation Choices (CRP-410):
     builds the data design display per subsystem. The placeholder is not a registered display and is not counted.
   - The top part (title, filters) stays frozen while the page scrolls, the column headers stick below it
     (operator live test 2026-12-18, RULE-DSP-004); Refresh comes from lcm-display-nav.js like on every display.
+Implementation Choices (CRP-382 S4): live data. The page is written without rows; the revision adapter loads displays
+  and reports from the daemon (/displays/data/home, data service view home = build_rows / load_snapshots) at load and
+  on a change of tools.db, proposals.db or the report folder (LcmDisplayApply -> setData); filters keep their choice.
 """
 
 import argparse
@@ -41,7 +44,7 @@ TOOLS_DB = os.path.join(INVENTORY_ROOT, 'data', 'tools', 'tools.db')
 PROPOSALS_DB = os.path.join(INVENTORY_ROOT, 'data', 'proposals', 'proposals.db')
 SNAPSHOT_ROOT = os.path.join(INVENTORY_ROOT, 'data', 'artifacts', 'failure-analysis')
 OUT_PATH = os.path.join(INVENTORY_ROOT, 'data', 'artifacts', 'SHOW_HOME.html')
-VERSION = '10.8.0'
+VERSION = '10.8.1'
 
 HELP = """ShowHome (Show-Home.py) v{0} - master home page of the standard displays (CRP-410)
 
@@ -191,16 +194,30 @@ PAGE = """<!DOCTYPE html>
 <script id="lcm-display-data" type="application/json">__DATA__</script>
 <script>
   var data = JSON.parse(document.getElementById('lcm-display-data').textContent);
-  var displays = data.displays;
-  var byId = {};
-  displays.forEach(function (d) { byId[d.id] = d; });
+  var displays = [], byId = {}, subs = [], appNames = [];
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  var subs = [];
-  displays.forEach(function (d) { if (subs.indexOf(d.sub) < 0) subs.push(d.sub); });
-  var appNames = [];
-  displays.forEach(function (d) { d.apps.forEach(function (a) { if (appNames.indexOf(a) < 0) appNames.push(a); }); });
-  subs.forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s; document.getElementById('fsub').appendChild(o); });
-  appNames.sort().forEach(function (a) { var o = document.createElement('option'); o.value = a; o.textContent = a; document.getElementById('fapp').appendChild(o); });
+  function fillSelect(id, keep, values) {
+    var sel = document.getElementById(id), current = sel.value;
+    while (sel.options.length > keep) sel.remove(keep);
+    values.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+    if (Array.prototype.some.call(sel.options, function (o) { return o.value === current; })) sel.value = current;
+  }
+  // CRP-382 S4: one entry point for the template data and the live data
+  function setData(d) {
+    data = d;
+    displays = d.displays || [];
+    byId = {};
+    displays.forEach(function (x) { byId[x.id] = x; });
+    subs = [];
+    displays.forEach(function (x) { if (subs.indexOf(x.sub) < 0) subs.push(x.sub); });
+    appNames = [];
+    displays.forEach(function (x) { x.apps.forEach(function (a) { if (appNames.indexOf(a) < 0) appNames.push(a); }); });
+    fillSelect('fsub', 1, subs);
+    fillSelect('fapp', 2, appNames.slice().sort());
+    renderSnapshots();
+    renderTree();
+    render();
+  }
   function predecessor(d) {
     if (!d.parent_title) return 'Subsystem group ' + esc(d.sub) + ' <span class="note mono">(' + esc(d.back) + ')</span>';
     return esc(d.parent_title) + ' <span class="note mono">(' + esc(d.parent_macro || '') + ')</span>';
@@ -235,10 +252,12 @@ PAGE = """<!DOCTYPE html>
     }).join('');
     document.getElementById('count').textContent = shown + ' / ' + displays.length + ' displays';
   }
-  document.getElementById('snaprows').innerHTML = data.snapshots.length ? data.snapshots.map(function (s) {
+  function renderSnapshots() {
+  document.getElementById('snaprows').innerHTML = (data.snapshots || []).length ? data.snapshots.map(function (s) {
     return '<tr><td class="mono">' + esc(s.id) + '</td><td>' + esc(s.title || '-') + '</td><td class="mono">' + esc(s.created) + '</td>' +
       '<td class="callup"><a href="/failure-analysis/' + esc(s.id) + '/index.html">Open</a></td></tr>';
   }).join('') : '<tr><td colspan="4" class="note">No retained report. Run AnalyzeFailures first.</td></tr>';
+  }
   function branch(parentId, sub, depth) {
     return displays.filter(function (d) {
       return parentId ? d.parent === parentId : (!d.parent && d.sub === sub);
@@ -246,17 +265,33 @@ PAGE = """<!DOCTYPE html>
       return '<div style="padding-left:' + (depth * 28) + 'px">&#9492;&#9472; ' + d.sig + ' ' + esc(d.title) + ' <span class="note">(' + esc(d.macro) + ')</span></div>' + branch(d.id, sub, depth + 1);
     }).join('');
   }
+  function renderTree() {
   document.getElementById('tree').innerHTML = '<div><strong>LCM Home (ShowHome)</strong></div>' + subs.map(function (s) {
     return '<div style="padding-left:28px">&#9500;&#9472; <strong>' + esc(s) + '</strong> <span class="note">(subsystem group)</span></div>' + branch(null, s, 2);
   }).join('');
+  }
   function frozenHeight() {
     document.documentElement.style.setProperty('--frozen-h', document.getElementById('frozen').offsetHeight + 'px');
   }
   frozenHeight();
   window.addEventListener('resize', frozenHeight);
   if (window.ResizeObserver) new ResizeObserver(frozenHeight).observe(document.getElementById('frozen'));
-  render();
-  if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { t.scrollIntoView(); } }
+  var hashPending = !!location.hash;
+  function scrollToHash() {
+    if (!hashPending) return;
+    var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (t) { t.scrollIntoView(); hashPending = false; }
+  }
+  setData(data);
+  scrollToHash();
+  // CRP-382 S4: live data; the revision adapter (lcm-display-freshness.js) hands over the data service payload
+  window.LcmDisplayApply = function (html) {
+    var node = new DOMParser().parseFromString(html, 'text/html').querySelector('script#lcm-display-data');
+    var payload = node ? JSON.parse(node.textContent) : {};
+    if (!payload.home || !Array.isArray(payload.home.displays)) throw new Error('Home payload is malformed.');
+    setData(payload.home);
+    scrollToHash();
+  };
 </script>
 </body>
 </html>
@@ -294,7 +329,7 @@ def main(argv):
     args = parser.parse_args(argv)
     rows = build_rows(os.environ.get('LCM_TOOLS_DB_PATH') or TOOLS_DB, PROPOSALS_DB)
     snapshots = load_snapshots(SNAPSHOT_ROOT)
-    write_atomic(args.out, render_page(rows, snapshots))
+    write_atomic(args.out, render_page([], []))  # CRP-382 S4: data-free template, rows come from the data service
     print('[SUMMARY] Show-Home.py v{0} displays={1} subsystems={2} reports={3} -> {4}'.format(
         VERSION, len(rows), len({r['sub'] for r in rows}), len(snapshots), args.out))
     if args.no_launch:

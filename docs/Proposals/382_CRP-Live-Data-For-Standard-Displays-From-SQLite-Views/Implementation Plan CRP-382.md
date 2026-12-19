@@ -5,8 +5,8 @@ Purpose: Segments and concrete changes per file for T1..T4 of CRP-382 (decision 
 Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-SQLite-Views/Implementation Plan CRP-382.md  
 Authors: Rolf, Claude  
 Version: 10.8.0  
-Status: In Progress (S1-S3 implemented)  
-Date: 2026-12-19 17:29:22
+Status: In Progress (S1-S4 implemented)  
+Date: 2026-12-19 18:52:32
 
 ---
 
@@ -85,7 +85,13 @@ Exit criterion of the Specification: opening and refreshing well under 1 s, no r
 - S2 implemented: `GET /data/<view>`; registry column `data_views` (hub, dates) and export field `template_path`.
 - S3 implemented: Control Hub and Dates as data-free templates, data through `/displays/data/<id>` (data revision),
   documents / activity log / receipts on demand; `ControlHubSafety.Tests.ps1` stale checks rebuilt.
-- Next: operator live test of hub and dates, then S4 (remaining displays).
+- S1-S3 accepted by the operator 2026-12-19 and published as work in progress with BUG-418.
+- S4 implemented (operator GO 2026-12-19): live tools (`tool_catalog`), tool_intents (`intents`), atoms, home,
+  strategies (`strategies,proposals`); registry `format_paths` (Tool Explorer module); daemon 10.2.16. Kept renderer
+  (data in files, no new tables in this CRP): rules, inventory, readiness, failure-analysis, supervision, ha_inventory.
+  ShowToolIntents and ShowStrategies open through the daemon (before from the file).
+- S1-S4 accepted by the operator 2026-12-19 ("accept 382 segments 1-4, then publish"); CRP-382 completes with
+  S1-S4. S5 and S6 carried into CRP-419 (operator choice 2026-12-19: complete now, follow-up CRP).
 
 ## Order and Pauses
 

@@ -4,9 +4,9 @@ Module: docs/DataDesign-Tools.md
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Tool Catalog.  
 Path: LCM_Inventory/docs/DataDesign-Tools.md  
 Authors: Rolf, LCM_AI Governance  
-Version: 10.8.10  
+Version: 10.8.11  
 Status: Authoritative Data Specification  
-Date: 2026-12-19 17:29:22  
+Date: 2026-12-19 18:52:32  
 
 ---
 
@@ -166,7 +166,12 @@ CREATE TABLE IF NOT EXISTS standard_displays (
   `proposals`; restructuring backup `scratch/db-backups/tools-20261219_172304_387868.sql`): a display with data
   views is live (data from the data service `tools/lcm_data_service.py`, no render on a data change). The export
   also carries `data_views` as a list and `template_path` (the file after ' / ' in `template`, below the assets
-  folder of the renderer's repository, when it exists); check: a live display needs a template file.
+  folder of the renderer's repository, when it exists).
+- S4 (2026-12-19): every store write fills `data_views` where it is NULL (`DATA_VIEWS`: `tools` = `tool_catalog`,
+  `tool_intents` = `intents`, `atoms` = `atoms`, `home` = `home`, `strategies` = `strategies,proposals`); a value in
+  the table, also an empty one (display not live), is kept. The export carries `format_paths` (`FORMAT_SOURCES` in
+  `lcm_display_registry.py`, e.g. `LCM_Inventory/modules/LcmToolCatalog.psm1` for `tools`): further files whose change
+  is a format change. Check: every format source exists.
 ### 2.5 Entity Relationship Diagram (implemented, CRP-358 / CRP-363)
 
 ```mermaid

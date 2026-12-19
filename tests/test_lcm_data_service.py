@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 """
 Module: tests/test_lcm_data_service.py
-Purpose: Unit tests of the resident data service (CRP-382 S1): caller authentication, registered views only, document
-         key check, payload revision and change detection.
+Purpose: Unit tests of the resident data service (CRP-382 S1, S4): caller authentication, registered views only,
+         document key check, payload revision and change detection, views of the tool and strategy displays.
 Path: LCM_Inventory/tests/test_lcm_data_service.py
 Authors: Rolf, Claude
-Version: 10.8.0
+Version: 10.8.1
 Date: 2026-12-19
 """
 
@@ -128,6 +128,52 @@ class DataServiceTests(unittest.TestCase):
         self.assertNotEqual(second, first)
         os.remove(path)
         self.assertNotEqual(store.revision("proposals")[0], second)
+
+    def test_display_views_payload(self):
+        status, headers, body = self.call("/payload?views=tool_catalog,intents,atoms,home,strategies")
+        self.assertEqual(status, 200)
+        payload = json.loads(body)
+        catalog = payload["tool_catalog"]
+        self.assertTrue(catalog["tools"] and all("Index" in t for t in catalog["tools"]))
+        self.assertEqual(catalog["metrics"]["Total"], len(catalog["tools"]))
+        self.assertEqual(sorted(catalog["options"]), ["Categories", "Subsystems"])
+        self.assertIsInstance(payload["intents"]["intents"], dict)
+        self.assertIsInstance(payload["atoms"], list)
+        self.assertIsInstance(payload["home"]["displays"], list)
+        self.assertIsInstance(payload["strategies"], list)
+
+    def test_source_named_once(self):
+        status, _, body = self.call("/revision?views=strategies,proposals")
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["source"], "proposals.db")
+
+    def test_tool_catalog_order_index_and_metrics(self):
+        rows = [
+            {"Name": "Zeta.ps1", "ShortName": "Zeta", "Audience": "Developer", "Admin": 3, "Role": "Repair", "Group": "LCM"},
+            {"Name": "@00-Last.ps1", "ShortName": "", "Audience": "User", "Admin": 1, "Role": "", "Group": "LCM"},
+            {"Name": "@02-Step.cmd", "ShortName": "", "Audience": "User", "Admin": 0, "Role": "", "Group": "LCM"},
+            {"Name": "alpha.py", "ShortName": "Alpha", "Audience": "User", "Admin": True, "Role": "Invariants",
+             "Group": "HaSSD06", "NoExit": True},
+            {"Name": "@00-First.ps1", "ShortName": "", "Audience": "User", "Admin": 1, "Role": "", "Group": "LCM"},
+            {"Name": "Show-ToolsExplorer.ps1", "ShortName": "ShowTools", "Audience": "User", "Admin": 1, "Group": "LCM"},
+            {"Name": "beta.ps1", "ShortName": "Beta", "Audience": "user", "Admin": 1, "Role": "Customization",
+             "Group": "LCD", "Category": "Setup"},
+        ]
+        original = svc.sync_tool_catalog_db.export_catalog
+        svc.sync_tool_catalog_db.export_catalog = lambda db_path: [dict(r) for r in rows]
+        try:
+            view = svc.tool_catalog_view("unused.db")
+        finally:
+            svc.sync_tool_catalog_db.export_catalog = original
+        self.assertEqual([(t["Name"], t["Index"]) for t in view["tools"]], [
+            ("@00-First.ps1", -2), ("@00-Last.ps1", -1), ("@02-Step.cmd", 2),
+            ("alpha.py", 1001), ("beta.ps1", 1002), ("Zeta.ps1", 2001)])
+        m = view["metrics"]
+        self.assertEqual((m["Total"], m["User"], m["Dev"], m["Admin"], m["NoExit"]), (6, 5, 1, 2, 1))
+        self.assertEqual((m["Invariants"], m["Customizations"], m["Repair"], m["HaCount"]), (1, 1, 1, 1))
+        self.assertNotIn("LCD", view["lists"]["Subsystems"])
+        self.assertEqual(view["lists"]["Envs"], ["CMD", "PS1", "PY"])
+        self.assertEqual(view["options"]["Categories"], ["Setup"])
 
     def test_review_receipts_filter(self):
         status, _, body = self.call("/view/review_receipts?tag=BUG-417&sha=&names=")

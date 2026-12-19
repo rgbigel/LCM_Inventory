@@ -7,12 +7,13 @@ DESCRIPTION    : Tests of the live display rules (CRP-382): live versus rendered
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-19
 LAST MODIFIED  : 2026-12-19
-VERSION        : 10.2.15
+VERSION        : 10.2.16
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
 CHANGE LOG:
 2026-12-19 - 10.2.15: CRP-382 initial.
+2026-12-19 - 10.2.16: CRP-382 S4 format sources in TestFormatStale.
 ================================================================================
 */
 
@@ -71,6 +72,16 @@ func TestFormatStale(t *testing.T) {
 	writeAt(t, filepath.Join(root, "t", "Show.ps1"), base.Add(4*time.Minute))
 	if !formatStale(root, entry) {
 		t.Fatal("a newer renderer is a format change")
+	}
+	writeAt(t, filepath.Join(root, "a", "ART.html"), base.Add(5*time.Minute))
+	entry.FormatPaths = []string{"m/Module.psm1"}
+	writeAt(t, filepath.Join(root, "m", "Module.psm1"), base.Add(4*time.Minute))
+	if formatStale(root, entry) {
+		t.Fatal("an older format source is no format change")
+	}
+	writeAt(t, filepath.Join(root, "m", "Module.psm1"), base.Add(6*time.Minute))
+	if !formatStale(root, entry) {
+		t.Fatal("a newer format source is a format change")
 	}
 }
 

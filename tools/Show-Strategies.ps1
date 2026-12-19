@@ -14,6 +14,17 @@
 
 .EXAMPLE
     pwsh -File tools/Show-Strategies.ps1
+
+.NOTES
+    Module: tools/Show-Strategies.ps1
+    Purpose: Renders the Strategy Engine standard display (display id strategies) and opens it through the daemon.
+    Path: LCM_Inventory/tools/Show-Strategies.ps1
+    Authors: Rolf, Claude
+    Version: 10.8.1
+    Date: 2026-12-19 18:48:06
+    Implementation Choices (CRP-382 S4): the page is a data-free template (render only on a format change); strategies
+    and ledger come live from the data service (views strategies, proposals) through /displays/data/strategies. The
+    display opens through the daemon (Open-LcmStandardDisplay) instead of the file.
 #>
 [CmdletBinding()]
 param(
@@ -37,37 +48,13 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $templatePath = Join-Path $repoRoot 'assets\ShowStrategies.html'
 $artifactDir = Join-Path $repoRoot 'data\artifacts'
 $artifactPath = Join-Path $artifactDir 'ShowStrategies.html'
-$propJsonPath = Join-Path $repoRoot 'data\proposals\proposals.db'
 
 if (-not (Test-Path -LiteralPath $artifactDir)) {
     New-Item -Path $artifactDir -ItemType Directory -Force | Out-Null
 }
 
-# CRP-358: the strategies come from proposals.db (read-only export), never from a JSON store
-Import-Module -Name (Join-Path $repoRoot 'modules\LcmRuntimeAtoms.psm1')
-$previousEncoding = [Console]::OutputEncoding
-[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-try {
-    $stratJson = (& (Get-LcmRuntimePath -Key 'python') -I (Join-Path $repoRoot 'tools\sync_proposals_db.py') --action export-strategies) -join [Environment]::NewLine
-    if (0 -ne $LASTEXITCODE) { throw 'export-strategies failed' }
-} finally {
-    [Console]::OutputEncoding = $previousEncoding
-}
-$stratData = $stratJson | ConvertFrom-Json
-
-Import-Module -Name (Join-Path $repoRoot 'modules\ProposalManager.psm1')
-$propData = if (Test-LcmProposalDocument -Path $propJsonPath) {
-    Read-LcmProposalDocument -Path $propJsonPath  # CRP-358: the live ledger is proposals.db
-} else {
-    [PSCustomObject]@{ proposals = @() }
-}
-
-$payloadObj = [PSCustomObject]@{
-    strategies = $stratData.strategies
-    proposals  = $propData.proposals
-}
-
-$payloadJson = $payloadObj | ConvertTo-Json -Depth 10 -Compress
+# CRP-382 S4: data-free template; strategies and ledger come from the data service (views strategies, proposals)
+$payloadJson = '{"strategies":[],"proposals":[]}'
 $templateContent = Get-Content -LiteralPath $templatePath -Raw -Encoding utf8
 
 $renderedHtml = $templateContent.Replace(
@@ -81,9 +68,11 @@ Write-Host "====================================================================
 Write-Host " LCM STRATEGY DASHBOARD COMPILED" -ForegroundColor Cyan
 Write-Host "==========================================================================" -ForegroundColor Cyan
 Write-Host " Artifact : $artifactPath" -ForegroundColor Green
-Write-Host " Strategies: $($stratData.strategies.Count) registered" -ForegroundColor Gray
+Write-Host " Data      : live (data service views strategies, proposals)" -ForegroundColor Gray
 
 if (-not $NoLaunch) {
-    Start-Process $artifactPath
+    # CRP-382 S4: through the daemon (live data needs the served page), not the file
+    Import-Module -Name (Join-Path $repoRoot 'modules\LcmStandardDisplay.psm1') -Force
+    Open-LcmStandardDisplay -DisplayId strategies
 }
 

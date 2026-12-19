@@ -10,8 +10,12 @@
   command line copying to Windows clipboard with toast notifications.
   Path: LCM_Inventory/tools/Show-ToolIntents.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-15 17:03:46
+  Version: 10.8.3
+  Date: 2026-12-19 18:48:06
+Implementation Choices (CRP-382 S4): live data. The page is written without intents; the revision adapter loads them
+from the daemon (/displays/data/tool_intents, data service view intents = export_intents) at load and when tools.db
+changes, so the call counters update in the open page; the display opens through the daemon (Open-LcmStandardDisplay)
+instead of the file. The CLI mode still reads the store.
   Implementation Choices (CRP-363 T4): the Privilege column (ADMIN / USER, a mapping of the old true/false) is
   replaced by the level of the owning tool as text (0 TBD, 1 granted, 2 controlled, 3 admin) and a separate Elevated
   column taken from the atom (atoms.elevated, the authority); the Elevated cell links to the atom row of ShowAtoms
@@ -41,7 +45,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = "10.8.2"
+$scriptVersion = "10.8.3"
 $scriptName = "Show-ToolIntents"
 
 if ($Help) {
@@ -104,7 +108,7 @@ if (-not (Test-Path -LiteralPath $artifactsDir)) {
 }
 $outputHtmlPath = Join-Path $artifactsDir 'SHOW_TOOL_INTENTS.html'
 
-$intentsJsonEscaped = $intentsRaw.Replace('<', '\u003c')
+$intentsJsonEscaped = '{"total_intents":0,"intents":{}}'  # CRP-382 S4: data-free template; data from the data service
 
 $htmlContent = @"
 <!DOCTYPE html>
@@ -113,6 +117,8 @@ $htmlContent = @"
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LCM Tool Intents Explorer</title>
+    <meta name="lcm-display-id" content="tool_intents">
+    <script src="/assets/lcm-display-freshness.js" defer></script>
     <link rel="stylesheet" href="/assets/lcmtoolcatalog.css">
     <style>
         :root {
@@ -561,10 +567,12 @@ $htmlContent = @"
     <script id="lcm-display-data" type="application/json">$intentsJsonEscaped</script>
     <script id="lcm-intents-data" type="application/json">$intentsJsonEscaped</script>
     <script>
-        const store = JSON.parse(document.getElementById('lcm-intents-data').textContent);
-        const rawIntents = store.intents || {};
-        const allItems = Object.keys(rawIntents).map(k => {
-            const item = rawIntents[k];
+        let store = JSON.parse(document.getElementById('lcm-intents-data').textContent);
+        let rawIntents = store.intents || {};
+        // CRP-382 S4: rows from an intents document (template or live data)
+        function toItems(raw) {
+          return Object.keys(raw).map(k => {
+            const item = raw[k];
             return {
                 intent: k,
                 goal: item.goal || '',
@@ -585,7 +593,9 @@ $htmlContent = @"
                 last_duration_ms: typeof item.last_duration_ms === 'number' ? item.last_duration_ms : 0,
                 total_duration_ms: typeof item.total_duration_ms === 'number' ? item.total_duration_ms : 0
             };
-        });
+          });
+        }
+        let allItems = toItems(rawIntents);
 
         let currentSortField = 'intent';
         let currentSortAsc = true;
@@ -594,6 +604,10 @@ $htmlContent = @"
         function initDropdowns() {
             const groupSelect = document.getElementById('col-filter-group');
             const catSelect = document.getElementById('col-filter-category');
+            const keepGroup = groupSelect.value;
+            const keepCat = catSelect.value;
+            while (groupSelect.options.length > 1) groupSelect.remove(1);
+            while (catSelect.options.length > 1) catSelect.remove(1);
 
             const groups = Array.from(new Set(allItems.map(i => i.group).filter(Boolean))).sort();
             groups.forEach(g => {
@@ -610,6 +624,8 @@ $htmlContent = @"
                 opt.textContent = c;
                 catSelect.appendChild(opt);
             });
+            if (Array.from(groupSelect.options).some(o => o.value === keepGroup)) groupSelect.value = keepGroup;
+            if (Array.from(catSelect.options).some(o => o.value === keepCat)) catSelect.value = keepCat;
         }
 
         function sortTable(field) {
@@ -837,6 +853,18 @@ $htmlContent = @"
         initDropdowns();
         updateSortIcons();
         renderTable();
+
+        // CRP-382 S4: live data; the revision adapter (lcm-display-freshness.js) hands over the data service payload
+        window.LcmDisplayApply = async function (html) {
+            const node = new DOMParser().parseFromString(html, 'text/html').querySelector('script#lcm-display-data');
+            const payload = node ? JSON.parse(node.textContent) : {};
+            if (!payload.intents || typeof payload.intents.intents !== 'object') throw new Error('Intents payload is malformed.');
+            store = payload.intents;
+            rawIntents = store.intents || {};
+            allItems = toItems(rawIntents);
+            initDropdowns();
+            renderTable();
+        };
     </script>
 </body>
 </html>
@@ -846,6 +874,7 @@ $htmlContent = @"
 Write-Host "Generated HTML Tool Intents Dashboard: $outputHtmlPath" -ForegroundColor Green
 
 if (-not $NoLaunch) {
-  Start-Process -FilePath $outputHtmlPath | Out-Null
-  Write-Host "Opened Tool Intents Explorer in browser." -ForegroundColor Green
+  # CRP-382 S4: through the daemon (live data needs the served page), not the file
+  Import-Module -Name (Join-Path $inventoryRoot 'modules\LcmStandardDisplay.psm1') -Force
+  Open-LcmStandardDisplay -DisplayId tool_intents
 }

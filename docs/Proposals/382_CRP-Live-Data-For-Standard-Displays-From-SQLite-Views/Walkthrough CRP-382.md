@@ -105,3 +105,54 @@ Date: 2026-12-19 17:29:22
   exists (commit 706223d) but names no item, and the ledger holds no `commit_sha` for BUG-325 (194 of 340 pushed
   items have none); completions since then name the item in the receipt message, which the hub finds. No change.
 - Rule title finding RULE-DSP-002: open item for S5 (Specification).
+
+## 5. Segment 4 (operator GO 2026-12-19)
+
+### Path Taken
+
+- Sorted by data source: tools, tool_intents, atoms, home and strategies read tools.db / proposals.db and became live;
+  rules (rule files), inventory (`inventory.json`), readiness, failure-analysis, supervision and ha_inventory read files
+  and keep their renderer (plan: no new tables in this CRP).
+- The service reuses the renderers' own data code (`export_catalog`, `export_intents`, `export_strategies`,
+  `load_atoms`, `build_rows` / `load_snapshots`); only the Tool Explorer's order, index and metrics were PowerShell and
+  are ported (`tool_catalog_view`). Proof: every view equals the data the current renderers baked into their pages
+  (scratch comparison after a fresh render: tools order, index, values, metric cards, options and the four filter
+  lists; intents, atoms, home, strategies all `[SAME]`). The Tool dropdown sorts `OrdinalIgnoreCase` (upper-case
+  ordinal, `_` after letters), the other lists culture order; the first port used lower case for both (fixed).
+- The Tool Explorer HTML is built in `LcmToolCatalog.psm1`, not in a template file: the registry export got
+  `format_paths` (code dict `FORMAT_SOURCES`), counted by `formatStale` (daemon 10.2.16). Its renderer still bakes
+  cards and options from the catalog (and writes `config/tool_explorer_options.json`), only the rows are left out; the
+  page replaces cards and options from the live data.
+- Found: ShowToolIntents and ShowStrategies opened their page from the file (`Start-Process`, the BUG-417 pattern);
+  a live page needs the served page, so both open through `Open-LcmStandardDisplay` now (inside this segment).
+- Strategies badge named its source twice (both views read proposals.db): source names deduplicated.
+
+### Test Evidence
+
+| Check | Result |
+|:---|:---|
+| `test_lcm_data_service.py` | 12/12 OK (new: payload of the five views, source named once, Tool Explorer order / index / metrics / lists on a test catalog) |
+| `test_lcm_atoms.py`, `test_lcm_display_registry.py`, `test_tool_intent_record_call.py` | 13/13, 9/9, 6/6 |
+| Pester `LcmDisplayFreshness`, `LcmDisplayVersion`, `ToolExplorerVersion`, `ToolIntentMetrics`, `ControlHubSafety`, `ControlHubLaunchFilters` | 42/42 |
+| `go vet`, `gofmt -l`, `go test` (format sources in `TestFormatStale`) | clean, ok |
+| Parser (4 PowerShell files), `py_compile` / flake8 gate set (4 Python files), `node --check` (2 JS), inline scripts of the 5 rendered pages and the strategies template | 0 errors |
+| `lcm_display_registry.py` | 13 displays, 0 findings |
+| `Test-GeneralReadiness.ps1` LCM_Inventory | all 7 gates passed |
+
+| Display | Refresh before | Render once (format change) | Refresh now | Data first / cached | Page before | Page now |
+|:---|---:|---:|---:|---:|---:|---:|
+| tools | 1785 ms | 1601 ms | 4 ms | 37 / 12 ms (324 KB) | 0.40 MB | 79 KB |
+| tool_intents | 1281 ms | 1079 ms | 3 ms | 23 / 11 ms (413 KB) | 1.19 MB | 35 KB |
+| atoms | 953 ms | 855 ms | 3 ms | 35 / 6 ms (138 KB) | 0.16 MB | 7 KB |
+| home | 1392 ms | 901 ms | 7 ms | 81 / 4 ms (4 KB) | 13 KB | 10 KB |
+| strategies | not measured | 661 ms | 18 ms | 209 / 73 ms (908 KB) | 0.86 MB | 13 KB |
+
+- Headless Edge (own profile), each page after 2.5 s, no script errors: tools 342 of 345 rows (default filter), cards
+  User 57 / Admin 86, 337 tool options; tool_intents 713 / 713; atoms 345 / 345, 7 repository options; home 12
+  displays in 3 groups, 4 reports; strategies 4 cards, 10 chips, 19 unassigned; badges with time and source.
+- A changed `tools.db` time reached the open Atoms page after 114 ms.
+
+### Operator Live Test (S4)
+
+- Operator 2026-12-19: "accept 382 segments 1-4, then publish" (acceptance without a separate S4 live test report).
+  CRP-382 completes with S1-S4; S5, S6 and the open items moved to CRP-419.

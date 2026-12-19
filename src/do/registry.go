@@ -8,7 +8,7 @@ DESCRIPTION    : Standard display registry (CRP-410): routes, artifacts, rendera
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-15
 LAST MODIFIED  : 2026-12-19
-VERSION        : 10.2.15
+VERSION        : 10.2.16
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -21,6 +21,8 @@ CHANGE LOG:
                       button (operator live test 2026-12-18).
 2026-12-19 - 10.2.15: CRP-382 S2 data_views (live display: data from the data service), renderer_path and
                       template_path; formatStale tells a format change (render) from a data change (no render).
+2026-12-19 - 10.2.16: CRP-382 S4 format_paths: further format sources (e.g. the module building the Tool Explorer
+                      page) count for formatStale like renderer and template.
 ================================================================================
 */
 
@@ -49,6 +51,7 @@ type displayEntry struct {
 	RendererPath    string   `json:"renderer_path"`
 	TemplatePath    string   `json:"template_path"`
 	DataViews       []string `json:"data_views"`
+	FormatPaths     []string `json:"format_paths"`
 }
 
 type displayRegistry struct {
@@ -158,7 +161,8 @@ func formatStale(gitRoot string, entry *displayEntry) bool {
 	if err != nil {
 		return true
 	}
-	for _, rel := range []string{entry.RendererPath, entry.TemplatePath} {
+	sources := append([]string{entry.RendererPath, entry.TemplatePath}, entry.FormatPaths...)
+	for _, rel := range sources {
 		if rel == "" {
 			continue
 		}

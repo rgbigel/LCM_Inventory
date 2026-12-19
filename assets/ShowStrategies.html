@@ -1,7 +1,20 @@
+<!--
+  Template: ShowStrategies.html
+  Module: assets/ShowStrategies.html
+  Purpose: Strategy Engine standard display (display id strategies).
+  Authors: Rolf, Claude
+  Version: 10.8.1
+  Date: 2026-12-19 18:48:06
+  Implementation Choices (CRP-382 S4): live data. The rendered page holds no data; the revision adapter
+  (lcm-display-freshness.js) loads strategies and the ledger from /displays/data/strategies (data service views
+  strategies, proposals) at load and on a change (LcmDisplayApply -> setPayload); Refresh asks the adapter.
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="lcm-display-id" content="strategies">
+  <script src="/assets/lcm-display-freshness.js" defer></script>
   <title>LCM Strategy Engine — Architectural Horizons</title>
   <style>
     :root {
@@ -287,16 +300,25 @@
       console.error("Failed to parse strategies payload", e);
     }
 
-    const strategies = payload.strategies || [];
-    const proposals = payload.proposals || [];
-
+    let strategies = [];
+    let proposals = [];
     const proposalsMap = new Map();
-    proposals.forEach(p => {
-      proposalsMap.set(p.crp_id, p);
-      proposalsMap.set(String(p.id), p);
-    });
-
     const assignedCrps = new Set();
+
+    // CRP-382 S4: template data and live data; the ledger view is the ledger document (a former render held the list)
+    function setPayload(p) {
+      strategies = (p && p.strategies) || [];
+      const ledger = (p && p.proposals) || [];
+      proposals = Array.isArray(ledger) ? ledger : (ledger.proposals || []);
+      proposalsMap.clear();
+      proposals.forEach(x => {
+        proposalsMap.set(x.crp_id, x);
+        proposalsMap.set(String(x.id), x);
+      });
+      assignedCrps.clear();
+      renderStrategies();
+      renderOrphans();
+    }
 
     function renderStrategies() {
       const container = document.getElementById("strategyGrid");
@@ -393,7 +415,11 @@
     }
 
     function refreshData() {
-      window.location.reload();
+      if (window.LcmDisplay && typeof window.LcmDisplay.refresh === "function") {
+        window.LcmDisplay.refresh();
+      } else {
+        window.location.reload();
+      }
     }
 
     function escapeHtml(str) {
@@ -402,8 +428,14 @@
       }[c]));
     }
 
-    renderStrategies();
-    renderOrphans();
+    window.LcmDisplayApply = async function (html) {
+      const node = new DOMParser().parseFromString(html, "text/html").querySelector("script#lcm-display-data");
+      const p = node ? JSON.parse(node.textContent) : {};
+      if (!Array.isArray(p.strategies)) throw new Error("Strategies payload is malformed.");
+      setPayload(p);
+    };
+
+    setPayload(payload);
   </script>
 </body>
 </html>

@@ -7,8 +7,8 @@ Purpose: ShowAtoms Standard Display (CRP-363 T3): one row per atom of the tool s
          call scan (table atom_calls) and open consistency conflicts. Served on port 9876 (display id atoms).
 Path: LCM_Inventory/tools/Show-Atoms.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-15
+Version: 10.8.1
+Date: 2026-12-19
 ShortName: ShowAtoms
 Implementation Choices (CRP-363 T3):
   - Reads tools.db read-only (mode=ro); writes only data/artifacts/SHOW_ATOMS.html (atomic replace).
@@ -16,6 +16,9 @@ Implementation Choices (CRP-363 T3):
     and a scanned call of an elevated atom by a tool below level 3 that is not a controlled tool (level 2) with the
     atom in its permission list. The rule itself is unchanged; the display only shows it.
   - Without --no-launch the display opens through Open-LcmStandardDisplay (port 9876, no file fallback).
+Implementation Choices (CRP-382 S4): live data. The page is written without rows; the revision adapter loads them from
+  the daemon (/displays/data/atoms, data service view atoms = load_atoms) at load and when tools.db changes
+  (LcmDisplayApply). The renderer runs only on a format change; its summary line still counts the rows.
 Caveats: the callers are those found by the call scan of the last store write (tools/lcm_atom_calls.py).
 """
 
@@ -32,7 +35,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 INVENTORY_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 DB_PATH = os.path.join(INVENTORY_ROOT, 'data', 'tools', 'tools.db')
 OUT_PATH = os.path.join(INVENTORY_ROOT, 'data', 'artifacts', 'SHOW_ATOMS.html')
-VERSION = '10.8.0'
+VERSION = '10.8.1'
 LEVEL_TEXT = {0: 'TBD', 1: 'granted', 2: 'controlled', 3: 'admin'}
 
 HELP = """ShowAtoms (Show-Atoms.py) v{0} - atoms of the tool store (CRP-363)
@@ -168,11 +171,17 @@ PAGE = """<!DOCTYPE html>
     }
     return true;
   }
-  (function initRepos() {
+  function initRepos() {
     var seen = {};
     atoms.forEach(function (a) { seen[a.repository] = true; });
     var sel = document.getElementById('repo');
+    var current = sel.value;
+    while (sel.options.length > 1) sel.remove(1);
     Object.keys(seen).sort().forEach(function (r) { var o = document.createElement('option'); o.value = r; o.textContent = r; sel.appendChild(o); });
+    if (current && seen[current]) sel.value = current;
+  }
+  initRepos();
+  (function initAnchor() {
     var anchor = (location.search.match(/[?&]atom=(\\d+)/) || [])[1];
     if (anchor) { document.getElementById('q').value = 'atom:' + anchor; }
   })();
@@ -213,6 +222,15 @@ PAGE = """<!DOCTYPE html>
     document.getElementById('atom-count').textContent = shown + ' / ' + atoms.length + ' atoms';
   }
   render();
+  // CRP-382 S4: live data; the revision adapter (lcm-display-freshness.js) hands over the data service payload
+  window.LcmDisplayApply = function (html) {
+    var node = new DOMParser().parseFromString(html, 'text/html').querySelector('script#lcm-display-data');
+    var payload = node ? JSON.parse(node.textContent) : {};
+    if (!Array.isArray(payload.atoms)) throw new Error('Atoms payload is malformed.');
+    atoms = payload.atoms;
+    initRepos();
+    render();
+  };
 </script>
 </body>
 </html>
@@ -251,7 +269,7 @@ def main(argv):
     parser.add_argument('--out', default=OUT_PATH)
     args = parser.parse_args(argv)
     rows = load_atoms(args.db)
-    write_atomic(args.out, render_page(rows))
+    write_atomic(args.out, render_page([]))  # CRP-382 S4: data-free template, rows come from the data service
     conflicts = sum(1 for r in rows if r['conflicts'])
     print('[SUMMARY] Show-Atoms.py v{0} atoms={1} elevated={2} called={3} with_conflicts={4} -> {5}'.format(
         VERSION, len(rows), sum(1 for r in rows if r['elevated']), sum(1 for r in rows if r['callers']), conflicts,

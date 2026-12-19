@@ -4,9 +4,9 @@ Module: docs/Architecture.md
 Purpose: Authoritative architectural specification for LCM_Inventory, the central Configuration Management (CM), proposal ledger, and review-gating engine of the Lifecycle Model (LCM).  
 Path: LCM_Inventory/docs/Architecture.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.6
+Version: 10.8.7
 Status: Authoritative Architecture  
-Date: 2026-12-19 17:29:22
+Date: 2026-12-19 18:52:32
 
 ---
 
@@ -45,7 +45,9 @@ serves the displays, and the Control Hub and the Dates display hold no data of t
 loads its rows from the daemon, which reads them from a resident data service (views of `proposals.db` and
 `tools.db`, started and supervised by the daemon). The open page checks the data revision every 2.5 s and applies a
 new one in place; its header shows the time and source of the data. A data change needs no render; only a template
-change renders the page again.
+change renders the page again. Since CRP-382 segment 4 the Tool Explorer, Tool Intents, Atoms, Home and Strategy
+displays work the same way; the displays whose data lives in files (rules, workspace inventory, readiness, failure
+analysis, supervision, HaSSD06 inventory) still render their data into the page.
 
 ```mermaid
 flowchart LR

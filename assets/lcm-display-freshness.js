@@ -1,6 +1,7 @@
 /**
  * Standard Display revision delivery, port 9876 and IDE webview hosting.
- * Authors: Rolf, Copilot, Claude. Version: 10.8.0. Date: 2026-12-19 17:29:22.
+ * Authors: Rolf, Copilot, Claude. Version: 10.8.1. Date: 2026-12-19 18:48:06.
+ * Implementation Choices (CRP-382 S4): tool_intents, atoms, home and strategies are live displays too.
  * Implementation Choices (CRP-382 T4): a live display's status names the time and the source of its data
  * (publishedAt, source); the badge shows both.
  * Implementation Choices (BUG-356): the status badge sits inside the page header (header.topbar or the first
@@ -13,7 +14,7 @@
     : 'http://127.0.0.1:9876';
   const displayId = document.querySelector('meta[name="lcm-display-id"]')?.content;
   if (!displayId) return; // Historical evidence viewers do not reconcile live data.
-  const allowed = ['tools', 'rules', 'inventory', 'hub', 'dates'];
+  const allowed = ['tools', 'rules', 'inventory', 'hub', 'dates', 'tool_intents', 'atoms', 'home', 'strategies'];
   if (!allowed.includes(displayId)) throw new Error('Unknown Standard Display identity.');
   const key = 'lcm-display-view:' + displayId;
   let revision = '';

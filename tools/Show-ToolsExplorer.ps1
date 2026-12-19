@@ -18,8 +18,11 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-ToolsExplorer.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-08 17:34:00
+  Version: 10.8.2
+  Date: 2026-12-19 18:48:06
+  Implementation Choices (CRP-382 S4): the page is written without tool rows (cards, dropdown options and
+  config/tool_explorer_options.json still come from the catalog at render time); the rows, metrics and options come
+  live from the data service view tool_catalog (same order and index as here); render only on a format change.
 .PARAMETER Audience
   Pre-filter by audience category: 'User' (daily operations), 'Dev' (internal plumbing), or 'All'. Defaults to 'User'.
 .PARAMETER Group
@@ -304,7 +307,7 @@ if ($NoBrowser) {
 # 5. Generate Interactive HTML Dashboard
 # ------------------------------------------------------------------------------
 $generatedHtmlPath = Build-LcmToolIndexHtml `
-  -RawJson $rawJson `
+  -RawJson '[]' `
   -Catalog $catalog `
   -WorkspaceRoot $workspaceRoot `
   -ToolsDir $toolsDir `

@@ -1,6 +1,10 @@
 /**
- * LCM Tool Explorer Client Application (10.8.0)
- * Date: 2026-12-19 13:27:35
+ * LCM Tool Explorer Client Application (10.8.1)
+ * Date: 2026-12-19 18:48:06
+ * Implementation Choices (CRP-382 S4): live data. LcmDisplayApply takes the data service view tool_catalog (rows in the
+ *   order and index of Show-ToolsExplorer.ps1, metrics, option lists): rows, the metric cards and the Tool / SubSystem /
+ *   Category / Env options are refreshed in place; the current filter selection and the page config (URL
+ *   parameters) stay. A payload with a tools array (rendered page) is still accepted.
  * Implementation Choices (CRP-410 live test O14, O15): colors come from the --te-* tokens of LCMToolCatalog.css (dark
  *   and light values), no hard-coded hex colors; the Execution Output renders ANSI SGR colors (ansiToHtml) and strips
  *   other control sequences.
@@ -3245,17 +3249,59 @@
         clearDrawerOutput: clearDrawerOutput
     };
 
+    // CRP-382 S4: options of a filter select from the live lists; the first (All) and a trailing "+ New..." option
+    // stay, a selection that still exists is kept.
+    function setSelectOptions(id, values) {
+        const sel = document.getElementById(id);
+        if (!sel || !Array.isArray(values)) return;
+        const current = sel.value;
+        const first = sel.options.length ? sel.options[0].cloneNode(true) : null;
+        const tail = sel.querySelector('option[value="__NEW__"]');
+        const tailCopy = tail ? tail.cloneNode(true) : null;
+        sel.innerHTML = '';
+        if (first) sel.appendChild(first);
+        values.forEach(v => {
+            const o = document.createElement('option');
+            o.value = v;
+            o.textContent = v;
+            sel.appendChild(o);
+        });
+        if (tailCopy) sel.appendChild(tailCopy);
+        if (Array.from(sel.options).some(o => o.value === current)) sel.value = current;
+    }
+
+    function applyLiveCatalog(live) {
+        const m = live.metrics || {};
+        [['card-user-value', m.User], ['card-admin-value', m.Admin], ['card-invariants-value', m.Invariants],
+         ['card-customizations-value', m.Customizations]].forEach(([id, value]) => {
+            const el = document.getElementById(id);
+            if (el && value !== undefined) el.textContent = String(value);
+        });
+        const lists = live.lists || {};
+        setSelectOptions('tool-select', lists.Tools);
+        setSelectOptions(document.getElementById('subsystem-select') ? 'subsystem-select' : 'group-select', lists.Subsystems);
+        setSelectOptions('category-select', lists.Categories);
+        setSelectOptions('env-select', lists.Envs);
+    }
+
     window.LcmDisplayApply = async function(html) {
         const parsedDocument = new DOMParser().parseFromString(html, 'text/html');
         const payloadNode = parsedDocument.querySelector('script#lcm-display-data[type="application/json"]');
         if (!payloadNode) throw new Error('Published tools page has no JSON display payload.');
         const payload = JSON.parse(payloadNode.textContent);
-        if (!Array.isArray(payload.tools)) throw new Error('Published tools payload is malformed.');
-
-        baselineData = payload.tools;
+        const live = payload.tool_catalog;
+        if (live) {
+            if (!Array.isArray(live.tools)) throw new Error('Live tool catalog payload is malformed.');
+            baselineData = live.tools;
+            window.__LCM_OPTIONS__ = live.options || {};
+            applyLiveCatalog(live);
+        } else {
+            if (!Array.isArray(payload.tools)) throw new Error('Published tools payload is malformed.');
+            baselineData = payload.tools;
+            window.__LCM_CONFIG__ = payload.config || {};
+            window.__LCM_OPTIONS__ = payload.options || {};
+        }
         toolsData = JSON.parse(JSON.stringify(baselineData));
-        window.__LCM_CONFIG__ = payload.config || {};
-        window.__LCM_OPTIONS__ = payload.options || {};
         applyOverridesFromStorage();
         toolsData.forEach(tool => {
             const extMatch = tool.Name.match(/\.([a-zA-Z0-9]+)$/);

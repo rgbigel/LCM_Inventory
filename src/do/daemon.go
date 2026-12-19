@@ -6,7 +6,7 @@ DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and teleme
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
 LAST MODIFIED  : 2026-12-19
-VERSION        : 10.2.15
+VERSION        : 10.2.16
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -27,6 +27,8 @@ CHANGE LOG:
 2026-12-01 - 10.2.10: CRP-358 step 5 GET /proposals.json serves the export of proposals.db (launcher
                       lcmproposalstore.cmd, explorer token); proposals.json is no longer read; a failed
                       export answers 500 instead of an empty ledger.
+2026-12-19 - 10.2.16: CRP-382 S4 the tool, intents, atoms, home and strategies displays are live (registry);
+                      format sources of the registry export count for a format change (registry.go).
 2026-12-19 - 10.2.15: CRP-382 the daemon starts and supervises the data service (dataservice.go) and stops it on
                       /stop; GET /data/<view> reads through it. A live display (registry data_views) renders only
                       on a format change (artifact older than renderer or template); its status revision,
@@ -235,7 +237,7 @@ func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
 		StandardDisplays: 1,
 		User:             GetCurrentUsername(),
 		WorkingSetMB:     workingSetMB,
-		Version:          "10.2.15",
+		Version:          "10.2.16",
 		SessionID:        GetCurrentSessionID(),
 		LogFile:          logPath,
 		Port:             GetDaemonPort(),

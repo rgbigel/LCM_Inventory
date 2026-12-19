@@ -7,7 +7,7 @@ Purpose: Registry of the standard displays (CRP-410): table standard_displays of
          display modules (they have no SQLite access of their own).
 Path: LCM_Inventory/tools/lcm_display_registry.py
 Authors: Rolf, Claude
-Version: 10.8.1
+Version: 10.8.2
 Date: 2026-12-19
 Implementation Choices (CRP-410):
   - The table is owned by the database (like runtimes): seed rows are inserted only when a display id is missing,
@@ -25,6 +25,12 @@ Implementation Choices (CRP-382 S2):
     column is added with the views of hub and dates (DATA_VIEWS) when it is missing; later values are the table's.
   - The export carries template_path: the file named after ' / ' in the template column, below the assets folder
     of the renderer's repository, when it exists (the daemon compares it with the artifact for a format change).
+Implementation Choices (CRP-382 S4):
+  - Every store write fills data_views of the live displays (DATA_VIEWS) where it is NULL; a value set in the table,
+    also an empty one (display not live), is never overwritten.
+  - format_paths (export only, FORMAT_SOURCES): further files whose change is a format change, e.g. the module that
+    builds the Tool Explorer page; renderer and template are compared anyway. A renderer that holds its page itself
+    (Show-Home.py, Show-Atoms.py, Show-ToolIntents.ps1) has no template file.
 Caveats: check() returns findings; it does not repair the table.
 """
 
@@ -104,8 +110,11 @@ SEED = [
      '/ha_inventory,/show_ha_inventory', None, 12, None, None, None, 1, 1),
 ]
 
-# CRP-382: views of the live displays, written once when the data_views column is added.
-DATA_VIEWS = {'hub': 'proposals,documents', 'dates': 'proposals'}
+# CRP-382: views of the live displays, written where data_views is NULL (S2: hub, dates; S4: tool and strategy displays).
+DATA_VIEWS = {'hub': 'proposals,documents', 'dates': 'proposals', 'tools': 'tool_catalog', 'tool_intents': 'intents',
+              'atoms': 'atoms', 'home': 'home', 'strategies': 'strategies,proposals'}
+# CRP-382 S4: further format sources besides renderer and template (git-root relative).
+FORMAT_SOURCES = {'tools': ('LCM_Inventory/modules/LcmToolCatalog.psm1',)}
 
 COLUMNS = ('display_id', 'title', 'macro', 'renderer_path', 'render_arguments', 'template', 'artifact_path', 'routes',
            'display_aliases', 'significance', 'parent_display_id', 'caller_display_id', 'caller_anchor', 'listed',
@@ -132,6 +141,9 @@ def ensure_seed(conn, now_iso):
     for row in SEED:
         conn.execute('INSERT OR IGNORE INTO standard_displays ({0}, updated_at) VALUES ({1}, ?)'.format(
             ', '.join(COLUMNS), placeholders), tuple(row) + (now_iso,))
+    for display_id, views in DATA_VIEWS.items():  # CRP-382: only where no value is set
+        conn.execute('UPDATE standard_displays SET data_views = ? WHERE display_id = ? AND data_views IS NULL',
+                     (views, display_id))
 
 
 def load(conn):
@@ -143,6 +155,7 @@ def load(conn):
         item = dict(zip(COLUMNS + ('data_views',), values))
         item['data_views'] = [v.strip() for v in (item['data_views'] or '').split(',') if v.strip()]
         item['template_path'] = template_path(item)
+        item['format_paths'] = list(FORMAT_SOURCES.get(item['display_id'], ()))
         item['subsystem'] = subsystems.get(_norm(item['renderer_path'])) or item['renderer_path'].split('/', 1)[0]
         item['routes'] = [r.strip() for r in (item['routes'] or '').split(',') if r.strip()]
         item['display_aliases'] = [a.strip() for a in (item['display_aliases'] or '').split(',') if a.strip()]
@@ -193,8 +206,9 @@ def check(rows):
             cur = by_id.get(cur['parent_display_id'])
         if r['renderable'] and not r['artifact_path']:
             findings.append('{0}: renderable without artifact_path'.format(r['display_id']))
-        if r.get('data_views') and not r.get('template_path'):
-            findings.append('{0}: live display without a template file'.format(r['display_id']))
+        for rel in r.get('format_paths') or []:
+            if not os.path.isfile(os.path.join(GIT_ROOT, *rel.split('/'))):
+                findings.append('{0}: format source missing: {1}'.format(r['display_id'], rel))
     owners = {}
     for r in rows:
         for key in r['routes'] + ['id:' + a for a in r['display_aliases'] + [r['display_id']]]:

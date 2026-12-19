@@ -7,9 +7,14 @@ Purpose: Resident read-only data service of the standard displays (CRP-382 decis
          DO daemon only (its client key); the daemon starts it, restarts it and stops it.
 Path: LCM_Inventory/tools/lcm_data_service.py
 Authors: Rolf, Claude
-Version: 10.8.0
+Version: 10.8.1
 Status: Production Engine
 Date: 2026-12-19
+Implementation Choices (CRP-382 S4): views of the tool and strategy displays reuse the code of their former renderers
+  (sync_tool_catalog_db.export_catalog / export_intents, sync_proposals_db.export_strategies, Show-Atoms.load_atoms,
+  Show-Home.build_rows / load_snapshots); tool_catalog ports the order, index and metrics of Show-ToolsExplorer.ps1 /
+  Measure-LcmToolCatalogMetrics so the page computes no catalog rules of its own. Each view declares its sources
+  (database files, folder trees); the revision is built from them.
 Implementation Choices (CRP-382 S1):
   - Only registered views are served (VIEWS); no SQL comes from the network. A view is either a SQLite view of
     tools.db, the ledger document of proposals.db (lcm_proposal_store.export_document, the shape the displays read),
@@ -36,8 +41,10 @@ index within that time. The service answers the operator's own processes only (k
 import argparse
 import hashlib
 import hmac
+import importlib.util
 import json
 import os
+import re
 import sqlite3
 import sys
 import threading
@@ -51,8 +58,10 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: sibling helpers also under -I
 import lcm_proposal_store  # noqa: E402
+import sync_proposals_db  # noqa: E402
+import sync_tool_catalog_db  # noqa: E402
 
-VERSION = "10.8.0"
+VERSION = "10.8.1"
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 INVENTORY_ROOT = os.path.dirname(TOOLS_DIR)
 GIT_ROOT = os.path.dirname(INVENTORY_ROOT)
@@ -62,6 +71,7 @@ ACTIVITY_LOG = os.path.join(INVENTORY_ROOT, "logs", "cm_activity.log")
 REVIEWS_DIR = os.path.join(INVENTORY_ROOT, "data", "reviews")
 PLANS_DIR = os.path.join(INVENTORY_ROOT, "data", "proposals", "plans")
 BLOBS_ROOT = os.path.join(GIT_ROOT, *lcm_proposal_store.TEXT_ROOT.split("/"))  # prose columns of the ledger
+SNAPSHOT_ROOT = os.path.join(INVENTORY_ROOT, "data", "artifacts", "failure-analysis")
 LOG_DIR = os.path.join(INVENTORY_ROOT, "data", "logs", "lcm")
 DEFAULT_PORT = 9877
 DEFAULT_DAEMON_PORT = 9876
@@ -70,15 +80,16 @@ DOCUMENT_TTL = 10.0
 WATCH_INTERVAL = 20.0
 WATCH_FAILURES = 3
 # Code whose change ends the service (the daemon starts the new code).
-WATCHED_CODE = (os.path.abspath(__file__), os.path.join(TOOLS_DIR, "lcm_proposal_store.py"),
-                os.path.join(TOOLS_DIR, "lcm_db_store.py"))
+WATCHED_CODE = (os.path.abspath(__file__),) + tuple(os.path.join(TOOLS_DIR, name) for name in (
+    "lcm_proposal_store.py", "lcm_db_store.py", "sync_tool_catalog_db.py", "sync_proposals_db.py",
+    "lcm_display_registry.py", "Show-Atoms.py", "Show-Home.py"))
 # Repository documents of the proposal displays (same set the Control Hub renderer gathered before CRP-382).
 ROOT_DOCS = ("Architecture.md", "Requirements.md", "Implementation.md", "README.md")
 DOCS_DOCS = ("Architecture.md", "Requirements.md", "Implementation.md", "CM_POLICIES.md")
 SKIPPED_DIRS = ("tools", "scratch", "data", "logs")
 
 # Registered views: name -> (kind, source, description). kind: sqlite (a view of tools.db), ledger, documents,
-# document, activity_log, review_receipts.
+# document, activity_log, review_receipts, tool_catalog, intents, atoms, strategies, home.
 VIEWS = {
     "proposals": ("ledger", "proposals.db", "ledger document (proposals, cohorts, obligations, settings)"),
     "documents": ("documents", "workspace documents", "keys of the repository and proposal documents"),
@@ -88,10 +99,19 @@ VIEWS = {
     "user_tools": ("sqlite", "tools.db:v_user_tools", "tools of the operator audience"),
     "developer_tools": ("sqlite", "tools.db:v_developer_tools", "tools of the developer audience"),
     "tool_intents_summary": ("sqlite", "tools.db:v_tool_intents_summary", "tool intents with call statistics"),
-    "atoms": ("sqlite", "tools.db:v_atoms", "atoms"),
+    "atoms": ("atoms", "tools.db", "atoms with owning tool, level, callers and conflicts (Show-Atoms)"),
+    "tool_catalog": ("tool_catalog", "tools.db", "Tool Explorer catalog: ordered tools with index, metrics, options"),
+    "intents": ("intents", "tools.db", "tool intents document with call statistics"),
+    "strategies": ("strategies", "proposals.db", "strategies with their CRPs"),
+    "home": ("home", "tools.db, proposals.db, failure-analysis reports", "rows and reports of the home page"),
 }
 # Views a display payload may combine (single-document views need arguments and are queried on demand).
-PAYLOAD_VIEWS = ("proposals", "documents", "user_tools", "developer_tools", "tool_intents_summary", "atoms")
+PAYLOAD_VIEWS = ("proposals", "documents", "user_tools", "developer_tools", "tool_intents_summary", "atoms",
+                 "tool_catalog", "intents", "strategies", "home")
+# Tool Explorer: the runner itself is not listed (Show-ToolsExplorer.ps1, CRP-182).
+EXPLORER_STEMS = ("show-toolsexplorer", "toolsexplorer", "toolexplorer")
+EXPLORER_SHORT_NAMES = ("toolsexplorer", "toolexplorer")
+BASE_SUBSYSTEMS = ("HaSSD06", "LCM", "LCM_AI", "LCM_Inventory", "SystemConfiguration")
 
 
 def now_text():
@@ -129,6 +149,79 @@ def tree_mark(root):
     return newest, count
 
 
+def load_renderer(file_name):
+    """Import a renderer module whose file name is no identifier (Show-Atoms.py, Show-Home.py)."""
+    path = os.path.join(TOOLS_DIR, file_name)
+    spec = importlib.util.spec_from_file_location("lcm_renderer_" + re.sub(r"\W", "_", file_name), path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+show_atoms = load_renderer("Show-Atoms.py")
+show_home = load_renderer("Show-Home.py")
+
+
+def _text(value):
+    return "" if value is None else str(value)
+
+
+def tool_catalog_view(db_path):
+    """Tool Explorer data: the order and index of Show-ToolsExplorer.ps1 (CRP-182) and the metrics and option lists of
+    Measure-LcmToolCatalogMetrics, computed from tools.db."""
+    catalog = [t for t in sync_tool_catalog_db.export_catalog(db_path)
+               if os.path.splitext(_text(t.get("Name")))[0].lower() not in EXPLORER_STEMS
+               and _text(t.get("ShortName")).lower() not in EXPLORER_SHORT_NAMES]
+    seq = re.compile(r"^@(\d+)-")
+    at00 = sorted((t for t in catalog if _text(t["Name"]).lower().startswith("@00-")), key=lambda t: _text(t["Name"]).lower())
+    at_seq = sorted((t for t in catalog if seq.match(_text(t["Name"])) and not _text(t["Name"]).lower().startswith("@00-")),
+                    key=lambda t: int(seq.match(_text(t["Name"])).group(1)))
+    others = sorted((t for t in catalog if not seq.match(_text(t["Name"]))),
+                    key=lambda t: (_text(t.get("ShortName")).strip() or _text(t["Name"])).lower())
+    for i, t in enumerate(at00):
+        t["Index"] = -(len(at00) - i)
+    for t in at_seq:
+        t["Index"] = int(seq.match(_text(t["Name"])).group(1))
+    users = [t for t in others if _text(t.get("Audience")).lower() == "user"]
+    devs = [t for t in others if _text(t.get("Audience")).lower() != "user"]
+    for i, t in enumerate(users):
+        t["Index"] = 1001 + i
+    for i, t in enumerate(devs):
+        t["Index"] = 2001 + i
+    tools = at00 + at_seq + users + devs
+
+    def role_in(t, roles):
+        return _text(t.get("Role")).lower() in roles
+
+    subsystems = {s for s in BASE_SUBSYSTEMS}
+    subsystems.update(_text(t.get("Group")) for t in tools if _text(t.get("Group")).strip())
+    subsystems.discard("LCD")
+    envs = {os.path.splitext(_text(t.get("Name")))[1].lstrip(".").upper() for t in tools}
+    envs.discard("")
+    metrics = {
+        "Total": len(tools),
+        "User": sum(1 for t in tools if _text(t.get("Audience")).lower() == "user"),
+        "Dev": sum(1 for t in tools if _text(t.get("Audience")).lower() == "developer"),
+        "Admin": sum(1 for t in tools if sync_tool_catalog_db.admin_level(t.get("Admin")) == 3),
+        "NoExit": sum(1 for t in tools if t.get("NoExit") is True),
+        "Invariants": sum(1 for t in tools if role_in(t, ("invariants", "systeminvariants"))),
+        "Customizations": sum(1 for t in tools if role_in(t, ("customization", "systemcustomization"))),
+        "Repair": sum(1 for t in tools if role_in(t, ("repair", "systemrepair"))),
+        "HaCount": sum(1 for t in tools if _text(t.get("Group")) == "HaSSD06"
+                       or _text(t.get("Domain")).lower().startswith("hassd06")),
+    }
+    lists = {
+        "Tools": sorted({_text(t.get("Name")) for t in tools if _text(t.get("Name")).strip()},
+                       key=str.upper),  # OrdinalIgnoreCase (upper-case ordinal) as in Measure-LcmToolCatalogMetrics
+        "Subsystems": sorted(subsystems, key=str.lower),
+        "Roles": sorted({_text(t.get("Role")) for t in tools if t.get("Role")}, key=str.lower),
+        "Categories": sorted({_text(t.get("Category")) for t in tools if t.get("Category")}, key=str.lower),
+        "Envs": sorted(envs),
+    }
+    return {"tools": tools, "metrics": metrics, "lists": lists,
+            "options": {"Subsystems": lists["Subsystems"], "Categories": lists["Categories"]}}
+
+
 def default_key_path():
     base = os.environ.get("LOCALAPPDATA") or os.environ.get("TEMP") or "."
     return os.path.join(base, "LCM", "do.key")
@@ -154,10 +247,12 @@ class ServiceLog:
 class DataStore:
     """Registered views with revision-keyed caches."""
 
-    def __init__(self, git_root=GIT_ROOT, proposals_db=PROPOSALS_DB, tools_db=TOOLS_DB, blobs_root=BLOBS_ROOT):
+    def __init__(self, git_root=GIT_ROOT, proposals_db=PROPOSALS_DB, tools_db=TOOLS_DB, blobs_root=BLOBS_ROOT,
+                 snapshot_root=SNAPSHOT_ROOT):
         self.git_root = git_root
         self.proposals_db = proposals_db
         self.blobs_root = blobs_root
+        self.snapshot_root = snapshot_root
         self.tools_db = tools_db
         self.lock = threading.Lock()
         self.cache = {}  # view -> (revision, json bytes, as_of)
@@ -177,18 +272,25 @@ class DataStore:
 
     def revision(self, name):
         """(revision, as_of_ns) of a payload view."""
-        kind, source, _ = VIEWS[name]
-        if kind == "ledger":
-            mark = file_mark(self.proposals_db)
-            texts = tree_mark(self.blobs_root)  # text files are written after the database commit
-            return "{0}-{1}-{2}-{3}".format(mark[0], mark[1], texts[0], texts[1]), max(mark[0], texts[0])
-        if kind == "sqlite":
-            mark = file_mark(self.tools_db)
-            return "{0}-{1}".format(*mark), mark[0]
+        kind = VIEWS[name][0]
         if kind == "documents":
             _, _, digest, newest = self._documents()
             return digest, newest
-        raise KeyError(name)
+        files, trees = self._sources(kind)
+        marks = [file_mark(f) for f in files] + [tree_mark(t) for t in trees]
+        return "-".join("{0}.{1}".format(*m) for m in marks), max(m[0] for m in marks)
+
+    def _sources(self, kind):
+        """(database files, folder trees) a view reads; their marks make its revision."""
+        if kind == "ledger":
+            return [self.proposals_db], [self.blobs_root]  # text files are written after the database commit
+        if kind in ("sqlite", "tool_catalog", "intents", "atoms"):
+            return [self.tools_db], []
+        if kind == "strategies":
+            return [self.proposals_db], []
+        if kind == "home":
+            return [self.tools_db, self.proposals_db], [self.snapshot_root]
+        raise KeyError(kind)
 
     def combined_revision(self, names):
         parts, newest = [], 0
@@ -221,6 +323,17 @@ class DataStore:
         if kind == "sqlite":
             view = source.split(":", 1)[1]
             return query_view(self.tools_db, view)
+        if kind == "tool_catalog":
+            return tool_catalog_view(self.tools_db)
+        if kind == "intents":
+            return sync_tool_catalog_db.export_intents(self.tools_db)
+        if kind == "atoms":
+            return show_atoms.load_atoms(self.tools_db)
+        if kind == "strategies":
+            return sync_proposals_db.export_strategies(self.proposals_db)["strategies"]
+        if kind == "home":
+            return {"displays": show_home.build_rows(self.tools_db, self.proposals_db),
+                    "snapshots": show_home.load_snapshots(self.snapshot_root)}
         raise KeyError(name)
 
     def document(self, key):
@@ -398,7 +511,7 @@ def make_handler(service):
         def _payload(self, what, names):
             store = service.store
             rev, as_of = store.combined_revision(names)
-            source = ", ".join(VIEWS[n][1] for n in names)
+            source = ", ".join(dict.fromkeys(VIEWS[n][1] for n in names))  # one name per source
             info = {"revision": rev, "asOf": stamp_text(as_of), "source": source}
             if what == "revision":
                 self._send(200, info)
