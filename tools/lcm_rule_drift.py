@@ -5,14 +5,17 @@ Purpose: Drift check between the canonical rules (LCM_AI/.agents/rules/) and the
          file inventory and tier, adapter hash table, Source version citation, coverage of the defined rule IDs.
 Path: LCM_Inventory/tools/lcm_rule_drift.py
 Authors: Rolf, Claude
-Version: 10.8.5
+Version: 10.8.6
 Status: Production Engine
-Date: 2026-12-19
+Date: 2026-12-20
 Implementation Choices (CRP-400, operator 2026-12-09): replaces the lost scratch Test-ClaudeAdapterDrift.ps1 named in the
          RULE-AUTH-001 [Claude] annotation. Run only where drift can arise: Submit-ReviewResult.ps1 calls it for an LCM_AI
          commit whose staged manifest touches .agents/rules/, .claude/rules/ or the hash table; any finding refuses the
          commit. --update-hashes rewrites the hash table after an accepted canonical rule change (no hand edits).
          The tier map mirrors RULE-AUTH-004. Retired together with the adapter copy by CRP-339 (one rule set).
+Implementation Choices (CRP-339): when LCM_AI/.claude/rules is the relative symlink to ../.agents/rules (one rule set for
+         every host), there is no adapter: the check verifies that the link resolves to the canonical folder, the
+         hash table is not used (no copy to keep in step), and Content-Since stays maintained for the canonical files.
 Implementation Choices (CRP-412, RULE-DOC-003): every canonical rule file and adapter projection carries
          `Content-Since: <M.m.p>` after `Version:`: the version since which its rule text (the file without frontmatter
          and header) is unchanged. The check compares the rule text with HEAD: changed text -> Content-Since must be
@@ -139,9 +142,16 @@ def content_since_history(repo: Path, rel: str) -> tuple[str, str]:
     return since, evidence
 
 
+def adapter_is_link(lcm_ai: Path) -> bool:
+    """CRP-339: .claude/rules is a link (one rule set, no adapter copy)."""
+    return (lcm_ai / '.claude' / 'rules').is_symlink()
+
+
 def rule_files(lcm_ai: Path) -> list[str]:
-    """Repository-relative paths of the canonical rule files and the adapter projections."""
-    files = sorted((lcm_ai / '.agents' / 'rules').glob('*.md')) + sorted((lcm_ai / '.claude' / 'rules').rglob('*.md'))
+    """Repository-relative paths of the canonical rule files and (before CRP-339) the adapter projections."""
+    files = sorted((lcm_ai / '.agents' / 'rules').glob('*.md'))
+    if not adapter_is_link(lcm_ai):
+        files += sorted((lcm_ai / '.claude' / 'rules').rglob('*.md'))
     return [p.relative_to(lcm_ai).as_posix() for p in files]
 
 
@@ -210,6 +220,13 @@ def check(lcm_ai: Path) -> list[str]:
     adapter_dir = lcm_ai / '.claude' / 'rules'
     hash_table = lcm_ai / '.claude' / 'translation' / 'CANONICAL_HASHES.md'
     findings: list[str] = []
+    if adapter_is_link(lcm_ai):  # CRP-339: one rule set; the link must lead to the canonical folder
+        if adapter_dir.resolve() != canonical_dir.resolve():
+            findings.append(f'.claude/rules links to {adapter_dir.resolve()}, not to {canonical_dir.resolve()}')
+        if not any(canonical_dir.glob('*.md')):
+            findings.append('no canonical rule files in .agents/rules')
+        findings.extend(content_since_findings(lcm_ai))
+        return findings
 
     canonical = {p.name: p for p in sorted(canonical_dir.glob('*.md'))}
     adapter: dict[str, list[Path]] = {}
@@ -279,6 +296,8 @@ def check(lcm_ai: Path) -> list[str]:
 
 def update_hashes(lcm_ai: Path) -> int:
     hash_table = lcm_ai / '.claude' / 'translation' / 'CANONICAL_HASHES.md'
+    if adapter_is_link(lcm_ai) or not hash_table.is_file():
+        return 0  # CRP-339: no adapter copy, no hash table
     canonical_dir = lcm_ai / '.agents' / 'rules'
     lines = hash_table.read_text(encoding='utf-8').splitlines()
     changed = 0
@@ -317,6 +336,9 @@ def main() -> int:
     if findings:
         print(f'[FAIL] {len(findings)} drift finding(s) between .agents/rules and .claude/rules.')
         return 1
+    if adapter_is_link(lcm_ai):
+        print('[OK] .claude/rules is the link to .agents/rules (one rule set); Content-Since consistent.')
+        return 0
     print('[OK] No drift between .agents/rules and .claude/rules.')
     return 0
 

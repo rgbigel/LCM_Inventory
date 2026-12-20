@@ -533,6 +533,8 @@ No file below the git root names the root by its absolute path (drive and root f
   (newline-lf, BUG-365); Sync ends the document with exactly one LF, so a repeated sync leaves the file unchanged
   (the Claude adapter hash taken after a sync stays valid through the completion's line-ending normalization).
 - Tests: `tests/Sync-LcmCatalogMacros.Tests.ps1` (10, incl. LF on every write, Update in a CRLF file, repeated sync).
+- CRP-339: the default target is `LCM_AI/docs/Rules/macro-definitions.md` (the managed section is a generated index of the
+  tool catalog; the compact canonical `.agents/rules/macro-definitions.md` keeps the normative macro table).
 ### 3.15 Rule Drift Check And Content-Since (CRP-400, CRP-412)
 
 - `tools/lcm_rule_drift.py` compares the canonical rules (`LCM_AI/.agents/rules/`) with the Claude adapter
@@ -548,6 +550,13 @@ No file below the git root names the root by its absolute path (drive and root f
   Before the first fill a missing line was reported only for new files.
 - Tests: `tests/test_lcm_rule_drift.py` (rule text across header layouts, fill from a test history, maintenance
   against HEAD, missing line).
+- CRP-339: when `LCM_AI/.claude/rules` is the relative symlink to `../.agents/rules` (one rule set), the check verifies
+  that link and the Content-Since lines of the canonical files only; the adapter comparisons and the hash table are
+  gone (`translation/CANONICAL_HASHES.md` retired).
+- CRP-339: `tools/lcm_lifecycle_tables.py` 10.8.2 reads the compact rule: the revision route from the line
+  `- ` + '`reinstate <CRP>`' + ` ...` when the former section `### Reinstating` is absent (same target states), and the main path
+  as the first arrow line whose states start with `suggested` and reach `pushed` (the compact text has other arrow
+  lines before it).
 ### 3.16 Display Contract And Item Views (CRP-390, CRP-381)
 
 - `assets/lcm-display-nav.js` (10.8.1, injected into every display page by the DO daemon) carries the common part of

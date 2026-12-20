@@ -9,8 +9,11 @@
            macro lifecycle management conforming to CRP-280, RULE-PS-001 - 025, and RULE-LCM-021.
   Path: LCM_Inventory/tools/Sync-LcmCatalogMacros.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
-  Date: 2026-12-19
+  Version: 10.8.4
+  Date: 2026-12-20
+  Implementation Choices (CRP-339): the managed Show* section (a generated index of the tool catalog) lives in
+  LCM_AI/docs/Rules/macro-definitions.md; the compact canonical .agents/rules/macro-definitions.md keeps the normative
+  macro table and refers to the catalog, so the always-loaded rule text does not grow with the catalog.
   Implementation Choices (BUG-420): every write (Sync, Add, Update, Retire) joins lines with LF, the policy of
   Markdown files (newline-lf, BUG-365); before, CRLF joins turned macro-definitions.md into a CRLF file on every sync,
   the completion normalized it back to LF and the rule drift hash taken after the sync no longer matched. A file read
@@ -19,7 +22,7 @@
 .PARAMETER CatalogPath
   Optional catalog document (test fixture). Default: the tool catalog in LCM_Inventory/data/tools/tools.db.
 .PARAMETER MacroFilePath
-  Path to macro-definitions.md. Defaults to '.agents/rules/macro-definitions.md'.
+  Path to macro-definitions.md. Defaults to 'LCM_AI/docs/Rules/macro-definitions.md' (CRP-339).
 .PARAMETER SubAction
   The operation to execute: Sync (default), List, Add, Update, Retire, Validate.
 .PARAMETER DryRun
@@ -131,7 +134,7 @@ if ([string]::IsNullOrWhiteSpace($CatalogPath)) {
   # CRP-358: empty = the tool store (tools.db); an explicit path is a test fixture document
 }
 if ([string]::IsNullOrWhiteSpace($MacroFilePath)) {
-  $MacroFilePath = Join-Path $workspaceRoot '.agents\rules\macro-definitions.md'
+  $MacroFilePath = Join-Path $workspaceRoot 'LCM_AI\docs\Rules\macro-definitions.md'  # CRP-339: generated index, not always-loaded rule text
 }
 
 $sectionStartMarker = '<!-- MANAGED-SHOW-MACROS-START -->'

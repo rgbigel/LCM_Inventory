@@ -8,9 +8,12 @@ Purpose: Lifecycle vocabulary tables of proposals.db, generated from the rule: p
          vocabulary for the module accessor, and checks rule = other rules in place = tables = code (COMPLETE gate).
 Path: LCM_Inventory/tools/lcm_lifecycle_tables.py
 Authors: Rolf, Claude
-Version: 10.8.1
+Version: 10.8.2
 Status: Production Engine
-Date: 2026-12-14 12:40:00
+Date: 2026-12-20 15:58:23
+Implementation Choices (CRP-339): the compact canonical rule states the revision route in one line (` einstate <CRP>:
+  without `-Changes` -> `suggested`; with `-Changes` -> `in_progress` `); it is read when the former section
+  '### Reinstating' (`MUST return to`) is absent; both forms give the same target states.
 Implementation Choices (CRP-398 T1, operator 2026-12-10): the rules in place are docs and the source of truth; the
 three generated tables are a working copy, never edited by hand, rebuilt from the rule file on disk when its hash
 differs (local disk first). Own table data: lifecycle_aliases (legacy vocabulary, not part of the rule) and the
@@ -166,7 +169,13 @@ def revision_targets(canonical_text):
     """States the reinstate (revision) route returns to, in rule order."""
     part = canonical_text.split("### Reinstating", 1)
     if len(part) != 2:
-        raise RuleParseError("section 'Reinstating' not found (revision route)")
+        # CRP-339 compact rule: "- `reinstate <CRP>`: without `-Changes` -> `suggested`; with `-Changes` -> `in_progress`, ..."
+        for line in canonical_text.splitlines():
+            if line.lstrip().startswith("- `reinstate"):
+                found = re.findall(r"->\s*`([a-z_]+)`", line)
+                if found:
+                    return list(dict.fromkeys(found))
+        raise RuleParseError("revision route not found (section 'Reinstating' or the `reinstate` line)")
     section = part[1].split("\n### ", 1)[0]
     found = re.findall(r"MUST return to `([a-z_]+)`", section)
     if not found:
@@ -175,11 +184,13 @@ def revision_targets(canonical_text):
 
 
 def main_path(canonical_text):
+    # CRP-339: the compact rule has other arrow lines before the state line (e.g. RULE-LCM-002 commands); the main
+    # path is the first arrow line whose state sequence starts with `suggested` and reaches `pushed`
     for line in canonical_text.splitlines():
         if line.count(r"\rightarrow") >= 4 or line.count("->") >= 4:
             states = re.findall(r"`([a-z_]+)`", line)
-            if len(states) >= 5:
-                return states
+            if len(states) >= 5 and states[0] == "suggested" and "pushed" in states:
+                return states[:states.index("pushed") + 1]
     raise RuleParseError("main path line (suggested -> ... -> pushed) not found")
 
 

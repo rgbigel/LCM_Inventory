@@ -5,8 +5,8 @@ Purpose: Replace the per-host rule projections by one compact canonical rule set
 Path: LCM_Inventory/docs/Proposals/339_CRP-Single-Compact-Canonical-Rule-Set-with-Host-Bindin/Specification CRP-339.md  
 Authors: Rolf, Claude (Anthropic)  
 Version: 10.7.4  
-Status: In Progress  
-Date: 2026-12-13 16:38:35
+Status: In Review  
+Date: 2026-12-20 15:57:51
 
 ```yaml
 CRP-ID: CRP-339
@@ -17,10 +17,10 @@ Affected Version Range: 10.7.4
 Impacted Repositories: [LCM_AI, LCM_Inventory, Git_Repositories]
 Baseline-Version: 10.7.4
 Author: Rolf, Claude
-Date: 2026-11-20 14:52:27
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Date: 2026-12-20 15:57:51
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 8
 App-ID: None
 ```
@@ -70,9 +70,9 @@ See `Implementation_Plan.md` (moved there 2026-11-16; the Specification states w
 
 ## 4. Open Points
 
-- Location and naming of the rationale docs (`LCM_AI/docs/Rules/` proposed).
+- Location and naming of the rationale docs (`LCM_AI/docs/Rules/` proposed). DONE 2026-12-20: `LCM_AI/docs/Rules/<Policy>.md`.
 - Who writes which part: pilot by Claude; canonical edits require ADMINMODE (operator account).
-- `Update-Gemini.ps1` exports "21 files": does the Gemini mirror need the docs part too?
+- `Update-Gemini.ps1` exports "21 files": does the Gemini mirror need the docs part too? DONE 2026-12-20: no; the rationale is non-normative, the export stays the 21 rule files.
 - Hooks (operator Gate 2 review 2026-11-20, item 1: "should hooks not be consolidated so they also work in
   Antigravity?"): per target 5 every hook's logic becomes a shared LCM tool, the host hook file only a thin
   binding. Cases today: `.claude/hooks/invoke_claude_eol_hook.py` (line endings), `.claude/hooks/
@@ -83,9 +83,21 @@ See `Implementation_Plan.md` (moved there 2026-11-16; the Specification states w
   - CRP-405 (operator 2026-12-13): `RULE-REV-007` item 1, `RULE-DOC-005` item 2 and the `single-commit-version-increment-invariant` now define the LCM method version `M.m` (patch digit per component, release resets it); the pilot line `RULE-REV-007` and the cross-reference rows (`Rule_Analysis/02`, `03`) are updated.
   - BUG-404 (operator 2026-12-13): every dot-folder of `LCM_AI` exists in another repository only as a directory junction to it, never as a physical copy; `.git` and `.github` belong technically to their own repository and are exempt. Today stated in `LCM_AI/docs/LCM-Onboarding-Architecture.md` (Phase 2) and `docs/Architecture.md` section 5, not yet in a rule; the compact set codifies it next to `RULE-AUTH-001` (single physical source, junction projection).
 
+## 4a. Target 6 (accepted by the operator 2026-12-20 15:57:51: "continue with optimal choices"; proposed by Claude 2026-12-20 15:51:12, for the operator's acceptance)
+
+Operator 2026-12-20: "after the new rules are in place, the current implicit rules in Claude Code memory are also
+binding for Antigravity, meaning that the entire methodology is rule-based everywhere". The accepted targets 1-5 make
+the rule *text* common; they do not move Claude's host memory. Proposed target 6: every binding entry of Claude's
+memory (working agreements, operator decisions, corrections; about 50 entries) is moved into the canonical rules (a
+rule line where it is normative) or into the accepted `LEARNED_ADVICE.md` (where it is guidance), host-neutral; the
+Claude memory then holds pointers only (RULE-AUTH-001 / RULE-LCM-030 (1)). Exit: no memory entry carries a rule that
+exists nowhere else; a fresh Antigravity session finds each of them in `.agents`.
+
 ## 5. Acceptance
 
 - 2026-11-16 17:16:26: Specification ACCEPTED by the operator (Rolf) in the baseline review (Gate 0 / RULE-LCM-014). Ledger state stays `suggested` until `do` / `Proceed`; work starts after the open cohort is completed.
+- 2026-12-20 15:38:55: format decision (Implementation Plan step 2) on the pilot ``Rule_Analysis/03_CRP-339_Compact_Rules_Pilot_Draft.md``: pilot format ACCEPTED with the size target <= 60 KB always loaded; dense rules may keep 2-3 sentences. Frontmatter: operator requirement "rule paths must be workspace based for all IDE and model variants (sandboxing)"; the key choice for always-active files is open until the operator confirms the explained option.
+- 2026-12-20 15:51:12: operator: no `paths:` in always-active files; start the rollout. Rollout and switch done (Walkthrough).
 
 ## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
 

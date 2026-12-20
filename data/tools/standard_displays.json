@@ -320,7 +320,9 @@
       "caller_anchor": null,
       "listed": true,
       "renderable": true,
-      "data_views": [],
+      "data_views": [
+        "supervision"
+      ],
       "template_path": "LCM_Supervision/assets/SUPERVISION_HUB.html",
       "format_paths": [],
       "subsystem": "LCM_Supervision",
