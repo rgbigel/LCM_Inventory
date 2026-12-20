@@ -7,8 +7,10 @@ Purpose: ShowHome Standard Display (CRP-410): the master home page of all standa
          need outside settings first open their caller page (failure analysis: the list of retained reports).
 Path: LCM_Inventory/tools/Show-Home.py
 Authors: Rolf, Claude
-Version: 10.8.1
-Date: 2026-12-19
+Version: 10.8.2
+Date: 2026-12-20
+Implementation Choices (CRP-381, operator live test 2026-12-20): Open on the home page opens the display in a new
+tab; the home page stays (before, the display replaced the home tab).
 ShortName: ShowHome
 Implementation Choices (CRP-410):
   - Data: tools.db table standard_displays (lcm_display_registry.load: subsystem, Back URL), App catalog table
@@ -44,7 +46,7 @@ TOOLS_DB = os.path.join(INVENTORY_ROOT, 'data', 'tools', 'tools.db')
 PROPOSALS_DB = os.path.join(INVENTORY_ROOT, 'data', 'proposals', 'proposals.db')
 SNAPSHOT_ROOT = os.path.join(INVENTORY_ROOT, 'data', 'artifacts', 'failure-analysis')
 OUT_PATH = os.path.join(INVENTORY_ROOT, 'data', 'artifacts', 'SHOW_HOME.html')
-VERSION = '10.8.1'
+VERSION = '10.8.2'
 
 HELP = """ShowHome (Show-Home.py) v{0} - master home page of the standard displays (CRP-410)
 
@@ -224,7 +226,7 @@ PAGE = """<!DOCTYPE html>
   }
   function callup(d) {
     if (d.caller) return '<a href="#' + esc(d.caller) + '">Choose report</a><div class="note">needs a report first: opens the caller page</div>';
-    if (d.route) return '<a href="' + esc(d.route) + '">Open</a><div class="note mono">' + esc(d.route) + '</div>';
+    if (d.route) return '<a href="' + esc(d.route) + '" target="_blank">Open</a><div class="note mono">' + esc(d.route) + '</div>';
     return '<span class="note">no route</span>';
   }
   function render() {
@@ -255,7 +257,7 @@ PAGE = """<!DOCTYPE html>
   function renderSnapshots() {
   document.getElementById('snaprows').innerHTML = (data.snapshots || []).length ? data.snapshots.map(function (s) {
     return '<tr><td class="mono">' + esc(s.id) + '</td><td>' + esc(s.title || '-') + '</td><td class="mono">' + esc(s.created) + '</td>' +
-      '<td class="callup"><a href="/failure-analysis/' + esc(s.id) + '/index.html">Open</a></td></tr>';
+      '<td class="callup"><a href="/failure-analysis/' + esc(s.id) + '/index.html" target="_blank">Open</a></td></tr>';
   }).join('') : '<tr><td colspan="4" class="note">No retained report. Run AnalyzeFailures first.</td></tr>';
   }
   function branch(parentId, sub, depth) {

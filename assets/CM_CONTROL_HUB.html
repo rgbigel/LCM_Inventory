@@ -1,7 +1,13 @@
 <!--
   Template: CM_CONTROL_HUB.html
-  Version: 10.8.14
-  Date: 2026-12-19 18:33:56
+  Version: 10.8.15
+  Date: 2026-12-20 14:20:00
+  Implementation Choices (CRP-381 T3): the selected ITEM is an item view with its own URL (?Item=CRP:<id> or
+  COH:<id>, the other launch parameters kept) and page title (LcmNav.item of lcm-display-nav.js); browser Back
+  selects the previous ITEM again; a deep link selects its ITEM once the live ledger has arrived (LcmDisplayApply).
+  ?Id= stays the launch filter of the work queue.
+  Implementation Choices (CRP-390): the theme control and state come from lcm-display-nav.js (lcm_theme); L2: the
+  Execution Output drawer opens after every completed action, success included.
   Implementation Choices (CRP-382 live test 2026-12-19): the Strategies button opens the registered route /strategies;
   before, 'ShowStrategies.html' is no daemon route, the daemon answered its status JSON and the browser showed it in
   its JSON viewer (JSON / Raw Data / Headers) without the page buttons.
@@ -1948,6 +1954,10 @@
       updateInternalSwitchesDisplay(null);
       renderSelectedItemLifecycle();
       updateDaemonStatus();
+      if (window.LcmNav) {
+        window.LcmNav.onItem(params => applyUrlItem(params.Item || ""));
+        applyUrlItem(window.LcmNav.params().Item || "");
+      }
 
       // Close dropdowns on outside click
       document.addEventListener("click", (e) => {
@@ -2109,7 +2119,7 @@
       setActionResult(`Cohort ${cohortId} created and selected. ITEM targets remain available independently of Work Queue filters.`, "success");
     }
 
-    function selectItemTarget(value) {
+    function selectItemTarget(value, fromUrl) {
       activeItemTarget = value || "";
       const select = $("itemTargetSelect");
       if (select && select.value !== activeItemTarget) select.value = activeItemTarget;
@@ -2118,6 +2128,32 @@
       updateItemActionAffordance(target);
       updateInternalSwitchesDisplay(target && target.kind === "CRP" ? target.item : null);
       renderSelectedItemLifecycle();
+      setItemUrl(target);
+    }
+
+    // CRP-381 T3: the selected ITEM in the URL and the page title (same URL = title only, no history entry)
+    let pendingUrlItem = "";
+    function setItemUrl(target) {
+      if (!window.LcmNav) return;
+      const params = window.LcmNav.params();
+      if (activeItemTarget && target) params.Item = activeItemTarget; else delete params.Item;
+      window.LcmNav.item(params, target ? getTargetActionLabel(target) : "");
+    }
+
+    function applyUrlItem(value) {
+      pendingUrlItem = value || "";
+      if (!pendingUrlItem) {
+        if (activeItemTarget) selectItemTarget("", true);
+        return;
+      }
+      const previous = activeItemTarget;
+      activeItemTarget = pendingUrlItem;
+      const found = getActiveItemTarget();
+      activeItemTarget = previous;
+      if (!found) return; // ledger not loaded yet: LcmDisplayApply retries
+      const wanted = pendingUrlItem;
+      pendingUrlItem = "";
+      selectItemTarget(wanted, true);
     }
 
     function updateItemActionAffordance(target) {
@@ -4054,16 +4090,11 @@
       }
       body.innerText = text;
 
-      // Auto-expand ONLY on real failure; stay collapsed by default on success
-      if (!isSuccess) {
-        drawer.classList.remove("collapsed");
-        drawer.classList.add("expanded");
-        if (btn) btn.innerText = "▼ Collapse";
-      } else {
-        drawer.classList.remove("expanded");
-        drawer.classList.add("collapsed");
-        if (btn) btn.innerText = "▲ Expand";
-      }
+      // CRP-390 L2: every completed action shows its execution output (success too; before, only a failure opened the
+      // drawer and a successful action, e.g. Maintenance, showed only "Exit 0"); the operator collapses it at will
+      drawer.classList.remove("collapsed");
+      drawer.classList.add("expanded");
+      if (btn) btn.innerText = "▼ Collapse";
     }
 
     function copyDrawerOutput() {
@@ -4649,6 +4680,7 @@ REST DAEMON BRIDGE:
       populateCohortFilter();
       populateItemTargets();
       reconcileActiveItemTarget();
+      if (pendingUrlItem) applyUrlItem(pendingUrlItem);
       calculateStatusCounts();
       renderTable();
       renderSelectionPanel();

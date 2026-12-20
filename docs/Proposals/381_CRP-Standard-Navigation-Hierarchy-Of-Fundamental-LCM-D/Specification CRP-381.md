@@ -5,8 +5,8 @@ Purpose: Standard Navigation Hierarchy Of Fundamental LCM Displays
 Path: LCM_Inventory/docs/Proposals/381_CRP-Standard-Navigation-Hierarchy-Of-Fundamental-LCM-D/Specification CRP-381.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: Suggested  
-Date: 2026-11-20 15:58:54
+Status: In Review  
+Date: 2026-12-20 14:17:56
 
 ```yaml
 CRP-ID: CRP-381
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-11-20 15:58:54
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```
@@ -65,7 +65,8 @@ default; this switch is not LCM's task to doubt or correct). No browser path or 
 
 ## 3. Open Operator Questions
 
-- Which displays count as fundamental, and which one is the root?
+- Which displays count as fundamental, and which one is the root? ANSWERED by CRP-410: the registered standard displays
+  (table `standard_displays`), root = the home page ShowHome.
 - One control name: ANSWERED (operator Gate 2 review 2026-11-20, item 4): the top control is "Back" (to the parent
   display); closing is done with the browser's own controls and never performs a back operation.
 
@@ -96,6 +97,18 @@ Original rows quoted unchanged; they are closed with this CRP (RULE-LCM-031).
 | B7 | Inventory Explorer | contrast is low in some parts and not uniform (extends B2) | not analysed | uniform, readable contrast in both themes |
 | B8 | Inventory Explorer, Docs of LCM_AI | the document preview shows only about 10 lines, the space below stays mostly empty; one more line "0 of 4 selected" | not analysed | the preview uses the available height |
 | B10 | Inventory Explorer (live test 2026-11-20) | no button back to the Tools Explorer ("Back", in other displays sometimes "Close"), unlike the other displays | not analysed | uniform navigation to the parent display; the hierarchy itself is defined by CRP-381 |
+
+## Outcome (2026-12-20 14:17:56)
+
+- T1 / T2: delivered by CRP-410 (registry, home page, Back to the registered parent); this item adds: Open on the home
+  page opens a new tab (operator live remark 2026-12-20).
+- T3: item views with their own URL and title: hub `?Item=`, Inventory Explorer `?repo=` / `?repo=&doc=`,
+  Rules Explorer `?Rule=`; browser Back and deep links (`window.LcmNav` in `assets/lcm-display-nav.js`).
+- T4: checked; the daemon opens displays with the Windows default browser, no LCM code chooses one.
+- Live test remarks of the Inventory Explorer Docs (Close button, "n of m selected", list scrolling) done.
+- Documentation impact: `LCM_Inventory/docs/Requirements.md` section 3 item 8, `Implementation.md` section 3.16.
+- Review: this Specification and the Walkthrough (decision without the operator: `?Item=` instead of `?Id=` for
+  the hub, because `?Id=` filters the work queue).
 
 ## Scope Change (2026-11-20 22:00:29, operator)
 

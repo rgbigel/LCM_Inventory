@@ -1,7 +1,14 @@
 <!--
   Template: LCM_INVENTORY_VIEWER.html
-  Version: 10.8.3
-  Date: 2026-12-19 13:41:18
+  Version: 10.8.4
+  Date: 2026-12-20 14:02:00
+  Implementation Choices (CRP-390 B2-B8): the page fills the window and does not scroll; header, metric cards and
+  search stay in place (frozen) and only the table scrolls (B3); compact cards and spacing (B4); dark muted text
+  lifted to a readable contrast (B2, B7); the theme control and its state come from lcm-display-nav.js (B5); column
+  headings carry filter drop-downs (B6); the documents window uses the window height, the list and the preview share
+  it, "n of m selected" sits in its top section and the Close button is gone (Back closes it) (B8, live test remarks).
+  Implementation Choices (CRP-381 T3): the documents of a repository (?repo=) and one document (?repo=&doc=) are item
+  views with their own URL and title (LcmNav.item); browser Back returns to the previous view; a deep link opens it.
   Implementation Choices (CRP-410 live test O16): the theme switch changed only a body class without light colors;
   now body.light-theme remaps the palette to the canonical RULE-DSP-001 light tokens (fixed colors became tokens),
   and the saved choice (lcm_theme, shared with the other displays; lcm_theme_mode kept) is applied on load.
@@ -23,7 +30,7 @@
             --border: #30363d;
             --text-primary: #c9d1d9;
             --text-secondary: #8b949e;
-            --text-muted: #484f58;
+            --text-muted: #7d8590;
             --accent: #58a6ff;
             --accent-purple: #bc8cff;
             --accent-cyan: #39c5bb;
@@ -59,25 +66,28 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
         body {
             background-color: var(--bg-primary);
             color: var(--text-primary);
             font-family: var(--font-family);
             line-height: 1.5;
-            padding: 24px;
+            padding: 12px 20px;
+            overflow: hidden;
         }
 
-        .container { max-width: 1500px; margin: 0 auto; }
+        .container { max-width: 1600px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; min-height: 0; }
 
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 20px;
+            padding-bottom: 8px;
             border-bottom: 1px solid var(--border);
-            margin-bottom: 24px;
+            margin-bottom: 10px;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 10px;
+            flex: 0 0 auto;
         }
 
         .header-title h1 {
@@ -129,32 +139,47 @@
 
         .metrics-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 8px;
+            margin-bottom: 10px;
+            flex: 0 0 auto;
         }
 
         .metric-card {
             background: var(--bg-secondary);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 16px;
+            border-radius: 6px;
+            padding: 6px 12px;
             cursor: pointer;
-            transition: transform 0.15s ease, border-color 0.15s ease;
-            box-shadow: var(--card-shadow);
+            transition: border-color 0.15s ease;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            column-gap: 10px;
+            align-items: baseline;
         }
-        .metric-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+        .metric-card:hover { border-color: var(--accent); }
         .metric-card.active { border-color: var(--accent); background: rgba(88, 166, 255, 0.08); }
-        .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 600; }
-        .metric-value { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+        .metric-label { grid-column: 1 / span 2; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); font-weight: 600; }
+        .metric-value { font-size: 18px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
         .metric-sub { font-size: 11px; color: var(--text-muted); }
 
         .controls-bar {
             display: flex;
-            gap: 12px;
-            margin-bottom: 16px;
+            gap: 10px;
+            margin-bottom: 10px;
             align-items: center;
             flex-wrap: wrap;
+            flex: 0 0 auto;
+        }
+        .col-filter-select {
+            width: 100%;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px 4px;
+            font-size: 11px;
+            font-weight: 500;
         }
 
         .search-input {
@@ -189,7 +214,8 @@
             border: 1px solid var(--border);
             border-radius: 8px;
             overflow: auto; /* CRP-363 T5: columns that do not fit scroll horizontally; the bar stays in the window */
-            max-height: calc(100vh - 48px);
+            flex: 1 1 auto; /* CRP-390 B3: only the table scrolls, the parts above stay */
+            min-height: 0;
             box-shadow: var(--card-shadow);
         }
 
@@ -202,10 +228,11 @@
             border-bottom: 1px solid var(--border);
             font-size: 12px;
             user-select: none;
-            position: sticky;
-            top: 0;
-            z-index: 2;
         }
+        .scrollable-table thead { position: sticky; top: 0; z-index: 2; }
+        .scrollable-table .col-filter-row th { padding: 4px 8px 6px; }
+        #docsModal th { position: sticky; top: 0; z-index: 1; background: var(--bg-tertiary); color: var(--text-secondary); font-size: 12px; font-weight: 600; text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+        #docsModal td { padding: 4px 8px; border-bottom: 1px solid var(--row-line); font-size: 13px; }
         .scrollable-table td {
             padding: 10px 14px;
             border-bottom: 1px solid var(--row-line);
@@ -286,7 +313,7 @@
                 <button class="btn" onclick="openControlHub()">
                     <span>🎛️</span> Open CM Control Hub
                 </button>
-                <span class="badge badge-success" id="schemaBadge">LCM Active &bull; 10.0.0</span>
+
             </div>
         </header>
 
@@ -335,6 +362,15 @@
                         <th style="width: 110px;">Git Status</th>
                         <th style="width: 120px;">Governance</th>
                         <th>Interactive Actions</th>
+                    </tr>
+                    <tr class="col-filter-row">
+                        <th></th>
+                        <th><select class="col-filter-select" id="colRole" onchange="renderTable()"><option value="">All</option></select></th>
+                        <th><select class="col-filter-select" id="colVer" onchange="renderTable()"><option value="">All</option></select></th>
+                        <th></th>
+                        <th><select class="col-filter-select" id="colGit" onchange="renderTable()"><option value="">All</option></select></th>
+                        <th><select class="col-filter-select" id="colGov" onchange="renderTable()"><option value="">All</option></select></th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody id="inventoryTableBody">
@@ -387,7 +423,29 @@
             initTabLifecycle();
             updateMetrics();
             renderTable();
+            if (window.LcmNav) {
+                window.LcmNav.onItem(openItemFromUrl);
+                openItemFromUrl(window.LcmNav.params());
+            }
         });
+
+        // CRP-381 T3: item views from the URL (deep link, browser Back / Forward)
+        function openItemFromUrl(params) {
+            if (params && params.repo) {
+                openDocsModal(params.repo, true);
+                if (params.doc) {
+                    const idx = currentDocsList.findIndex(d => d.name === params.doc);
+                    if (idx >= 0) showDocPreview(idx, true);
+                } else {
+                    closeDocPreview(true);
+                }
+                // same URL: sets only the item title, no new history entry
+                window.LcmNav.item(params.doc ? { repo: params.repo, doc: params.doc } : { repo: params.repo },
+                    params.doc ? `${params.repo}/${params.doc}` : `Docs ${params.repo}`);
+            } else {
+                closeDocsModal(true);
+            }
+        }
 
         function updateMetrics() {
             const repos = (typeof INVENTORY_DATA !== "undefined" && INVENTORY_DATA && INVENTORY_DATA.repositories) ? INVENTORY_DATA.repositories : [];
@@ -444,12 +502,24 @@
             tbody.innerHTML = "";
 
             const repos = (typeof INVENTORY_DATA !== "undefined" && INVENTORY_DATA && INVENTORY_DATA.repositories) ? INVENTORY_DATA.repositories : [];
+            const rows = repos.map(r => ({ r, v: rowValues(r) }));
+            fillColumnFilters(rows);
+            const colRole = document.getElementById("colRole").value;
+            const colVer = document.getElementById("colVer").value;
+            const colGit = document.getElementById("colGit").value;
+            const colGov = document.getElementById("colGov").value;
 
-            const filtered = repos.filter(r => {
+            const filtered = rows.filter(({ r, v }) => {
                 // Category Filter
                 if (activeCategory === 'governed' && (!r.LCMStatus || !r.LCMStatus.includes('governed'))) return false;
                 if (activeCategory === 'standard-git' && r.Classification !== 'standard-git') return false;
                 if (activeCategory === 'non-git' && (r.GitStatus === 'Git' && !['parent-infra', 'non-git', 'platform-engine'].includes(r.Classification))) return false;
+
+                // Column filters (CRP-390 B6)
+                if (colRole && v.role !== colRole) return false;
+                if (colVer && v.verLabel !== colVer) return false;
+                if (colGit && v.dirty !== colGit) return false;
+                if (colGov && v.gov !== colGov) return false;
 
                 // Search Query
                 if (query) {
@@ -459,24 +529,10 @@
                 return true;
             });
 
-            filtered.forEach(r => {
+            filtered.forEach(({ r, v }) => {
                 const tr = document.createElement("tr");
-
-                const isGit = r.GitStatus === 'Git';
-                const isGov = r.LCMStatus && r.LCMStatus.includes('governed');
-                const isPlatform = r.Classification === 'platform-engine';
-                const ver = r.CurrentLCMVersion || r.AbsorbedLCMVersion || (isPlatform ? '10.0.0' : (isGov ? '10.0.0' : (isGit ? 'Legacy' : '-')));
-                const head = r.HeadCommit || '-';
-                const dirty = r.DirtyState || r.GitStatus;
-
-                let role = r.Classification;
-                if (r.RepositoryName.includes('HaSSD06')) role = 'Home Assistant Subsystem';
-                else if (r.RepositoryName === 'LCM_AI') role = 'Active Design Workshop';
-                else if (r.RepositoryName === 'LCM_Inventory') role = 'Configuration Management';
-                else if (r.RepositoryName === 'LCM_Shared') role = 'Core PowerShell Modules';
-                else if (r.RepositoryName === '.lcd') role = 'LCD Platform Engine';
-                else if (r.RepositoryName === '.agents') role = 'Authoritative Governance Root';
-                else if (r.RepositoryName === 'Installation_LCD') role = 'Platform Installer & Runner';
+                const { isGit, isGov, isPlatform, head, dirty, role } = v;
+                const ver = v.ver;
 
                 const govBadgeClass = isGov ? (isPlatform ? 'badge-purple' : 'badge-info') : 'badge-muted';
                 const gitBadgeClass = dirty === 'clean' ? 'badge-success' : (isGit ? 'badge-warning' : 'badge-muted');
@@ -504,6 +560,40 @@
                     </td>
                 `;
                 tbody.appendChild(tr);
+            });
+        }
+
+        function rowValues(r) {
+            const isGit = r.GitStatus === 'Git';
+            const isGov = !!(r.LCMStatus && r.LCMStatus.includes('governed'));
+            const isPlatform = r.Classification === 'platform-engine';
+            const ver = r.CurrentLCMVersion || r.AbsorbedLCMVersion || (isPlatform ? '10.0.0' : (isGov ? '10.0.0' : (isGit ? 'Legacy' : '-')));
+            let role = r.Classification;
+            if (r.RepositoryName.includes('HaSSD06')) role = 'Home Assistant Subsystem';
+            else if (r.RepositoryName === 'LCM_AI') role = 'Active Design Workshop';
+            else if (r.RepositoryName === 'LCM_Inventory') role = 'Configuration Management';
+            else if (r.RepositoryName === 'LCM_Shared') role = 'Core PowerShell Modules';
+            else if (r.RepositoryName === '.lcd') role = 'LCD Platform Engine';
+            else if (r.RepositoryName === '.agents') role = 'Authoritative Governance Root';
+            else if (r.RepositoryName === 'Installation_LCD') role = 'Platform Installer & Runner';
+            return {
+                isGit, isGov, isPlatform, ver, role,
+                verLabel: ver.startsWith('v') ? ver : ('v' + ver),
+                head: r.HeadCommit || '-',
+                dirty: r.DirtyState || r.GitStatus,
+                gov: r.LCMStatus || 'not-lcm'
+            };
+        }
+
+        function fillColumnFilters(rows) {
+            const columns = { colRole: 'role', colVer: 'verLabel', colGit: 'dirty', colGov: 'gov' };
+            Object.keys(columns).forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const keep = sel.value;
+                const values = Array.from(new Set(rows.map(x => String(x.v[columns[id]] || '')))).filter(Boolean).sort();
+                sel.innerHTML = '<option value="">All</option>' + values.map(x => `<option value="${x.replace(/"/g, '&quot;')}">${x.replace(/</g, '&lt;')}</option>`).join('');
+                sel.value = values.includes(keep) ? keep : '';
             });
         }
 
@@ -633,8 +723,9 @@
             return { role, version, date, reviewState };
         }
 
-        function openDocsModal(repoName) {
+        function openDocsModal(repoName, fromUrl) {
             currentDocsRepo = repoName;
+            if (!fromUrl && window.LcmNav) window.LcmNav.item({ repo: repoName }, `Docs ${repoName}`);
             document.getElementById("docsModalTitle").innerText = `📚 Repository Documentation Table: ${repoName}`;
             
             const docsCache = (typeof DOCS_CACHE !== "undefined" && DOCS_CACHE) ? DOCS_CACHE : {};
@@ -687,9 +778,13 @@
             }
         };
 
-        function closeDocsModal() {
+        function closeDocsModal(fromUrl) {
+            const open = document.getElementById("docsModal").style.display !== "none";
             document.getElementById("docsModal").style.display = "none";
             document.getElementById("docPreviewPane").style.display = "none";
+            if (fromUrl || !open || !window.LcmNav) return;
+            // Back of the documents window: the plain page URL as a new view (browser Back returns to the item)
+            window.LcmNav.item(null);
         }
 
         function renderDocTable() {
@@ -756,16 +851,18 @@
             if (master) master.checked = (total > 0 && selected === total);
         }
 
-        function showDocPreview(idx) {
+        function showDocPreview(idx, fromUrl) {
             const doc = currentDocsList[idx];
             if (!doc) return;
+            if (!fromUrl && window.LcmNav) window.LcmNav.item({ repo: currentDocsRepo, doc: doc.name }, `${currentDocsRepo}/${doc.name}`);
             document.getElementById("docPreviewHeading").innerText = `📄 ${doc.name} (${doc.version} • ${doc.date})`;
             document.getElementById("docPreviewBody").innerText = doc.content;
-            document.getElementById("docPreviewPane").style.display = "block";
+            document.getElementById("docPreviewPane").style.display = "flex";
         }
 
-        function closeDocPreview() {
+        function closeDocPreview(fromUrl) {
             document.getElementById("docPreviewPane").style.display = "none";
+            if (!fromUrl && window.LcmNav && currentDocsRepo) window.LcmNav.item({ repo: currentDocsRepo }, `Docs ${currentDocsRepo}`);
         }
 
         function printSingleDoc(idx) {
@@ -836,7 +933,7 @@
         (function initThemeLocal() {
             let saved = null;
             try { saved = localStorage.getItem("lcm_theme") || localStorage.getItem("lcm_theme_mode"); } catch (e) { saved = null; }
-            applyThemeLocal(saved === "light" ? "light" : "dark");
+            applyThemeLocal(saved === "dark" ? "dark" : "light"); // CRP-390: light by default (RULE-DSP-002)
         })();
 
         window.addEventListener('keydown', (e) => {
@@ -851,16 +948,17 @@
 
     <!-- Document Table Modal -->
     <div id="docsModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; width: 95%; max-width: 1100px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.6);">
-            <div style="padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+        <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; width: 96%; max-width: 1400px; height: 94vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.6);">
+            <div style="padding: 10px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex: 0 0 auto;">
                 <h3 id="docsModalTitle" style="font-size: 14px; color: var(--text-primary);">📚 Repository Documentation Table</h3>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <span id="docSelCount" style="font-size: 11px; color: var(--text-secondary);">0 of 0 selected</span>
                     <button class="btn btn-primary" onclick="batchPrintSelected()">🖨️ Batch Print / PDF</button>
                     <button class="btn btn-back-nav" onclick="closeDocsModal()" title="Return to Inventory (Windows-style Back)"><span>⬅️</span> <span>Back</span></button>
                 </div>
             </div>
 
-            <div style="padding: 10px 20px; display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border);">
+            <div style="padding: 8px 20px; display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border); flex: 0 0 auto;">
                 <input type="text" id="docSearch" class="search-input" style="max-width: 320px;" placeholder="🔍 Filter documents..." oninput="renderDocTable()">
                 <select id="docRoleSel" class="col-filter-select" style="max-width: 160px;" onchange="renderDocTable()">
                     <option value="ALL">All Roles</option>
@@ -874,7 +972,7 @@
                 </select>
             </div>
 
-            <div style="padding: 10px 20px; overflow-y: auto; max-height: 50vh;">
+            <div style="padding: 0 20px 6px; overflow-y: auto; flex: 1 1 35%; min-height: 80px;">
                 <table style="width: 100%; border-collapse: collapse;">
                     <thead>
                         <tr>
@@ -891,18 +989,15 @@
                 </table>
             </div>
 
-            <div id="docPreviewPane" style="display: none; padding: 12px 20px; border-top: 1px solid var(--border); max-height: 200px; overflow-y: auto; background: var(--bg-primary);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <div id="docPreviewPane" style="display: none; flex-direction: column; padding: 8px 20px; border-top: 1px solid var(--border); flex: 1 1 65%; min-height: 0; overflow-y: auto; background: var(--bg-primary);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex: 0 0 auto;">
                     <strong id="docPreviewHeading" style="color: var(--accent); font-size: 12px;"></strong>
                     <button class="btn" onclick="closeDocPreview()" style="padding: 2px 8px; font-size: 10px;">Hide</button>
                 </div>
                 <pre id="docPreviewBody" style="font-family: monospace; font-size: 11px; white-space: pre-wrap; color: var(--text-primary);"></pre>
             </div>
 
-            <div style="padding: 10px 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
-                <span id="docSelCount" style="font-size: 11px; color: var(--text-secondary);">0 of 0 selected</span>
-                <button class="btn" onclick="closeDocsModal()">Close</button>
-            </div>
+
         </div>
     </div>
 </body>

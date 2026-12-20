@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.16  
 Status: Authoritative Reference  
-Updated: 2026-12-19 20:35:40  
+Updated: 2026-12-20 14:18:27  
 
 ---
 
@@ -214,6 +214,7 @@ TestWorkspaceReadiness
 | **lcmdataservice** | [lcm_data_service.py](file:///LCM_Inventory/tools/lcm_data_service.py) | Utility | LCM_Inventory | Python | Utility | lcm_data_service execution tool. | lcmdataservice |
 | **lcmdbstore** | [lcm_db_store.py](file:///LCM_Inventory/tools/lcm_db_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_db_store execution tool. | lcmdbstore |
 | **LcmDecisionGate** | [Invoke-LcmDecisionGate.ps1](file:///LCM_Inventory/tools/Invoke-LcmDecisionGate.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmDecisionGate execution tool. | LcmDecisionGate |
+| **lcmdisplaycontractcheck** | [lcm_display_contract_check.py](file:///LCM_Inventory/tools/lcm_display_contract_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_display_contract_check execution tool. | lcmdisplaycontractcheck |
 | **lcmdoccheck** | [lcm_doc_check.py](file:///LCM_Inventory/tools/lcm_doc_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_doc_check execution tool. | lcmdoccheck |
 | **LcmGiantReview** | [Invoke-LcmGiantReview.ps1](file:///LCM_Inventory/tools/Invoke-LcmGiantReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmGiantReview execution tool. | LcmGiantReview |
 | **LCMGoodMorning** | [Invoke-LCM_GoodMorning.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodMorning execution tool. | LCMGoodMorning |

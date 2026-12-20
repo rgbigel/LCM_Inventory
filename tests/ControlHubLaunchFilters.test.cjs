@@ -1,6 +1,8 @@
 // Purpose: Verify Standard Display launch filters and reconciliation state.
 // Authors: Rolf, Copilot
-// Date: 2026-12-14
+// Date: 2026-12-20
+// Implementation Choices (CRP-381 T3): the hub keeps a deep-link ITEM (?Item=) pending until the live ledger arrives;
+// the fixture carries that page state (pendingUrlItem) and a test checks that LcmDisplayApply applies it.
 // Implementation Choices (CRP-398 T1): the lifecycle states come from the lifecycle_states table of proposals.db
 // (generated from the rule table), not from a literal list.
 const { test } = require('node:test');
@@ -39,7 +41,7 @@ function hubContext() {
   const elements = { scopeSelect: { value: 'LCM_AI', options: [{ value: 'LCM_AI' }] } };
   const context = vm.createContext({
     URLSearchParams, window: {}, launchFilters: {}, selectedIds: new Set([1]),
-    activeItemTarget: 'CRP:1', activeRailFilter: 'review', activeSort: 'id-desc',
+    activeItemTarget: 'CRP:1', activeRailFilter: 'review', activeSort: 'id-desc', pendingUrlItem: '', appliedUrlItems: [],
     proposalsData: { proposals: [{ id: 1 }] }, docsCache: {}, reviewReceipts: [], activeLog: '',
     $: key => elements[key] || null,
     DOMParser: class { parseFromString(html) { return { querySelector: () => ({ textContent: html }) }; } }
@@ -48,6 +50,7 @@ function hubContext() {
   for (const name of ['populateScopeFilter', 'populateCohortFilter', 'populateItemTargets',
     'reconcileActiveItemTarget', 'calculateStatusCounts', 'renderTable', 'renderSelectionPanel',
     'renderReviewCohortPreview', 'renderSelectedItemLifecycle', 'renderDatesTable']) context[name] = () => { };
+  context.applyUrlItem = value => { context.appliedUrlItems.push(value); };
   vm.runInContext(hub.slice(hub.indexOf('    window.LcmDisplayApply ='), hub.lastIndexOf('  </script>')), context);
   return context;
 }
@@ -98,6 +101,14 @@ test('Hub publication and presentation restore retain repo, review mode, state/e
   context.selectedIds.clear();
   context.window.LcmDisplayRestoreState(saved);
   assert.equal(JSON.stringify(context.window.LcmDisplayCaptureState()), before);
+});
+test('Hub applies a pending deep-link ITEM once the live ledger arrives (CRP-381 T3)', async () => {
+  const context = hubContext();
+  await context.window.LcmDisplayApply(JSON.stringify({ proposals: { proposals: [{ id: 1 }] } }));
+  assert.deepEqual(context.appliedUrlItems, []);
+  context.pendingUrlItem = 'CRP:2';
+  await context.window.LcmDisplayApply(JSON.stringify({ proposals: { proposals: [{ id: 1 }, { id: 2 }] } }));
+  assert.deepEqual(context.appliedUrlItems, ['CRP:2']);
 });
 function datesContext() {
   const elements = new Map();

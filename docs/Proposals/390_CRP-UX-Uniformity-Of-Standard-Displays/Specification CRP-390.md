@@ -5,19 +5,20 @@ Purpose: UX Uniformity Of Standard Displays
 Path: LCM_Inventory/docs/Proposals/390_CRP-UX-Uniformity-Of-Standard-Displays/Specification CRP-390.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Suggested  
-Date: 2026-12-10 10:31:23
+Status: In Review  
+Date: 2026-12-20 14:17:56
 
 ```yaml
 CRP-ID: CRP-390
 Title: UX Uniformity Of Standard Displays
 Scope: LCM_Inventory
+Affected-Repos: LCM_Inventory, HaSSD06_Inventory
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-11-20 21:59:44
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 4
 App-ID: None
 ```
@@ -26,7 +27,9 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 Operator 2026-11-20: multiple instances of lacking UX uniformity in the standard displays; one common display contract (themes and contrast, frozen header, compact layout, theme switch, column filters, preview height, labels); takes over BUG-380 B2-B8 from CRP-381 (CRP-381 keeps navigation and B10).
-- Review: this Specification only (Plan and Walkthrough not written yet).
+- Review: this Specification and the Walkthrough (decisions made without the operator: the contract sits in the common
+  layer lcm-display-nav.js; HaSSD06_Inventory joined for its light default; the hub's Execution Output now opens on
+  success too).
 
 ## 2. Gate 0 Contract (draft, for operator acceptance at the CDR)
 
@@ -73,7 +76,17 @@ checklist in the live test), so new deviations are caught before the AR.
 - Taken over from CRP-381 on operator instruction 2026-11-20 22:00:29 (CRP-381 keeps its navigation goal).
 - Coordinate with CRP-382: when it rebuilds the display pages as static templates, they follow this contract.
 
+## Outcome (2026-12-20 14:17:56)
+
+- T1: contract in `LCM_Inventory/docs/Requirements.md` section 3 item 7 (rule source DisplayStandardsPolicy),
+  implementation in `Implementation.md` section 3.16; common part in `assets/lcm-display-nav.js`.
+- T2: B2-B8, L1, L2 resolved (L1 already by CRP-410); all 13 routed displays share one theme state, one label set
+  and the canonical light palette.
+- T3: `tools/lcm_display_contract_check.py` (mechanical part); readability, contrast and layout stay the live test
+  checklist (Invariants).
+- Documentation impact: Requirements and Implementation of LCM_Inventory, Implementation of HaSSD06_Inventory.
+
 ## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
 
-- operator choice: wire the window placement into the Notepad++ buttons (always beside VS Code?) (from CRP-361) [source: CRP-361 Implementation Plan CRP-361.md]
-- Control Hub controls still labeled "Available in a later lifecycle-action release" (from CRP-212) [source: CRP-212 Specification.md]
+- operator choice: wire the window placement into the Notepad++ buttons (always beside VS Code?) (from CRP-361) [source: CRP-361 Implementation Plan CRP-361.md] -- DROPPED 2026-12-20 (operator decision: Notepad++ opens where Windows puts it).
+- Control Hub controls still labeled "Available in a later lifecycle-action release" (from CRP-212) [source: CRP-212 Specification.md] -- DONE 2026-12-20: no such label exists in the hub any more (search in CM_CONTROL_HUB.html).

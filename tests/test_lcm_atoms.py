@@ -5,8 +5,11 @@ Purpose: Unit tests for CRP-363: call scan (tools/lcm_atom_calls.py), atom rows 
          horizontal table scrolling of the standard display templates.
 Path: LCM_Inventory/tests/test_lcm_atoms.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-15
+Version: 10.8.1
+Date: 2026-12-20
+Implementation Choices (CRP-390 B3): the Inventory Explorer bounds its table area through the page layout (page =
+  window height, no page scroll, the table area takes the rest: flex 1 1 auto, min-height 0) instead of a max-height;
+  the test checks that layout (the requirement of T5 is unchanged).
 Implementation Choices (CRP-363): stdlib unittest on a throw-away tools.db built with the store engine's own schema
   setup (init_db, ensure_store_schema) and throw-away tool sources. Run:
   python -I -m unittest discover -s LCM_Inventory/tests -p "test_*.py"
@@ -158,7 +161,11 @@ class TableScrollTests(unittest.TestCase):
         block = text[text.index('.table-container {'):]
         block = block[:block.index('}')]
         self.assertIn('overflow: auto', block)
-        self.assertIn('max-height: calc(100vh', block)
+        self.assertIn('flex: 1 1 auto', block)
+        self.assertIn('min-height: 0', block)
+        self.assertIn('html, body { height: 100%; }', text)
+        body = text[text.index('        body {'):]
+        self.assertIn('overflow: hidden', body[:body.index('}')])
 
     def test_readiness(self):
         text = read('tools/Show-LCM_Readiness.ps1')

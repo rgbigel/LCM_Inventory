@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.18
+Version: 10.8.19
 Status: Authoritative Implementation  
-Date: 2026-12-19 20:31:52
+Date: 2026-12-20 14:16:59
 
 ---
 
@@ -548,6 +548,45 @@ No file below the git root names the root by its absolute path (drive and root f
   Before the first fill a missing line was reported only for new files.
 - Tests: `tests/test_lcm_rule_drift.py` (rule text across header layouts, fill from a test history, maintenance
   against HEAD, missing line).
+### 3.16 Display Contract And Item Views (CRP-390, CRP-381)
+
+- `assets/lcm-display-nav.js` (10.8.1, injected into every display page by the DO daemon) carries the common part of
+  the contract (Requirements section 3 items 7 and 8):
+  - Theme: one state, `localStorage` `lcm_theme` (`lcm_theme_mode` kept), light by default; applied as
+    `html[data-theme]` and `body.light-theme` / `body.dark-theme` (the pages key their palettes on one of the
+    two); written at load, so a page's own init reads the same choice; the `storage` event makes every open display
+    follow a change. The page's own theme control is replaced by the common one (`lcm-display-nav-theme`, keeps the
+    page's id); a page without one gets one.
+  - Labels: the standard controls carry `LABELS` (Theme, Print, Refresh, Help, Back) in this order.
+  - Frozen header: a page whose document scrolls gets `.lcm-frozen-header` (sticky, background of the current
+    theme) on its header unless the header sits in a sticky or fixed area.
+  - The layer applies itself after the page's own `DOMContentLoaded` handlers (`setTimeout 0`; a deferred script
+    runs before them), so no page init relabels or re-themes the common controls afterwards.
+  - Item views: `window.LcmNav` with `params()` (query of the current URL), `item(params, label)`
+    (`history.pushState` with the query, page title `<label> - <display title>`; same URL = title only) and
+    `onItem(fn)` (called on `popstate` with the restored params); `theme(t)` sets the theme.
+- Item views: Control Hub `?Item=CRP:<id>` / `COH:<id>` (`selectItemTarget` -> `setItemUrl`; a deep link waits
+  in `pendingUrlItem` until `LcmDisplayApply` brings the ledger; `?Id=` stays the work-queue launch filter);
+  Inventory Explorer `?repo=<name>` (documents window) and `?repo=&doc=<path>` (preview); Rules Explorer
+  `?Rule=<file>` (`Domain` / `Filter` kept). Closing an item view writes the plain page URL as a new entry,
+  so browser Back returns to the item.
+- Pages: Inventory Explorer template 10.8.4 (page = window height, header / cards / search frozen, only the table
+  scrolls; compact cards; dark muted text `#7d8590`; column filter drop-downs Domain / Role, LCM Version, Git
+  Status, Governance in a second header row (`rowValues`, `fillColumnFilters`); documents window 94vh with list
+  and preview sharing the height, `n of m selected` in its top row, no Close button; light by default; the static
+  `LCM Active 10.0.0` badge removed, RULE-DSP-016); `assets/ShowStrategies.html` 10.8.2 (dark palette, tokens
+  instead of fixed colors); `tools/Show-Rules.ps1` 10.8.7 (`lcm_theme` instead of `lcm_rules_theme`, light by
+  default); `assets/StandardTableDisplay.css` 10.8.1 (light tokens = canonical palette, before Solarized cream);
+  Control Hub template 10.8.15 (Execution Output opens after every completed action, success too: CRP-390 L2);
+  `tools/Show-Home.py` 10.8.2 (Open in a new tab). Browser: the daemon opens a display with
+  `cmd /c start "" <url>` (Windows default browser); no LCM code chooses a browser (CRP-381 T4).
+- `tools/lcm_display_contract_check.py` (CRP-390 T3): every registered display with a route is loaded through the
+  daemon in headless Edge (App Paths entry, fresh profile, `--dump-dom`) and checked: standard control group with
+  the common labels in order, Theme and Refresh present, Back on every display but home, `data-theme` and body class
+  agree, light in a fresh browser, data badge `#lcm-display-status`, page title. `--display <id>`, `--json`,
+  `--budget <ms>`; exit 0 / 1 findings / 2 could not run.
+- Tests: `tests/ControlHubLaunchFilters.test.cjs` (deep-link ITEM applied when the ledger arrives),
+  `tests/test_lcm_atoms.py` (table area bounded by the Inventory Explorer layout).
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)

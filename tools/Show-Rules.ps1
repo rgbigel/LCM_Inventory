@@ -11,8 +11,12 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-Rules.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.6
-  Date: 2026-12-19
+  Version: 10.8.7
+  Date: 2026-12-20
+  Implementation Choices (CRP-390): the theme is the shared lcm_theme choice (light by default, RULE-DSP-002), no own
+  key lcm_rules_theme; the header Theme control is the common one of lcm-display-nav.js.
+  Implementation Choices (CRP-381 T3): the read view of a rule file is an item view (?Rule=<file>, Domain / Filter
+  kept) with its own page title; browser Back returns to the previous view; a deep link opens the rule file.
   Implementation Choices (BUG-418): after printing (also a cancelled print dialog) the reader's reflow trick hands the
   display back to its class (style.removeProperty('display')); before, it left an inline display:flex, so the X only
   removed the open class while the reader stayed on screen, and the cleared active rule made Print Document, Edit and
@@ -1313,7 +1317,7 @@ $htmlTemplate = @'
 
     // Initialize Theme
     function initTheme() {
-      const saved = localStorage.getItem('lcm_rules_theme') || 'dark';
+      const saved = (localStorage.getItem('lcm_theme') || localStorage.getItem('lcm_theme_mode') || 'light');
       applyTheme(saved);
     }
 
@@ -1321,7 +1325,7 @@ $htmlTemplate = @'
       const current = document.body.classList.contains('light-theme') ? 'light' : 'dark';
       const target = current === 'dark' ? 'light' : 'dark';
       applyTheme(target);
-      localStorage.setItem('lcm_rules_theme', target);
+      localStorage.setItem('lcm_theme', target); localStorage.setItem('lcm_theme_mode', target);
     }
 
     function applyTheme(theme) {
@@ -1522,10 +1526,19 @@ $htmlTemplate = @'
     }
 
     // Modal view
+    // CRP-381 T3: the opened rule file in the URL and the page title (same URL = title only)
+    function setRuleUrl(name) {
+      if (!window.LcmNav) return;
+      const params = window.LcmNav.params();
+      if (name) params.Rule = name; else delete params.Rule;
+      window.LcmNav.item(params, name || '');
+    }
+
     function openRuleModalByName(name) {
       const rule = RULES_DATA.find(r => r.Name === name);
       if (!rule) return;
       activeModalRule = rule;
+      setRuleUrl(rule.Name);
 
       document.getElementById('modalTitle').innerText = rule.Name;
       document.getElementById('modalPathBadge').innerText = rule.RelativePath;
@@ -1535,10 +1548,12 @@ $htmlTemplate = @'
     }
 
     function closeModal() {
+      const wasOpen = !!activeModalRule;
       document.getElementById('modalOverlay').classList.remove('open');
       document.body.classList.remove('modal-open');
       document.body.classList.remove('printing-doc-modal');
       activeModalRule = null;
+      if (wasOpen) setRuleUrl('');
     }
 
     function closeModalOnBg(e) {
@@ -1745,6 +1760,16 @@ $htmlTemplate = @'
           overlay.style.removeProperty('display'); // BUG-418: the open class shows the reader, closeModal hides it
         }
       });
+    });
+
+    // CRP-381 T3: deep link and browser Back / Forward (LcmNav exists from DOMContentLoaded on)
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.LcmNav) return;
+      const openFromUrl = (params) => {
+        if (params.Rule) openRuleModalByName(params.Rule); else if (activeModalRule) closeModal();
+      };
+      window.LcmNav.onItem(openFromUrl);
+      openFromUrl(window.LcmNav.params());
     });
 
     // Startup sequence
