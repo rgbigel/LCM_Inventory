@@ -1,17 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Workspace Repository Inventory & CM State",
-  "generated_at": "2026-12-15T13:38:52.0375771+01:00",
+  "generated_at": "2026-12-20T15:24:13.3908905+01:00",
   "workspace_ai_baseline": {
     "Status": "Active",
     "GlobalLCMVersion": "10.8.8",
     "LifecycleState": "Governed",
     "Branch": "main",
-    "HeadCommit": "63ff34e",
+    "HeadCommit": "0723599",
     "Path": "D:\\Git_Repositories\\LCM_AI"
   },
-  "total_directories": 33,
-  "governed_count": 11,
+  "total_directories": 34,
+  "governed_count": 12,
   "outdated_count": 0,
   "candidate_count": 0,
   "standard_git_count": 12,
@@ -36,7 +36,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:41"
+      "LastAuditTimestamp": "2026-12-20 15:24:03"
     },
     {
       "RepositoryName": ".claude",
@@ -56,7 +56,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:41"
+      "LastAuditTimestamp": "2026-12-20 15:24:03"
     },
     {
       "RepositoryName": ".copilot",
@@ -76,7 +76,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:41"
+      "LastAuditTimestamp": "2026-12-20 15:24:03"
     },
     {
       "RepositoryName": ".git",
@@ -96,7 +96,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:41"
+      "LastAuditTimestamp": "2026-12-20 15:24:03"
     },
     {
       "RepositoryName": ".githooks",
@@ -116,7 +116,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:41"
+      "LastAuditTimestamp": "2026-12-20 15:24:03"
     },
     {
       "RepositoryName": ".github",
@@ -136,7 +136,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:41"
+      "LastAuditTimestamp": "2026-12-20 15:24:03"
     },
     {
       "RepositoryName": ".venv",
@@ -156,7 +156,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:41"
+      "LastAuditTimestamp": "2026-12-20 15:24:03"
     },
     {
       "RepositoryName": ".vscode",
@@ -176,7 +176,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:41"
+      "LastAuditTimestamp": "2026-12-20 15:24:03"
     },
     {
       "RepositoryName": "AuthorizeMasterUser",
@@ -196,7 +196,7 @@
       "ElevationReason": "Declared in AGENTS.md",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:42"
+      "LastAuditTimestamp": "2026-12-20 15:24:04"
     },
     {
       "RepositoryName": "BackgroundModifier",
@@ -216,7 +216,7 @@
       "ElevationReason": "Declared in AGENTS.md",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:42"
+      "LastAuditTimestamp": "2026-12-20 15:24:04"
     },
     {
       "RepositoryName": "BGMSAMVInv",
@@ -236,7 +236,7 @@
       "ElevationReason": "Standard user execution",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:43"
+      "LastAuditTimestamp": "2026-12-20 15:24:05"
     },
     {
       "RepositoryName": "BootEntryManager",
@@ -256,7 +256,7 @@
       "ElevationReason": "Declared in AGENTS.md",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:43"
+      "LastAuditTimestamp": "2026-12-20 15:24:05"
     },
     {
       "RepositoryName": "docs",
@@ -276,7 +276,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:43"
+      "LastAuditTimestamp": "2026-12-20 15:24:05"
     },
     {
       "RepositoryName": "HaSSD06",
@@ -286,8 +286,8 @@
       "Branch": "main",
       "HeadCommit": "ffb73b1",
       "DirtyState": "clean",
-      "AheadBehind": "ahead 1",
-      "HasUnpushed": true,
+      "AheadBehind": "synced",
+      "HasUnpushed": false,
       "LCMStatus": "not-lcm",
       "AbsorbedLCMVersion": null,
       "CurrentLCMVersion": null,
@@ -296,7 +296,7 @@
       "ElevationReason": "Subsystem operations communicate over network REST/WebSocket and Python runtime.",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:43"
+      "LastAuditTimestamp": "2026-12-20 15:24:05"
     },
     {
       "RepositoryName": "HaSSD06_Inventory",
@@ -304,7 +304,7 @@
       "Classification": "standard-git",
       "GitStatus": "Git",
       "Branch": "main",
-      "HeadCommit": "2a56ba0",
+      "HeadCommit": "42f13c4",
       "DirtyState": "clean",
       "AheadBehind": "ahead 1",
       "HasUnpushed": true,
@@ -316,7 +316,7 @@
       "ElevationReason": "Subsystem inventory reads telemetry over network REST/WebSocket and maintains state databases.",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:44"
+      "LastAuditTimestamp": "2026-12-20 15:24:06"
     },
     {
       "RepositoryName": "InstallFonts",
@@ -336,7 +336,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:44"
+      "LastAuditTimestamp": "2026-12-20 15:24:06"
     },
     {
       "RepositoryName": "LCM_AI",
@@ -344,9 +344,9 @@
       "Classification": "active-design-workshop",
       "GitStatus": "Git",
       "Branch": "main",
-      "HeadCommit": "63ff34e",
-      "DirtyState": "modified (15 files)",
-      "AheadBehind": "ahead 4",
+      "HeadCommit": "0723599",
+      "DirtyState": "modified (12 files)",
+      "AheadBehind": "ahead 1",
       "HasUnpushed": true,
       "LCMStatus": "governed",
       "AbsorbedLCMVersion": "10.8.8",
@@ -356,7 +356,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:45"
+      "LastAuditTimestamp": "2026-12-20 15:24:07"
     },
     {
       "RepositoryName": "LCM_Inventory",
@@ -364,9 +364,9 @@
       "Classification": "configuration-management",
       "GitStatus": "Git",
       "Branch": "main",
-      "HeadCommit": "a162a1e",
-      "DirtyState": "modified (14 files)",
-      "AheadBehind": "ahead 8",
+      "HeadCommit": "5c826a8",
+      "DirtyState": "modified (35 files)",
+      "AheadBehind": "ahead 5",
       "HasUnpushed": true,
       "LCMStatus": "governed",
       "AbsorbedLCMVersion": "10.8.8",
@@ -376,7 +376,7 @@
       "ElevationReason": "Auto-detected privileged pattern 'bcdedit' in WorkspaceCM.psm1",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:45"
+      "LastAuditTimestamp": "2026-12-20 15:24:07"
     },
     {
       "RepositoryName": "LCM_Shared",
@@ -386,8 +386,8 @@
       "Branch": "main",
       "HeadCommit": "429c4e7",
       "DirtyState": "clean",
-      "AheadBehind": "ahead 2",
-      "HasUnpushed": true,
+      "AheadBehind": "synced",
+      "HasUnpushed": false,
       "LCMStatus": "governed",
       "AbsorbedLCMVersion": "10.8.8",
       "CurrentLCMVersion": "10.8.8",
@@ -396,7 +396,7 @@
       "ElevationReason": "Standard user execution",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:46"
+      "LastAuditTimestamp": "2026-12-20 15:24:07"
     },
     {
       "RepositoryName": "LCM_Supervision",
@@ -404,10 +404,10 @@
       "Classification": "lcm-governed",
       "GitStatus": "Git",
       "Branch": "main",
-      "HeadCommit": "922049b",
-      "DirtyState": "modified (2 files)",
-      "AheadBehind": "ahead 2",
-      "HasUnpushed": true,
+      "HeadCommit": "56b1179",
+      "DirtyState": "modified (12 files)",
+      "AheadBehind": "synced",
+      "HasUnpushed": false,
       "LCMStatus": "governed",
       "AbsorbedLCMVersion": "10.8.8",
       "CurrentLCMVersion": "10.8.8",
@@ -416,7 +416,27 @@
       "ElevationReason": "Workspace supervision, BLE observation, and telemetry polling operations.",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:46"
+      "LastAuditTimestamp": "2026-12-20 15:24:08"
+    },
+    {
+      "RepositoryName": "LCM_Supervision_Inventory",
+      "Path": "D:\\Git_Repositories\\LCM_Supervision_Inventory",
+      "Classification": "lcm-governed",
+      "GitStatus": "Git",
+      "Branch": "HEAD",
+      "HeadCommit": null,
+      "DirtyState": "modified (8 files)",
+      "AheadBehind": "synced",
+      "HasUnpushed": false,
+      "LCMStatus": "governed",
+      "AbsorbedLCMVersion": "10.8.8",
+      "CurrentLCMVersion": "10.8.8",
+      "ElevationRequired": false,
+      "MinimumPrivilege": "User",
+      "ElevationReason": "",
+      "JunctionsHealthy": true,
+      "Disposition": null,
+      "LastAuditTimestamp": "2026-12-20 15:24:08"
     },
     {
       "RepositoryName": "LCM_Tools",
@@ -426,8 +446,8 @@
       "Branch": "main",
       "HeadCommit": "5a0fd14",
       "DirtyState": "clean",
-      "AheadBehind": "ahead 2",
-      "HasUnpushed": true,
+      "AheadBehind": "synced",
+      "HasUnpushed": false,
       "LCMStatus": "not-lcm",
       "AbsorbedLCMVersion": null,
       "CurrentLCMVersion": null,
@@ -436,7 +456,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:47"
+      "LastAuditTimestamp": "2026-12-20 15:24:09"
     },
     {
       "RepositoryName": "MacriumTemplateUpdater",
@@ -456,7 +476,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:47"
+      "LastAuditTimestamp": "2026-12-20 15:24:09"
     },
     {
       "RepositoryName": "MSG_file_conversion",
@@ -464,8 +484,8 @@
       "Classification": "standard-git",
       "GitStatus": "Git",
       "Branch": "main",
-      "HeadCommit": "da554c3",
-      "DirtyState": "modified (1 files)",
+      "HeadCommit": "9cf23c7",
+      "DirtyState": "clean",
       "AheadBehind": "synced",
       "HasUnpushed": false,
       "LCMStatus": "not-lcm",
@@ -473,10 +493,10 @@
       "CurrentLCMVersion": null,
       "ElevationRequired": false,
       "MinimumPrivilege": "User",
-      "ElevationReason": "",
+      "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:48"
+      "LastAuditTimestamp": "2026-12-20 15:24:10"
     },
     {
       "RepositoryName": "NextBootTray",
@@ -496,7 +516,7 @@
       "ElevationReason": "Auto-detected privileged pattern 'Start-Process.*-Verb\\s+RunAs' in Install-NextBootTray.ps1",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:48"
+      "LastAuditTimestamp": "2026-12-20 15:24:10"
     },
     {
       "RepositoryName": "OneDriveMaintenance",
@@ -506,8 +526,8 @@
       "Branch": "main",
       "HeadCommit": "58f4bc3",
       "DirtyState": "clean",
-      "AheadBehind": "ahead 1",
-      "HasUnpushed": true,
+      "AheadBehind": "synced",
+      "HasUnpushed": false,
       "LCMStatus": "not-lcm",
       "AbsorbedLCMVersion": null,
       "CurrentLCMVersion": null,
@@ -516,7 +536,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:48"
+      "LastAuditTimestamp": "2026-12-20 15:24:10"
     },
     {
       "RepositoryName": "OutlookVBAConversion",
@@ -536,7 +556,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:49"
+      "LastAuditTimestamp": "2026-12-20 15:24:11"
     },
     {
       "RepositoryName": "ReEnableRadeonRx580",
@@ -556,7 +576,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:49"
+      "LastAuditTimestamp": "2026-12-20 15:24:11"
     },
     {
       "RepositoryName": "Rename_ByContent",
@@ -576,7 +596,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:50"
+      "LastAuditTimestamp": "2026-12-20 15:24:11"
     },
     {
       "RepositoryName": "RollingCalendar",
@@ -586,8 +606,8 @@
       "Branch": "main",
       "HeadCommit": "5e5bb44",
       "DirtyState": "clean",
-      "AheadBehind": "ahead 1",
-      "HasUnpushed": true,
+      "AheadBehind": "synced",
+      "HasUnpushed": false,
       "LCMStatus": "not-lcm",
       "AbsorbedLCMVersion": null,
       "CurrentLCMVersion": null,
@@ -596,7 +616,7 @@
       "ElevationReason": "Auto-detected privileged pattern 'Start-Process.*-Verb\\s+RunAs' in Invoke-RollingCalendar.ps1",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:50"
+      "LastAuditTimestamp": "2026-12-20 15:24:12"
     },
     {
       "RepositoryName": "scratch",
@@ -616,7 +636,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:50"
+      "LastAuditTimestamp": "2026-12-20 15:24:12"
     },
     {
       "RepositoryName": "SystemConfiguration",
@@ -636,7 +656,7 @@
       "ElevationReason": "Auto-detected privileged pattern 'Start-Process.*-Verb\\s+RunAs' in Apply-AllCustomizations.ps1",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:51"
+      "LastAuditTimestamp": "2026-12-20 15:24:12"
     },
     {
       "RepositoryName": "TimeStamper",
@@ -656,7 +676,7 @@
       "ElevationReason": "Known in LCM_Inventory",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:51"
+      "LastAuditTimestamp": "2026-12-20 15:24:13"
     },
     {
       "RepositoryName": "VolumeInventory",
@@ -676,7 +696,7 @@
       "ElevationReason": "Declared in AGENTS.md",
       "JunctionsHealthy": true,
       "Disposition": null,
-      "LastAuditTimestamp": "2026-12-15 13:38:52"
+      "LastAuditTimestamp": "2026-12-20 15:24:13"
     }
   ]
 }
