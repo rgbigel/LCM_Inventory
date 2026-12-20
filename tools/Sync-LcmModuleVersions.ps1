@@ -4,8 +4,9 @@
 .DESCRIPTION
     Module: tools/Sync-LcmModuleVersions.ps1
     Authors: Rolf, LCM_AI Governance
-    Version: 10.8.2
-    Date: 2026-12-14
+    Version: 10.8.3
+    Date: 2026-12-20
+    Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
     Rule: RULE-DOC-005, RULE-PS-001 - RULE-PS-014
 #>
 
@@ -92,7 +93,7 @@ function Get-LcmReleaseTextFiles {
         '.xml', '.html', '.js', '.ts', '.py', '.csproj', '.props', '.targets'
     )
     $componentDirectories = @(
-        'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools'
+        'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools'
     )
     $excludedDirectoryNames = @('.git', 'logs', 'scratch', 'node_modules', 'bin', 'obj')
     $excludedRelativePrefixes = @(

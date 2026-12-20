@@ -19,8 +19,11 @@
            5. Prints the confirmation the AI must give before working.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.8.9
-  Date: 2026-12-19 17:29:22
+  Version: 10.8.10
+  Date: 2026-12-20 15:10:00
+  Implementation Choices (CRP-414): [BROWSER EXTENSION] reports whether the LCM Display Tabs extension is installed and
+  active in the default browser (lcm_browser_extension.py status --quiet); a missing or inactive extension is an
+  attention item (opening a display then opens a new tab instead of the open one).
   Implementation Choices (CRP-382 S1): [DATA SERVICE] reports the health of the standard display data service through
   the daemon (/data/health; the daemon starts the service when it does not answer); no answer is an attention item.
   Implementation Choices (CRP-397): [BASELINE] lists the mounted BCR baselines with their identity (last cm_activity.log
@@ -258,6 +261,24 @@ try {
     Write-Host ('  Running (version {0}, pid {1}).' -f $dataHealth.version, $dataHealth.pid) -ForegroundColor Green
 } catch {
     $attention.Add(('Data service of the standard displays does not answer through the daemon (/data/health): {0}' -f $_.Exception.Message))
+}
+
+# --- 1e. LCM Display Tabs browser extension (CRP-414) --------------------------
+Write-Host "`n[BROWSER EXTENSION] LCM Display Tabs in the default browser" -ForegroundColor Yellow
+try {
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmRuntimeAtoms.psm1')
+    $extTool = Join-Path $PSScriptRoot 'lcm_browser_extension.py'
+    $extOut = @(& (Get-LcmRuntimePath -Key 'python') -I $extTool status --quiet 2>&1)
+    $extExit = $LASTEXITCODE
+    $extLine = (@($extOut) -join ' ').Trim()
+    if (0 -eq $extExit) {
+        Write-Host ('  {0}' -f $extLine) -ForegroundColor Green
+    } else {
+        Write-Host ('  {0}' -f $extLine) -ForegroundColor Yellow
+        $attention.Add(('Browser extension: {0}' -f $extLine))
+    }
+} catch {
+    $attention.Add(('Browser extension check could not run: {0}' -f $_.Exception.Message))
 }
 
 # --- 1b. Baseline Telemetry (Unconditional) -----------------------------------

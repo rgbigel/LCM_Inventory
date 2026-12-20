@@ -22,8 +22,9 @@ param(
            Exit code 0 when every name is covered, 1 when undocumented names remain.
   Path: LCM_Inventory/tools/Test-LcmExternalToolDocumentation.ps1
   Authors: Rolf, Claude
-  Version: 10.8.6
-  Date: 2026-11-20
+  Version: 10.8.7
+  Date: 2026-12-20
+  Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
   Implementation Choices (BUG-368): an intent executable is compared by its file name (the registered Python
            interpreter is recorded as a full path).
   Implementation Choices (CRP-345): a name counts as covered when it appears in any of the four tables;
@@ -76,7 +77,7 @@ foreach ($line in ($sectionMatch.Value -split "`r?`n")) {
 
 # 2. names used: LCM code and tool_intents.json
 $used = @{}
-$codeRoots = @('LCM_Inventory', 'LCM_AI', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools')
+$codeRoots = @('LCM_Inventory', 'LCM_AI', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
 $excluded = '\\(scratch|\.venv|node_modules|Deletions|data|logs|tests|archive|Archive|\.git)\\'
 foreach ($root in $codeRoots) {
   $rootPath = Join-Path $WorkspaceRoot $root

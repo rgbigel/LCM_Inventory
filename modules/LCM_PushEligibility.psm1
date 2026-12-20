@@ -26,8 +26,9 @@
   repositories of its completed review obligations); a -Repositories list narrower than those repositories widens to
   the ones still ahead (lockstep, RULE-LCM-016), and the plan exposes AheadRepositories so the pushed transition only
   happens once none of the item's repositories is still ahead. Held repositories are never ahead targets.
-  Version: 10.8.3
-  Date: 2026-12-15
+  Version: 10.8.4
+  Date: 2026-12-20
+  Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 #>
 
 Set-StrictMode -Version Latest
@@ -88,7 +89,7 @@ function Resolve-LCM_ProposalBundleRepository {
   )
 
   # BUG-349: RULE-LCM-034 / RULE-SUB-008 - governed LCM_* proposals keep their bundles in LCM_Inventory.
-  $governedRepositories = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools')
+  $governedRepositories = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
   $name = ConvertTo-WorkspacePushRepositoryName -RepositoryName $RepositoryName
   if ($name -in $governedRepositories) {
     return 'LCM_Inventory'
@@ -105,7 +106,7 @@ function Test-LCM_CorePushRepository {
 
   # The LCM core: the governed LCM_* repositories (RULE-LCM-034) and the root container (RULE-LCM-004).
   $name = ConvertTo-WorkspacePushRepositoryName -RepositoryName $RepositoryName
-  return ($name -in @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools', 'Git_Repositories'))
+  return ($name -in @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools', 'Git_Repositories'))
 }
 
 function Test-LCM_GovernedPushRepository {

@@ -8,8 +8,9 @@
            all LCM-governed workspace repositories. Emits structured compliance diagnostics and summary.
   Path: LCM_Inventory/tools/Test-DocumentationCompleteness.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-12-14
+  Version: 10.8.2
+  Date: 2026-12-20
+  Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 .PARAMETER WorkspaceRoot
   Path to the root container of repositories. Defaults to 'Git_Repositories'.
 .PARAMETER Repositories
@@ -147,7 +148,7 @@ if (-not (Test-Path -LiteralPath $WorkspaceRoot)) {
   throw "Workspace root not found: $WorkspaceRoot"
 }
 
-$coreRepos = @('LCM_Inventory', 'LCM_AI', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools')
+$coreRepos = @('LCM_Inventory', 'LCM_AI', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
 $governedKnown = @(
   'AuthorizeMasterUser', 'BackgroundModifier', 'BGMSAMVInv', 'BootEntryManager',
   'HaSSD06', 'HaSSD06_Inventory', 'NextBootTray', 'OneDriveMaintenance',

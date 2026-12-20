@@ -3,8 +3,9 @@ Module: LcmPackageVersion
 Purpose: Validate that every versioned component of an LCM core repository declares the LCM method version (major.minor).
 Path: modules/LcmPackageVersion.psm1
 Authors: Rolf, Copilot, Claude
-Version: 10.8.3
-Date: 2026-12-14
+Version: 10.8.4
+Date: 2026-12-20
+Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 Implementation Choices (CRP-405): the LCM method version is major.minor (authority LCM_AI/.agents/version.json);
   every component header (Version line within the first 30 lines) of LCM_AI, LCM_Inventory, LCM_Shared,
   LCM_Supervision and LCM_Tools declares M.m.p with the method M.m; the patch digit is the component's own.
@@ -20,7 +21,7 @@ Caveats: the workspace root is the parent folder of the resolved repository path
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$script:LcmCoreRepositories = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools')
+$script:LcmCoreRepositories = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
 $script:LcmVersionExemptPaths = @(
   ':!data', ':!scratch', ':!logs', ':!templates', ':!docs/Proposals', ':!docs/Optimizations', ':!docs/Logs',
   ':!docs/LCM_Rules*', ':!docs/DataDesign-Proposals/blobs/templates', ':!.copilot/History', ':!.copilot/Logs', ':!.agents/version.json', ':!.agents/ACTIVE_SESSION.md'

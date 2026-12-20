@@ -6,8 +6,11 @@
   Purpose: Recover the existing daemon and open verified HTTP displays without file fallbacks.
   Path: modules/LcmStandardDisplay.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.2
-  Date: 2026-12-18 20:00:00
+  Version: 10.8.3
+  Date: 2026-12-20 15:00:00
+  Implementation Choices (CRP-414): first the daemon asks the LCM Display Tabs browser extension (POST
+  /displays/activate): an open tab of the display, also a background tab, comes to the front and loads the asked URL
+  when it differs; without the extension (or when no tab is open) the window lookup and the new tab follow as before.
   Implementation Choices (CRP-410): any display id of the registry is accepted (the daemon answers an unknown id with
   "Unknown display identity"); failure-analysis and snapshot open a retained snapshot.
   Implementation Choices (CRP-363 T3): display identity atoms (ShowAtoms).
@@ -77,6 +80,18 @@ function Open-LcmStandardDisplay {
   $titleMatch = [regex]::Match([string]$page.Content, '(?is)<title>\s*(.*?)\s*</title>')
   $windowTitle = ''
   if ($titleMatch.Success) { $windowTitle = ([System.Net.WebUtility]::HtmlDecode($titleMatch.Groups[1].Value) -split ' \(| - ')[0].Trim() }
+  if (-not $Pane) {
+    try {
+      $activateBody = @{ url = $url; waitMs = 1500 } | ConvertTo-Json -Compress
+      $tab = Invoke-RestMethod -Uri "$origin/displays/activate" -Method Post -ContentType 'application/json' -Body $activateBody -TimeoutSec 5 -ErrorAction Stop
+      if ($tab.found) {
+        Write-Host "[ACTION] Standard Display already open in a browser tab, brought to the front: $url"
+        return
+      }
+    } catch {
+      Write-Warning ('Tab lookup through the browser extension failed, continuing: {0}' -f $_.Exception.Message)
+    }
+  }
   if (-not $Pane -and $windowTitle.Length -ge 6) {
     try {
       $body = @{ title = $windowTitle; waitMs = 0 } | ConvertTo-Json -Compress

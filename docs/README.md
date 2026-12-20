@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.16  
 Status: Authoritative Reference  
-Updated: 2026-12-20 14:18:27  
+Updated: 2026-12-20 15:19:11  
 
 ---
 
@@ -210,6 +210,7 @@ TestWorkspaceReadiness
 | **InteractiveDesktop** | [Invoke-InteractiveDesktop.ps1](file:///LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-InteractiveDesktop execution tool. | InteractiveDesktop |
 | **LcmAction** | [Invoke-LcmAction.ps1](file:///LCM_Inventory/tools/Invoke-LcmAction.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmAction execution tool. | LcmAction |
 | **LCMAudit** | [Invoke-LCM_Audit.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Audit.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Audit execution tool. | LCMAudit |
+| **lcmbrowserextension** | [lcm_browser_extension.py](file:///LCM_Inventory/tools/lcm_browser_extension.py) | Utility | LCM_Inventory | Python | Utility | lcm_browser_extension execution tool. | lcmbrowserextension |
 | **lcmcatalogtables** | [lcm_catalog_tables.py](file:///LCM_Inventory/tools/lcm_catalog_tables.py) | Utility | LCM_Inventory | Python | Utility | lcm_catalog_tables execution tool. | lcmcatalogtables |
 | **lcmdataservice** | [lcm_data_service.py](file:///LCM_Inventory/tools/lcm_data_service.py) | Utility | LCM_Inventory | Python | Utility | lcm_data_service execution tool. | lcmdataservice |
 | **lcmdbstore** | [lcm_db_store.py](file:///LCM_Inventory/tools/lcm_db_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_db_store execution tool. | lcmdbstore |
@@ -236,6 +237,7 @@ TestWorkspaceReadiness
 | **lcmruledrift** | [lcm_rule_drift.py](file:///LCM_Inventory/tools/lcm_rule_drift.py) | Utility | LCM_Inventory | Python | Utility | lcm_rule_drift execution tool. | lcmruledrift |
 | **LcmStageTwoFallback** | [Invoke-LcmStageTwoFallback.ps1](file:///LCM_Inventory/tools/Invoke-LcmStageTwoFallback.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmStageTwoFallback execution tool. | LcmStageTwoFallback |
 | **LCMStructureFixPostcleanup** | [LCM_StructureFix-Post-cleanup.ps1](file:///LCM_Tools/tools/LCM_StructureFix-Post-cleanup.ps1) | Utility | LCM_Tools | PowerShell | Utility | LCM_StructureFix-Post-cleanup execution tool. | LCMStructureFixPostcleanup |
+| **lcmsupervisionstore** | [lcm_supervision_store.py](file:///LCM_Supervision_Inventory/tools/lcm_supervision_store.py) | Utility | LCM_Supervision | Python | Utility | lcm_supervision_store execution tool. | lcmsupervisionstore |
 | **LCMSupervisionTestRepoReadiness** | [Test-RepoReadiness.ps1](file:///LCM_Supervision/tools/Test-RepoReadiness.ps1) | Utility | LCM_Supervision | PowerShell | Utility | Test-RepoReadiness execution tool. | LCMSupervisionTestRepoReadiness |
 | **LcmSystemOneClient** | [Invoke-LcmSystemOneClient.ps1](file:///LCM_Inventory/tools/Invoke-LcmSystemOneClient.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmSystemOneClient execution tool. | LcmSystemOneClient |
 | **LCMTools@RepairDiagnoseOneDriveSync** | [@Repair_Diagnose-OneDriveSync.ps1](file:///LCM_Tools/tools/@Repair_Diagnose-OneDriveSync.ps1) | Utility | LCM_Tools | PowerShell | Utility | @Repair_Diagnose-OneDriveSync execution tool. | LCMTools@RepairDiagnoseOneDriveSync |

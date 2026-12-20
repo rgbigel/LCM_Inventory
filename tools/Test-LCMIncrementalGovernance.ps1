@@ -14,8 +14,9 @@
            Audits ALL sources against universal-header-modification-timestamp-invariant and single-commit-version-increment-invariant.
   Path: LCM_Inventory/tools/Test-LCMIncrementalGovernance.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-14 18:17:27
+  Version: 10.8.3
+  Date: 2026-12-20
+  Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 .PARAMETER Path
   Explicit file or directory path(s) to audit.
 .PARAMETER RepositoryPath
@@ -579,7 +580,7 @@ if ($Path.Count -gt 0) {
   if (-not [string]::IsNullOrWhiteSpace($RepositoryPath)) {
     $reposToCheck = @(Resolve-Path -LiteralPath $RepositoryPath | Select-Object -ExpandProperty Path)
   } else {
-    $reposToCheck = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools') |
+    $reposToCheck = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools') |
       ForEach-Object { Join-Path $workspaceRoot $_ } |
       Where-Object { Test-Path -LiteralPath $_ }
   }

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 2,
+  "name": "LCM Display Tabs",
+  "version": "10.8.0",
+  "description": "LCM (CRP-414): brings an already open LCM standard display tab to the front when the DO daemon asks; touches only tabs of http://127.0.0.1:9876/.",
+  "author": "Rolf, Claude",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "lcm-display-tabs@lcm.local",
+      "strict_min_version": "115.0"
+    }
+  },
+  "permissions": [
+    "tabs",
+    "http://127.0.0.1:9876/*",
+    "http://localhost:9876/*"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": true
+  }
+}

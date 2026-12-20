@@ -7,8 +7,9 @@
            (generated data, logs, scratch, virtual environments, build output, temporary files).
   Path: LCM_Inventory/modules/LcmReviewCompletionAtoms.psm1
   Authors: Rolf, Claude
-  Version: 10.8.9
-  Date: 2026-12-14
+  Version: 10.8.10
+  Date: 2026-12-20
+  Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
   Implementation Choices (CRP-398 / BUG-407 completion): Get-LcmChangedGovernedRepositories ignores changes inside a
     submodule (--ignore-submodules=dirty): the parent repository cannot commit them, and a rerun after a partial
     completion failed on the root with "no live working-tree changes to commit".
@@ -61,7 +62,7 @@ function Get-LcmChangedGovernedRepositories {
     [Parameter(Mandatory = $true)]
     [string]$WorkspaceRoot,
 
-    [string[]]$Repositories = @('Git_Repositories', 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools')
+    [string[]]$Repositories = @('Git_Repositories', 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
   )
 
   $changed = [System.Collections.Generic.List[string]]::new()

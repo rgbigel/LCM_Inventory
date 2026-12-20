@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.19
+Version: 10.8.20
 Status: Authoritative Implementation  
-Date: 2026-12-20 14:16:59
+Date: 2026-12-20 14:49:37
 
 ---
 
@@ -587,6 +587,54 @@ No file below the git root names the root by its absolute path (drive and root f
   `--budget <ms>`; exit 0 / 1 findings / 2 could not run.
 - Tests: `tests/ControlHubLaunchFilters.test.cjs` (deep-link ITEM applied when the ledger arrives),
   `tests/test_lcm_atoms.py` (table area bounded by the Inventory Explorer layout).
+### 3.17 Browser Extension LCM Display Tabs (CRP-414)
+
+- Daemon 10.2.18 (`src/do/extension.go`): `POST /displays/activate {url, waitMs}` (local callers; url must be a
+  display URL of the daemon) -> when the extension polled within 40 s the request is queued and answered with
+  `{extension, found, title, active}` within `waitMs` (default 1500, at most 5000 ms); a found tab's window is raised
+  by its title (`WaitForWindowForeground`); without a recent poll `{extension: false}` at once. `GET /ext/poll`
+  (extension long-poll, 25 s, header `X-LCM-Ext: 1` required, previous result in `done` / `found` / `title`,
+  version `v`) answers `{id, url}` or 204; `GET /ext/status` -> `{connected, lastPoll, version}`. Only GET with
+  the custom header, so `guardMutations` / `requireCaller` need no exception; a foreign page cannot send the header
+  without a CORS preflight. Tests: `src/do/extension_test.go`.
+- Extension `extensions/lcm-display-tabs/` (Manifest V2, persistent background page: Firefox suspends MV3 event
+  pages, which would end the long-poll; id `lcm-display-tabs@lcm.local`; permissions `tabs` and the daemon
+  address): a display matches by port and path (`/` = `/home`); the most recently used matching tab is activated,
+  loads the asked URL when it differs, its window gets `focused`; the title after the load is reported.
+- `modules/LcmStandardDisplay.psm1` 10.8.3: `Open-LcmStandardDisplay` asks `/displays/activate` first, then the
+  window lookup (`/foreground`), then a new tab.
+- `tools/lcm_browser_extension.py` (`browser`, `pack`, `install --confirm`, `uninstall --confirm`,
+  `status [--quiet]`): default browser from the http UserChoice ProgId; Firefox-based = `omni.ja` with the policy
+  engine (`MOZ_APP_NAME`, `MOZ_REQUIRE_SIGNING` read from `AppConstants`); `install` merges `ExtensionSettings`
+  (force_installed, `install_url` = `data/artifacts/extensions/lcm-display-tabs.xpi`) and, for an unsigned build,
+  `Preferences` `xpinstall.signatures.required` false locked into `distribution/policies.json` (backup
+  `policies.json.lcm-backup`); `status` reads `extensions.json` of the profile named in `profiles.ini`
+  `[Install<ProgId suffix>]` and `/ext/status`. `pack` writes a deterministic archive (fixed entry times).
+- Edge (operator 2026-12-20): one `background.js` for both builds (`api = browser || chrome`); the Chromium build
+  (`manifest.chromium.json` -> `data/artifacts/extensions/chromium/lcm-display-tabs/manifest.json`, Manifest V3
+  service worker, permission `alarms`) is woken by a 30 s alarm that restarts the poll loop when the worker was
+  suspended. `status` checks Edge when it is the default browser or owns a visible window (EnumWindows +
+  `tasklist`; background processes of Edge's startup boost do not count): an `extensions.settings` entry of an
+  Edge profile (`Preferences` / `Secure Preferences`) with the Chromium folder as path and no disable reasons.
+  `install --browser edge` builds and prints the Load-unpacked steps.
+- Integration test `tests/lcm_display_tabs_edge.integration.mjs` (headless Edge, throw-away profile,
+  `--load-extension`): background `/tools` found and loaded with the asked URL, no new tab; display not open ->
+  `found: false`.
+- GoodMorning 10.8.10: `[BROWSER EXTENSION]` (`status --quiet`; not installed / not active = attention item).
+### 3.18 Supervision Inventory (CRP-416)
+
+- The tasks and runs of LCM_Supervision live in the new core repository `LCM_Supervision_Inventory`
+  (`data/supervision.db`, projection `data/supervision.sql`, store `tools/lcm_supervision_store.py`; its own
+  `docs/DataDesign-Supervision.md`).
+- `tools/lcm_data_service.py` 10.8.3: view `supervision` (`lcm_supervision_store.read_payload`, read-only; source
+  `LCM_Supervision_Inventory/data/supervision.db`); the store module is watched code (a change ends the service).
+- `tools/lcm_display_registry.py` 10.8.4: `DATA_VIEWS['supervision'] = 'supervision'` (the Supervision Hub is a live
+  display; its page is written without data).
+- Core repository lists (`LcmPackageVersion.psm1`, `LCM_PushEligibility.psm1`, `LcmReviewCompletionAtoms.psm1`,
+  `Invoke-ProposalAction.ps1`, `Submit-ReviewResult.ps1`, `Sync-LcmModuleVersions.ps1`,
+  `Test-DocumentationCompleteness.ps1`, `Test-LCMIncrementalGovernance.ps1`, `Test-LcmExternalToolDocumentation.ps1`,
+  `lcm_doc_check.py`) and the tool scan (`LcmToolScanLocations.psm1`: `LCM_Supervision_Inventory\tools` `*.py`,
+  group LCM_Supervision) name the new repository. The list is still kept in each of these places (no shared source).
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)

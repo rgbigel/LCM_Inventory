@@ -6,8 +6,9 @@
   Purpose: Share canonical discovery locations between generation and invalidation.
   Path: modules/LcmToolScanLocations.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.2
-  Date: 2026-11-18
+  Version: 10.8.3
+  Date: 2026-12-20
+  Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -35,6 +36,7 @@ function Get-LcmToolScanLocations {
     @{ Group='HaSSD06'; Domain='HaSSD06_Inventory'; Path='HaSSD06_Inventory\tools'; Filter='*.py' }
     @{ Group='HaSSD06'; Domain='HaSSD06'; Path='HaSSD06'; Filter='*.py' }
     @{ Group='LCM_Supervision'; Domain='LCM_Supervision'; Path='LCM_Supervision\tools'; Filter='*.ps1' }
+    @{ Group='LCM_Supervision'; Domain='LCM_Supervision_Inventory'; Path='LCM_Supervision_Inventory\tools'; Filter='*.py' }  # CRP-416
   )
 }
 

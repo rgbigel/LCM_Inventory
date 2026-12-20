@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.12
+Version: 10.8.13
 Status: Authoritative Requirements  
-Date: 2026-12-20 14:16:59
+Date: 2026-12-20 14:49:37
 
 ---
 
@@ -66,6 +66,7 @@ All interactive viewers in `LCM_Inventory` (such as `Show-CmControlHub.ps1`, `Sh
 6. **Home Page And Hierarchy (CRP-410)**: Every standard display is registered once (table `standard_displays`) and reachable from the home page `ShowHome` (`/`, `/home`), grouped by subsystem and ordered by significance; a display that needs outside settings first is called up through its caller page. Back `MUST` lead to the registered parent display (a top-level display to its subsystem group on the home page), not to the browser history.
 7. **Display Contract (CRP-390)**: Every standard display `MUST` follow one contract: one theme choice for all displays (`localStorage` `lcm_theme`, light by default, `RULE-DSP-002`; a change applies to every open display), the canonical light palette (`RULE-DSP-001`) and a readable dark palette; one group of standard controls at the right end of the header with one label set in the order Theme, Print, Refresh, Help, Back (Back not on the home page); a header that stays visible while the content scrolls (frozen); compact layout; tables with filter drop-downs in the column headings where the columns hold values to choose from; preview areas that use the available height; every action control shows its execution output. `tools/lcm_display_contract_check.py` checks the mechanical part of the contract on every registered display; readability, contrast and layout stay a live test.
 8. **Item Views In The Browser History (CRP-381)**: An item view inside a display (a CRP or cohort selected in the Control Hub, the documents of a repository and one document in the Inventory Explorer, a rule file in the Rules Explorer) `MUST` have its own URL and page title naming the item, so the browser history lists it; opening that URL `MUST` show the item (deep link) and browser Back `MUST` return to the previous view. Displays open in the Windows default browser; LCM `MUST NOT` choose, override or check the browser. Open on the home page opens the display in a new tab; the home page stays.
+9. **Open Display Tab To The Front (CRP-414)**: Opening a standard display through LCM (`Open-LcmStandardDisplay`, the `Show*` macros) while it is already open in a browser tab, also a background tab, `MUST` switch to that tab (loading the asked URL when it differs) and bring its window to the front instead of opening a new tab, provided the browser extension LCM Display Tabs is installed (prerequisite, `install/Installation.md`); without it the display opens in a new tab as before, never an error. The extension `MUST` read or change only tabs of the daemon's own address. When Edge is the default browser or has an open window, the check `MUST` also verify the extension in Edge, and an Edge variant that works the same way `MUST` be available (operator 2026-12-20).
 
 ---
 

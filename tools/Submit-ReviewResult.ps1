@@ -58,11 +58,12 @@ param(
     Implementation Choices (BUG-360): a tracked path under an ignored directory counts as staged when git add exits 1
     but leaves no unstaged change for it; an untracked ignored path still fails.
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
-    Version: 10.8.13
+    Version: 10.8.14
     Implementation Choices (CRP-405): the version gate (LcmPackageVersion.psm1) runs for every LCM core repository
-      (LCM_AI, LCM_Inventory, LCM_Shared, LCM_Supervision, LCM_Tools): each component declares the method version M.m.
+      (LCM_AI, LCM_Inventory, LCM_Shared, LCM_Supervision, LCM_Supervision_Inventory, LCM_Tools): each component declares the method version M.m.
     Implementation Choices (CRP-366): the line-ending tool runs on the registered interpreter (RULE-PY-010).
-    Date: 2026-12-15
+    Date: 2026-12-20
+    Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
     Implementation Choices (CRP-358 step 5): no staging exception for data/proposals/proposals.json (retired).
 
     Implementation Choices (CRP-332): before staging, every committable or already staged path is normalized to the

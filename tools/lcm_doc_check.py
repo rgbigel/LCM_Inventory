@@ -7,9 +7,10 @@ Purpose: Documentation check of the governed repositories (BUG-403): finds every
          no matching main-documentation change (gate, called by Complete-Review.ps1).
 Path: LCM_Inventory/tools/lcm_doc_check.py
 Authors: Rolf, Claude
-Version: 10.8.5
+Version: 10.8.6
 Status: Production Engine
-Date: 2026-12-14 18:33:24
+Date: 2026-12-20
+Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 Implementation Choices (BUG-403, operator 2026-12-12 Q1 A / Q2 A and scope remark): main documentation =
 Architecture.md, Requirements.md, Implementation.md, README.md, Installation.md and DataDesign*.md of a repository
 (App sub-folders included, docs/Proposals excluded). Functional code = scripts, modules and assets under tools/,
@@ -39,7 +40,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding='utf-8')
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
-GOVERNED = ['LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools']
+GOVERNED = ['LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools']
 PROPOSALS_DIR = WORKSPACE_ROOT / 'LCM_Inventory' / 'docs' / 'Proposals'
 CODE_EXT = {'.ps1', '.psm1', '.psd1', '.py', '.go', '.cmd', '.bat', '.js', '.css', '.html', '.ahk'}
 CODE_DIRS = ('tools/', 'modules/', 'assets/', 'src/', 'Source/', 'cmd/', 'hooks/', '.githooks/')

@@ -5,8 +5,8 @@ Purpose: Bring an already open display tab to the front through a browser extens
 Path: LCM_Inventory/docs/Proposals/414_CRP-Bring-an-already-open-display-tab-to-the-front-thr/Specification CRP-414.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
-Date: 2026-12-19 15:03:15
+Status: In Review  
+Date: 2026-12-20 14:49:57
 
 ```yaml
 CRP-ID: CRP-414
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-19 15:03:15
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```
@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 A second open of a standard display brings the already open tab (also a background tab) to the front instead of opening a new one; a browser extension (own code) lists and activates tabs and answers the DO daemon. Carried over from CRP-410 live test 2026-12-19 (window reuse via window titles cannot see background tabs in Zen). Operator 2026-12-19: the extension is a documented prerequisite or auto-installed; behaviour for Chrome / Edge as default browser defined; signing question solved. Order: after CRP-410 and CRP-363.
-- Review: this Specification only (Plan and Walkthrough not written yet).
+- Review: this Specification and the Walkthrough (operator decisions 2026-12-20; channel design; daemon deployment).
 
 ## 2. Gate 0 Contract
 ### Target State
@@ -61,10 +61,11 @@ A second open of a standard display brings the already open tab (also a backgrou
 - 2026-12-19: Mozilla signing (unlisted, `web-ext sign`, operator's Mozilla account) is acceptable; target for Zen:
   signed extension plus auto-install through `distribution/policies.json` (whether Zen honours the policy file is
   checked first). Details decided when this CRP starts.
+- 2026-12-20: daemon endpoint (not extension-only); Zen policy file approved; unsigned extension (Zen allows it).
 - 2026-12-19: until then (development, first live tests) Zen with `xpinstall.signatures.required = false` is
   acceptable; the profile setting is made only when work on this CRP starts.
 
 ## 5. Carried-over Open Items
 - From CRP-410 (accepted 2026-12-19): live test "HaSSD06 Subsystem Inventory scrolls with the keys (Up / Down / Page /
   Home / End) and shows a working scroll bar" (CRP-410 live-test correction O12); the operator could not test it yet
-  (HaSSD06 not saved yet). Test it in the live test of this CRP; a failure is fixed here.
+  (HaSSD06 not saved yet). Test it in the live test of this CRP; a failure is fixed here. -- DONE 2026-12-20 (operator: all checks ok).

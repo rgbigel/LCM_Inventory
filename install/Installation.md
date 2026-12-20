@@ -4,9 +4,9 @@ Module: install/Installation.md
 Purpose: Authoritative 7-phase operational installation, configuration, health verification, update, and rollback runbook for LCM_Inventory.  
 Path: LCM_Inventory/install/Installation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.3  
+Version: 10.8.4  
 Status: Authoritative Standard  
-Date: 2026-12-14 18:17:27
+Date: 2026-12-20 14:49:32
 
 ---
 
@@ -76,7 +76,7 @@ Windows components (part of Windows 11, no separate installation):
 | `reagentc.exe`, `bcdedit.exe`, `diskpart.exe`, `powercfg.exe` | System configuration |
 | `msiexec.exe`, `wmic.exe`, `schtasks.exe` | Installation, inventory, scheduled tasks |
 | `wt.exe` | Windows Terminal |
-| `msedge.exe` | Headless printing (RULE-DSP-007) |
+| `msedge.exe` | Headless printing (RULE-DSP-007); headless DOM of the displays for `lcm_display_contract_check.py` (CRP-390) |
 
 Referenced, not invoked (process names that code matches or reports, never starts):
 
@@ -92,6 +92,21 @@ Registered for documentation (named in LCM code; whether each is invoked or only
 | `onedrive.exe`, `setuphost.exe`, `windowsupdatebox.exe` | to classify |
 | `foldertimeupdate.exe`, `rainmeter.exe`, `winaerotweaker.exe`, `nircmd.exe`, `powertoys.exe`, `xyplorer.exe`, `ntfslinksview.exe`, `lnkanalyser.exe`, `volumeid.exe` | to classify and document |
 | `chrome.exe`, `firefox.exe`, `zen.exe`, `agy.exe`, `insiders.exe`, `ide.exe` | to classify |
+
+### Browser Extension LCM Display Tabs (CRP-414)
+
+Prerequisite for bringing an already open display tab to the front (without it a second open of a display opens a
+new tab; nothing fails). GoodMorning reports a missing or inactive extension as an attention item. The browser is
+the Windows default browser; LCM does not choose one.
+
+| Default browser | Install route | Signing | Fallback |
+|:---|:---|:---|:---|
+| Zen, Firefox (Firefox-based, policy engine) | `LCM_Inventory\tools\lcm_browser_extension.py install --confirm` writes `distribution\policies.json` of the browser's install folder (force-installed from `LCM_Inventory\data\artifacts\extensions\lcm-display-tabs.xpi`), then restart the browser once | unsigned: the policy locks `xpinstall.signatures.required` to false (honoured where the build has `MOZ_REQUIRE_SIGNING` false, e.g. Zen 1.27b; release Firefox needs a signed file: `web-ext sign`, operator's Mozilla account) | new tab |
+| Edge, Chrome (Chromium) | `lcm_browser_extension.py install --browser edge` builds the Chromium variant (Manifest V3) and prints the one-time steps: `edge://extensions`, developer mode on, "Load unpacked", folder `LCM_Inventory\data\artifacts\extensions\chromium\lcm-display-tabs` (off-store extensions install by policy only on managed machines) | not needed for "Load unpacked" | new tab |
+
+Check: `lcm_browser_extension.py status` (installed and active in the default browser's profile; when Edge is the default browser or has an open window, also loaded and enabled in an Edge profile; connected to the daemon).
+Remove: `lcm_browser_extension.py uninstall --confirm` (removes only the LCM entries of the policy file; the file
+before the first change is kept as `policies.json.lcm-backup`), then restart the browser.
 
 ---
 

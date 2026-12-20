@@ -7,9 +7,12 @@ Purpose: Resident read-only data service of the standard displays (CRP-382 decis
          DO daemon only (its client key); the daemon starts it, restarts it and stops it.
 Path: LCM_Inventory/tools/lcm_data_service.py
 Authors: Rolf, Claude
-Version: 10.8.2
+Version: 10.8.3
 Status: Production Engine
-Date: 2026-12-19
+Date: 2026-12-20
+Implementation Choices (CRP-416): view supervision (tasks and runs of the supervision inventory, read-only through
+  LCM_Supervision_Inventory/tools/lcm_supervision_store.py read_payload; source data/supervision.db), the live data of
+  the Supervision Hub; the store module counts as imported code (a change ends the service).
 Implementation Choices (CRP-382 S4): views of the tool and strategy displays reuse the code of their former renderers
   (sync_tool_catalog_db.export_catalog / export_intents, sync_proposals_db.export_strategies, Show-Atoms.load_atoms,
   Show-Home.build_rows / load_snapshots); tool_catalog ports the order, index and metrics of Show-ToolsExplorer.ps1 /
@@ -65,7 +68,7 @@ import lcm_proposal_store  # noqa: E402
 import sync_proposals_db  # noqa: E402
 import sync_tool_catalog_db  # noqa: E402
 
-VERSION = "10.8.2"
+VERSION = "10.8.3"
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 INVENTORY_ROOT = os.path.dirname(TOOLS_DIR)
 GIT_ROOT = os.path.dirname(INVENTORY_ROOT)
@@ -77,6 +80,8 @@ PLANS_DIR = os.path.join(INVENTORY_ROOT, "data", "proposals", "plans")
 BLOBS_ROOT = os.path.join(GIT_ROOT, *lcm_proposal_store.TEXT_ROOT.split("/"))  # prose columns of the ledger
 SNAPSHOT_ROOT = os.path.join(INVENTORY_ROOT, "data", "artifacts", "failure-analysis")
 LOG_DIR = os.path.join(INVENTORY_ROOT, "data", "logs", "lcm")
+SUPERVISION_TOOLS = os.path.join(GIT_ROOT, "LCM_Supervision_Inventory", "tools")  # CRP-416
+SUPERVISION_DB = os.path.join(GIT_ROOT, "LCM_Supervision_Inventory", "data", "supervision.db")
 DEFAULT_PORT = 9877
 DEFAULT_DAEMON_PORT = 9876
 KEY_HEADER = "X-LCM-Key"
@@ -86,7 +91,8 @@ WATCH_FAILURES = 3
 # Code whose change ends the service (the daemon starts the new code).
 WATCHED_CODE = (os.path.abspath(__file__),) + tuple(os.path.join(TOOLS_DIR, name) for name in (
     "lcm_proposal_store.py", "lcm_db_store.py", "sync_tool_catalog_db.py", "sync_proposals_db.py",
-    "lcm_display_registry.py", "Show-Atoms.py", "Show-Home.py"))
+    "lcm_display_registry.py", "Show-Atoms.py", "Show-Home.py")) + (
+    os.path.join(SUPERVISION_TOOLS, "lcm_supervision_store.py"),)
 # Repository documents of the proposal displays (same set the Control Hub renderer gathered before CRP-382).
 ROOT_DOCS = ("Architecture.md", "Requirements.md", "Implementation.md", "README.md")
 DOCS_DOCS = ("Architecture.md", "Requirements.md", "Implementation.md", "CM_POLICIES.md")
@@ -109,10 +115,11 @@ VIEWS = {
     "strategies": ("strategies", "proposals.db", "strategies with their CRPs"),
     "home": ("home", "tools.db, proposals.db, failure-analysis reports", "rows and reports of the home page"),
     "live_review": ("live_review", "proposals.db", "latest live review run per item with its steps"),
+    "supervision": ("supervision", "supervision.db", "supervision tasks with their derived state and the run history"),
 }
 # Views a display payload may combine (single-document views need arguments and are queried on demand).
 PAYLOAD_VIEWS = ("proposals", "documents", "user_tools", "developer_tools", "tool_intents_summary", "atoms",
-                 "tool_catalog", "intents", "strategies", "home", "live_review")
+                 "tool_catalog", "intents", "strategies", "home", "live_review", "supervision")
 LIVE_REVIEW_RUNS = 30  # latest runs shown on the live review page
 # Tool Explorer: the runner itself is not listed (Show-ToolsExplorer.ps1, CRP-182).
 EXPLORER_STEMS = ("show-toolsexplorer", "toolsexplorer", "toolexplorer")
@@ -166,6 +173,8 @@ def load_renderer(file_name):
 
 show_atoms = load_renderer("Show-Atoms.py")
 show_home = load_renderer("Show-Home.py")
+sys.path.insert(0, SUPERVISION_TOOLS)  # RULE-PY-007: the supervision inventory store (CRP-416)
+import lcm_supervision_store  # noqa: E402
 
 
 def _text(value):
@@ -326,8 +335,9 @@ class DataStore:
     """Registered views with revision-keyed caches."""
 
     def __init__(self, git_root=GIT_ROOT, proposals_db=PROPOSALS_DB, tools_db=TOOLS_DB, blobs_root=BLOBS_ROOT,
-                 snapshot_root=SNAPSHOT_ROOT):
+                 snapshot_root=SNAPSHOT_ROOT, supervision_db=SUPERVISION_DB):
         self.git_root = git_root
+        self.supervision_db = supervision_db
         self.proposals_db = proposals_db
         self.blobs_root = blobs_root
         self.snapshot_root = snapshot_root
@@ -368,6 +378,8 @@ class DataStore:
             return [self.proposals_db], []
         if kind == "home":
             return [self.tools_db, self.proposals_db], [self.snapshot_root]
+        if kind == "supervision":
+            return [self.supervision_db], []
         raise KeyError(kind)
 
     def combined_revision(self, names):
@@ -414,6 +426,8 @@ class DataStore:
                     "snapshots": show_home.load_snapshots(self.snapshot_root)}
         if kind == "live_review":
             return live_review_view(self.proposals_db)
+        if kind == "supervision":
+            return lcm_supervision_store.read_payload(self.supervision_db)
         raise KeyError(name)
 
     def document(self, key):

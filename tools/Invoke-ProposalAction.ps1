@@ -22,8 +22,9 @@
     repositories as obligations without a lifecycle change (R1).
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Implementation Choices (CRP-359): bundle Specification paths come from Resolve-LcmBundleDocumentPath.
-    Version: 10.8.12
-    Date: 2026-12-15
+    Version: 10.8.13
+    Date: 2026-12-20
+    Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
     Implementation Choices (CRP-406 revision 1): -Preview is defined for bcr only; every other action refuses it before
     dispatch, so a preview never changes the ledger.
     Implementation Choices (CRP-398 T1): legacy state and progress values map to lifecycle states through the
@@ -197,7 +198,7 @@ function Convert-LegacyProposalStateToLifecycleState {
 }
 
 # BUG-351: governed repositories that one workspace-wide BCR review covers (RULE-LCM-034).
-$script:LcmGovernedCompletionRepositories = @('Git_Repositories', 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools')
+$script:LcmGovernedCompletionRepositories = @('Git_Repositories', 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
 $script:LcmSubmitReviewResultPath = Join-Path $PSScriptRoot 'Submit-ReviewResult.ps1'
 
 $script:LcmCompleteReviewPath = Join-Path $PSScriptRoot 'Complete-Review.ps1'
