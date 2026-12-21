@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.21
+Version: 10.8.22
 Status: Authoritative Implementation  
-Date: 2026-12-21 13:32:19
+Date: 2026-12-21 14:19:55
 
 ---
 
@@ -15,7 +15,7 @@ Date: 2026-12-21 13:32:19
 ```
 LCM_Inventory/
 ├── .agents/
-│   └── rules/                  # Canonical authoritative rule files (17 files)
+│   └── rules/                  # Link to the canonical rule files of LCM_AI (21 files)
 ├── data/
 │   ├── artifacts/              # HTML presentation viewers (untracked)
 │   ├── analysis/               # Retained machine-readable LCM analysis evidence
@@ -23,7 +23,9 @@ LCM_Inventory/
 │   │   └── history/            # Immutable analysis runs
 │   ├── inventory.json          # Live multi-repo configuration audit manifest
 │   ├── proposals/
-│   │   └── proposals.json      # Canonical proposal ledger (single source of truth)
+│   │   └── proposals.db        # Proposal ledger (SQLite; committed projection proposals.sql)
+│   ├── tools/
+│   │   └── tools.db            # Tool store: catalog, intents, atoms, standard displays
 │   ├── readiness/              # Quality gate test output files
 │   ├── reviews/                # Cryptographic review receipts (untracked)
 │   └── staging/                # Transient patch and diff staging
@@ -38,26 +40,33 @@ LCM_Inventory/
 │   └── Proposals/              # Link or directory for proposal plans
 ├── logs/
 │   └── cm_activity.log         # Append-only multi-repo audit & push log
-├── modules/
-│   └── WorkspaceCM.psm1        # Core Configuration Management engine module
-└── tools/                      # Deterministic CLI tools & UI dashboard launchers
+├── DoT/                        # do.exe (DO gateway and daemon) and generated tool trampolines
+├── modules/                    # PowerShell modules (ProposalManager.psm1 and others, sections 2 and 3.6)
+├── src/
+│   └── do/                     # Go source of do.exe (sections 3.6, 3.7, 3.13)
+└── tools/                      # CLI tools, display renderers, data service lcm_data_service.py
 ```
 
 ---
 
-## 2. Core Module Architecture (`WorkspaceCM.psm1`)
+## 2. Core Module Architecture (`ProposalManager.psm1`)
 
-The central PowerShell module [`modules/WorkspaceCM.psm1`](../modules/WorkspaceCM.psm1) exports the foundational CM cmdlets:
+The former `modules/WorkspaceCM.psm1` no longer exists. The proposal ledger is `data/proposals/proposals.db` (SQLite;
+committed text projection `proposals.sql`; `docs/DataDesign-Proposals.md`), and [`modules/ProposalManager.psm1`](../modules/ProposalManager.psm1)
+exports the proposal cmdlets. The main ones:
 
 | Exported Cmdlet | Purpose & Contract | Key Parameters |
 |:---|:---|:---|
-| **`Get-WorkspaceInventory`** | Reads and returns the parsed object model from `data/inventory.json`. | `-Path <string>` |
-| **`Update-WorkspaceInventory`** | Scans all child directories under `Git_Repositories`, evaluates Git dirty state and LCM versions, and updates `data/inventory.json` and `docs/INVENTORY_DASHBOARD.md`. | `-WorkspaceRoot <string>` |
-| **`Test-WorkspaceDrift`** | Evaluates workspace state against LCM governance baselines and returns drift diagnostic objects. | `-WorkspaceRoot <string>` |
-| **`Get-ProposalLedger`** | Parses and validates `data/proposals/proposals.json`. | `-Path <string>` |
-| **`Save-ProposalLedger`** | Atomically serializes proposal updates back to `proposals.json` with UTF-8 encoding. | `-Ledger <PSCustomObject>` |
-| **`New-Proposal`** | Creates and registers a new proposal in `suggested` state with next auto-incremented ID. | `-Title <string>`, `-Scope <string>`, `-Author <string>` |
-| **`Set-ProposalState`** | Transitions a proposal through lifecycle states (`suggested`, `approved`, `completed`, `pushed`, `rejected`). | `-Id <int>`, `-State <string>`, `-Note <string>` |
+| **`Get-ProposalStore`**, **`Set-ProposalStore`**, `Get-ProposalStorePath` | Read and write the ledger document of `proposals.db`. | |
+| **`New-LCM_Proposal`** (alias `New-WorkspaceProposal`) | Registers an item at `suggested` with the next id and scaffolds its bundle; a title starting with `BUG:` registers a BUG (DOIT). | `-Title <string>`, `-OriginRepo`, `-Details`, `-Author`, `-Priority <int>` |
+| **`Move-LcmProposalLifecycleState`**, `Test-LcmProposalLifecycleTransition`, `Get-LcmProposalLifecycleActions` | Lifecycle transitions of the flat state table (Architecture section 2); `verified` is refused while an open item of the bundle is not passed on (BUG-393). | |
+| **`Start-LcmProposalReinstatement`** | Reinstates a completed or pushed item (`suggested`, or `in_progress` with changes). | |
+| **`Register-LcmCrossRepositoryReviewObligation`**, `Complete-LcmCrossRepositoryReviewObligation`, `Get-LcmProposalReviewObligations` | Repositories of an item for completion and push (BUG-351). | |
+| **`Set-LcmReviewCohort`**, `Get-LcmReviewCohortResolution`, `Complete-LcmReviewCohortAcceptance` | Review cohorts (`COH-<prime>`). | |
+| **`Set-LCM_ProposalPriority`** | Priority 0..10; changes no lifecycle state (BUG-288). | |
+
+The workspace inventory (`data/inventory.json`, `docs/INVENTORY_DASHBOARD.md`) is written by `tools/Invoke-LCM_Audit.ps1`
+with `modules/LCM_CM.psm1` (section 3.6).
 
 ---
 
@@ -68,35 +77,29 @@ All tools in `tools/` conform to `RULE-PS-008` (Headers), `RULE-PS-009` (Logging
 | Tool Script | Role & Function | Key Parameters |
 |:---|:---|:---|
 | **`Invoke-MacriumBcrReview.ps1`** | Visual review gate using the writable Macrium baseline and Beyond Compare 5 `_LCM` profile. | `-CRP <string>`, `-RepositoryName <string>`, `-BaseCommit <string>`, `-NoLaunch` |
-| **`Invoke-WorkspacePush.ps1`** | Multi-repo lockstep Git push engine with Gemini export and proposal state transition. | `-Reason <string>`, `-Repositories <string[]>`, `-DryRun`, `-Help` |
-| **`Invoke-WorkspaceAudit.ps1`** | CLI runner for multi-repo audit scan and drift assessment. | `-Help` |
+| **`Invoke-LCM_Push.ps1`** | PUBLISH: multi-repo lockstep push with Gemini rule export, publish readiness check per repository and the move of fully published items to `pushed` (section 3.6, `LCM_PushEligibility.psm1`). | `-Reason <string>`, `-Repositories <string[]>`, `-SkipGemini`, `-Force`, `-OverwriteRemote`, `-DryRun`, `-Help` |
+| **`Invoke-LCM_Audit.ps1`** | Multi-repo audit: writes `data/inventory.json` and `docs/INVENTORY_DASHBOARD.md` (RULE-EFF-003). | `-Help` |
 | **`Test-LCMRuleHealth.ps1`** | Validates rule link integrity (`.agents` relative symlink, relative targets resolved; junctions recognised) and rule header parity across all repositories. | `-Fix`, `-Help` |
 | **`Show-LcmControl.ps1`** | Canonical CM Control Hub renderer and launcher. The first functional release provides refresh, proposal/document viewing, log viewing, and Macrium BCR review launch. An ordinary launch never creates a background daemon session. | `-ReviewMode`, `-DatesMode`, `-Repo <string>`, `-State <string>`, `-Id <int>`, `-CliMode`, `-NoLaunch`, `-StartDaemon`, `-TimerOn` |
 | **`Show-LcmActiveLauncher.ps1`** | LCM Tool Explorer displaying all 192 workspace tools with category filtering and execution routing. | `-Help` |
-| **`Show-WorkspaceReadiness.ps1`** | Workspace readiness rollup viewer displaying test suite passing status and review receipts. | `-Help` |
+| **`Show-LCM_Readiness.ps1`** | Readiness rollup of the repositories from their readiness receipts, as console report or HTML display. | `-Repository <string>`, `-Html`, `-RunMissing`, `-NoLaunch`, `-Help` |
 | **`Invoke-Level1AnalysisRefinement.ps1`** | Generates the next immutable Level 1 evidence run from an approved `CON-001-L01` definition and retained baseline; an existing run is never overwritten. | `-DefinitionPath <string>`, `-OutputPath <string>`, `-RunId <string>`, `-Help` |
 | **`Show-LcmAnalysisViewer.ps1`** | Renders the latest retained CON analysis evidence by default as an interactive, sortable, filterable LCM Analysis Viewer dashboard. | `-ReportPath <string>`, `-OutputPath <string>`, `-NoLaunch`, `-Help` |
 | **`Complete-ToolDocumentation.ps1`** | Runs CRP-121’s data-first dependency passes: forward `WIUD` call evidence, then reverse `WUD` caller evidence. | `-Pass1`, `-Pass2`, `-All`, `-VerifyOnly`, `-Help` |
-| **`Submit-ReviewResult.ps1`** | Programmatic acceptance hook recording review receipts into `data/reviews/`. | `-Repository <string>`, `-ReceiptPath <string>`, `-Help` |
+| **`Submit-ReviewResult.ps1`** | Review disposition of one repository: records the receipt in `data/reviews/` and makes the review-acceptance commit (called by `Complete-Review.ps1`). | `-RepositoryPath <string>` (required; root = `root`), `-Result <Completed / CompleteAll / CompleteWithEdits / Rejected / Deferred>`, `-CRP <string>`, `-Notes`, `-MinimalTests`, `-Force`, `-Help` |
 | **`Test-ReviewCommitGate.ps1`** | Git pre-commit validator for the current Macrium BCR-approved baseline and staged diff; passes checkpoint commits (`LCM_COMMIT_KIND=checkpoint`, section 3.2). | `-RepositoryPath <string>` |
+| **`lcm_data_service.py`** | Resident read-only data service of the live displays on `127.0.0.1:9877`, started by the DO daemon (section 3.13). | `serve [--port 9877] [--daemon-port 9876]`, `views`, `view <name>`, `query <view> [term ...]` |
 
 ---
 
 ### 3.1 Control Hub Safe-Action Contract
 
-`Show-LcmControl.ps1` renders `assets/CM_CONTROL_HUB_READONLY.html` with the current
-proposal ledger, document cache, and activity logs. The template follows the
-Implementation 0 prototype: a compact control surface, visible state rail, and a
-complete change index. Its browser release is intentionally read-only except for
-launching the existing Macrium BCR review tool:
-
-- enabled: refresh, proposal/document inspection, activity-log viewing, and review launch;
-- disabled: proposal state changes, cleanup, commits, and pushes;
-- enforced: the browser's daemon command bridge accepts only
-  `Invoke-MacriumBcrReview.ps1`.
-
-This keeps the dashboard useful without providing a path to mutate
-`data/proposals/proposals.json` or Git state.
+`Show-LcmControl.ps1` renders the Control Hub template `assets/CM_CONTROL_HUB.html` without data; the page loads the
+ledger, documents, the activity log and review receipts through the DO daemon (section 3.13). Its actions target
+exactly one item or cohort and follow the item's lifecycle state (RULE-LCM-026): Do, Open Review (BCR), Complete,
+Reinstate Revision, Hold, and the BCR of a cohort. Each action runs `tools/Invoke-ProposalAction.ps1 -Action <action>
+-TargetExpression <id>` through the daemon, so the page never writes `proposals.db` or Git itself; the developer template
+(not rendered by `Show-LcmControl.ps1`) sends no command. Show CRP opens the bundle documents.
 
 The inspector also makes missing historical plan or walkthrough paths explicit; it
 does not invent cached document content when an old ledger reference no longer exists.
@@ -258,6 +261,7 @@ component, at section level; details stay in each file's header.
 | `modules/LCM_Context.psm1` | Resolves the authoritative LCM workspace context (workspace root, governed repositories). |
 | `modules/LCM_PushEligibility.psm1` | Resolves and validates the completed-proposal push cohort used by `Invoke-LCM_Push.ps1`. `Resolve-LCM_PushPlan -ReviewObligations` gives each completed proposal its `Repositories` (origin plus completed `review_obligations.repository`), widens a narrower `-Repositories` list to those still ahead (`WidenedRepositories`) and exposes `AheadRepositories`; `Invoke-LCM_Push.ps1` moves a proposal to `pushed` only when none of its repositories is still ahead (CRP-406 revision 2). `Complete-Review.ps1` records every repository committed with an item as a completed obligation. A repository without a remote but with commits is a push target (`NeedsRemote`); step 4b runs `gh repo create <owner>/<name> --private --source <path> --remote origin` (or links an existing GitHub repository) and the first push uses `push -u` (CRP-406 revision 3). A remote without upstream is a push target with `push -u`; `-OverwriteRemote` (only with `-Repositories`, never the LCM core) fetches and pushes `--force-with-lease -u`; the remote step reports "linked" for an existing GitHub repository (CRP-406 revision 4). Step 4a runs `Test-GeneralReadiness.ps1` for every repository to be published (`[PUBLISH CHECK]` lines; failing = `SkipPush`, LCM core into the failed list, no bypass, RULE-LCM-013 item 4); `Test-GeneralReadiness.ps1` (10.8.5) excludes nested repositories (subfolders with their own `.git`) from its file gates. |
 | `modules/LcmAhkAtoms.psm1` | AutoHotkey v2 atoms: discovery and execution of registered AHK intents (e.g. the Macrium browse dialog). |
+| `tools/LcmDesktopDaemon.ps1`, `modules/LcmDaemon/` | PowerShell implementation of the desktop daemon. The logon task starts it only when `DoT/do.exe` is missing (`Register-LcmDesktopDaemon.ps1`); `Register-LcmDesktopDaemon.ps1 -Status` / `-Stop` and `Show-LcmDaemon.ps1` still call it. The running daemon is `do.exe` (sections 3.7, 3.13). |
 | `modules/LcmDaemon/Classes/DaemonActionController.ps1` | Routes and executes the REST operations of the PowerShell desktop daemon. |
 | `modules/LcmDaemon/Classes/DaemonDto.ps1` | Typed data transfer objects of the daemon REST bridge. |
 | `modules/LcmDaemon/Classes/DaemonEnvironment.ps1` | Typed runtime state and structured logging of the daemon. |
@@ -290,7 +294,9 @@ component, at section level; details stay in each file's header.
 | `src/do/guard.go` | Request guard of state-changing routes: refuses foreign browser origins and non-JSON bodies (BUG-347). |
 | `src/do/legacy_routes.go` | Routes still called by pages of the former PowerShell daemon (`/set_priority`, `/print`, `/abort`, ...). |
 | `src/do/serverid.go` | Client-side identity check: the key is sent only to the same `do.exe` binary listening on the port. |
-| `src/do/winutil.go` | Windows utilities: process attributes and Win32 interop. |
+| `src/do/winutil.go` | Windows utilities: process attributes and Win32 interop; brings windows to the foreground (CRP-354, BUG-421). |
+| `src/do/dataservice.go` | Starts, checks and stops the data service `lcm_data_service.py` and forwards `GET /data/<view>` to it (CRP-382, section 3.13). |
+| `src/do/registry.go` | Standard display registry (export of `tools.db` table `standard_displays`): routes, `/displays/<kind>/<id>`, artifacts, render list, live views (CRP-410, CRP-382). |
 | `tools/Export-LCMRules.ps1`, `tools/Update-Gemini.ps1` | Rule export for Gemini: every `*.md` of `LCM_AI/.agents/rules` in tier sections, unlisted files appended with a warning, header with the LCM baseline from `version.json`; written to `LCM_AI/docs` and `D:\GDrive\LCM`. `Update-Gemini.ps1` runs the export, the Drive mirror (`LCM_Tools`, App 1), the inbox sync and the `.gemini` baseline hashes (BUG-401). |
 | `modules/LcmLifecycleData.psm1` | Lifecycle vocabulary accessor (CRP-398 T1): `Get-LcmLifecycleVocabulary` (cached export of the lifecycle tables), `Get-LcmLifecycleStates [-From] [-Through]` (lifecycle order), `Test-` / `Assert-LcmLifecycleState`, `Get-LcmLifecycleActions` (rule actions plus model actions), `Resolve-LcmLifecycleAction` (action aliases such as reopen / resume -> continue), `Test-LcmLifecycleTransition`, `Get-LcmLifecycleAliasValues`, `Resolve-LcmLifecycleAlias` (legacy state / progress values), `Get-LcmLifecycleLegacyValues` (derived progress_state / disposition), `Register-LcmLifecycleArgumentCompleter`. |
 | `modules/ProposalCatalogData.psm1` | Governance catalog accessor (CRP-398 T2 / T3): `Get-LcmItemKind` (item_kinds), `Get-LcmDocumentTemplate`, `Expand-LcmDocumentTemplate -TemplateId -Values` (one-pass `{{Name}}` fill; a placeholder without a value throws). |
@@ -487,6 +493,10 @@ No file below the git root names the root by its absolute path (drive and root f
   `GET /view/<name>[?args]` (`{view, source, asOf, revision, data}`), `GET /revision?views=a,b`
   (`{revision, asOf, source}`), `GET /payload?views=a,b` (object of the views; headers `X-LCM-Data-Revision`,
   `X-LCM-Data-AsOf`, `X-LCM-Data-Source`), `POST /stop`.
+  - Port: the daemon starts the service with `serve --port <port> --daemon-port <daemon port>`; the port is 9877
+    unless the daemon's environment sets `LCM_DATA_SERVICE_PORT` (on a port conflict: set it, then restart the
+    daemon task); the daemon port follows `LCM_DAEMON_PORT` (default 9876). Started by hand, `serve` defaults to
+    9877 / 9876.
   - Registered views only (`VIEWS`): `proposals` (ledger document of `proposals.db`,
     `lcm_proposal_store.export_document`), `documents` (keys of the repository documents, proposal documents and
     proposal plans; rescanned at most every 10 s), `document?key=` (one indexed document), `activity_log`
@@ -515,7 +525,7 @@ No file below the git root names the root by its absolute path (drive and root f
   (at most every 30 s); a data request waits up to 8 s for it; `POST /stop` stops it too. `GET /data/<view>[?args]`
   passes the service's answer through (`/data/health`, `/data/views`; unknown view 404, no service 503).
 - Live displays (registry column `data_views`: `hub`, `dates`, S4 `tools`, `tool_intents`, `atoms`, `home`,
-  `strategies`): `POST /displays/refresh/<id>` renders only on a format change (artifact missing or older than
+  `strategies`; CRP-419 `live_review`; CRP-416 `supervision`, section 3.18): `POST /displays/refresh/<id>` renders only on a format change (artifact missing or older than
   `renderer_path`, `template_path` or a `format_paths` entry, `formatStale`); status and refresh
   answer the data revision (`data-<revision>`), `publishedAt` = time of the data, `source`;
   `/displays/data/<id>` is the service payload of the display's views. `lcm-display-freshness.js` (unchanged polling,
@@ -531,8 +541,12 @@ No file below the git root names the root by its absolute path (drive and root f
   cards and Tool / SubSystem / Category / Env options from `tool_catalog` and keeps filter selection and page config
   (`assets/lcm-tool-explorer.js`). ShowToolIntents and ShowStrategies open through the daemon
   (`Open-LcmStandardDisplay`), before from the file. Displays whose data is not in a database keep their renderer:
-  rules (rule files), inventory (`inventory.json`), readiness, failure-analysis, supervision, ha_inventory.
+  rules (rule files), inventory (`inventory.json`), readiness, failure-analysis, ha_inventory (supervision is live
+  since CRP-416, section 3.18).
 - GoodMorning reports `[DATA SERVICE]` through `/data/health`; no answer is an attention item.
+- `POST /hub-refresh` (CRP-320; `ProposalManager.psm1` calls it after a lifecycle change) only acknowledges
+  (`{status: OK, delivered: true}`): open pages take the change from the data revision. The Go daemon has no
+  `/hub-events` stream (the push stream of the PowerShell daemon).
 - CRP-419 (RULE-DSP-017): daemon 10.2.17 names the source of a rendered display (`source`: `render <renderer>`,
   `renderSource`), so every badge shows time and source; readiness, supervision and ha_inventory carry the display id
   and the revision adapter; the adapter treats a page without `LcmDisplayApply` as current when its presentation

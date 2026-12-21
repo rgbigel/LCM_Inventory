@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.14
+Version: 10.8.15
 Status: Authoritative Requirements  
-Date: 2026-12-21 13:32:19
+Date: 2026-12-21 14:19:55
 
 ---
 
@@ -258,3 +258,12 @@ flowchart TD
     the lifecycle also refuses `verified` for such an item;
   - a repository's functional code changed without a change of its main documentation beyond header stamps, and no
     bundle of the items states `Documentation impact: none (<reason>)` (BUG-403, RULE-DOC-011 (5)).
+
+### REQ-WINV-018: Live Display Data Service (CRP-382)
+
+- The data service `tools/lcm_data_service.py` MUST run non-elevated, listen on the loopback interface only
+  (`127.0.0.1:9877`, override `LCM_DATA_SERVICE_PORT`) and answer only requests carrying the DO daemon's per-boot key
+  (`X-LCM-Key`); requests with browser markers (`Origin`, `Sec-Fetch-*`) MUST be refused (HTTP 403).
+- It MUST serve registered read-only views only (no SQL from the network) and MUST NOT write any database.
+- The DO daemon MUST start, check and stop it; display pages MUST read their data through the daemon (`/data/<view>`),
+  never from the service directly.

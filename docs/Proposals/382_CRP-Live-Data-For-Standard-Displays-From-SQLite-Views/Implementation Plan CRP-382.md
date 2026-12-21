@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-
 Authors: Rolf, Claude  
 Version: 10.8.0  
 Status: In Progress (S1-S4 implemented)  
-Date: 2026-12-19 18:52:32
+Date: 2026-12-21 14:20:36
 
 ---
 
@@ -98,3 +98,14 @@ Exit criterion of the Specification: opening and refreshing well under 1 s, no r
 - S1 + S2 + S3 form the first stable state (hub and dates live); then S4, S5, S6.
 - Each segment: mechanical tests and measured refresh times in the Walkthrough; operator live test of the displays
   changed in it.
+
+## Revision 1 (2026-12-21): Documentation Correction
+
+| File | Change | Target clause |
+|:---|:---|:---|
+| `docs/Architecture.md` 10.8.8 | Section 1.1 rewritten in place: listener table (:9876 / :9877), decision C, availability (logon task runs `do.exe`, PowerShell daemon only as fallback), live data and `/hub-refresh`, diagram of all live displays; section 1 item 3 and overview diagram on `proposals.db` / `tools.db` and the existing tools; section 2 on the flat lifecycle (CRP-261) | two listeners, no retired component, CRP-261 / CRP-320 |
+| `docs/Implementation.md` 10.8.22 | Section 1 tree (`proposals.db`, `tools.db`, `DoT/`, `src/do/`); section 2 on `ProposalManager.psm1`; section 3 rows `Invoke-LCM_Push.ps1`, `Invoke-LCM_Audit.ps1`, `Show-LCM_Readiness.ps1`, `Submit-ReviewResult.ps1`, new `lcm_data_service.py`; section 3.1 hub actions; section 3.6 PowerShell daemon role, `dataservice.go`, `registry.go`; section 3.13 port override, `live_review` / `supervision`, `/hub-refresh` | port override, BUG-351, CRP-410, CRP-419, operator scope |
+| `docs/Requirements.md` 10.8.15 | REQ-WINV-018 Live Display Data Service | trust boundary |
+| `docs/Implementation of Security in LCM.md` 10.8.3 | Sections 1, 2, 2.1, 2.2, 3.1, 4, 5, 7.3, 7.4 on the Go daemon; new section 2.3 data service boundary | trust boundary, no retired component |
+| `RollingCalendar/docs/Implementation.md` 1.1.2 | `-Culture` / `-Locale` parameter row (review obligation `CRP-382::RollingCalendar`) | CRP-211 |
+| `data/analysis/doc-gap-audit-20261221.md` | Audit list with operator decisions (analysis evidence) | carried gaps |

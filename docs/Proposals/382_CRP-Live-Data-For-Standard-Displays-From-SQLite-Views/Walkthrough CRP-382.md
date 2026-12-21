@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-
 Authors: Rolf, Claude  
 Version: 10.8.0  
 Status: In Progress (S1-S3)  
-Date: 2026-12-19 17:29:22
+Date: 2026-12-21 14:20:36
 
 ---
 
@@ -156,3 +156,30 @@ Date: 2026-12-19 17:29:22
 
 - Operator 2026-12-19: "accept 382 segments 1-4, then publish" (acceptance without a separate S4 live test report).
   CRP-382 completes with S1-S4; S5, S6 and the open items moved to CRP-419.
+
+## Revision 1 (2026-12-21): Documentation Correction
+
+### Path Taken
+
+- Reinstated with changes by the operator (`Invoke-ProposalAction.ps1 -Action reinstate -TargetExpression 382 -Changes`);
+  the first call failed at parameter binding (`-Changes` takes the change text), nothing ran.
+- Facts checked before writing: logon task action (`Register-LcmDesktopDaemon.ps1`: `do.exe daemon -port 9876`, PowerShell
+  daemon only when `do.exe` is missing; `-Status` / `-Stop` still call `LcmDesktopDaemon.ps1`); Go routes (no
+  `/hub-events`; `/hub-refresh` only acknowledges); `dataservice.go` (`LCM_DATA_SERVICE_PORT`, `serve --port
+  --daemon-port`, non-elevated start); `lcm_data_service.py` (403 for `Origin` / `Sec-Fetch-*`); registry `data_views`
+  (9 live displays incl. `live_review`, `supervision`); `ProposalManager.psm1` exports; hub actions
+  (`Invoke-ProposalAction.ps1` through the daemon); `-h` of `Invoke-LCM_Push.ps1`, `Invoke-LCM_Audit.ps1`,
+  `Show-LCM_Readiness.ps1`, `Submit-ReviewResult.ps1`; `Set-LcmMachineRegistry.ps1` namespace check; no
+  `.agents/hooks.json`.
+- Documentation gap audit (operator request 2026-12-21): 161 completed / pushed items from 200; 21 with commits changing
+  code without a main document; operator decisions Q2 A (confirmed gaps carried here), Q3 yes (mechanical rows marked).
+- Edits as one scripted pass with marker-bounded block replacements; dry run first (all anchors matched), then written.
+
+### Test Evidence
+
+| Check | Result |
+|:---|:---|
+| Five changed documents: UTF-8 without BOM, LF only, trailing LF, even number of code fences | pass |
+| Remaining mentions of `proposals.json`, `WorkspaceCM`, `LcmSecurityGateway`, `DaemonActionController`, `hub-events` | historical or role statements only (Implementation sections 2, 3.6, 3.13, 4) |
+| `tool_catalog.json`, `CM_CONTROL_HUB_READONLY`, `Invoke-WorkspacePush`, `Show-WorkspaceReadiness` in the three LCM_Inventory documents | 0 |
+| `lcm_doc_check.py gate --repo LCM_Inventory --repo RollingCalendar --items CRP-382`; `lcm_open_items.py check CRP-382` | exit 0; every open item passed on |

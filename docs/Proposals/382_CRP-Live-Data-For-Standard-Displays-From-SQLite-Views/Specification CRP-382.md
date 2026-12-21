@@ -5,8 +5,8 @@ Purpose: Live Data For Standard Displays From SQLite Views
 Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-SQLite-Views/Specification CRP-382.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: Pushed  
-Date: 2026-12-19 17:29:22
+Status: In Review  
+Date: 2026-12-21 14:20:36
 
 ```yaml
 CRP-ID: CRP-382
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-12-09 21:01:41
-Status: Pushed
-Plan-State: pushed
-Progress-State: pushed
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```
@@ -124,3 +124,35 @@ actions ran asynchronously) was fixed in BUG-380 on 2026-11-20 (operator Q-B13 A
   `Update-LcmToolIntentCall` (`modules/LcmToolCatalog.psm1`) is aligned or retired; needs the SQLite access of the Go
   daemon (driver decision of this CRP) [source: CRP-358 Specification, from CRP-361 T4]. DONE with CRP-410 (live test
   2026-12-18/19): daemon queue and local path (`POST /intent_call`) -> `Update-LcmToolIntentCall` -> `record_call`.
+
+## Revision 1 (operator 2026-12-21): Documentation Correction
+
+Reinstated with changes (`reinstate -Changes`) after an external review found the port 9877 documentation insufficient
+and contradictory: the main documents kept the retired PowerShell daemon, `proposals.json` and `tool_catalog.json` as
+current, and the reason for the second port stayed in this bundle (decision C, section 3). The documentation gap audit
+`LCM_Inventory/data/analysis/doc-gap-audit-20261221.md` added the confirmed gaps of other completed items.
+
+### Target State
+
+- The main documents describe the two loopback listeners in place: `:9876` elevated Go DO daemon, `:9877` non-elevated
+  resident data service, with decision C in Architecture section 1.1, the port override (`LCM_DATA_SERVICE_PORT`,
+  `--port`, `--daemon-port`) in Implementation section 3.13, the trust boundary in the security document (section 2.3)
+  and in Requirements (REQ-WINV-018).
+- No main document of LCM_Inventory presents the PowerShell daemon, `proposals.json`, `tool_catalog.json` or
+  `WorkspaceCM.psm1` as current (Architecture sections 1, 1.1, 2; Implementation sections 1, 2, 3, 3.1, 3.6, 3.13;
+  security document sections 1 to 7).
+- Carried gaps: CRP-419 (`live_review` in `data_views`), CRP-410 (`registry.go` in section 3.6), CRP-261 (lifecycle in
+  Architecture section 2), CRP-320 (`POST /hub-refresh`), BUG-351 (`Submit-ReviewResult.ps1` parameters), CRP-211
+  (RollingCalendar `-Culture` / `-Locale`, repository RollingCalendar). Operator 2026-12-21: also Implementation
+  sections 2 and 3.1 and Architecture section 2.
+
+### Invariants and Exit Criteria
+
+- Updated in place (RULE-DOC-008): stale text is replaced, not followed by a status note; superseded text stays
+  reachable in Git (removals named in the commit message).
+- Every changed statement is checked against the code, the ledger or a tool's `-h`.
+- Documentation gate, UTF-8 without BOM, LF, balanced code fences.
+
+### Explicit Non-Goals
+
+- No code change. Implementation section 4 (data model schemas) is not checked.

@@ -4,55 +4,49 @@ Module: docs/Architecture.md
 Purpose: Authoritative architectural specification for LCM_Inventory, the central Configuration Management (CM), proposal ledger, and review-gating engine of the Lifecycle Model (LCM).  
 Path: LCM_Inventory/docs/Architecture.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.7
+Version: 10.8.8
 Status: Authoritative Architecture  
-Date: 2026-12-19 18:52:32
+Date: 2026-12-21 14:19:55
 
 ---
 
-## 1.1 Control Hub Daemon Availability
+## 1.1 Control Hub Daemon And Live Display Data (two loopback listeners)
 
-The CM Control Hub dispatches privileged local actions through the loopback
-`LcmDesktopDaemon.ps1` REST service on port `9876`. A static
-`file:///.../CM_CONTROL_HUB.html` page can detect an unavailable daemon but,
-by browser security design, cannot start a Windows Scheduled Task itself.
+The displays and the CM Control Hub use two listeners on the loopback interface:
 
-The registered `LCM_DesktopDaemon_<user>` task is therefore the availability
-owner. It starts at interactive logon and uses bounded Task Scheduler
-restart-on-failure recovery. It is the single automatic startup owner: the
-legacy HKCU Run launcher and a repeating watchdog are intentionally absent, so
-a healthy daemon is not probed or duplicated by recurring PowerShell launches.
+| Listener | Process | Token | Role |
+|:---|:---|:---|:---|
+| `127.0.0.1:9876` | DO daemon `LCM_Inventory/DoT/do.exe daemon` (Go, `src/do/`) | elevated (logon task, RunLevel Highest) | serves the display pages, runs commands (`/execute`: elevated only for an elevated atom of an admin tool, CRP-343; everything else with the operator's explorer token), forwards data requests (`/data/<view>`) |
+| `127.0.0.1:9877` | data service `LCM_Inventory/tools/lcm_data_service.py` | non-elevated (started by the daemon with the explorer token) | answers registered read-only views of `proposals.db` and `tools.db` and the proposal document files, only to the daemon |
 
-The task provides client-independent recovery without recurring process
-creation. A trusted launcher
-may start the task only after the operator explicitly requests it (for example,
-`Show-LcmControl.ps1 -StartDaemon`). A normal ShowCM launch must not create a
-background daemon session: when the daemon is offline, it opens the rendered
-local artifact instead. Browser JavaScript must never attempt to start the task
-directly.
+Why a second port (CRP-382 decision C, operator 2026-11-20): the Go daemon has no SQLite driver; a driver in the daemon
+would be its first external dependency (option A). A Python query helper started per request (option B) costs about
+75 ms of process start per call while the query itself takes about 4 ms (measured on `tools.db`), and the open pages
+check their data every 2.5 s. The resident Python service (option C) keeps only the query cost, uses the SQLite support
+built into Python, and reads the databases without the daemon's elevated token. It answers only the daemon: every
+request needs the daemon's per-boot key (`X-LCM-Key`), and requests from a web page are refused, so pages read their
+data same-origin through the daemon (`Implementation of Security in LCM.md`, section 2.3).
 
-When a proposal reaches `completed`, the lifecycle authority re-renders the
-Control Hub and sends a completion event to the daemon. Every connected
-rendered Control Hub listens to the daemon's `/hub-events` stream and reloads
-the backend-rendered page only when that completion event arrives. The open
-display therefore reflects completion without client-side ledger reconstruction,
-a manual browser refresh, a second hub launch, or timer-based polling. Batch
-and cohort completion persist their complete group before rendering and
-publishing one event.
+Availability: the registered `LCM_DesktopDaemon_<user>` logon task is the single automatic startup owner. It starts
+`DoT\do.exe daemon -port 9876` at interactive logon (the PowerShell daemon `tools/LcmDesktopDaemon.ps1` only when
+`do.exe` is missing) and uses bounded Task Scheduler restart-on-failure recovery; the legacy HKCU Run launcher and a
+repeating watchdog are intentionally absent. A trusted launcher may start the task only after the operator explicitly
+requests it (for example `Show-LcmControl.ps1 -StartDaemon`); browser JavaScript never starts it. The daemon starts the
+data service, checks it every 15 s, starts it again when it does not answer (at most every 30 s) and stops it with
+itself; the service ends by itself when the daemon stops answering or its own code changes.
 
-Status (CRP-382, 2026-12-19): the paragraphs above describe the retired PowerShell daemon. Today the Go DO daemon
-serves the displays, and the Control Hub and the Dates display hold no data of their own: the page is a template that
-loads its rows from the daemon, which reads them from a resident data service (views of `proposals.db` and
-`tools.db`, started and supervised by the daemon). The open page checks the data revision every 2.5 s and applies a
-new one in place; its header shows the time and source of the data. A data change needs no render; only a template
-change renders the page again. Since CRP-382 segment 4 the Tool Explorer, Tool Intents, Atoms, Home and Strategy
-displays work the same way; the displays whose data lives in files (rules, workspace inventory, readiness, failure
-analysis, supervision, HaSSD06 inventory) still render their data into the page.
+Live data: the Control Hub, Dates, Tool Explorer, Tool Intents, Atoms, Home, Strategy, Live Review and Supervision
+displays hold no data of their own. Each page is a template that loads its rows through the daemon from the data
+service, checks the data revision every 2.5 s and applies a new one in place; its header shows the time and source of
+the data. A data change needs no render; only a template change renders the page again. After a lifecycle change
+`ProposalManager.psm1` still calls the daemon's `POST /hub-refresh` (CRP-320), which only acknowledges: the open
+pages take the change from the data revision. Displays whose data lives in files (rules, workspace inventory,
+readiness, failure analysis, HaSSD06 inventory) render their data into the page.
 
 ```mermaid
 flowchart LR
-    Page["Display page (hub, dates)"] -- "GET /displays/data/<id>, /data/<view>" --> Daemon["DO daemon :9876"]
-    Daemon -- "key, read-only views" --> Service["lcm_data_service.py :9877"]
+    Page["Display pages<br/>hub, dates, tools, tool_intents, atoms,<br/>home, strategies, live_review, supervision"] -- "GET /displays/data/<id>, /data/<view>" --> Daemon["DO daemon :9876<br/>do.exe (elevated)"]
+    Daemon -- "X-LCM-Key, read-only views" --> Service["lcm_data_service.py :9877<br/>(non-elevated)"]
     Service --> P[(proposals.db)]
     Service --> T[(tools.db)]
     Service --> F["documents, activity log, receipts"]
@@ -92,29 +86,34 @@ fields. A reconstructed record is not evidence of wording that was not retained.
 From an operator and AI agent perspective, `LCM_Inventory` provides three primary interaction surfaces:
 1. **Interactive UI Dashboards**: Fast, single-instance HTML/JS control hubs launched via local loopback web channels (e.g. CM Control Hub, Tool Explorer, Readiness Modal, Table Viewers). `ShowAtoms` shows every atom of the tool store with its elevation, the level of its owning tool, its callers and open consistency conflicts; `ShowToolIntents` shows per intent the tool level and whether its atom runs elevated (CRP-363). A table whose columns do not fit the window scrolls horizontally with the scroll bar in view. `ShowHome` (`http://127.0.0.1:9876/`) is the entry to all standard displays: grouped by subsystem, ordered by significance, with call-up and the display hierarchy; Back on every display leads one level up in that hierarchy (CRP-410).
 2. **Deterministic CLI Tooling**: Modular PowerShell 7 automation scripts conforming to Microsoft approved verbs and universal `-h` help banners.
-3. **Canonical Data Stores**: Schema-validated JSON ledgers (`proposals.json`, `inventory.json`, `tool_catalog.json`) maintaining immutable audit history and proposal lifecycle states.
+3. **Canonical Data Stores**: SQLite stores `data/proposals/proposals.db` (proposal ledger and lifecycle, committed as the text projection `proposals.sql`) and `data/tools/tools.db` (tool store: catalog, intents, atoms, standard displays), and the audit manifest `data/inventory.json` written by `Invoke-LCM_Audit.ps1`.
 
 ```mermaid
 graph TB
     subgraph UI_Layer["Presentation & Interaction Layer"]
-        CM_HUB["CM Control Hub<br/>Show-CmControlHub.ps1"]
-        TOOL_EXP["LCM Tool Explorer<br/>Show-LcmActiveLauncher.ps1"]
-        READINESS_UI["Readiness Dashboard<br/>Show-WorkspaceReadiness.ps1"]
+        CM_HUB["CM Control Hub<br/>Show-LcmControl.ps1"]
+        TOOL_EXP["LCM Tool Explorer<br/>Show-ToolsExplorer.ps1"]
+        READINESS_UI["Readiness<br/>Show-LCM_Readiness.ps1"]
         BC_GATE["Macrium BCR<br/>Invoke-MacriumBcrReview.ps1"]
     end
 
-    subgraph Control_Layer["Governance & Orchestration Engine"]
-        CM_MOD["WorkspaceCM.psm1<br/>Core CM Module"]
-        AUDIT_ENG["Invoke-WorkspaceAudit.ps1<br/>Multi-Repo Drift Scanner"]
-        PUSH_ENG["Invoke-WorkspacePush.ps1<br/>Lockstep Git Push Conductor"]
-        HEALTH_ENG["Test-LCMRuleHealth.ps1<br/>Link & Policy Auditor"]
+    subgraph Runtime_Layer["Loopback Runtime"]
+        DO_D["DO daemon :9876<br/>DoT/do.exe (elevated)"]
+        DATA_S["Data service :9877<br/>lcm_data_service.py (non-elevated)"]
     end
 
-    subgraph Persistence_Layer["Canonical Data Stores & Staging"]
-        PROP_LEDGER[("proposals.json<br/>Proposals and CRP Ledger")]
+    subgraph Control_Layer["Governance & Orchestration Engine"]
+        PM_MOD["ProposalManager.psm1<br/>Proposal lifecycle"]
+        AUDIT_ENG["Invoke-LCM_Audit.ps1<br/>Multi-Repo Audit"]
+        PUSH_ENG["Invoke-LCM_Push.ps1<br/>Lockstep Publish"]
+        HEALTH_ENG["Test-LCMRuleHealth.ps1<br/>Rule Link Auditor"]
+    end
+
+    subgraph Persistence_Layer["Canonical Data Stores"]
+        PROP_DB[("proposals.db<br/>Proposal ledger (SQLite)")]
+        TOOLS_DB[("tools.db<br/>Tool store (SQLite)")]
         INV_LEDGER[("inventory.json<br/>Workspace Inventory Matrix")]
-        REV_RECEIPTS[("data/reviews/<br/>Cryptographic Review Receipts")]
-        ARTIFACTS[("data/artifacts/<br/>Transient HTML Viewers")]
+        REV_RECEIPTS[("data/reviews/<br/>Review Receipts")]
     end
 
     subgraph Governed_Space["Current Governed LCM Roots"]
@@ -123,19 +122,21 @@ graph TB
         REPO_COMPS["LCM_AI, LCM_Inventory, and LCM_Shared"]
     end
 
-    CM_HUB <--> CM_MOD
-    TOOL_EXP <--> CM_MOD
-    READINESS_UI <--> CM_MOD
-    BC_GATE <--> CM_MOD
+    CM_HUB --> DO_D
+    TOOL_EXP --> DO_D
+    DO_D --> DATA_S
+    DATA_S --> PROP_DB
+    DATA_S --> TOOLS_DB
+    DO_D -- "Invoke-ProposalAction.ps1" --> PM_MOD
+    BC_GATE --> PM_MOD
+    READINESS_UI --> REV_RECEIPTS
 
-    CM_MOD <--> PROP_LEDGER
-    CM_MOD <--> INV_LEDGER
-    CM_MOD --> REV_RECEIPTS
-    CM_MOD --> ARTIFACTS
+    PM_MOD <--> PROP_DB
+    PM_MOD --> REV_RECEIPTS
 
     AUDIT_ENG --> INV_LEDGER
     AUDIT_ENG --> Governed_Space
-    PUSH_ENG --> PROP_LEDGER
+    PUSH_ENG --> PROP_DB
     PUSH_ENG --> Governed_Space
     HEALTH_ENG --> Governed_Space
 
@@ -145,30 +146,37 @@ graph TB
 
 ## 2. Proposal Lifecycle & Recovery Progression
 
-All modifications to workspace code, documentation, and configuration operate under a strict, non-bypassable proposal lifecycle:
+All modifications to workspace code, documentation, and configuration operate under the flat proposal lifecycle; its
+authoritative state table is in `LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md` (CRP-261), and
+`ProposalManager.psm1` (`Move-LcmProposalLifecycleState`) applies it to the ledger `proposals.db`:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> suggested: Proposal Created (Submit-Proposal)
-    suggested --> approved: Operator Approval / ACCEPT <id>
-    approved --> completed: Code Execution & Pester Quality Pass
-    completed --> review_gated: BC5 Visual Diff Review Gate (RULE-REV-001)
-    review_gated --> accepted: Operator ACCEPT in Beyond Compare
-    accepted --> pushed: Lockstep Multi-Repo Push (Invoke-WorkspacePush)
+    [*] --> suggested: registered (New-LCM_Proposal)
+    suggested --> in_progress: do / Proceed (Gate 1)
+    in_progress --> verified: verify (syntax gates, tests, open items, documentation gate)
+    verified --> in_review: bcr (Gate 2, Macrium BCR)
+    in_review --> completed: COMPLETE (review accepted, local commit)
+    completed --> pushed: PUBLISH (Invoke-LCM_Push.ps1)
+    pushed --> in_progress: reinstate -Changes
+    pushed --> suggested: reinstate
+    in_review --> in_progress: reopen
+    in_review --> rejected: reject
+    suggested --> withdrawn: withdraw
+    in_progress --> held: hold
+    held --> in_progress: continue
     pushed --> [*]
-    
-    suggested --> rejected: Superseded / Withdrawn (RULE-LCM-002)
-    rejected --> [*]
 
 ```
 
 ### Proposal State Definitions:
-- **`suggested`**: Formal proposal or change request (CRP) registered with structured scope and plan path.
-- **`approved`**: Operator has granted explicit permission to proceed with implementation.
-- **`completed`**: Code modifications implemented and verified through quality gates and Pester test suites.
-- **`review_gated`**: Physical code changes staged in temporary isolation for operator side-by-side verification in Beyond Compare.
-- **`accepted`**: Operator review complete; cryptographic review receipt generated in `data/reviews/` and changes committed to Git.
-- **`pushed`**: Commits synchronized to remote GitHub repositories via `Invoke-WorkspacePush.ps1`.
+- **`suggested`**: Item registered with title, scope and bundle; nothing changed yet (Gate 1 boundary).
+- **`in_progress`**: Implementation running (`do` = DOIT up to Gate 2, never through it).
+- **`verified`**: Syntax gates and tests passed, every open item passed on, main documentation updated.
+- **`in_review`**: Gate 2 visual review (BCR) open for exactly this item or cohort.
+- **`completed`**: Review accepted; review receipt in `data/reviews/` and local commit (`Complete-Review.ps1`); never pushed.
+- **`pushed`**: Published to the remote repositories by `Invoke-LCM_Push.ps1` (PUBLISH).
+- **`held`**, **`withdrawn`**, **`rejected`**, **`superseded`**: exceptional and terminal states; `held` resumes with `continue`.
 
 ### 2.1 Recovery Lifecycle Record
 

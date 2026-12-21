@@ -4,9 +4,9 @@ Module: docs/Implementation of Security in LCM.md
 Purpose: Comprehensive technical specification of the Atomic Elevation Architecture, Security Gateway, privilege boundaries, and access controls in the Lifecycle Model (LCM).  
 Path: LCM_Inventory/docs/Implementation of Security in LCM.md  
 Authors: Rolf, Claude, LCM_AI Engine  
-Version: 10.8.2  
+Version: 10.8.3
 Status: Authoritative Implementation Specification  
-Date: 2026-12-21 13:32:19  
+Date: 2026-12-21 14:19:55  
 
 ---
 
@@ -23,10 +23,14 @@ flowchart TD
     Hub["Control Hub UI (Browser)"]
   end
 
-  subgraph ElevatedDaemon ["Elevated Background Worker (Port 9876)"]
-    Daemon["LcmDesktopDaemon.ps1 (RunLevel: Highest)"]
-    Gateway["LcmSecurityGateway (Auth & Namespace Gate)"]
-    Controller["DaemonActionController (In-Process Atom Exec)"]
+  subgraph ElevatedDaemon ["Elevated DO daemon (127.0.0.1:9876)"]
+    Daemon["DoT/do.exe daemon (logon task, RunLevel: Highest)"]
+    Gateway["Caller key + elevation policy (auth.go, elevation.go)"]
+    Atom["Elevated atom process (e.g. Set-LcmMachineRegistry.ps1)"]
+  end
+
+  subgraph DataTier ["Non-elevated data service (127.0.0.1:9877)"]
+    DataSvc["lcm_data_service.py (read-only views)"]
   end
 
   subgraph MachineOS ["Machine State & Protected Resources"]
@@ -36,12 +40,14 @@ flowchart TD
 
   CLI --> Tool
   Tool -->|"1. Fast-Path Inspection (Read-Only)"| HKLM
-  Tool -->|"2. POST /api/action (Atomic Delegate)"| Daemon
+  Tool -->|"2. POST /execute (elevated atom)"| Daemon
   Daemon --> Gateway
-  Gateway -->|"Legitimate Namespace Verified"| Controller
-  Controller -->|"3. Atomic In-Process Write"| HKLM
-  Controller -->|"Mount VHDX"| VHDX
+  Gateway -->|"Elevated atom of an admin tool"| Atom
+  Atom -->|"3. Atomic Write"| HKLM
+  Atom -->|"Mount image"| VHDX
   Tool -->|"4. Launch Un-Elevated Review"| BC
+  Hub -->|"/data/<view>"| Daemon
+  Daemon -->|"X-LCM-Key, explorer token"| DataSvc
 ```
 
 ### Core Security Invariants
@@ -70,7 +76,7 @@ LCM divides workspace execution into three distinct privilege tiers:
 | Tier | Component | Process Token | Primary Responsibilities |
 | :--- | :--- | :--- | :--- |
 | **Tier 1: Standard User Space** | CLI scripts, Antigravity IDE, `BCompare.exe`, Git, Browser Control Hub | Standard User (`rgbig`) | Daily development, diff reviews, proposal transitions, read-only baseline checks. |
-| **Tier 2: Elevated Desktop Daemon** | `LcmDesktopDaemon.ps1`, `DaemonActionController.ps1` | Elevated User (`rgbig` with `RunLevel: Highest`) | Listens on `http://127.0.0.1:9876`. Receives typed `ActionIntent` DTOs. Executes authorized atomic writes without modal UAC dialogs. |
+| **Tier 2: Elevated DO Daemon** | `DoT/do.exe daemon` (Go, `src/do/`) | Elevated User (`rgbig` with `RunLevel: Highest`) | Listens on `http://127.0.0.1:9876`; authenticates callers by the per-boot key; runs a command elevated only when it names an elevated atom of an admin tool (`elevation_policy.json`, CRP-343), everything else with the explorer token; refuses an `-elevated` request it does not grant (BUG-421); starts the data service non-elevated (section 2.3). |
 | **Tier 3: Standalone Elevated Atoms** | `Set-LcmMachineRegistry.ps1`, `LcmMacriumAtoms.psm1`, `Invoke-PrivilegedTool.ps1` | Elevated Child Process (`Start-Process -Verb RunAs`) | Fallback execution when daemon is offline or explicit out-of-band administration is required. Spawns with pre-launch banner and transparent CLI arguments. |
 
 ### 2.1 Daemon Lifecycle: Automated Logon Startup & Elevation Boundedness
@@ -79,7 +85,7 @@ To eliminate repetitive daily elevation confirmations while preserving least-pri
 
 1. **Automatic Logon Startup (`AtLogOn` Trigger)**:
    - The daemon is registered as a single-owner Windows Scheduled Task (`LCM_DesktopDaemon_$env:USERNAME`) configured with `RunLevel: Highest` and `LogonType: Interactive`.
-   - When the operator logs into Windows, Task Scheduler launches `pwsh.exe -File tools/LcmDesktopDaemon.ps1 -Port 9876` under the user's administrative token **without triggering any interactive UAC consent prompts**.
+   - When the operator logs into Windows, Task Scheduler launches `DoT\do.exe daemon -port 9876` (the PowerShell daemon `pwsh.exe -File tools/LcmDesktopDaemon.ps1 -Port 9876` only when `do.exe` is missing) under the user's administrative token **without triggering any interactive UAC consent prompts**.
    - This provides an immediately available, elevated local REST worker on `127.0.0.1:9876` from the moment the desktop session begins.
 2. **Maintenance & Mid-Session Restarts**:
    - If the daemon is terminated for code updates, killed, or stopped via `POST /stop`, all orchestration tools continue functioning via:
@@ -100,11 +106,27 @@ To eliminate fragile, ad-hoc elevation boilerplate across hundreds of scripts:
      stays open, RULE-ELEV-005) and ends with that exit code
      (BUG-421: a trampoline that dispatched itself ran non-elevated and dispatched itself again without end).
 2. **Universal Parameter Serialization**:
-   - Parameters passed from trampolines or CLI invocations are ingested by `Invoke-LcmAction.ps1` (`lcm do`), converted into a structured `DaemonActionIntent` DTO (handling switch flags, strings, integers, and parameter objects), and transmitted over HTTP POST to Port 9876.
+   - `do.exe` (client) sends the command line as JSON (`command`, `elevated`, `sync`, `noExit`, `timeoutMs`) by HTTP POST to `/execute` on port 9876 with the daemon key (`X-LCM-Key`); PowerShell tools use `modules/LcmDoClient.psm1` (`Invoke-LcmDaemonCommand`). `Invoke-LcmAction.ps1` remains the target of the `run` trampoline.
    - The Go DO daemon decides elevation from `data/tools/elevation_policy.json` (exported from `tools.db` by `Export-LcmElevationPolicy.py`, CRP-343): a command that names an elevated atom of an admin tool runs elevated in Session 1, everything else with the explorer token; a request with `-elevated` that does not qualify is refused with its reason and exit code 1, never run non-elevated (BUG-421).
 3. **Self-Sufficient In-Script Elevation Interception**:
    - When a PowerShell script (e.g. `Dismount-MacriumCurrentBaseline.ps1`) is executed directly via `pwsh.exe` without going through a trampoline, the script must not assume elevation or stall on unhandled UAC prompts.
    - The script body checks its current security token (`Test-IsAdmin`). If running un-elevated, it intercepts execution and automatically delegates itself to `lcm do <ToolName> @PSBoundParameters`, returning the exact exit code and streaming output transparently.
+
+### 2.3 Loopback Data Service Boundary (:9876 -> :9877, CRP-382)
+
+The live displays read their data from a second loopback listener with its own privilege and authentication model:
+
+1. **Non-elevated start**: the elevated DO daemon starts `tools/lcm_data_service.py` through `DoT/lcmdataservice.cmd`
+   with the operator's explorer token (medium integrity), on `127.0.0.1:9877` (override `LCM_DATA_SERVICE_PORT`;
+   `serve --port <port> --daemon-port <daemon port>`). The service never holds the daemon's elevated token.
+2. **Key-only access**: every request must carry the daemon's per-boot key in `X-LCM-Key`
+   (`%LOCALAPPDATA%\LCM\do.key`, re-read when the file changes); requests with `Origin` or `Sec-Fetch-*` headers are
+   refused with HTTP 403, so a web page cannot query the service. Pages read same-origin through the daemon's
+   `/data/<view>` route, and the daemon presents its own key.
+3. **Read-only**: only registered views are served (no SQL from the network); every query opens a short `mode=ro`
+   connection.
+4. **Lifecycle**: the daemon checks the service every 15 s and stops it on `/stop`; the service ends by itself when the
+   daemon stops answering (3 checks, 20 s apart) or its code changes.
 
 ---
 
@@ -119,8 +141,8 @@ sequenceDiagram
   autonumber
   actor User as Operator / Shell
   participant Tool as Invoke-MacriumDailyBcrBaseline
-  participant Daemon as Port 9876 Daemon (Elevated)
-  participant Gateway as LcmSecurityGateway
+  participant Daemon as DO daemon :9876 (Elevated)
+  participant Atom as Set-LcmMachineRegistry.ps1 (Elevated Atom)
   participant Reg as HKLM:\SOFTWARE\LCM
   participant BC as Beyond Compare 5
 
@@ -128,10 +150,10 @@ sequenceDiagram
   Tool->>Reg: Get-LcmRegistryValue (Inspect ActMTimeStamp)
   Note over Tool,Reg: Value changed: write required
   Tool->>Tool: Verify 'Set-LcmRegistryValue' in $script:ElevatedOperations
-  Tool->>Daemon: POST /api/action { target: 'Set-LcmRegistryValue', KeyPath: 'HKLM:\SOFTWARE\LCM\MacriumBaseline', ... }
-  Daemon->>Gateway: Authorize(intent)
-  Gateway-->>Daemon: Authorized (Tier 3 Admin Atom, Valid Namespace)
-  Daemon->>Reg: Set-ItemProperty (In-Process Elevated Write)
+  Tool->>Daemon: POST /execute { command: "pwsh -File Set-LcmMachineRegistry.ps1 -KeyPath ...", elevated: true, sync: true } (Invoke-LcmDaemonCommand, X-LCM-Key)
+  Daemon->>Daemon: Key check; elevation policy: elevated atom of an admin tool
+  Daemon->>Atom: Start elevated (own token)
+  Atom->>Reg: Namespace check, Set-ItemProperty
   Daemon-->>Tool: HTTP 200 { status: 'COMPLETED', exitCode: 0 }
   Tool->>BC: Start-Process BCompare.exe /solo _LCM (Un-elevated)
   BC-->>User: Visual Diff Review Ready (0 UAC Prompts, Full Drag-Drop)
@@ -172,11 +194,12 @@ sequenceDiagram
 | **Immutable Allowlist Declaration** | [`tools/Invoke-MacriumDailyBcrBaseline.ps1`](../tools/Invoke-MacriumDailyBcrBaseline.ps1#L26-L35) | Declares `$script:ElevatedOperations` with `-Option ReadOnly -Scope Script`. Prevents runtime tampering (`RULE-ELEV-007`). |
 | **Namespace Legitimacy Gate** | [`tools/Invoke-MacriumDailyBcrBaseline.ps1`](../tools/Invoke-MacriumDailyBcrBaseline.ps1#L110-L125) | Validates `HKLM:\SOFTWARE\LCM\*` regex pattern; rejects any external target hive. |
 | **Redundant Write Elision** | [`tools/Invoke-MacriumDailyBcrBaseline.ps1`](../tools/Invoke-MacriumDailyBcrBaseline.ps1#L126-L132) | Compares current registry value against desired value; skips elevation entirely if identical. |
-| **REST Security Gateway** | [`modules/LcmDaemon/Classes/LcmSecurityGateway.ps1`](../modules/LcmDaemon/Classes/LcmSecurityGateway.ps1) | Evaluates token credentials, origin IP (127.0.0.1 only), target tool existence in `tool_catalog.json`, and records audit receipts. |
-| **In-Process Atomic Execution** | [`modules/LcmDaemon/Classes/DaemonActionController.ps1`](../modules/LcmDaemon/Classes/DaemonActionController.ps1#L318-L380) | Directly modifies `HKLM:\SOFTWARE\LCM\*` when running elevated; rejects un-elevated writes without opaque subprocess spawning. |
-| **Transparent UAC Dispatch** | [`modules/LcmDaemon/Classes/DaemonActionController.ps1`](../modules/LcmDaemon/Classes/DaemonActionController.ps1#L286-L310) | Strictly forbids `-EncodedCommand` with `-Verb RunAs`. Formats transparent `-File` argument lists (`RULE-ELEV-005`). |
+| **Caller Authentication** | [`src/do/auth.go`](../src/do/auth.go), [`src/do/guard.go`](../src/do/guard.go) | Per-boot key `%LOCALAPPDATA%\LCM\do.key` in `X-LCM-Key` on state-changing routes; foreign browser origins and non-JSON bodies refused (CRP-343, BUG-347). |
+| **Elevation Decision** | [`src/do/elevation.go`](../src/do/elevation.go) | `data/tools/elevation_policy.json` (exported from `tools.db`): elevated only for a command naming an elevated atom of an admin tool; an `-elevated` request it does not grant is refused (BUG-421); dry run `GET /api/elevation/verify`. |
+| **Elevated Atom Execution** | [`tools/Set-LcmMachineRegistry.ps1`](../tools/Set-LcmMachineRegistry.ps1) (started by the daemon) | Runs elevated as its own process with transparent `-File` arguments; the daemon writes nothing in-process (`RULE-ELEV-005`). |
+| **Data Service Boundary** | [`src/do/dataservice.go`](../src/do/dataservice.go), [`tools/lcm_data_service.py`](../tools/lcm_data_service.py) | Non-elevated start, key-only access, browser requests refused (section 2.3). |
 | **Standalone Atomic Registry Atom** | [`tools/Set-LcmMachineRegistry.ps1`](../tools/Set-LcmMachineRegistry.ps1) | Self-contained, elevated worker script with structured CLI parameters, namespace validation, and pre-launch notification banner. |
-| **Elevated Daemon Task Registration** | [`tools/Register-LcmDesktopDaemon.ps1`](../tools/Register-LcmDesktopDaemon.ps1#L168-L230) | Registers `LCM_DesktopDaemon_rgbig` Scheduled Task with `<RunLevel>HighestAvailable</RunLevel>`, elevating transparently if needed. |
+| **Elevated Daemon Task Registration** | [`tools/Register-LcmDesktopDaemon.ps1`](../tools/Register-LcmDesktopDaemon.ps1#L168-L230) | Registers the `LCM_DesktopDaemon_<user>` Scheduled Task (`-RunLevel Highest`, action `DoT\do.exe daemon -port 9876`), elevating transparently if needed. |
 | **Quality Gate Verification (Gate 6/6)** | [`tools/Test-GeneralReadiness.ps1`](../tools/Test-GeneralReadiness.ps1#L180-L245) | Static AST analysis certifying immutability (`-Option ReadOnly`), `.NOTES` documentation, anti-GUI poisoning, and catalog synchronization. |
 
 ---
@@ -196,31 +219,30 @@ sequenceDiagram
 - **Behavior**:
   - `Invoke-MacriumDailyBcrBaseline.ps1` verifies the target key path is in `HKLM:\SOFTWARE\LCM\*`.
   - It checks `$script:ElevatedOperations` to confirm `Set-LcmRegistryValue` is authorized.
-  - It POSTs to `http://127.0.0.1:9876/api/action`.
-  - The elevated daemon writes to `HKLM:\SOFTWARE\LCM\MacriumBaseline` directly in-process.
-  - Zero UAC prompts appear; the operation logs an audit entry to `logs/cm_activity.log`.
+  - It sends `pwsh -File Set-LcmMachineRegistry.ps1 -KeyPath ...` to `http://127.0.0.1:9876/execute` (`Invoke-LcmDaemonCommand -Elevated -Sync`).
+  - The daemon runs the elevated atom `Set-LcmMachineRegistry.ps1`, which writes `HKLM:\SOFTWARE\LCM\MacriumBaseline`.
+  - Zero UAC prompts appear; the daemon logs the call to `data/logs/do/do_activity.log`.
 
 ### UC-3: Rejection of Unauthorized Registry Targets
 - **Scenario**: A misconfigured script or malicious payload requests a write to `HKLM:\SAM` or `HKLM:\SYSTEM\CurrentControlSet\Services\...`.
 - **Behavior**:
-  - `DaemonActionController` evaluates the key path against the authorized regex:
-    `^(?i)HKLM:\\SOFTWARE\\LCM(?:\\[^\\]+)*$`
-  - Request is immediately blocked with HTTP `403 Forbidden` (`status: DENIED`).
-  - An audit violation is recorded to `logs/audit_security.jsonl`.
+  - `Set-LcmMachineRegistry.ps1` evaluates the key path against the authorized patterns:
+    `^(?i)HKLM:\\SOFTWARE\\LCM(?:\\[^\\]+)*$` and the machine environment key `HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`.
+  - Any other path stops with `Security Exception: Registry path ... is outside legitimate LCM namespaces`; nothing is written.
+  - A program outside the catalog (for example `reg.exe`) is never elevated by the daemon: an `-elevated` request for it is refused (BUG-421).
 
 ### UC-4: Eradication of Opaque `-EncodedCommand` UAC Dialogs
 - **Scenario**: A tool or operator triggers out-of-band elevation via the daemon or CLI.
 - **Behavior**:
-  - `DaemonActionController` checks if the command is a transparent `.ps1` script file.
-  - If a base64 encoded command is supplied, it is rejected with a `403` error.
-  - If an authorized script is dispatched, Windows UAC displays the clean, transparent path to the script file rather than a suspicious encoded string.
+  - The daemon elevates only a command that names an elevated atom (a script file of an admin tool); an `-EncodedCommand` names no atom, so it never runs elevated, and with `-elevated` it is refused with its reason (BUG-421).
+  - Where an atom elevates itself (daemon offline, section 3.2), Windows UAC shows the transparent path of the script file rather than an encoded string.
 
 ### UC-5: Quality Gate Enforcement at Gate 2 Review
 - **Scenario**: A developer introduces a new elevated script or attempts to make `$ElevatedOperations` mutable.
 - **Behavior**:
   - `Test-GeneralReadiness.ps1` Gate 6 scans the repository.
   - If `$ElevatedOperations` is declared without `-Option ReadOnly` or `Constant`, the gate **FAILS**.
-  - If the operation is not documented in `.NOTES` or missing from `tool_catalog.json`, the gate **FAILS**.
+  - If the operation is not documented in `.NOTES` or the tool store (`tools.db`) lacks the matching `ElevatedOperations`, the gate **FAILS**.
   - No commit or review acceptance is permitted until parity is restored.
 
 ---
@@ -260,8 +282,8 @@ Declaring `$ElevatedOperations` as a normal array (`$ElevatedOperations = @(...)
 To maintain strict determinism across the boundary between external binaries and LCM atoms:
 
 1. **External Third-Party Executables (`Reflect.exe`, `es.exe`, `BCompare.exe`, `PsExec.exe`)**:
-   - `tool_catalog.json` catalogs external tools alongside scripts.
-   - When external tools require administrative elevation (e.g. `Reflect.exe -u`), they `MUST` be routed through the Port 9876 gateway so they execute within the pre-elevated daemon token without surfacing interactive UAC stalls.
+   - The tool store `tools.db` catalogs external tools alongside scripts.
+   - An external tool that needs administrative elevation (e.g. `Reflect.exe -u`) runs inside an elevated atom of an admin tool dispatched through the port 9876 daemon; the daemon never elevates an external program named directly (BUG-421).
    - Interactive GUI applications (`BCompare.exe`) dispatched by the daemon spawn in Session 1 desktop mode without inheriting elevated credentials unless explicitly authorized.
 2. **Internal Module Atoms (Functions exported by `*.psm1`)**:
    - Pure, stateless PowerShell functions (such as `ConvertTo-LcmCandidateDrives`, `Get-MacriumBaselineState`, `Get-LcmMachineGitRoot`) remain in-process module atoms.
@@ -269,10 +291,9 @@ To maintain strict determinism across the boundary between external binaries and
    - Standalone executable scripts (`*.ps1` files in `LCM_Inventory/tools/`) are the units routed through `lcm do`.
 
 ### 7.4 IDE PreToolUse Harness Architecture
-Declarative prompt rules tell AI agents what they *should* do, but cannot physically block an unprompted file modification. 
-By anchoring the **Antigravity IDE PreToolUse Lifecycle Hook** (`.agents/hooks.json`) directly to the Port 9876 Daemon Gateway:
-- Every agent tool call (`edit_file`, `write_file`, `run_command`) is validated against active proposal records in `proposals.json`.
-- If an agent attempts direct code edits outside of an accepted proposal, the validator script returns exit code `1`.
-- The IDE harness hard-blocks the mutation before disk writes occur, guaranteeing zero unreviewed drift across the workspace.
+Declarative prompt rules tell AI agents what they *should* do, but cannot physically block an unprompted file modification.
+No IDE hook validates agent edits against the ledger today: `.agents/hooks.json` does not exist, and the Claude Code
+hooks (`LCM_AI/.claude/settings.json`: `SessionStart`, `PostToolUse`) do not consult proposals. Unreviewed changes are
+stopped at the review and commit gates instead (`Test-ReviewCommitGate.ps1`, `Complete-Review.ps1`, RULE-REV-001).
 
 
