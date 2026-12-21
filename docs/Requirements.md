@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.13
+Version: 10.8.14
 Status: Authoritative Requirements  
-Date: 2026-12-20 14:49:37
+Date: 2026-12-21 13:32:19
 
 ---
 
@@ -245,6 +245,10 @@ flowchart TD
   is given, when the command names an elevated atom (the daemon decides elevation), when an elevated caller starts
   non-elevated work (de-elevation), or when a caller without a desktop needs a window.
 - `do -explain` MUST show the chosen route and its reason without executing.
+- A request with `-elevated` MUST run elevated or be refused with its reason and exit code 1; it MUST NOT run
+  non-elevated (BUG-421).
+- A generated admin trampoline MUST dispatch its tool (the elevated atom), never itself, in a console that stays open
+  (RULE-ELEV-005) and comes to the foreground, and MUST end with the exit code of that dispatch (BUG-421).
 
 ### REQ-WINV-017: Completion Gates (CRP-386, BUG-393, BUG-403)
 

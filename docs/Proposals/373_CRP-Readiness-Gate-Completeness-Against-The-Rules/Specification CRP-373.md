@@ -3,10 +3,10 @@
 Module: docs/Proposals/373_CRP-Readiness-Gate-Completeness-Against-The-Rules/Specification CRP-373.md  
 Purpose: Readiness Gate Completeness Against The Rules  
 Path: LCM_Inventory/docs/Proposals/373_CRP-Readiness-Gate-Completeness-Against-The-Rules/Specification CRP-373.md  
-Authors: Rolf  
+Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: Suggested  
-Date: 2026-11-19 17:18:18
+Date: 2026-12-21 13:34:13
 
 ```yaml
 CRP-ID: CRP-373
@@ -51,3 +51,13 @@ T2 Missing mechanical checks are added; the Python unit tests (tests/test_*.py, 
 ## Operator Decisions (2026-11-19 17:32:57)
 
 - Test isolation (tests writing into live stores) belongs to BUG-375; CRP-373 only references it and stays the rule-to-check completeness work.
+
+## Carried-In Open Items
+
+- From BUG-421 (2026-12-21): elevation catalog consistency is not checked by any readiness gate.
+  1. `TestExternalTools.cmd`: admin level 3 in the catalog, but `Test-ExternalTools.ps1` has no elevated intent, so
+     its elevated dispatch is refused. Catalog decision needed: lower the level or mark the intent elevated.
+  2. `Export-LcmElevationPolicy.py` reports catalog violations (`non-admin-tool-invokes-elevated-atom`:
+     `Show-Actions.ps1`, `Show-LastLog.ps1` -> `Invoke-InteractiveDesktop.ps1`; `Show-LcmDaemon.ps1` ->
+     `LcmDesktopDaemon.ps1`). Candidate: `Export-LcmElevationPolicy.py --check` (exit 3 on violations) as a readiness
+     check (RULE-ELEV-003).

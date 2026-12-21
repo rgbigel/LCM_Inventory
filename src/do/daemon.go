@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and telemetry.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-20
-VERSION        : 10.2.18
+LAST MODIFIED  : 2026-12-21
+VERSION        : 10.2.19
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -27,6 +27,9 @@ CHANGE LOG:
 2026-12-01 - 10.2.10: CRP-358 step 5 GET /proposals.json serves the export of proposals.db (launcher
                       lcmproposalstore.cmd, explorer token); proposals.json is no longer read; a failed
                       export answers 500 instead of an empty ledger.
+2026-12-21 - 10.2.19: BUG-421 /execute refuses a request with -elevated whose elevation verdict is non-elevated
+                      (status REFUSED, exit code 1, logged) instead of running it non-elevated. An elevated
+                      asynchronous start uses startDetached (no null-device stdin), so -noexit consoles stay open.
 2026-12-20 - 10.2.18: CRP-414 POST /displays/activate brings an already open display tab to the front through the LCM
                       browser extension (GET /ext/poll long-poll, GET /ext/status; extension.go).
 2026-12-19 - 10.2.17: CRP-419 (RULE-DSP-017) the status of a rendered display names its source (render <renderer>),
@@ -244,7 +247,7 @@ func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
 		StandardDisplays: 1,
 		User:             GetCurrentUsername(),
 		WorkingSetMB:     workingSetMB,
-		Version:          "10.2.18",
+		Version:          "10.2.19",
 		SessionID:        GetCurrentSessionID(),
 		LogFile:          logPath,
 		Port:             GetDaemonPort(),
@@ -280,6 +283,30 @@ func handleExecute(w http.ResponseWriter, r *http.Request) {
 	gitRoot := GetGitRoot()
 	verdict := verifyLegalElevation(elevationRequest{Command: cmdStr, Authenticated: isAuthenticated(r), AskedElevated: req.Elevated, RemoteAddr: r.RemoteAddr}, gitRoot) // CRP-343 D3/D4
 	elevate, decision := verdict.Elevate, verdict.Path+" path: "+verdict.Reason
+	if msg, refused := elevationRefusal(req.Elevated, verdict); refused { // BUG-421
+		recordActionLog(ActionLog{
+			Timestamp: time.Now().Format("2006-01-02 15:04:05"),
+			Command:   cmdStr,
+			ExitCode:  1,
+			Status:    "REFUSED",
+			Elevated:  false,
+			Stderr:    msg,
+			Path:      routeDaemon,
+			Caller:    daemonCaller(r),
+			Decision:  decision,
+		})
+		writeJSON(w, http.StatusOK, ExecuteResponse{
+			Status:            "REFUSED",
+			ExitCode:          1,
+			Stderr:            msg,
+			Command:           cmdStr,
+			Elevated:          false,
+			NoExit:            req.NoExit,
+			WindowStyle:       req.WindowStyle,
+			ElevationDecision: decision,
+		})
+		return
+	}
 
 	// Synchronous execution branch
 	if req.Sync {
@@ -539,13 +566,12 @@ func executeAsynchronous(cmdStr string, ownToken bool, noExit bool, windowStyle 
 		return directExe, nil
 	}
 
-	cmd := exec.Command(program, args...)
-	cmd.Dir = wsRoot
-	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: flags}
-	if isCmdShell(program, args) { // BUG-409: cmd.exe gets its command line raw
-		cmd.SysProcAttr.CmdLine = buildCommandLine(program, args)
+	if p, err := exec.LookPath(program); err == nil {
+		program = p
 	}
-	if err := cmd.Start(); err != nil {
+	// BUG-421: no os/exec here; it gives the child the null device as stdin and an interactive console closed at once.
+	// buildCommandLine keeps the raw cmd.exe command line of BUG-409.
+	if err := startDetached(program, args, wsRoot, flags); err != nil {
 		return "", fmt.Errorf("failed asynchronous dispatch: %w", err)
 	}
 	return directExe, nil

@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Windows platform utilities, process attributes, and Win32 interop.
 AUTHOR         : Rolf
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-11-18
-VERSION        : 10.2.5
+LAST MODIFIED  : 2026-12-21
+VERSION        : 10.2.6
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -14,6 +14,8 @@ CHANGE LOG:
 2026-11-11 - 10.0.0: Initial implementation.
 2026-11-18 - 10.2.5: CRP-354 BringWindowToForeground passes the foreground lock (AttachThreadInput to the
                      foreground thread, BringWindowToTop, SetForegroundWindow, verified); WaitForWindowForeground.
+2026-12-21 - 10.2.6: BUG-421 activateProcessWindow: the window of a started process (found by pid) is brought to
+                     the foreground.
 ================================================================================
 */
 
@@ -186,6 +188,42 @@ func findVisibleWindow(titleSubstring string) uintptr {
 	})
 	_, _, _ = procEnumWindows.Call(cb, 0)
 	return foundHwnd
+}
+
+// findVisibleWindowOfProcess returns the first visible top-level window of pid. A conhost console window reports the
+// first program attached to it as its process, so a new console is found by the pid of the program it runs.
+func findVisibleWindowOfProcess(pid uint32) uintptr {
+	var foundHwnd uintptr
+	cb := syscall.NewCallback(func(hwnd uintptr, lParam uintptr) uintptr {
+		vis, _, _ := procIsWindowVisible.Call(hwnd)
+		if vis == 0 {
+			return 1
+		}
+		var owner uint32
+		procGetWndThrPid.Call(hwnd, uintptr(unsafe.Pointer(&owner)))
+		if owner == pid {
+			foundHwnd = hwnd
+			return 0
+		}
+		return 1
+	})
+	_, _, _ = procEnumWindows.Call(cb, 0)
+	return foundHwnd
+}
+
+// activateProcessWindow waits up to waitMs for a visible window of pid and brings it to the foreground (BUG-421: a
+// console the daemon starts must not stay behind the terminal that launched it). Returns found, active.
+func activateProcessWindow(pid uint32, waitMs int) (bool, bool) {
+	deadline := time.Now().Add(time.Duration(waitMs) * time.Millisecond)
+	for {
+		if hwnd := findVisibleWindowOfProcess(pid); hwnd != 0 {
+			return true, activateWindow(hwnd)
+		}
+		if time.Now().After(deadline) {
+			return false, false
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
 }
 
 // IsProcessElevated checks if current process runs in an Administrator security token context.

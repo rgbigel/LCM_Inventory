@@ -4,9 +4,9 @@ Module: LCM_Inventory/docs/README.md
 Purpose: Authoritative index of all Lifecycle Model (LCM) and Subsystem tools with Role, ShortName, and User vs Developer classification.  
 Path: LCM_Inventory/docs/README.md  
 Authors: Rolf, LCM_AI Engine  
-Version: 10.8.16  
+Version: 10.8.17  
 Status: Authoritative Reference  
-Updated: 2026-12-20 15:19:11  
+Updated: 2026-12-21 13:45:05  
 
 ---
 

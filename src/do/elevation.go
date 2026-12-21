@@ -7,14 +7,19 @@ DESCRIPTION    : Atom-level elevation decision (CRP-343, decision D3 A) and the
                  CreateProcessWithTokenW).
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-12-09
-VERSION        : 10.2.11
+LAST MODIFIED  : 2026-12-21
+VERSION        : 10.2.12
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================
 CHANGE LOG:
 2026-11-17 - 10.2.4: CRP-343 initial implementation.
 2026-12-09 - 10.2.11: CRP-358 startUnelevated registers captured runs (registerRun) so POST /abort can end them.
+2026-12-21 - 10.2.12: BUG-421 elevationRefusal: a request with -elevated whose verdict is non-elevated is
+                      refused; the daemon never runs a requested elevation silently non-elevated.
+                      startDetached: an elevated asynchronous start gets no redirected standard handles, so an
+                      interactive console (pwsh -NoExit, cmd /k) stays open (RULE-ELEV-005). A console started
+                      by startDetached or startUnelevated (no capture) is brought to the foreground.
 ================================================================================
 Implementation Choices (CRP-343):
   - The policy is LCM_Inventory/data/tools/elevation_policy.json, generated from tools.db by
@@ -299,6 +304,18 @@ func callerDecision(tool string, level int, allowed map[string]bool, atoms []str
 	}
 }
 
+// elevationRefusal reports whether a request must be refused (BUG-421): -elevated was asked but the verdict
+// is non-elevated. The daemon then runs nothing; running the command non-elevated instead let an admin
+// trampoline that re-dispatched itself open new windows in an endless loop. Pure, so it is unit-tested.
+func elevationRefusal(askedElevated bool, v elevationVerdict) (string, bool) {
+	if !askedElevated || v.Elevate {
+		return "", false
+	}
+	return "[DO] -elevated refused, nothing was run: " + v.Path + " path: " + strings.TrimSuffix(v.Reason, ": runs non-elevated") +
+		". Elevation is granted only for a command that names an elevated atom of an admin tool (CRP-343), " +
+		"for example pwsh.exe -File <tool>.ps1.", true
+}
+
 var (
 	modadvapi32        = syscall.NewLazyDLL("advapi32.dll")
 	procDupTokenEx     = modadvapi32.NewProc("DuplicateTokenEx")
@@ -416,6 +433,7 @@ func startUnelevated(program string, args []string, dir string, flags uint32, ca
 		_ = syscall.CloseHandle(pi.Thread)
 	}()
 	if !capture {
+		foregroundNewConsole(pi.ProcessId, flags) // BUG-421
 		return 0, "", "", nil
 	}
 	unregister := registerRun(int(pi.ProcessId), buildCommandLine(program, args)) // CRP-358: POST /abort
@@ -441,6 +459,46 @@ func startUnelevated(program string, args []string, dir string, flags uint32, ca
 		errText += fmt.Sprintf("\n[DO] timed out after %s; process terminated", timeout)
 	}
 	return int(code), string(stdout), errText, nil
+}
+
+// startDetached starts program+args with the daemon's own token, detached, without redirected standard handles
+// (BUG-421): os/exec gives a child the null device as stdin, so an interactive console (pwsh -NoExit, cmd /k)
+// read end-of-file and closed at once; an elevated console must stay open (RULE-ELEV-005).
+func startDetached(program string, args []string, dir string, flags uint32) error {
+	cl, err := syscall.UTF16PtrFromString(buildCommandLine(program, args))
+	if err != nil {
+		return fmt.Errorf("command line: %w", err)
+	}
+	var wd *uint16
+	if dir != "" {
+		if wd, err = syscall.UTF16PtrFromString(dir); err != nil {
+			return fmt.Errorf("working directory: %w", err)
+		}
+	}
+	si := syscall.StartupInfo{Cb: uint32(unsafe.Sizeof(syscall.StartupInfo{}))}
+	var pi syscall.ProcessInformation
+	if err := syscall.CreateProcess(nil, cl, nil, nil, false, flags, nil, wd, &si, &pi); err != nil {
+		return fmt.Errorf("CreateProcess: %w", err)
+	}
+	_ = syscall.CloseHandle(pi.Process)
+	_ = syscall.CloseHandle(pi.Thread)
+	foregroundNewConsole(pi.ProcessId, flags)
+	return nil
+}
+
+// foregroundNewConsole brings the console window of a just started process to the foreground in the background
+// (BUG-421): the daemon is no foreground process, so Windows left the new console behind the launching terminal.
+// Windowless starts are skipped; the HTTP answer does not wait for the window.
+func foregroundNewConsole(pid uint32, flags uint32) {
+	if flags&createNoWindow != 0 || pid == 0 {
+		return
+	}
+	go func() {
+		found, active := activateProcessWindow(pid, 5000)
+		if !found || !active {
+			fmt.Fprintf(os.Stderr, "[DO] console of pid %d not brought to the foreground (found %t, active %t)\n", pid, found, active)
+		}
+	}()
 }
 
 // handleElevationVerify answers GET /api/elevation/verify?command=...[&elevated=true] with the

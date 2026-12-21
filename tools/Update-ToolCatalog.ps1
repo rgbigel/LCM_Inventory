@@ -10,14 +10,18 @@
            Extracts AST dependencies, enforces ShortName uniqueness, and cleans legacy long .cmd files.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory\tools\Update-ToolCatalog.ps1
-  Authors: Rolf, LCM_AI Engine
-  Version: 10.8.16
+  Authors: Rolf, Claude, LCM_AI Engine
+  Version: 10.8.17
   Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin; legacy
   true -> 3, false -> 1); controlled tools carry AllowedAtoms; new tools land at 0 unless admin code is found.
-  Date: 2026-12-15
+  Date: 2026-12-21
   Implementation Choices (CRP-358): the catalog and the intents are read from and written to tools.db through
   Get-LcmToolStoreDocument / Save-LcmToolStoreDocument (modules/LcmToolCatalog.psm1); the JSON files are retired.
   Implementation Choices (BUG-388): generated trampolines never start pwsh with -NoExit.
+  Implementation Choices (BUG-421): the elevation branch of an admin trampoline dispatches its tool (the elevated
+  atom) through DO with -elevated -noexit (elevated consoles stay open, RULE-ELEV-005), never the trampoline itself,
+  and exits with the DO exit code; DO refuses an
+  elevation it does not grant, so a non-elevated window can no longer re-dispatch in a loop.
   Implementation Choices (CRP-366): Python launchers and examples name the registered interpreter
   (tools.db table runtimes via LcmRuntimeAtoms, RULE-PY-010) instead of a bare 'python' resolved through PATH;
   if the registry cannot be read, a warning is shown and the launchers keep 'python' (bookkeeping never aborts).
@@ -51,7 +55,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = '10.8.16'
+$scriptVersion = '10.8.17'
 $scriptName = "Update-ToolCatalog"
 
 # ------------------------------------------------------------------------------
@@ -1347,8 +1351,21 @@ try {
       $cleanGoal = $cleanGoal.Replace('^', '^^').Replace('&', '^&').Replace('|', '^|').Replace('<', '^<').Replace('>', '^>').Replace('%', '%%')
       $commentBanner = "echo # [LCM Launcher] %~nx0 - Goal: $cleanGoal`r`n"
 
-      $elevationCheck = if ((ConvertTo-LcmAdminLevel $t.Admin) -ge 3) {
-        "net session >nul 2>&1`r`nif %errorlevel% neq 0 (`r`n  call `"%~dp0do.cmd`" -Command `"%~nx0 %*`" -Elevated`r`n  exit /b`r`n)`r`n"
+      # BUG-421: the elevation branch dispatches the tool itself (the elevated atom the daemon grants, CRP-343),
+      # never this trampoline: a dispatched trampoline ran non-elevated and dispatched itself again in an endless
+      # loop. The tool path is quoted with \" (do.exe argument parsing), since tool paths may contain spaces.
+      $atomLaunch = switch ($t.Type) {
+        'Python' { $script:LcmPythonExe + ' \"%~dp0..\..\' + $relPathBackslash + '\" %*' }
+        'Batch' { '\"%~dp0..\..\' + $relPathBackslash + '\" %*' }
+        'Executable' { '\"%~dp0..\..\' + $relPathBackslash + '\" %*' }
+        default { 'pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\' + $relPathBackslash + '\" %*' }
+      }
+      # The branch sits after the body as a label: an exit code set inside a parenthesized block or kept through
+      # goto :eof is lost under cmd /c; exit /b %errorlevel% outside a block keeps it (tested 2026-12-21).
+      $isAdminLauncher = (ConvertTo-LcmAdminLevel $t.Admin) -ge 3
+      $elevationCheck = if ($isAdminLauncher) { "net session >nul 2>&1`r`nif %errorlevel% neq 0 goto :lcm_elevate`r`n" } else { "" }
+      $elevationTail = if ($isAdminLauncher) {
+        "exit /b %errorlevel%`r`n:lcm_elevate`r`ncall `"%~dp0do.cmd`" -elevated -noexit -command `"$atomLaunch`"`r`nexit /b %errorlevel%`r`n"
       } else { "" }
 
       $cmdBody = if ($sn -eq 'do') {
@@ -1356,13 +1373,13 @@ try {
       } elseif ($sn -eq 'run') {
         "@echo off`r`nrem ==============================================================================`r`nrem  LCM UNIVERSAL COMMAND GATEWAY (run do / run progress / run action)`r`nrem ==============================================================================`r`nsetlocal`r`npwsh.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0..\tools\Invoke-LcmAction.ps1`" %*`r`nexit /b %ERRORLEVEL%`r`n"
       } elseif ($t.Type -eq 'Python') {
-        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}setlocal`r`n`"$script:LcmPythonExe`" `"$targetRef`" %*`r`nendlocal`r`n"
+        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}setlocal`r`n`"$script:LcmPythonExe`" `"$targetRef`" %*`r`nendlocal`r`n${elevationTail}"
       } elseif ($t.Type -eq 'Batch') {
-        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}call `"$targetRef`" %*`r`n"
+        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}call `"$targetRef`" %*`r`n${elevationTail}"
       } elseif ($t.Type -eq 'Executable') {
-        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}`"$targetRef`" %*`r`n"
+        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}`"$targetRef`" %*`r`n${elevationTail}"
       } else {
-        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}pwsh.exe $noExitFlag-NoProfile -ExecutionPolicy Bypass -File `"$targetRef`" %*`r`n"
+        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}pwsh.exe $noExitFlag-NoProfile -ExecutionPolicy Bypass -File `"$targetRef`" %*`r`n${elevationTail}"
       }
 
       [System.IO.File]::WriteAllText($targetCmdPath, $cmdBody, [System.Text.Encoding]::ASCII)

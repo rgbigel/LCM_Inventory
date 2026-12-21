@@ -5,13 +5,15 @@ PACKAGE        : main
 DESCRIPTION    : Tests for the CRP-343 caller key, page shim and elevation decision.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-11-17
-VERSION        : 10.2.4
+LAST MODIFIED  : 2026-12-21
+VERSION        : 10.2.5
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================
 CHANGE LOG:
 2026-11-17 - 10.2.4: CRP-343 initial tests (no live log, no key file, no daemon).
+2026-12-21 - 10.2.5: BUG-421 TestElevationRefusal (-elevated with a non-elevated verdict is refused);
+                     TestStartDetached (detached start of a windowless cmd.exe).
 ================================================================================
 */
 
@@ -235,5 +237,40 @@ func TestNoCORSWildcard(t *testing.T) {
 		if v := rec.Header().Get("Access-Control-Allow-Origin"); v != "" {
 			t.Errorf("%s: Access-Control-Allow-Origin = %q", name, v)
 		}
+	}
+}
+
+func TestElevationRefusal(t *testing.T) {
+	cases := []struct {
+		name    string
+		asked   bool
+		verdict elevationVerdict
+		refused bool
+	}{
+		{"asked and granted", true, elevationVerdict{Elevate: true, Path: "fast", Reason: "elevated atom x"}, false},
+		{"asked and denied", true, elevationVerdict{Elevate: false, Path: "slow", Reason: "no atom"}, true},
+		{"not asked, non-elevated", false, elevationVerdict{Elevate: false, Path: "fast", Reason: "not an atom"}, false},
+		{"not asked, atom elevated", false, elevationVerdict{Elevate: true, Path: "fast", Reason: "elevated atom x"}, false},
+	}
+	for _, c := range cases {
+		msg, refused := elevationRefusal(c.asked, c.verdict)
+		if refused != c.refused {
+			t.Fatalf("%s: refused = %t, want %t", c.name, refused, c.refused)
+		}
+		if refused && !strings.Contains(msg, "no atom") {
+			t.Fatalf("%s: message lacks the verdict reason: %s", c.name, msg)
+		}
+		if !refused && msg != "" {
+			t.Fatalf("%s: unexpected message: %s", c.name, msg)
+		}
+	}
+}
+
+func TestStartDetached(t *testing.T) {
+	if err := startDetached(`C:\Windows\System32\cmd.exe`, []string{"/c", "exit 0"}, t.TempDir(), createNoWindow); err != nil {
+		t.Fatalf("startDetached: %v", err)
+	}
+	if err := startDetached(`C:\no\such\program.exe`, nil, "", createNoWindow); err == nil {
+		t.Fatalf("startDetached of a missing program returned no error")
 	}
 }
