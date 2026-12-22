@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.15
+Version: 10.8.16
 Status: Authoritative Requirements  
-Date: 2026-12-21 14:19:55
+Date: 2026-12-22 14:44:18
 
 ---
 
@@ -15,7 +15,11 @@ Date: 2026-12-21 14:19:55
 1. **PowerShell Runtime**: Must execute on **PowerShell 7.4+ (`pwsh`)** with `Set-StrictMode -Version Latest` and `$ErrorActionPreference = 'Stop'`. Windows PowerShell 5.1 is prohibited.
 2. **Operating System**: Windows 11 64-bit with NTFS file system supporting directory symbolic links (workspace links, relative targets; Windows Developer Mode or SeCreateSymbolicLinkPrivilege to create them) and volume mount points.
 3. **Execution Privilege**: Default un-elevated (User) context. Tools requiring administrator privileges must route through `Start-ScriptProcessElevated.ps1` with the non-auto-close invariant (`RULE-ELEV-001` - `006`).
+   Status 2026-12-22 (CRP-422 Part 1): elevation goes through the DO gateway (`DoT/do.exe -elevated`, RULE-ELEV-006);
+   `Start-ScriptProcessElevated.ps1` is not used; requirements in REQ-WINV-016 and REQ-WINV-019.
 4. **Encoding & Line Endings**: UTF-8 without BOM, CRLF line endings, 2-space JSON and Markdown indentation (`INVARIANT-RULES`).
+   Status 2026-12-22 (CRP-422): LF line endings; CRLF only for `*.cmd`, `*.bat`, ANSI `*.reg` and VBA exports
+   (INVARIANT-RULES newline-lf, canonical since BUG-365).
 
 ---
 
@@ -249,6 +253,47 @@ flowchart TD
   non-elevated (BUG-421).
 - A generated admin trampoline MUST dispatch its tool (the elevated atom), never itself, in a console that stays open
   (RULE-ELEV-005) and comes to the foreground, and MUST end with the exit code of that dispatch (BUG-421).
+
+### REQ-WINV-019: Tool Catalog And Elevation (CRP-422 Part 1)
+
+Normative statements the current code implements (Implementation 3.19, Architecture 7). A statement marked "under
+review (CRP-<nnn>)" is current behaviour whose correction is planned there; it is not a target.
+
+```mermaid
+flowchart LR
+    OP(["Operator"]) --> U1["start a tool<br/>by short name"]
+    OP --> U2["change catalog values<br/>Tool Explorer, Set"]
+    OP --> U3["review admin levels"]
+    AI(["AI host"]) --> U4["run a tool<br/>through DO"]
+    U1 --> DO["DO daemon decides<br/>elevation"]
+    U4 --> DO
+    U2 --> CAT["catalog build<br/>tools.db, trampolines, policy"]
+    U3 --> CAT
+    CAT --> DO
+```
+
+Catalog:
+- Every tool file in the scan locations MUST have exactly one `tools` row and one trampoline per short name and alias
+  (AutoHotkey atoms none); the catalog build MUST write `tools.db`, the trampolines and the elevation policy in the same
+  run, and a failed policy export MUST fail the build (BUG-429).
+- The catalog values come from the stored row, a dictionary in the build script, `config/tool_catalog_overrides.json`
+  and heuristics, a later source winning (under review: CRP-427, CRP-428).
+- A Tool Explorer edit MUST be stored in `config/tool_catalog_overrides.json` and applied by the catalog build before the
+  page reports success; the page MUST NOT report success without a confirmed store write and MUST NOT show a value held
+  in the browser as a catalog value (BUG-429). A Tool Explorer action the DO daemon does not implement MUST answer an
+  error, never a success (BUG-429; decision per action: CRP-428).
+
+Admin level and elevation:
+- `tools.admin` holds a level 0 TBD, 1 granted, 2 controlled, 3 admin; a level-3 tool's trampoline MUST ask the DO
+  daemon for elevation when started non-elevated, naming the tool script, never itself (BUG-421) (under review: the
+  levels are in no rule, and every level-3 tool asks for elevation: CRP-427).
+- The DO daemon MUST run a command elevated only when it names exactly one elevated atom of the policy and the caller is
+  authenticated, or, on the slow path, when the identified caller tool is at level 3 (legal atom) or at level 2 with
+  every named atom in its permission list; a composite command and every request of an unauthenticated caller MUST run
+  non-elevated (under review: the user's admin state is not consulted, and the fast path does not check the caller's
+  level: CRP-427).
+- Daemon pages MUST carry the daemon key only for same-origin requests; after a daemon restart a page MUST renew its key
+  and repeat a refused request at most once; a foreign origin MUST NOT obtain the key (BUG-433).
 
 ### REQ-WINV-017: Completion Gates (CRP-386, BUG-393, BUG-403)
 

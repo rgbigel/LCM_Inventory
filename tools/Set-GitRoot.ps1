@@ -9,9 +9,13 @@
            Scrubs obsolete and deprecated tool paths from PATH.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Set-GitRoot.ps1
-  Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-12-14
+  Authors: Rolf, LCM_AI Engine, Claude
+  Version: 10.8.2
+  Date: 2026-12-22
+  Implementation Choices (CRP-434): a Machine PATH entry that no longer exists and is a version sibling of a declared
+  external tool folder (same parent folder, same name up to the first digit, at least 3 characters) is removed, e.g.
+  D:\Tools\rg\ripgrep-15.2.0-... after an upgrade to ripgrep-16.0.0-...; other dead PATH entries are left alone.
+  The help names LCM_Inventory\DoT (the path the tool sets); the script version follows the header.
 .PARAMETER RootPath
   Container root directory for Git repositories. Defaults to Git_Repositories.
 .PARAMETER Force
@@ -43,7 +47,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = "10.0.0"
+$scriptVersion = "10.8.2"
 $scriptName = "Set-GitRoot"
 
 # ------------------------------------------------------------------------------
@@ -55,7 +59,9 @@ if ($Help) {
   Write-Host "==========================================================================" -ForegroundColor Cyan
   Write-Host "SYNOPSIS:" -ForegroundColor Yellow
   Write-Host "  Configures the Git_Root environment variable and ensures"
-  Write-Host "  $RootPath\LCM_Inventory\Cmd is present in PATH ahead of legacy D:\OneDrive\cmd."
+  Write-Host "  $RootPath\LCM_Inventory\DoT is present in PATH ahead of legacy D:\OneDrive\cmd,"
+  Write-Host "  adds the external tools of LCM_AI\docs\Requisites\external-tools.json (addToPath) and"
+  Write-Host "  removes stale version siblings of their folders (CRP-434). Needs Administrator rights (via DO)."
   Write-Host ""
   Write-Host "USAGE:" -ForegroundColor Yellow
   Write-Host "  pwsh LCM_Inventory/tools/Set-GitRoot.ps1 [-RootPath <path>] [-Force] [-ShowAll] [-LogFile <path>] [-h]"
@@ -226,6 +232,24 @@ try {
         if ($known.Count -eq 0) {
           $newParts.Add($tool.dir)
           Write-ToolLog -Message "Machine PATH: added external tool $($tool.name) ($($tool.dir))." -Level ACTION
+        }
+      }
+      # CRP-434: remove dead version siblings of declared tool folders (e.g. an older ripgrep-<version> folder)
+      foreach ($tool in @($req.tools)) {
+        if (-not $tool.addToPath) { continue }
+        $toolDir = $tool.dir.TrimEnd('\')
+        $toolParent = Split-Path -Path $toolDir -Parent
+        $toolStem = (Split-Path -Path $toolDir -Leaf) -replace '\d.*$', ''
+        if ($toolStem.Length -lt 3) { continue }
+        $stale = @($newParts | Where-Object {
+            $entry = $_.TrimEnd('\')
+            ($entry -ine $toolDir) -and ((Split-Path -Path $entry -Parent) -ieq $toolParent) -and
+            (Split-Path -Path $entry -Leaf).StartsWith($toolStem, [System.StringComparison]::OrdinalIgnoreCase) -and
+            -not (Test-Path -LiteralPath $entry)
+          })
+        foreach ($s in $stale) {
+          [void]$newParts.Remove($s)
+          Write-ToolLog -Message "Machine PATH: removed stale entry $s (version sibling of $($tool.name), folder gone)." -Level ACTION
         }
       }
     } else {

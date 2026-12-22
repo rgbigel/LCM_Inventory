@@ -5,8 +5,8 @@ Purpose: Sweep the bundles of closed ledger items for open items without a carry
     before verified / COMPLETE (completion gate: open items must be passed on).
 Path: LCM_Inventory/tools/lcm_open_items.py
 Authors: Rolf, Claude
-Version: 10.8.4
-Date: 2026-12-09
+Version: 10.8.5
+Date: 2026-12-22
 
 Implementation Choices (BUG-393):
     - An open item is (a) every list entry below a heading whose name (after its numbering) begins with "Open Item(s)"
@@ -20,6 +20,10 @@ Implementation Choices (BUG-393):
       valid after its owner completes, because the owner's own completion gate passes the item on again.
     - The ledger is read read-only (proposals.db, table proposals: id, crp_id, state, bundle_dir); bundles are read
       from disk (RULE-LCM-020 Mode 1); pushed bundles that are no longer on disk are skipped.
+
+    Implementation Choices (CRP-434): a subsystem keeps its own proposal store (RULE-SUB-008, e.g.
+    SystemConfiguration/docs/Proposals); the bundle of an item is looked up in LCM_Inventory/docs/Proposals first,
+    then in every <repository>/docs/Proposals below the git root (ledger IDs are unique across repositories).
 
 Caveats:
     - A wording outside the patterns is not recognized; the sweep is a safety net, the rule (open items only in
@@ -118,6 +122,9 @@ def scan_document(path: Path, own_id: str) -> list[tuple[int, str]]:
 def scan_item(item: dict) -> list[tuple[str, int, str]]:
     """Return the unpointed open items of one ledger item (document name, line, text)."""
     bundle = INVENTORY / item['bundle_dir'] if item['bundle_dir'] else None
+    if bundle is not None and not bundle.is_dir():  # CRP-434: subsystem proposal stores
+        found = [d for d in sorted(INVENTORY.parent.glob('*/' + item['bundle_dir'])) if d.is_dir()]
+        bundle = found[0] if found else None
     if bundle is None or not bundle.is_dir():
         return []
     results = []

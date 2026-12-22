@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-22 12:44:56  
+Updated: 2026-12-22 14:55:24  
 
 ---
 
@@ -98,6 +98,9 @@ TestWorkspaceReadiness
 | **lcmdisplayregistry** | [lcm_display_registry.py](file:///LCM_Inventory/tools/lcm_display_registry.py) | Internal | LCM_Inventory | Python | Internal Display Infrastructure | Standard display registry (tools.db standard_displays): seed rows, consistency check, export for the DO daemon; 'list' prints it (CRP-410). | lcmdisplayregistry |
 | **RenderLcmDisplay** | [Invoke-LcmDisplayRender.ps1](file:///LCM_Inventory/tools/Invoke-LcmDisplayRender.ps1) | Internal | LCM_Inventory | PowerShell | Internal Display Infrastructure | Internal allowlisted renderer for verified Standard Display publication; not a user-facing display launcher. | RenderLcmDisplay |
 | **InvokeSupervisionRunner** | [Invoke-SupervisionRunner.ps1](file:///LCM_Supervision/tools/Invoke-SupervisionRunner.ps1) | Management | LCM_Supervision | PowerShell | Supervision & Health | Unified task dispatcher executing supervision cycles and logging observation telemetry. | InvokeSupervisionRunner |
+| **InstallMermaidCli** | [Install-MermaidCli.ps1](file:///SystemConfiguration/Source/Install-MermaidCli.ps1) | Repair | SystemConfiguration | PowerShell | Machine Setup | Install-MermaidCli execution tool. | InstallMermaidCli |
+| **RepairExternalToolPaths** | [Repair-ExternalToolPaths.ps1](file:///SystemConfiguration/Source/Repair-ExternalToolPaths.ps1) | Repair | SystemConfiguration | PowerShell | Machine Setup | Repair-ExternalToolPaths execution tool. | RepairExternalToolPaths |
+| **RepairNodeNpm** | [Repair-NodeNpm.ps1](file:///SystemConfiguration/Source/Repair-NodeNpm.ps1) | Repair | SystemConfiguration | PowerShell | Machine Setup | Repair-NodeNpm execution tool. | RepairNodeNpm |
 | **MacriumDailyBcrBaseline** | [Invoke-MacriumDailyBcrBaseline.ps1](file:///LCM_Inventory/tools/Invoke-MacriumDailyBcrBaseline.ps1) | ReviewGate | LCM_Inventory | PowerShell | Beyond Compare Review | Prepares today Macrium Reflect image as writable Beyond Compare baseline with AutoHotkey (AHK) UI automation. | MacriumDailyBcrBaseline |
 | **AbsorbLcmContextRemark** | [Absorb-LcmContextRemark.ps1](file:///LCM_Inventory/tools/Absorb-LcmContextRemark.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Absorb-LcmContextRemark execution tool. | AbsorbLcmContextRemark |
 | **AcronisMiniFilterCleanup** | [AcronisMiniFilterCleanup.cmd](file:///SystemConfiguration/Source/AcronisMiniFilterCleanup.cmd) | Utility | SystemConfiguration | Batch | Utility | AcronisMiniFilterCleanup execution tool. | AcronisMiniFilterCleanup |

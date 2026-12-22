@@ -7,15 +7,18 @@ Purpose: Guided operator live review (CRP-386, option A): the AI guides the step
          section "Operator Live Test" and tells the acceptance review (AR) whether the live review is complete.
 Path: LCM_Inventory/tools/lcm_live_review.py
 Authors: Rolf, Claude
-Version: 10.8.6
+Version: 10.8.7
 Status: Production Engine
-Date: 2026-12-19 19:45:35
+Date: 2026-12-22 15:02:49
 Implementation Choices (CRP-386): the step script is the "Live Test" table of the item's Specification (columns #,
 Action, Expected, Gate 0); tables live_review_runs / live_review_steps in proposals.db (schema setup through
 guarded_schema_setup: automatic restructuring backup; publish projection in proposals.sql at push); a failed step
 is added to the running item's Specification section "Live Review Findings" (learned advice B1: no new ticket);
 the AI records only what the operator answered (never `passed` on its own). LCM_PROPOSALS_DB_PATH redirects the
 store and LCM_PROPOSALS_DIR the bundle root for tests.
+Implementation Choices (CRP-434): a subsystem keeps its own proposal store (RULE-SUB-008, e.g.
+SystemConfiguration/docs/Proposals); the bundle of an item is looked up in LCM_Inventory/docs/Proposals first,
+then in every <repository>/docs/Proposals below the git root (ledger IDs are unique across repositories).
 Implementation Choices (CRP-419): --note-b64 (record, dispose) takes the note Base64-encoded (UTF-8); the live review
 page (Show-LiveReview.py) uses it, so no page text reaches the command line as such.
 Usage:
@@ -101,9 +104,12 @@ def norm_id(item):
 def bundle_file(item, kind):
     """kind: Specification / Walkthrough; new names first (CRP-359), legacy names after."""
     prefix, number = item.split("-")
-    dirs = sorted(glob.glob(os.path.join(PROPOSALS_DIR, f"{int(number):03d}_{prefix}-*")))
+    pattern = f"{int(number):03d}_{prefix}-*"
+    dirs = sorted(glob.glob(os.path.join(PROPOSALS_DIR, pattern)))
+    if not dirs and not os.environ.get("LCM_PROPOSALS_DIR"):  # CRP-434: subsystem proposal stores
+        dirs = sorted(glob.glob(os.path.join(os.path.dirname(REPO_ROOT), "*", "docs", "Proposals", pattern)))
     if not dirs:
-        sys.exit(f"no bundle found for {item} under {PROPOSALS_DIR}")
+        sys.exit(f"no bundle found for {item} under {PROPOSALS_DIR} or a repository proposal store")
     for name in (f"{kind} {item}.md", f"{kind}.md"):
         path = os.path.join(dirs[0], name)
         if os.path.exists(path):

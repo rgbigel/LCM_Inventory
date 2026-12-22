@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.24
+Version: 10.8.25
 Status: Authoritative Implementation  
-Date: 2026-12-22 13:52:17
+Date: 2026-12-22 14:55:55
 
 ---
 
@@ -273,6 +273,7 @@ component, at section level; details stay in each file's header.
 | `modules/LcmDisplayHttp.psm1` | Serves allowlisted Standard Displays through the port 9876 listener. |
 | `modules/LcmDisplayVersion.psm1` | Reads constructing-script and template versions for display provenance (RULE-DSP-016). |
 | `modules/LcmDoClient.psm1` | Client atoms for PowerShell tools calling the DO daemon directly (daemon key, `Invoke-LcmDaemonCommand`). |
+| `tools/Set-GitRoot.ps1` 10.8.2 | Admin tool (through DO): sets the Machine variable `Git_Root`, puts `LCM_Inventory\DoT` on the Machine PATH ahead of `D:\OneDrive\cmd`, adds the `addToPath` folders of `LCM_AI/docs/Requisites/external-tools.json` and removes a dead Machine PATH entry that is a version sibling of a declared folder (same parent, same name up to the first digit; CRP-434); other dead entries stay. |
 | `modules/LcmPackageVersion.psm1` | LCM method version gate (CRP-405): `Assert-LcmPackageVersion` blocks the commit of an LCM core repository while a component declares another major.minor than `.agents/version.json`; `Get-LcmComponentVersion`, `Get-LcmMethodVersion`, `Test-LcmCoreRepository`. Exempt: data, scratch, logs, templates incl. the document templates `docs/DataDesign-Proposals/blobs/templates` (placeholder `{{LcmVersion}}`), proposal bundles, historical snapshots. |
 | `modules/LcmProgressAtom.psm1` | Multi-channel progress tracking and telemetry broadcasting (RULE-DSP-012). |
 | `modules/LcmReviewCompletionAtoms.psm1` | Shared review-completion atoms (changed governed repositories - changes inside a submodule do not count, the parent cannot commit them -, completion bookkeeping, disk-state commit path set `Get-LcmCommitPathSet`, CRP-406). |
@@ -359,6 +360,8 @@ made)", `-Force` continues with a warning:
 4. Lifecycle consistency (CRP-398): `tools/lcm_lifecycle_tables.py --action check` (rule table = other rules in place =
    lifecycle tables = code); the tables follow the rule file on disk, so the item that changes the rule is never blocked
    by its own transition window.
+
+The three gate tools find the bundle of an item in `LCM_Inventory/docs/Proposals` first, then in the proposal store of any repository below the git root (`<repository>/docs/Proposals`, e.g. SystemConfiguration, RULE-SUB-008; CRP-434): `lcm_live_review.py` 10.8.7, `lcm_open_items.py` 10.8.5 (before, an item with a subsystem bundle was skipped silently), `lcm_doc_check.py` 10.8.7.
 
 Remaining repositories of an item already `completed` (CRP-346 R1): each repository is registered as a review obligation of the first member, committed without a lifecycle change, and its obligation is resolved right after its commit (CRP-371 completion; before, only open items resolved their obligations, after the loop, and the next repository's step refused while the others were open); the origin repository has no obligation (BUG-399). A repository whose folder name contains spaces cannot be an obligation (repository name pattern).
 

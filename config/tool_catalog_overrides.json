@@ -85,6 +85,24 @@
     "Role": "GUI",
     "ShortName": "ShowLiveReview"
   },
+  "SystemConfiguration\\Source\\Install-MermaidCli.ps1": {
+    "Admin": 1,
+    "Audience": "Developer",
+    "Category": "Machine Setup",
+    "Role": "Repair"
+  },
+  "SystemConfiguration\\Source\\Repair-ExternalToolPaths.ps1": {
+    "Admin": 1,
+    "Audience": "Developer",
+    "Category": "Machine Setup",
+    "Role": "Repair"
+  },
+  "SystemConfiguration\\Source\\Repair-NodeNpm.ps1": {
+    "Admin": 1,
+    "Audience": "Developer",
+    "Category": "Machine Setup",
+    "Role": "Repair"
+  },
   "Test-MacriumCurrentBaseline.ps1": {
     "Audience": "User",
     "Category": "Macrium BCR Baseline",

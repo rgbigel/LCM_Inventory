@@ -7,9 +7,12 @@ Purpose: Documentation check of the governed repositories (BUG-403): finds every
          no matching main-documentation change (gate, called by Complete-Review.ps1).
 Path: LCM_Inventory/tools/lcm_doc_check.py
 Authors: Rolf, Claude
-Version: 10.8.6
+Version: 10.8.7
 Status: Production Engine
-Date: 2026-12-20
+Date: 2026-12-22
+Implementation Choices (CRP-434): a subsystem keeps its own proposal store (RULE-SUB-008, e.g.
+SystemConfiguration/docs/Proposals); the bundle of an item is looked up in LCM_Inventory/docs/Proposals first,
+then in every <repository>/docs/Proposals below the git root (ledger IDs are unique across repositories).
 Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 Implementation Choices (BUG-403, operator 2026-12-12 Q1 A / Q2 A and scope remark): main documentation =
 Architecture.md, Requirements.md, Implementation.md, README.md, Installation.md and DataDesign*.md of a repository
@@ -192,7 +195,8 @@ def bundle_statement(items):
         number = re.sub(r'^(CRP|BUG)-', '', item.strip(), flags=re.IGNORECASE)
         if not number.isdigit():
             continue
-        for bundle in PROPOSALS_DIR.glob('{0:03d}_*'.format(int(number))):
+        stores = [PROPOSALS_DIR] + sorted(p for p in WORKSPACE_ROOT.glob('*/docs/Proposals') if p != PROPOSALS_DIR)  # CRP-434
+        for bundle in [b for store in stores for b in store.glob('{0:03d}_*'.format(int(number)))]:
             for doc in bundle.glob('*.md'):
                 match = NO_IMPACT.search(doc.read_text(encoding='utf-8', errors='replace'))
                 if match:
