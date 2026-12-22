@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/428_CRP-Tool-Explorer-audience-model-Internal
 Authors: Rolf, Claude  
 Version: 10.8  
 Status: Suggested  
-Date: 2026-12-22 13:44:38
+Date: 2026-12-22 15:09:46
 
 ```yaml
 CRP-ID: CRP-428
@@ -14,7 +14,7 @@ Title: Tool Explorer audience model: Internal as a stored audience value
 Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
-Date: 2026-12-22 13:44:38
+Date: 2026-12-22 15:09:46
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided
@@ -62,3 +62,4 @@ Deviations found by CRP-422 Part 1 (inventory `LCM_Inventory/data/analysis/CRP-4
 9. Moved to BUG-429 (operator 2026-12-22). The header of `tools/Show-ToolsExplorer.ps1` still describes dispatch through `Invoke-InteractiveDesktop` "elevated based on Admin column"; the page never asks for elevation.
 10. Staging is per browser (operator 2026-12-22, found with BUG-429): staged Tool Explorer edits live in the browser `localStorage` (`lcm_tools_overrides`, origin `127.0.0.1:9876`), so an edit staged in one browser or profile is invisible in another and a Set there cannot save it; a server-side staging area would remove this.
 11. The Tool Explorer offers Rename, Archive, Cleanup, Delete short name and Add option, which the DO daemon does not implement (since BUG-429 they answer 501 and the page reports it; before, they reported false success). Decide per action: implement in the DO daemon (through governed tools, non-elevated) or remove it from the page (operator 2026-12-22, BUG-429 non-goal follow-up).
+12. Rarely used maintenance tools stay out of the operator's default Tool Explorer view (operator 2026-12-22, CRP-434 review): `RepairNodeNpm`, `InstallMermaidCli`, `RepairExternalToolPaths` (SystemConfiguration, today audience Developer, category Machine Setup) are to be treated as Internal; their trampolines stay (they are needed again after tool upgrades and on a new machine).
