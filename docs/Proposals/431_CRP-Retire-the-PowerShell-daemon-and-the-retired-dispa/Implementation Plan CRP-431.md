@@ -1,0 +1,5 @@
+# Implementation Plan: CRP-431 - Retire the PowerShell daemon and the retired dispatch scripts
+
+Date: 2026-12-22 13:44:24
+
+Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."

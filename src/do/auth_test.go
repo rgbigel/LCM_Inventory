@@ -24,6 +24,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -96,6 +97,21 @@ func TestInjectKeyScript(t *testing.T) {
 	daemonKey = ""
 	if injectKeyScript("<head>") != "<head>" {
 		t.Fatalf("no key must mean no shim")
+	}
+}
+
+// BUG-433: the shim renews its key after a 401 and repeats the request once; the renewal pattern matches the key
+// as the shim writes it.
+func TestKeyShimRenewsAfter401(t *testing.T) {
+	s := keyShimScript("0123abcd")
+	for _, part := range []string{"var k='0123abcd'", "r.status!==401", "renew()", "location.href", "cache:'no-store'", keyHeader} {
+		if !strings.Contains(s, part) {
+			t.Fatalf("shim lacks %q: %s", part, s)
+		}
+	}
+	m := regexp.MustCompile(`var k='([0-9a-f]+)'`).FindStringSubmatch(keyShimScript("feedbeef"))
+	if len(m) != 2 || m[1] != "feedbeef" {
+		t.Fatalf("renewal pattern does not find the key: %v", m)
 	}
 }
 

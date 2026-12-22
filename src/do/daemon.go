@@ -6,7 +6,7 @@ DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and teleme
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
 LAST MODIFIED  : 2026-12-22
-VERSION        : 10.2.20
+VERSION        : 10.2.21
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -27,6 +27,7 @@ CHANGE LOG:
 2026-12-01 - 10.2.10: CRP-358 step 5 GET /proposals.json serves the export of proposals.db (launcher
                       lcmproposalstore.cmd, explorer token); proposals.json is no longer read; a failed
                       export answers 500 instead of an empty ledger.
+2026-12-22 - 10.2.21: BUG-433 the key shim of daemon pages renews its key after a daemon restart (auth.go).
 2026-12-22 - 10.2.20: BUG-429 POST /sync_json and /sync_overrides store the Tool Explorer edits (legacy_routes.go);
                       the Tool Explorer routes the daemon does not implement answer 501 instead of the status reply.
 2026-12-21 - 10.2.19: BUG-421 /execute refuses a request with -elevated whose elevation verdict is non-elevated
@@ -257,7 +258,7 @@ func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
 		StandardDisplays: 1,
 		User:             GetCurrentUsername(),
 		WorkingSetMB:     workingSetMB,
-		Version:          "10.2.20",
+		Version:          "10.2.21",
 		SessionID:        GetCurrentSessionID(),
 		LogFile:          logPath,
 		Port:             GetDaemonPort(),

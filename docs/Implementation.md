@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.23
+Version: 10.8.24
 Status: Authoritative Implementation  
-Date: 2026-12-22 12:44:38
+Date: 2026-12-22 13:52:17
 
 ---
 
@@ -842,6 +842,9 @@ For every command the daemon runs (`/execute`, `/api/execute`, `/action`, `/api/
 Authentication (`auth.go`): a key of 32 random bytes, new at every daemon start, in `%LOCALAPPDATA%\LCM\do.key`;
 browser requests without it are refused (401); local requests without it are accepted as unauthenticated and never
 elevated (`LCM_DO_REQUIRE_KEY=1` refuses them). `modules/LcmDoClient.psm1` sends the key for PowerShell callers.
+Pages served by the daemon carry a key shim (`keyShimScript`) that adds the key to same-origin requests; after a
+daemon restart (new key) a request answered 401 makes the shim read its own page again, take the new key and repeat
+the request once (BUG-433), so an open page keeps working without a reload.
 
 The decision never consults whether the operator is an administrator, and the fast path elevates any authenticated
 command naming a level-3 tool script without looking at the caller: current behaviour, under review (CRP-427).
@@ -855,7 +858,9 @@ command naming a level-3 tool script without looking at the caller: current beha
     (current behaviour, under review (CRP-428));
   - admin column shows the level word (TBD / granted / controlled / admin);
   - running a tool posts `/api/action` (`DO`, synchronous, never with `-elevated`; the DO decides, 3.19.6); the
-    details dialog shows exactly that command (BUG-429);
+    details dialog shows exactly that command (BUG-429); Help writes the tool's `-h` output to
+    `scratch/help_<tool>.txt` and opens it in Notepad++ through `/execute`, and reports a refused or failed answer
+    (BUG-433);
   - edits are staged until Set (writer table in 3.19.2); rename, archive, cleanup, delete and add option are not
     implemented in the DO daemon and answer 501, which the page reports (BUG-429).
 - ShowToolIntents (`tools/Show-ToolIntents.ps1`; columns Level, Elevated, Atom; 3.11), ShowAtoms

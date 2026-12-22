@@ -1,6 +1,8 @@
 /**
- * LCM Tool Explorer Client Application (10.8.2)
- * Date: 2026-12-22 12:38:48
+ * LCM Tool Explorer Client Application (10.8.3)
+ * Date: 2026-12-22 13:58:35
+ * Implementation Choices (BUG-433): Help reports success only on an accepted DO answer, else the reason (before, any
+ *   HTTP answer, also a 401 after a daemon restart, showed "Help opened").
  * Implementation Choices (BUG-429): every edit (cell, bulk, NoExit) is staged in the browser and blocks the tool until
  *   Set or Revert; Set (one tool or all) is the only store write: saveOverridesToStore posts the staged fields of the
  *   tools to /sync_json, which merges them into config/tool_catalog_overrides.json and runs the catalog build, and the
@@ -26,11 +28,11 @@
  *   the dropdown values true/false; ToolHelp writes all output streams to a help file opened in Notepad++.
  * Modern dashboard controller supporting:
  * - Switched Short-Names default column with source-file toggle mode
- * - Unified 8-mode action dropdown (Run, Help, Run with parms, Code editor, Rename, Archive, Delete, Cleanup)
- * - Multi-choice Cleanup modal with live daemon artifact size queries
- * - Dual-field Rename modal (Source filename + Short-Name alias)
+ * - Unified 8-mode action dropdown (Run, Help, Run with parms, Code editor, Rename, Archive, Delete, Cleanup); Rename,
+ * - Multi-choice Cleanup modal (its daemon size query and cleanup route are not implemented, see above)
+ * - Dual-field Rename modal (Source filename + Short-Name alias; route not implemented, see above)
  * - Granular Command Alias management with active tag removal and creation
- * - Bulk Column Assignment and Pattern Replacement
+ * - Bulk Column Assignment and Pattern Replacement (staged until Set, BUG-429)
  * - Internal Audience visibility toggle
  * - AST dependency visualization
  * - Multi-tab sessionStorage isolation & broadcast sync
@@ -1982,9 +1984,15 @@
                 noExit: false,
                 windowStyle: 'Hidden'
             })
-        }).then(() => {
+        }).then(async r => {
+            let data = {};
+            try { data = await r.json(); } catch (e) {}
+            if (!r.ok || data.error || data.status === 'ERROR' || data.status === 'REFUSED') {
+                throw new Error(data.error || data.stderr || ('HTTP ' + r.status));
+            }
             showToast('✓ Help opened in Notepad++');
-        }).catch(() => {
+        }).catch(err => {
+            showToast('⚠️ Help not opened: ' + err.message);
             const masterIdx = toolsData.findIndex(t => t.Name === tool.Name);
             if (masterIdx >= 0) openDetails(masterIdx);
         });

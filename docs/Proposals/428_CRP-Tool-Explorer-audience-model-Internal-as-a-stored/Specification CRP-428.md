@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/428_CRP-Tool-Explorer-audience-model-Internal
 Authors: Rolf, Claude  
 Version: 10.8  
 Status: Suggested  
-Date: 2026-12-22 13:00:53
+Date: 2026-12-22 13:44:38
 
 ```yaml
 CRP-ID: CRP-428
@@ -14,7 +14,7 @@ Title: Tool Explorer audience model: Internal as a stored audience value
 Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
-Date: 2026-12-22 13:00:53
+Date: 2026-12-22 13:44:38
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided
@@ -58,7 +58,7 @@ Deviations found by CRP-422 Part 1 (inventory `LCM_Inventory/data/analysis/CRP-4
 5. Registered as BUG-429 (operator 2026-12-22). Tool Explorer edits are not saved: cell edits and "Set" (finalize) post to `/sync_json`, a route of the retired PowerShell daemon only; the DO daemon answers every unknown route with its status reply (HTTP 200, `handleStatusOrPing`), the page swallows errors (`.catch(() => {})`), so the edit lives only in the browser `localStorage` (`lcm_tools_overrides`) and never reaches `tools.db` or `config/tool_catalog_overrides.json` (last written 2026-12-19). The same applies to `/rename`, `/archive`, `/cleanup`, `/query_cleanup`, `/delete_short_name`, `/add_explorer_option`. The page reports success.
 6. Catalog build precedence (`tools/Update-ToolCatalog.ps1`): the stored `tools.db` row is overridden by the code dictionary `$metadataOverrides` inside the script (29 `Admin`, 67 `Audience` entries), which is overridden by `config/tool_catalog_overrides.json`; a tool without a declared level gets 3 from a text heuristic (patterns such as `Administrator`, `HKLM:`, `icacls`, role Invariants / Repair, a fixed name list) else 0; a repository whose `AGENTS.md` says `Elevation: Administrator` forces 3 (unless 2). A value stored in `tools.db` is therefore replaced at the next catalog sync wherever a higher source names it. Applies to `Audience`, `Role`, `Category` and the other columns as well.
 7. Moved to BUG-429 (operator 2026-12-22). Run dialog shows a dispatch command naming the retired `tools/internal/Invoke-InteractiveDesktop.ps1` (`getDispatcherCommand`), while the run posts `/api/action` with another command: the shown command is not what runs.
-8. `tools/Show-ToolIndex.ps1` 10.8.0 delegates to `Show-Tools.ps1`, which no longer exists.
+8. `tools/Show-ToolIndex.ps1` 10.8.0 runs the file `tools/Show-Tools.ps1` (`& pwsh -File $PSScriptRoot\Show-Tools.ps1`), which does not exist as a file; `Show-Tools` / `ShowTools` exists as an alias name of `Show-ToolsExplorer.ps1` (trampoline `ShowTools.cmd`, intent `showtools`), so the call must name `Show-ToolsExplorer.ps1`. Operator 2026-12-22: the tool is internal (not for the operator), but its audience is `Developer` (code dictionary of `Update-ToolCatalog.ps1`).
 9. Moved to BUG-429 (operator 2026-12-22). The header of `tools/Show-ToolsExplorer.ps1` still describes dispatch through `Invoke-InteractiveDesktop` "elevated based on Admin column"; the page never asks for elevation.
 10. Staging is per browser (operator 2026-12-22, found with BUG-429): staged Tool Explorer edits live in the browser `localStorage` (`lcm_tools_overrides`, origin `127.0.0.1:9876`), so an edit staged in one browser or profile is invisible in another and a Set there cannot save it; a server-side staging area would remove this.
 11. The Tool Explorer offers Rename, Archive, Cleanup, Delete short name and Add option, which the DO daemon does not implement (since BUG-429 they answer 501 and the page reports it; before, they reported false success). Decide per action: implement in the DO daemon (through governed tools, non-elevated) or remove it from the page (operator 2026-12-22, BUG-429 non-goal follow-up).

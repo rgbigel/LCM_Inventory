@@ -7,13 +7,17 @@ DESCRIPTION    : Caller authentication for the DO daemon (CRP-343, decision D2 A
                  into the daemon's own HTML pages.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-11-17
-VERSION        : 10.2.4
+LAST MODIFIED  : 2026-12-22
+VERSION        : 10.2.5
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================
 CHANGE LOG:
 2026-11-17 - 10.2.4: CRP-343 initial implementation.
+2026-12-22 - 10.2.5: BUG-429 sibling BUG-433: the page shim renews its key once when a same-origin request gets
+                     401 (a daemon restart makes a new key; an open page kept the old one and every write was
+                     refused silently): it reads its own page again (same origin, the rights of a reload), takes
+                     the key of the fresh shim and repeats the request once; a refused request ran nothing.
 ================================================================================
 Implementation Choices (CRP-343):
   - The key is 32 random bytes (hex), regenerated at every daemon start and written to
@@ -155,12 +159,25 @@ func isAuthenticated(r *http.Request) bool {
 	return ok && v
 }
 
+// keyShimScript returns the page script that adds the key to same-origin fetches. On a 401 (the daemon was restarted
+// and has a new key) it reads its own page again, takes the key of the fresh shim and repeats the request once
+// (BUG-433); a foreign page cannot do this, because the daemon pages carry no Access-Control-Allow-Origin.
+func keyShimScript(key string) string {
+	return "(function(){var k='" + key + "';var f=window.fetch;" +
+		"function same(u){try{var s=(typeof u==='string')?u:((u&&u.url)||String(u));return new URL(s,location.href).origin===location.origin;}catch(e){return false;}}" +
+		"function withKey(u,o){o=Object.assign({},o||{});var h=new Headers(o.headers||((u&&u.headers)||{}));h.set('" + keyHeader + "',k);o.headers=h;return o;}" +
+		"function renew(){return f.call(window,location.href,{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var k='([0-9a-f]+)'/);if(m&&m[1]!==k){k=m[1];return true;}return false;}).catch(function(){return false;});}" +
+		"window.fetch=function(u,o){if(!same(u)){return f.call(this,u,o);}var self=this;" +
+		"return f.call(self,u,withKey(u,o)).then(function(r){if(r.status!==401){return r;}" +
+		"return renew().then(function(ok){return ok?f.call(self,u,withKey(u,o)):r;});});};})();"
+}
+
 // injectKeyScript inserts the same-origin fetch key shim directly after the <head> tag.
 func injectKeyScript(html string) string {
 	if daemonKey == "" {
 		return html
 	}
-	shim := "\n  <script>(function(){var k='" + daemonKey + "';var f=window.fetch;window.fetch=function(u,o){try{var s=(typeof u==='string')?u:((u&&u.url)||String(u));var a=new URL(s,location.href);if(a.origin===location.origin){o=o||{};var h=new Headers(o.headers||((u&&u.headers)||{}));h.set('" + keyHeader + "',k);o.headers=h;}}catch(e){}return f.call(this,u,o);};})();</script>"
+	shim := "\n  <script>" + keyShimScript(daemonKey) + "</script>"
 	lower := strings.ToLower(html)
 	headIdx := strings.Index(lower, "<head")
 	if headIdx == -1 {
