@@ -26,8 +26,11 @@
   repositories of its completed review obligations); a -Repositories list narrower than those repositories widens to
   the ones still ahead (lockstep, RULE-LCM-016), and the plan exposes AheadRepositories so the pushed transition only
   happens once none of the item's repositories is still ahead. Held repositories are never ahead targets.
-  Version: 10.8.4
-  Date: 2026-12-20
+  Version: 10.8.5
+  Date: 2026-12-22
+  Implementation Choices (BUG-437): the lockstep preflight accepts a core repository without a remote when its state is
+  marked NeedsRemote (commits, remote created by the push in step 4b, CRP-406 revision 3); before, a new core repository
+  (LCM_Supervision_Inventory) blocked every PUBLISH.
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 #>
 
@@ -369,7 +372,8 @@ function Test-LCM_PushCohort {
     if (-not $repositoryState.HasGit) {
       throw "PUSH lockstep preflight requires '$repositoryName' to be a Git repository."
     }
-    if (-not $repositoryState.HasRemote) {
+    $needsRemote = $repositoryState.PSObject.Properties['NeedsRemote'] -and [bool]$repositoryState.NeedsRemote  # BUG-437
+    if (-not $repositoryState.HasRemote -and -not $needsRemote) {
       throw "PUSH lockstep preflight requires '$repositoryName' to have a Git remote."
     }
     if ([int]$repositoryState.AheadCount -le 0) {

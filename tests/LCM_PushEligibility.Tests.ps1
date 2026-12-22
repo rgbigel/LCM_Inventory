@@ -102,6 +102,26 @@ Describe 'Workspace push eligibility' {
     Test-WorkspacePushCohort -PushPlan $plan -RepositoryStates $repositoryStates | Should -BeTrue
   }
 
+  It 'accepts a core repository without a remote that the push creates (BUG-437)' {
+    $plan = Resolve-WorkspacePushPlan -Proposals @() -AheadRepositories @('LCM_Supervision_Inventory', 'LCM_Inventory')
+    $repositoryStates = @(
+      [pscustomobject]@{ Name = 'LCM_Supervision_Inventory'; HasGit = $true; HasRemote = $false; AheadCount = 2; NeedsRemote = $true },
+      [pscustomobject]@{ Name = 'LCM_Inventory'; HasGit = $true; HasRemote = $true; AheadCount = 1 }
+    )
+
+    Test-WorkspacePushCohort -PushPlan $plan -RepositoryStates $repositoryStates | Should -BeTrue
+  }
+
+  It 'still rejects a core repository without a remote that the push does not create (BUG-437)' {
+    $plan = Resolve-WorkspacePushPlan -Proposals @() -AheadRepositories @('LCM_Supervision_Inventory', 'LCM_Inventory')
+    $repositoryStates = @(
+      [pscustomobject]@{ Name = 'LCM_Supervision_Inventory'; HasGit = $true; HasRemote = $false; AheadCount = 2 },
+      [pscustomobject]@{ Name = 'LCM_Inventory'; HasGit = $true; HasRemote = $true; AheadCount = 1 }
+    )
+
+    { Test-WorkspacePushCohort -PushPlan $plan -RepositoryStates $repositoryStates } | Should -Throw '*LCM_Supervision_Inventory*remote*'
+  }
+
   It 'rejects a lockstep cohort member that is not ahead' {
     $plan = Resolve-WorkspacePushPlan -Proposals @() -AheadRepositories @('ExampleRepo', 'LCM_Inventory')
     $repositoryStates = @(
