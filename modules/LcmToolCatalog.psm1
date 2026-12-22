@@ -10,8 +10,10 @@
   Purpose: Loads the governed tool catalog and generates the HTTP-backed Tool Explorer.
   Path: tools/modules/LcmToolCatalog.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.10
-  Date: 2026-12-19 18:48:06
+  Version: 10.8.11
+  Date: 2026-12-22 12:44:38
+  Implementation Choices (BUG-429): the details dialog labels the command as the one the DO daemon runs
+  (/api/action, synchronous); the DO decides elevation.
 Implementation Choices (CRP-382 S4): the metric cards User, Admin, Invariants and Customizations carry ids, so the live
 data of the Tool Explorer (data service view tool_catalog) updates them in the open page.
   Implementation Choices (BUG-375, superseded by CRP-358): Update-LcmToolIntentCall writes to an isolated store when
@@ -757,7 +759,7 @@ function Build-LcmToolIndexHtml {
                 <div class="code-block" id="modal-example"></div>
             </div>
             <div class="modal-row">
-                <div class="modal-label">Interactive Dispatcher Command (Session 1)</div>
+                <div class="modal-label">Command run by the DO daemon (/api/action, synchronous; the DO decides elevation)</div>
                 <div class="code-block" id="modal-dispatch-cmd"></div>
             </div>
             <div class="modal-row">

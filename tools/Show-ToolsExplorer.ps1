@@ -9,17 +9,21 @@
            1. Top-line left-adjusted global search filter with !term negation engine.
            2. Table-aligned column filter selectors matching each respective column (Tool Name, Env., Group, Role, Audience, Admin, Category).
            3. Dedicated 'Env.' (Environment: PS1, CMD, PY) column and filter dropdown.
-           4. Dedicated 'Admin (Required)' column with auto-detected elevation badges.
-           5. Click-to-run on tool names dispatching real visible console processes to Session 1 via lcm:// protocol & Invoke-InteractiveDesktop (elevated based on Admin column).
-           6. In-place editable cells for Role, Audience, Category, and Admin with persistence.
-           7. Dedicated narrow 'NoExit' column with interactive clickable toggle (🔴 NoExit / 🟢 May Exit) persisting to catalog inventory.
+           4. Dedicated 'Admin' column showing the tools.admin level word (TBD / granted / controlled / admin).
+           5. Click-to-run: the tool command is posted to the DO daemon (/api/action, synchronous); the page never asks
+              for elevation, the DO decides per atom (Implementation 3.19.6).
+           6. In-place editable cells for Role, Audience, Category and Admin, staged until Set, which stores them
+              through the DO daemon (/sync_json: config/tool_catalog_overrides.json and catalog build, BUG-429).
+           7. Dedicated narrow 'NoExit' column with interactive clickable toggle (🔴 NoExit / 🟢 May Exit), staged like the cells.
            8. Creation timestamp and [🔄 Refresh Data & View] button in top bar.
-           9. Modular architecture built on tools/modules/LcmToolCatalog.psm1 and tools/assets/*.
+           9. Modular architecture built on modules/LcmToolCatalog.psm1 and assets/lcm-tool-explorer.js.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-ToolsExplorer.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-19 18:48:06
+  Version: 10.8.3
+  Date: 2026-12-22 12:44:38
+  Implementation Choices (BUG-429): header corrected to the current dispatch (DO daemon, no Invoke-InteractiveDesktop,
+  no elevation from the Admin column) and the staged edits.
   Implementation Choices (CRP-382 S4): the page is written without tool rows (cards, dropdown options and
   config/tool_explorer_options.json still come from the catalog at render time); the rows, metrics and options come
   live from the data service view tool_catalog (same order and index as here); render only on a format change.

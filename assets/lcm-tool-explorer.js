@@ -1,6 +1,14 @@
 /**
- * LCM Tool Explorer Client Application (10.8.1)
- * Date: 2026-12-19 18:48:06
+ * LCM Tool Explorer Client Application (10.8.2)
+ * Date: 2026-12-22 12:38:48
+ * Implementation Choices (BUG-429): every edit (cell, bulk, NoExit) is staged in the browser and blocks the tool until
+ *   Set or Revert; Set (one tool or all) is the only store write: saveOverridesToStore posts the staged fields of the
+ *   tools to /sync_json, which merges them into config/tool_catalog_overrides.json and runs the catalog build, and the
+ *   page reports success only on status OK (before, the route existed only in the retired PowerShell daemon, the DO
+ *   daemon answered with its status reply and the page reported success while nothing was stored). Revert is local.
+ *   Browser-held edits without a pending record (never saved) are shown as unsaved edits, not as catalog values.
+ *   A failed write of the routes the DO daemon does not have (add option) is reported. The details dialog shows the
+ *   command the run posts to the DO daemon (getDispatcherCommand), not the retired Invoke-InteractiveDesktop.ps1.
  * Implementation Choices (CRP-382 S4): live data. LcmDisplayApply takes the data service view tool_catalog (rows in the
  *   order and index of Show-ToolsExplorer.ps1, metrics, option lists): rows, the metric cards and the Tool / SubSystem /
  *   Category / Env options are refreshed in place; the current filter selection and the page config (URL
@@ -959,6 +967,7 @@
                 t._edited = true;
                 if (!stored[t.Name]) stored[t.Name] = {};
                 stored[t.Name].NoExit = newVal;
+                markToolPending(t, 'edit', { NoExit: !newVal }, { NoExit: newVal });  // BUG-429: staged
                 count++;
             }
         });
@@ -1909,9 +1918,10 @@
         }
     }
 
+    // BUG-429: the command runTool posts to the DO daemon (/api/action, synchronous, never -elevated: the DO decides
+    // per atom); before, the dialog named the retired Invoke-InteractiveDesktop.ps1, which is not what runs.
     function getDispatcherCommand(tool) {
-        const elevatedFlag = ''; // CRP-343: the page never asks for elevation; the DO decides per atom
-        return 'pwsh -File "LCM_Inventory\\tools\\internal\\Invoke-InteractiveDesktop.ps1" -Command "' + tool.Example.replace(/"/g, '\\"') + '"' + elevatedFlag;
+        return buildToolCommandFromParams(tool, getSavedParamsDict(tool));
     }
 
     function dispatchLcmProtocol(uri) {
@@ -2222,17 +2232,7 @@
 
         localStorage.setItem('lcm_tools_overrides', JSON.stringify(stored));
 
-        // Immediate sync to backend daemon
-        const payload = JSON.stringify({
-            type: 'tool_catalog_overrides',
-            timestamp: new Date().toISOString(),
-            overrides: stored
-        });
-        fetch(DAEMON_URL + '/sync_json', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: payload
-        }).catch(() => {});
+        // BUG-429: staged only; Set writes the store.
 
         if (syncChannel) {
             syncChannel.postMessage({ type: 'CATALOG_UPDATED', timestamp: Date.now() });
@@ -2255,6 +2255,77 @@
     // -------------------------------------------------------------------------
     // Tool Modification Blockade & Two-State Resolution (Revert vs. Finalize)
     // -------------------------------------------------------------------------
+    // BUG-429: staged edits live in localStorage (lcm_tools_overrides) until Set writes them to the store.
+    function getStagedOverrides() {
+        try {
+            return JSON.parse(localStorage.getItem('lcm_tools_overrides') || '{}');
+        } catch (e) {
+            return {};
+        }
+    }
+
+    // The staged fields of one tool (keys: relative path, file name, else a key with the same file stem, as shown).
+    function stagedEntryFor(tool, staged) {
+        const entry = {};
+        if (!tool) return entry;
+        const baseStem = tool.Name.replace(/\.[^/.]+$/, "").toLowerCase();
+        let keys = [tool.Name, tool.RelativePath].filter(k => k && staged[k]);
+        if (keys.length === 0) {
+            keys = Object.keys(staged).filter(k => k.replace(/\.[^/.]+$/, "").split(/[\\/]/).pop().toLowerCase() === baseStem);
+        }
+        keys.forEach(k => Object.assign(entry, staged[k]));
+        return entry;
+    }
+
+    function dropStagedOverrides(tools) {
+        const staged = getStagedOverrides();
+        tools.forEach(t => {
+            delete staged[t.Name];
+            if (t.RelativePath) delete staged[t.RelativePath];
+            delete staged[t.Name.replace(/\.[^/.]+$/, "")];
+        });
+        localStorage.setItem('lcm_tools_overrides', JSON.stringify(staged));
+    }
+
+    // The only store write of the page: resolves only when the daemon confirms the overrides file and the catalog
+    // build (status OK); any other answer rejects with its reason.
+    function saveOverridesToStore(tools) {
+        const staged = getStagedOverrides();
+        const overrides = {};
+        tools.forEach(t => {
+            const entry = stagedEntryFor(t, staged);
+            if (Object.keys(entry).length > 0) overrides[t.RelativePath || t.Name] = entry;
+        });
+        if (Object.keys(overrides).length === 0) return Promise.resolve({ status: 'OK', tools: 0 });
+        return fetch(DAEMON_URL + '/sync_json', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'tool_catalog_overrides', timestamp: new Date().toISOString(), overrides: overrides })
+        }).then(async r => {
+            let data = {};
+            try { data = await r.json(); } catch (e) {}
+            if (!r.ok || data.status !== 'OK') throw new Error(data.error || ('HTTP ' + r.status));
+            return data;
+        });
+    }
+
+    function liftBlockade(tools) {
+        const mods = getPendingModifications();
+        tools.forEach(tool => {
+            delete mods[tool.Name];
+            if (tool.RelativePath) delete mods[tool.RelativePath];
+            delete mods[tool.Name.replace(/\.[^/.]+$/, "")];
+            toolsData.forEach(t => {
+                if (t === tool || (t.RelativePath && tool.RelativePath && t.RelativePath === tool.RelativePath) || t.Name === tool.Name) {
+                    t._isPendingModification = false;
+                    t.IsBlocked = false;
+                    t._pendingType = null;
+                }
+            });
+        });
+        setPendingModifications(mods);
+    }
+
     function getPendingModifications() {
         try {
             return JSON.parse(localStorage.getItem('lcm_pending_modifications') || '{}');
@@ -2319,6 +2390,13 @@
                 t._pendingType = null;
             }
         });
+        // BUG-429: browser-held edits without a pending record were never saved; show them as unsaved edits.
+        const staged = getStagedOverrides();
+        toolsData.forEach(t => {
+            if (t._isPendingModification) return;
+            const entry = stagedEntryFor(t, staged);
+            if (Object.keys(entry).length > 0) markToolPending(t, 'edit', {}, entry);
+        });
     }
 
     function revertTool(idx) {
@@ -2357,17 +2435,7 @@
             }
         });
 
-        // Sync to daemon
-        fetch(DAEMON_URL + '/sync_json', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                type: 'tool_catalog_overrides',
-                timestamp: new Date().toISOString(),
-                overrides: storedOverrides
-            })
-        }).catch(() => {});
-
+        // BUG-429: nothing of a staged edit is in the store, so Revert is local.
         applyFilters();
         showToast('✓ Reverted changes for ' + (tool.ShortName || tool.Name) + '. Execution blockade lifted.');
     }
@@ -2375,37 +2443,17 @@
     function finalizeTool(idx) {
         const tool = toolsData[idx];
         if (!tool) return;
-        const mods = getPendingModifications();
-        delete mods[tool.Name];
-        if (tool.RelativePath) delete mods[tool.RelativePath];
-        const baseStem = tool.Name.replace(/\.[^/.]+$/, "");
-        delete mods[baseStem];
-        setPendingModifications(mods);
-
-        // Clear in-memory blockade across all matching tools in toolsData
-        toolsData.forEach(t => {
-            if (t === tool || (t.RelativePath && tool.RelativePath && t.RelativePath === tool.RelativePath) || t.Name === tool.Name) {
-                t._isPendingModification = false;
-                t.IsBlocked = false;
-                t._pendingType = null;
-            }
+        const label = tool.ShortName || tool.Name;
+        showToast('💾 Saving ' + label + ' (catalog build runs)...');
+        saveOverridesToStore([tool]).then(() => {
+            dropStagedOverrides([tool]);
+            liftBlockade([tool]);
+            applyFilters();
+            showToast('✓ Saved ' + label + ' to the tool store. Blockade lifted.');
+            if (window.LcmDisplay) window.LcmDisplay.refresh();
+        }).catch(err => {
+            alert('Not saved (' + label + ' stays blocked): ' + err.message);
         });
-
-        let storedOverrides = {};
-        try { storedOverrides = JSON.parse(localStorage.getItem('lcm_tools_overrides') || '{}'); } catch(e) {}
-
-        fetch(DAEMON_URL + '/sync_json', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                type: 'tool_catalog_overrides',
-                timestamp: new Date().toISOString(),
-                overrides: storedOverrides
-            })
-        }).catch(() => {});
-
-        applyFilters();
-        showToast('✓ Finalized changes for ' + (tool.ShortName || tool.Name) + '. Blockade lifted.');
     }
 
     function finalizeAllBlocked() {
@@ -2415,56 +2463,16 @@
             return;
         }
         const count = blockedTools.length;
-        const mods = getPendingModifications();
-
-        let storedOverrides = {};
-        try { storedOverrides = JSON.parse(localStorage.getItem('lcm_tools_overrides') || '{}'); } catch(e) {}
-
-        blockedTools.forEach(t => {
-            const relKey = t.RelativePath || t.Name;
-            const modInfo = mods[relKey] || mods[t.Name];
-            if (modInfo && modInfo.newState) {
-                storedOverrides[relKey] = storedOverrides[relKey] || {};
-                Object.assign(storedOverrides[relKey], modInfo.newState);
-                storedOverrides[t.Name] = storedOverrides[t.Name] || {};
-                Object.assign(storedOverrides[t.Name], modInfo.newState);
-                if (modInfo.newState.Group || modInfo.newState.Subsystem || modInfo.newState.Domain) {
-                    const gVal = modInfo.newState.Subsystem || modInfo.newState.Group || modInfo.newState.Domain;
-                    storedOverrides[relKey].Group = gVal;
-                    storedOverrides[relKey].Domain = gVal;
-                    storedOverrides[relKey].Subsystem = gVal;
-                    storedOverrides[t.Name].Group = gVal;
-                    storedOverrides[t.Name].Domain = gVal;
-                    storedOverrides[t.Name].Subsystem = gVal;
-                    t.Group = gVal;
-                    t.Domain = gVal;
-                    t.Subsystem = gVal;
-                }
-            }
-            delete mods[t.Name];
-            if (t.RelativePath) delete mods[t.RelativePath];
-            const baseStem = t.Name.replace(/\.[^/.]+$/, "");
-            delete mods[baseStem];
-            t._isPendingModification = false;
-            t.IsBlocked = false;
-            t._pendingType = null;
+        showToast('💾 Saving ' + count + ' tool(s) (catalog build runs)...');
+        saveOverridesToStore(blockedTools).then(() => {
+            dropStagedOverrides(blockedTools);
+            liftBlockade(blockedTools);
+            applyFilters();
+            showToast('✓ Saved ' + count + ' tool(s) to the tool store. All blockades lifted.');
+            if (window.LcmDisplay) window.LcmDisplay.refresh();
+        }).catch(err => {
+            alert('Not saved (' + count + ' tool(s) stay blocked): ' + err.message);
         });
-
-        setPendingModifications(mods);
-        localStorage.setItem('lcm_tools_overrides', JSON.stringify(storedOverrides));
-
-        fetch(DAEMON_URL + '/sync_json', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                type: 'tool_catalog_overrides',
-                timestamp: new Date().toISOString(),
-                overrides: storedOverrides
-            })
-        }).catch(() => {});
-
-        applyFilters();
-        showToast('✓ Finalized ' + count + ' blocked tool(s). All blockades lifted.');
     }
 
     function handleSelectFilterChange(field, selectEl) {
@@ -2490,7 +2498,11 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ field: field, value: cleanVal })
-            }).catch(() => {});
+            }).then(async r => {
+                let data = {};
+                try { data = await r.json(); } catch (e) {}
+                if (!r.ok || data.error) showToast('⚠️ Option not stored (shown in this page only): ' + (data.error || ('HTTP ' + r.status)));
+            }).catch(err => showToast('⚠️ Option not stored: ' + err.message));
 
             // Insert new option before __NEW__ and select it
             const newOpt = document.createElement('option');
@@ -2526,7 +2538,11 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ field: field, value: cleanVal })
-            }).catch(() => {});
+            }).then(async r => {
+                let data = {};
+                try { data = await r.json(); } catch (e) {}
+                if (!r.ok || data.error) showToast('⚠️ Option not stored (shown in this page only): ' + (data.error || ('HTTP ' + r.status)));
+            }).catch(err => showToast('⚠️ Option not stored: ' + err.message));
 
             // Insert new option before __NEW__ and select it
             const newOpt = document.createElement('option');
@@ -2707,6 +2723,7 @@
         let stored = {};
         try { stored = JSON.parse(localStorage.getItem('lcm_tools_overrides') || '{}'); } catch(e) {}
         let updatedCount = 0;
+        const updatedTools = [];
 
         const findPattern = (document.getElementById('mass-edit-find')?.value || '').trim();
         const repPattern = (document.getElementById('mass-edit-replace')?.value || '').trim();
@@ -2751,22 +2768,16 @@
                 stored[t.Name].Domain = newVal;
             }
             updatedCount++;
+            updatedTools.push({ tool: t, oldVal: oldVal, newVal: newVal });
         });
 
         localStorage.setItem('lcm_tools_overrides', JSON.stringify(stored));
-        fetch(DAEMON_URL + '/sync_json', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                type: 'tool_catalog_overrides',
-                timestamp: new Date().toISOString(),
-                overrides: stored
-            })
-        }).catch(() => {});
+        // BUG-429: staged; the tools stay blocked until Set writes the store.
+        updatedTools.forEach(u => markToolPending(u.tool, 'edit', { [col]: u.oldVal }, { [col]: u.newVal }));
 
         closeMassEditModal(true);
         applyFilters();
-        showToast('✓ Bulk updated ' + updatedCount + ' tool(s) [' + col + '].');
+        showToast('✓ Bulk staged ' + updatedCount + ' tool(s) [' + col + ']: Set to save, Revert to discard.');
     }
 
     // Compatibility stubs

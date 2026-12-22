@@ -1,109 +1,109 @@
 {
-  "Show-LiveReview.py": {
-    "ShortName": "ShowLiveReview",
-    "Admin": 1,
+  "Dismount-MacriumCurrentBaseline.ps1": {
     "Audience": "User",
-    "Role": "GUI",
-    "Category": "Standard Displays",
-    "Description": "Guided operator live review: steps of an item's Live Test table, answered on the page and recorded in proposals.db (CRP-419).",
-    "Example": "ShowLiveReview"
+    "Category": "Macrium BCR Baseline",
+    "Description": "Explicitly detaches only the label-matched F:-I: Macrium BCR baseline after confirmation.",
+    "NoExit": false,
+    "Role": "Recovery",
+    "ShortName": "DismountMacriumBaseline"
   },
-  "Show-Home.py": {
-    "ShortName": "ShowHome",
-    "Admin": 1,
+  "Invoke-FailureModeAnalysis.ps1": {
     "Audience": "User",
-    "Role": "GUI",
-    "Category": "Standard Displays",
-    "Description": "Master home page of all standard displays by subsystem and significance, with call-up and display hierarchy (CRP-410).",
-    "Example": "ShowHome"
-  },
-  "lcm_display_registry.py": {
-    "Audience": "Developer",
-    "Role": "Internal",
-    "Category": "Internal Display Infrastructure",
-    "Description": "Standard display registry (tools.db standard_displays): seed rows, consistency check, export for the DO daemon; 'list' prints it (CRP-410).",
-    "Example": "lcmdisplayregistry list"
-  },
-  "Show-Atoms.py": {
-    "ShortName": "ShowAtoms",
-    "Admin": 1,
-    "Audience": "User",
+    "Category": "Session Failure Analysis",
+    "Description": "Timestamped active-host session error catalog with read-only lifecycle diagnostics and recent workspace actions.",
+    "Example": "AnalyzeFailures -Number 303",
+    "NoExit": false,
     "Role": "Diagnostics",
-    "Category": "Tool Store Atoms",
-    "Description": "Atoms of the tool store: elevation, owning tool level, intent keys, permitted and scanned callers, CRP-343 conflicts (CRP-363).",
-    "Example": "ShowAtoms"
+    "ShortName": "AnalyzeFailures"
   },
-  "lcm_atom_calls.py": {
+  "Invoke-LcmDisplayRender.ps1": {
     "Audience": "Developer",
+    "Category": "Internal Display Infrastructure",
+    "Description": "Internal allowlisted renderer for verified Standard Display publication; not a user-facing display launcher.",
+    "NoExit": false,
     "Role": "Internal",
-    "Category": "Internal Tool Store",
-    "Description": "Call scan of the tool store: fills atom_calls on every store write (CRP-363)."
+    "ShortName": "RenderLcmDisplay"
   },
   "Invoke-MacriumDailyBcrBaseline.ps1": {
     "NoExit": false
   },
   "LCM_Inventory\\tools\\Show-LcmControl.ps1": {
-    "Group": "LCM_Inventory",
     "Domain": "LCM_Inventory",
+    "Group": "LCM_Inventory",
     "Subsystem": "LCM_Inventory"
   },
+  "Mount-MacriumLatestBaseline.ps1": {
+    "Audience": "User",
+    "Category": "Macrium BCR Baseline",
+    "Description": "Explicitly mounts the latest completed same-day Macrium image through the canonical baseline workflow.",
+    "NoExit": false,
+    "Role": "Recovery",
+    "ShortName": "MountMacriumBaseline"
+  },
+  "Show-Atoms.py": {
+    "Admin": 1,
+    "Audience": "User",
+    "Category": "Tool Store Atoms",
+    "Description": "Atoms of the tool store: elevation, owning tool level, intent keys, permitted and scanned callers, CRP-343 conflicts (CRP-363).",
+    "Example": "ShowAtoms",
+    "Role": "Diagnostics",
+    "ShortName": "ShowAtoms"
+  },
+  "Show-FailureAnalysis.ps1": {
+    "Audience": "User",
+    "Category": "Session Failure Analysis",
+    "Description": "Opens a retained failure-analysis snapshot through the local LCM daemon without rerunning analysis.",
+    "Example": "ShowFailureAnalysis -ReportPath 'D:\\reports\\Catalog-of-Errors-and-Failure-Modes-20261021-220000.md'",
+    "NoExit": false,
+    "Role": "Diagnostics",
+    "ShortName": "ShowFailureAnalysis"
+  },
+  "Show-Home.py": {
+    "Admin": 1,
+    "Audience": "User",
+    "Category": "Standard Displays",
+    "Description": "Master home page of all standard displays by subsystem and significance, with call-up and display hierarchy (CRP-410).",
+    "Example": "ShowHome",
+    "Role": "GUI",
+    "ShortName": "ShowHome"
+  },
   "Show-LcmControl.ps1": {
-    "Group": "LCM_Inventory",
     "Domain": "LCM_Inventory",
+    "Group": "LCM_Inventory",
     "Subsystem": "LCM_Inventory"
   },
   "Show-LcmFailureDiagnostic.ps1": {
-    "ShortName": "ShowFailureDiagnostic",
-    "Example": "ShowFailureDiagnostic -Action do -TargetExpression CRP-279"
+    "Example": "ShowFailureDiagnostic -Action do -TargetExpression CRP-279",
+    "ShortName": "ShowFailureDiagnostic"
   },
-  "Invoke-FailureModeAnalysis.ps1": {
-    "ShortName": "AnalyzeFailures",
-    "Example": "AnalyzeFailures -Number 303",
-    "NoExit": false,
+  "Show-LiveReview.py": {
+    "Admin": 1,
     "Audience": "User",
-    "Role": "Diagnostics",
-    "Category": "Session Failure Analysis",
-    "Description": "Timestamped active-host session error catalog with read-only lifecycle diagnostics and recent workspace actions."
-  },
-  "Show-FailureAnalysis.ps1": {
-    "ShortName": "ShowFailureAnalysis",
-    "Example": "ShowFailureAnalysis -ReportPath 'D:\\reports\\Catalog-of-Errors-and-Failure-Modes-20261021-220000.md'",
-    "NoExit": false,
-    "Audience": "User",
-    "Role": "Diagnostics",
-    "Category": "Session Failure Analysis",
-    "Description": "Opens a retained failure-analysis snapshot through the local LCM daemon without rerunning analysis."
-  },
-  "Invoke-LcmDisplayRender.ps1": {
-    "ShortName": "RenderLcmDisplay",
-    "Audience": "Developer",
-    "Role": "Internal",
-    "Category": "Internal Display Infrastructure",
-    "NoExit": false,
-    "Description": "Internal allowlisted renderer for verified Standard Display publication; not a user-facing display launcher."
+    "Category": "Standard Displays",
+    "Description": "Guided operator live review: steps of an item's Live Test table, answered on the page and recorded in proposals.db (CRP-419).",
+    "Example": "ShowLiveReview",
+    "Role": "GUI",
+    "ShortName": "ShowLiveReview"
   },
   "Test-MacriumCurrentBaseline.ps1": {
-    "ShortName": "TestMacriumBaseline",
-    "NoExit": false,
     "Audience": "User",
+    "Category": "Macrium BCR Baseline",
+    "Description": "Read-only plausibility and snapshot-evidence check for the current F:-I: Macrium BCR baseline.",
+    "NoExit": false,
     "Role": "Diagnostics",
-    "Category": "Macrium BCR Baseline",
-    "Description": "Read-only plausibility and snapshot-evidence check for the current F:-I: Macrium BCR baseline."
+    "ShortName": "TestMacriumBaseline"
   },
-  "Dismount-MacriumCurrentBaseline.ps1": {
-    "ShortName": "DismountMacriumBaseline",
-    "NoExit": false,
-    "Audience": "User",
-    "Role": "Recovery",
-    "Category": "Macrium BCR Baseline",
-    "Description": "Explicitly detaches only the label-matched F:-I: Macrium BCR baseline after confirmation."
+  "lcm_atom_calls.py": {
+    "Audience": "Developer",
+    "Category": "Internal Tool Store",
+    "Description": "Call scan of the tool store: fills atom_calls on every store write (CRP-363).",
+    "Role": "Internal"
   },
-  "Mount-MacriumLatestBaseline.ps1": {
-    "ShortName": "MountMacriumBaseline",
-    "NoExit": false,
-    "Audience": "User",
-    "Role": "Recovery",
-    "Category": "Macrium BCR Baseline",
-    "Description": "Explicitly mounts the latest completed same-day Macrium image through the canonical baseline workflow."
+  "lcm_display_registry.py": {
+    "Audience": "Developer",
+    "Category": "Internal Display Infrastructure",
+    "Description": "Standard display registry (tools.db standard_displays): seed rows, consistency check, export for the DO daemon; 'list' prints it (CRP-410).",
+    "Example": "lcmdisplayregistry list",
+    "Role": "Internal"
   }
 }

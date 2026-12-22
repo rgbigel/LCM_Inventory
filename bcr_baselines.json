@@ -1,6 +1,6 @@
 {
   "_comment": "BCR baseline catalog (CRP-397). Identity = last cm_activity.log entry inside a baseline image. Current situation only, no history: Pin = the baseline chosen by the operator (bcr -Drive / -Image) until bcr -Unpin; Mounts = baselines mounted at the last BCR run; Images = image file -> identity for those mounted baselines and the pinned one. Written by tools/Invoke-MacriumDailyBcrBaseline.ps1; the drives decide, this file only remembers.",
-  "UpdatedAt": "2026-12-21 14:20:52",
+  "UpdatedAt": "2026-12-22 12:45:54",
   "Pin": null,
   "Mounts": [
     {
@@ -8,10 +8,23 @@
       "Identity": "2026-12-20 16:15:12",
       "ImageFileName": "D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-15-15.mrimgx",
       "MountedBy": "LCM",
-      "SeenAt": "2026-12-21 14:20:52"
+      "SeenAt": "2026-12-22 12:45:54"
+    },
+    {
+      "Drive": "G:",
+      "Identity": "2026-12-21 14:29:52",
+      "ImageFileName": "D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-16-16.mrimgx",
+      "MountedBy": "LCM",
+      "SeenAt": "2026-12-22 12:45:54"
     }
   ],
   "Images": [
+    {
+      "ImageFileName": "D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-16-16.mrimgx",
+      "ImagePath": "B:\\Backups\\D4P3+4-WDB850-AD\\D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-16-16.mrimgx",
+      "Identity": "2026-12-21 14:29:52",
+      "LearnedAt": "2026-12-22 10:03:45"
+    },
     {
       "ImageFileName": "D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-15-15.mrimgx",
       "ImagePath": "B:\\Backups\\D4P3+4-WDB850-AD\\D827E2C81E236BE3-@B_D4P3+4-WDB850-AD-15-15.mrimgx",

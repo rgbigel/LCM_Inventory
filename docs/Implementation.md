@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.22
+Version: 10.8.23
 Status: Authoritative Implementation  
-Date: 2026-12-21 14:19:55
+Date: 2026-12-22 12:44:38
 
 ---
 
@@ -292,7 +292,7 @@ component, at section level; details stay in each file's header.
 | `src/do/auth.go` | DO daemon caller authentication: per-boot key file, key check on state-changing routes (CRP-343). |
 | `src/do/callerid.go` | Slow-path caller identification for the elevation check: loopback connection -> PID -> command line -> parents. |
 | `src/do/guard.go` | Request guard of state-changing routes: refuses foreign browser origins and non-JSON bodies (BUG-347). |
-| `src/do/legacy_routes.go` | Routes still called by pages of the former PowerShell daemon (`/set_priority`, `/print`, `/abort`, ...). |
+| `src/do/legacy_routes.go` | Routes still called by pages of the former PowerShell daemon (`/set_priority`, `/print`, `/abort`, ...); Tool Explorer writes `/sync_json` and the 501 answers of the routes not implemented (BUG-429, section 3.19). |
 | `src/do/serverid.go` | Client-side identity check: the key is sent only to the same `do.exe` binary listening on the port. |
 | `src/do/winutil.go` | Windows utilities: process attributes and Win32 interop; brings windows to the foreground (CRP-354, BUG-421). |
 | `src/do/dataservice.go` | Starts, checks and stops the data service `lcm_data_service.py` and forwards `GET /data/<view>` to it (CRP-382, section 3.13). |
@@ -680,6 +680,189 @@ No file below the git root names the root by its absolute path (drive and root f
   `Test-DocumentationCompleteness.ps1`, `Test-LCMIncrementalGovernance.ps1`, `Test-LcmExternalToolDocumentation.ps1`,
   `lcm_doc_check.py`) and the tool scan (`LcmToolScanLocations.psm1`: `LCM_Supervision_Inventory\tools` `*.py`,
   group LCM_Supervision) name the new repository. The list is still kept in each of these places (no shared source).
+### 3.19 Tool Catalog And Elevation (CRP-422 Part 1)
+
+This section describes the tool catalog and the elevation decision as one mechanism, as the code works on
+2026-12-22. Sections 3.7 (DO route decision, BUG-421 refusal and admin trampolines) and 3.11 (atoms, call scan,
+ShowAtoms) keep their change details. A place marked "current behaviour, under review (CRP-<nnn>)" is described
+as it is; its correction is planned in the named item. Evidence: `data/analysis/CRP-422/Part1-Inventory-R001.md`.
+
+#### 3.19.1 Store
+
+The tool store is `data/tools/tools.db` (SQLite; projection `data/tools/tools.sql`; full DDL in
+`docs/DataDesign-Tools.md`). Its tables:
+
+| Table | Content | Written by |
+|:--|:--|:--|
+| `tools` | one row per catalogued tool file (name, short name, subsystem, category, audience, role, domain, admin level, type, description, example, relative path) | catalog build (3.19.2), replaced as a whole |
+| `tool_aliases`, `tool_parameters`, `tool_dependencies` | aliases (extra trampoline names), parameters from the PowerShell param block, referenced scripts | catalog build |
+| `tool_intents` | one row per intent key (goal, executable, script, trampoline, `elevated`, copies of subsystem / category / audience / role, call statistics) | catalog build; statistics by the DO daemon (3.19.6) |
+| `intent_parameters` | parameters of an intent | catalog build |
+| `atoms` | one row per intent script, owned by the tool of the same file (`elevated` = highest `elevated` of its intents); never deleted, archived when the script is gone | `rebuild_atoms` on every store write |
+| `tool_atom_permissions` | elevated atoms a level-2 tool may call, by tool path and intent key (from the catalog field `AllowedAtoms`) | catalog build |
+| `atom_permissions` | the same permissions by tool id and atom id | `rebuild_atoms` |
+| `atom_calls` | scanned calls of an atom by a catalog tool (3.11) | `rebuild_atoms` |
+| `runtimes` | registered interpreters (RULE-PY-010) | `ensure_runtimes` |
+| `standard_displays` | standard display registry (documented with CRP-424) | `lcm_display_registry.py` |
+
+Two tables hold the same permission (`tool_atom_permissions`, `atom_permissions`): current behaviour, under review
+(CRP-427).
+
+Columns of `tools` that steer behaviour:
+
+| Column | Values today | Effect |
+|:--|:--|:--|
+| `admin` | integer level: 0 TBD (18 tools), 1 granted (243), 2 controlled (3), 3 admin (86) | level 3: the trampoline gets the elevation branch (3.19.4) and the tool's elevated intents become elevated atoms (3.19.5); level 2: may call the elevated atoms of its permission list on the slow path; levels 0 and 1 behave identically. Introduced by CRP-343; the levels are in no rule: current behaviour, under review (CRP-427) |
+| `audience` | `User` (59), `Developer` (291) | Tool Explorer audience filter (3.19.7), README tables; the Tool Explorer value `Internal` is not stored: current behaviour, under review (CRP-428) |
+| `role`, `category`, `domain` | free text (`role` = `Internal` for 3 tools) | display and grouping; a value starting with `intern` makes the Tool Explorer treat the tool as internal (CRP-428) |
+| `intent_elevated` | NULL / 0 / 1 | declared elevation of a new intent of the tool (CRP-345); one of three elevation flags beside `tool_intents.elevated` and `atoms.elevated`: current behaviour, under review (CRP-427) |
+| `no_exit` | 0 / 1 | metadata only; trampolines never start `pwsh -NoExit` (BUG-388) |
+
+#### 3.19.2 Catalog Build (`tools/Update-ToolCatalog.ps1` 10.8.17)
+
+The catalog build is the main writer of the store. Steps in order:
+
+1. Scan: every location of `Get-LcmToolScanLocations` (`modules/LcmToolScanLocations.psm1`): `LCM_Inventory\tools`
+   (`*.ps1`, `*.py`), `LCM_Inventory\tools\automation` (`*.ahk`), `LCM_Tools\tools` (`*.ps1`),
+   `SystemConfiguration\Source` and its subfolders (`@*`, `*.ps1`, `*.cmd`), `HaSSD06`, `HaSSD06\tools`,
+   `HaSSD06_Inventory\tools`, `LCM_Supervision\tools`, `LCM_Supervision_Inventory\tools`; skipped: `scratch`, `.venv`,
+   `__pycache__`, `LCM_Inventory\Cmd`, `LCM_Inventory\DoT`; a symbolic link counts once with its target. The type
+   follows the extension (PowerShell, Python, Batch, Executable, Registry, Shortcut, Instruction, AutoHotkey).
+2. Metadata of each file, later sources overriding earlier ones:
+   1. the stored `tools` row (matched by path; by name only when the recorded path no longer exists);
+   2. the dictionary `$metadataOverrides` inside the script (66 tool entries; 29 `Admin` and 67 `Audience` values);
+   3. `config/tool_catalog_overrides.json` (merged into the dictionary, wins over it);
+   4. a file without any metadata gets audience `Developer`, role and category `Utility`, description
+      "`<name>` execution tool.";
+   5. admin level: the declared value (legacy `true` -> 3, `false` -> 1); without one, 3 when the first 250 lines
+      contain an admin pattern (`Administrator`, `IsInRole`, `Verb RunAs`, `HKLM:`, `powercfg`, `icacls`, `takeown`,
+      `fltmc`, `sc.exe`, `Set-Service`, `Stop-Service`, `SystemPrivilege`, `PsExec`, machine environment target), the
+      role is Invariants / Repair, or the name is in a fixed list of about 30 SystemConfiguration and LCM_Tools
+      names; else 0;
+   6. a repository whose `AGENTS.md` contains `Elevation: Administrator` forces level 3 unless the level is 2
+      (today: AuthorizeMasterUser, BackgroundModifier, BootEntryManager, VolumeInventory).
+
+   A value stored in `tools.db` is therefore replaced at the next build wherever a later source names it: current
+   behaviour, under review (CRP-427 for `Admin`, CRP-428 for the other columns).
+3. Short name: the declared one, else derived from the file name (numbering such as `@20-` stripped; `Create`,
+   `Set`, `Show`, `Get` and action verbs kept as prefix, `Invoke-` dropped, separators removed); a collision gets the
+   domain prefix, then the repository prefix and a counter.
+4. Parameters (PowerShell AST of the param block, help text from `HelpMessage` or `.PARAMETER`), dependencies
+   (`.DEPENDENCIES` header, referenced script files, AST), NoExit (metadata, see 3.19.1).
+5. Write: the sorted list goes to `Save-LcmToolStoreDocument -Store catalog`, which runs
+   `tools/sync_tool_catalog_db.py --action import`: `write_tools` deletes and re-inserts every row of `tools`,
+   `tool_aliases`, `tool_parameters`, `tool_dependencies` and `tool_atom_permissions`; `rebuild_atoms` then updates
+   `atoms`, `atom_permissions`, `atom_calls` and the display registry.
+6. Trampolines: one `DoT/<name>.cmd` per short name and alias (3.19.4); an existing file without the marker
+   `:: Generated by Update-ToolCatalog` is kept; AutoHotkey atoms get none (they run only through `Invoke-LcmAhkAtom`).
+7. Every `*.cmd` directly in `LCM_Inventory\tools` is deleted (legacy companion launchers).
+8. Intents: per tool the keys file stem, stem without `-` / `_` (not for `@` names) and short name, plus 16 fixed
+   shortcuts (`bcr`, `tools`, `push`, `showcm`, ...). `elevated` keeps the stored value; a new intent takes the
+   tool's declared `IntentElevated`, else 0. `audience`, `role`, `category` and the subsystem are copied from the
+   tool; call statistics are kept. Written with `Save-LcmToolStoreDocument -Store intents` (`write_intents`
+   replaces `tool_intents` and `intent_parameters`).
+9. `docs/README.md` is regenerated: tool tables for audience `User` and `Developer`.
+
+The build ends with the elevation policy export (3.19.5); a failed export fails the build (BUG-429).
+
+Other writers:
+
+| Writer | Effect |
+|:--|:--|
+| `tools/Create-LcmTool.ps1` 10.8.2 | scaffolds a new PowerShell tool (DOX header, StrictMode, `-h`, logging), its trampoline and, in a child repository, a symbolic link, then runs the catalog build |
+| `tools/Sync-ToolSymlinks.ps1` 10.8.2 | keeps symbolic links in `LCM_Tools` to the catalogued tools of child repositories and removes orphaned links |
+| Tool Explorer (BUG-429) | edits (cell, bulk, NoExit) are staged in the browser and block the tool; Set posts the staged fields to the DO daemon `POST /sync_json`, which merges them field by field into `config/tool_catalog_overrides.json` (allowed fields, `Admin` level 0..3, other entries kept; atomic write) and runs the catalog build with the explorer token; the page reports success only on status OK, else the reason, and the tool stays blocked; Revert is local |
+| DO daemon, `src/do/intentcalls.go` | every command run through `/execute` updates `call_count`, `last_called_at`, `last_duration_ms` of its intent through `Update-LcmToolIntentCall` (`record-call`); a full queue drops the statistic |
+
+#### 3.19.3 Store Engine
+
+- `tools/sync_tool_catalog_db.py` (the only code with SQLite access to the store): actions `import` (document from
+  stdin into the tables, then `rebuild_atoms`), `export` (`--store catalog` / `intents`: the tables as the
+  document shape of the retired JSON files), `record-call`, `sync`, `verify`, `dump` / `restore` (`tools.sql`),
+  `migrate`; `admin_level` maps legacy booleans like the catalog build. Readers open the database read-only.
+- `modules/LcmToolCatalog.psm1` 10.8.10: `Get-LcmToolStoreDocument`, `Save-LcmToolStoreDocument` (the only
+  PowerShell writer), `Get-LcmToolCatalogData`, `Measure-LcmToolCatalogMetrics` (admin metric = level 3),
+  `Format-LcmToolCatalogCli`, `Build-LcmToolIndexHtml` (Tool Explorer page), `Update-LcmToolIntentCall`,
+  `Send-LcmIncidentTelemetry`. The engine runs on the registered interpreter (`modules/LcmRuntimeAtoms.psm1`,
+  `Get-LcmRuntimePath -Key python`). `LCM_TOOLS_DB_PATH` redirects the store to an isolated copy for tests.
+- `tools/Sync-LcmToolCatalogDb.ps1` 10.8.6: PowerShell front end of the engine actions.
+
+#### 3.19.4 Trampolines (`DoT/*.cmd`)
+
+Generated per short name and alias (390 files). Body by type, with `%~dp0..\..\<relative path>`:
+
+| Type | Body |
+|:--|:--|
+| PowerShell | `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "<tool>" %*` |
+| Python | `"<registered python>" "<tool>" %*` inside `setlocal` / `endlocal` |
+| Batch | `call "<tool>" %*` |
+| Executable | `"<tool>" %*` |
+
+Each body is preceded by `echo # [LCM Launcher] %~nx0 - Goal: <description>`. A tool at admin level 3 (101
+trampolines) adds the elevation branch: `net session` first; when it fails (not elevated) the trampoline runs
+`do.cmd -elevated -noexit -command "<launch of the tool> %*"` and exits with its code (details 3.7). Every level-3
+tool therefore asks for elevation when started from a non-elevated console, including tools that need none:
+current behaviour, under review (CRP-427). Two trampolines are hand-written gateways: `do.cmd` and `run.cmd`
+(`Invoke-LcmAction.ps1`).
+
+#### 3.19.5 Elevation Policy (`tools/Export-LcmElevationPolicy.py` 10.8.5)
+
+Reads `tools.db` read-only and writes `data/tools/elevation_policy.json`, the only elevation input of the DO
+daemon (it has no SQLite driver; it reloads the file when its time stamp changes):
+
+- `elevated_atoms`: every script with an intent `elevated = 1`, its intent keys, a required parameter switch and the
+  owning tool's level; the daemon ignores an atom whose owner is below level 3.
+- `tools`: level of every tool; `allowed_atoms`: the permission lists of level-2 tools.
+- `violations` (consistency check, `--check` exits 3): `elevated-atom-without-tool`, `elevated-atom-in-non-admin-tool`,
+  `non-admin-tool-invokes-elevated-atom` and `controlled-tool-invokes-unlisted-atom` (a source line of a tool below
+  level 3 that names an elevated atom with a call marker `&`, `-File`, `do`, `Start-Process`, `Join-Path`; comments,
+  string-literal assignments and HTML markup excluded). Today: 85 elevated atoms, 11 open violations.
+
+The catalog build runs the export at its end (3.19.2, BUG-429); with `LCM_TOOLS_DB_PATH` set it reads that store
+and writes the policy next to it.
+
+#### 3.19.6 DO Elevation Decision (`src/do/elevation.go` 10.2.12, `callerid.go` 10.2.7, `auth.go` 10.2.4)
+
+For every command the daemon runs (`/execute`, `/api/execute`, `/action`, `/api/action`, all `handleExecute`),
+`verifyLegalElevation` decides (`GET /api/elevation/verify?command=...` returns the verdict without running):
+
+1. Named atoms: the command's words ending in `.ps1`, `.psm1`, `.cmd`, `.bat`, `.reg`, `.py` that are elevated atoms
+   of the policy; a missing required switch is noted.
+2. A composite command (`;`, `|`, `&&`, redirection, newline, `$(`, backtick) that names an atom: non-elevated.
+3. Fast path (exactly one atom, switch present, or no atom and no `-elevated`): no atom -> non-elevated; one atom
+   and an authenticated caller -> elevated; unauthenticated -> non-elevated.
+4. Slow path (several atoms, a missing switch, or `-elevated` without an atom): the caller is identified from the
+   loopback connection (TCP table -> process id -> command line -> up to 6 parents; the first process naming a
+   catalogued tool is the direct caller tool) and `callerDecision` applies: level 3 -> elevated for a legal atom;
+   level 2 -> elevated only when every atom is in its list; levels 0, 1 or no catalogued caller -> non-elevated.
+5. Refusal (BUG-421): a request with `-elevated` whose verdict is non-elevated runs nothing (status `REFUSED`, exit 1).
+6. Execution: elevated with the daemon's token (the daemon runs elevated, logon task with highest run level);
+   non-elevated with the explorer token (`startUnelevated`).
+
+Authentication (`auth.go`): a key of 32 random bytes, new at every daemon start, in `%LOCALAPPDATA%\LCM\do.key`;
+browser requests without it are refused (401); local requests without it are accepted as unauthenticated and never
+elevated (`LCM_DO_REQUIRE_KEY=1` refuses them). `modules/LcmDoClient.psm1` sends the key for PowerShell callers.
+
+The decision never consults whether the operator is an administrator, and the fast path elevates any authenticated
+command naming a level-3 tool script without looking at the caller: current behaviour, under review (CRP-427).
+
+#### 3.19.7 Readers And Displays
+
+- Tool Explorer (`ToolExplorer` / `tools`; `tools/Show-ToolsExplorer.ps1`, page by `Build-LcmToolIndexHtml`,
+  client `assets/lcm-tool-explorer.js`, live data view `tool_catalog`):
+  - audience filter All / Internal / User / Developer: `Internal` matches a tool whose audience, category, group or
+    domain starts with `intern`; such tools are hidden unless the Int. button or an `Internal` filter is set
+    (current behaviour, under review (CRP-428));
+  - admin column shows the level word (TBD / granted / controlled / admin);
+  - running a tool posts `/api/action` (`DO`, synchronous, never with `-elevated`; the DO decides, 3.19.6); the
+    details dialog shows exactly that command (BUG-429);
+  - edits are staged until Set (writer table in 3.19.2); rename, archive, cleanup, delete and add option are not
+    implemented in the DO daemon and answer 501, which the page reports (BUG-429).
+- ShowToolIntents (`tools/Show-ToolIntents.ps1`; columns Level, Elevated, Atom; 3.11), ShowAtoms
+  (`tools/Show-Atoms.py`, 3.11).
+- `tools/Show-ToolIndex.ps1` 10.8.0 delegates to `Show-Tools.ps1`, which no longer exists (current behaviour, under
+  review (CRP-428)).
+
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)

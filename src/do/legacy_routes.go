@@ -3,12 +3,12 @@
 FILE NAME      : legacy_routes.go
 PACKAGE        : main
 DESCRIPTION    : Routes the pages still call from the legacy PowerShell daemon (BUG-348 item 1, CRP-358):
-                 /set_priority, /query_all_short_names, /print, /abort, served through the governed tools
-                 and the tables (no JSON store), plus the registry of running synchronous executions.
+                 /set_priority, /query_all_short_names, /print, /abort, /sync_json (BUG-429), served through
+                 the governed tools and the tables, plus the registry of running synchronous executions.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-09
-LAST MODIFIED  : 2026-12-09
-VERSION        : 10.2.11
+LAST MODIFIED  : 2026-12-22
+VERSION        : 10.2.12
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -17,6 +17,13 @@ CHANGE LOG:
                       of the legacy daemon (tools/LcmDesktopDaemon.ps1) ported; priority changes run the
                       governed lifecycle tool and the short-name map is built from the tools.db export, both
                       with the explorer token (CRP-343: no elevation for ledger or catalog work).
+2026-12-22 - 10.2.12: BUG-429 POST /sync_json, /sync_overrides: the Tool Explorer edits (allowed fields, Admin
+                      level 0..3) are merged field by field into config/tool_catalog_overrides.json (atomic
+                      write; entries and fields not edited stay) and the catalog build (Update-ToolCatalog.ps1)
+                      runs with the explorer token; status OK only when both succeeded. The overrides file is
+                      the catalog source that wins over the stored tools.db row (Implementation 3.19.2), so an
+                      edit survives later builds. /rename, /archive, /cleanup, /query_cleanup,
+                      /delete_short_name, /add_explorer_option answer 501 (not implemented, nothing changed).
 ================================================================================
 */
 
@@ -28,6 +35,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"sort"
@@ -117,6 +125,142 @@ func logRoute(r *http.Request, command string, code int, status string, stdout s
 		Caller:     daemonCaller(r),
 		Decision:   "legacy route (CRP-358): explorer token",
 	})
+}
+
+// ------------------------------------------------------------------------------ tool catalog edits (BUG-429)
+
+// overrideFields are the catalog fields a Tool Explorer edit may set; Update-ToolCatalog.ps1 reads them from
+// config/tool_catalog_overrides.json.
+var overrideFields = map[string]bool{
+	"ShortName": true, "Aliases": true, "Audience": true, "Role": true, "Category": true, "Description": true,
+	"Example": true, "Group": true, "Domain": true, "Subsystem": true, "SubSystem": true, "Admin": true, "NoExit": true,
+}
+
+// retiredToolRoutes are Tool Explorer routes of the retired PowerShell daemon that the DO daemon does not implement.
+var retiredToolRoutes = []string{"/rename", "/archive", "/cleanup", "/query_cleanup", "/delete_short_name", "/add_explorer_option"}
+
+// validateOverrides checks an edit set: at least one tool, known fields only, Admin an integer level 0..3.
+func validateOverrides(edits map[string]map[string]interface{}) error {
+	if len(edits) == 0 {
+		return fmt.Errorf("no tool edits in the request")
+	}
+	for key, fields := range edits {
+		if strings.TrimSpace(key) == "" {
+			return fmt.Errorf("empty tool key")
+		}
+		if len(fields) == 0 {
+			return fmt.Errorf("tool %s: no fields", key)
+		}
+		for name, value := range fields {
+			if !overrideFields[name] {
+				return fmt.Errorf("tool %s: field %s cannot be edited", key, name)
+			}
+			if name == "Admin" {
+				n, ok := value.(float64)
+				if !ok || n != float64(int(n)) || n < 0 || n > 3 {
+					return fmt.Errorf("tool %s: Admin must be a level 0..3", key)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// mergeOverrides sets every edited field on the stored entry of its tool; entries and fields not edited stay.
+func mergeOverrides(stored map[string]map[string]interface{}, edits map[string]map[string]interface{}) {
+	for key, fields := range edits {
+		entry := stored[key]
+		if entry == nil {
+			entry = map[string]interface{}{}
+			stored[key] = entry
+		}
+		for name, value := range fields {
+			entry[name] = value
+		}
+	}
+}
+
+// writeOverridesFile merges the edits into the overrides file (temporary file, then rename).
+func writeOverridesFile(path string, edits map[string]map[string]interface{}) error {
+	stored := map[string]map[string]interface{}{}
+	data, err := os.ReadFile(path)
+	if err == nil {
+		if err := json.Unmarshal(data, &stored); err != nil {
+			return fmt.Errorf("overrides file unreadable: %w", err)
+		}
+	} else if !os.IsNotExist(err) {
+		return fmt.Errorf("overrides file: %w", err)
+	}
+	mergeOverrides(stored, edits)
+	var buf strings.Builder
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(stored); err != nil {
+		return fmt.Errorf("overrides encoding: %w", err)
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, []byte(buf.String()), 0o644); err != nil {
+		return fmt.Errorf("overrides write: %w", err)
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		return fmt.Errorf("overrides replace: %w", err)
+	}
+	return nil
+}
+
+// handleSyncOverrides serves POST /sync_json and /sync_overrides {overrides: {<tool key>: {<field>: value}}}:
+// the edits go into config/tool_catalog_overrides.json, then the catalog build writes tools.db and the trampolines.
+func handleSyncOverrides(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"})
+		return
+	}
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"status": "ERROR", "error": "Failed reading body"})
+		return
+	}
+	var req struct {
+		Overrides map[string]map[string]interface{} `json:"overrides"`
+	}
+	if err := json.Unmarshal(body, &req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"status": "ERROR", "error": "Invalid JSON body: " + err.Error()})
+		return
+	}
+	if err := validateOverrides(req.Overrides); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"status": "ERROR", "error": err.Error() + "; nothing was changed"})
+		return
+	}
+	gitRoot := GetGitRoot()
+	path := filepath.Join(gitRoot, "LCM_Inventory", "config", "tool_catalog_overrides.json")
+	if err := writeOverridesFile(path, req.Overrides); err != nil {
+		logRoute(r, "sync_json (overrides file)", 1, "ERROR", "", err.Error(), start)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"status": "ERROR", "error": err.Error() + "; nothing was changed"})
+		return
+	}
+	command := "& " + psQuote(filepath.Join(gitRoot, "LCM_Inventory", "tools", "Update-ToolCatalog.ps1")) + " -Silent"
+	code, stdout, stderr, runErr := runGovernedTool(command, 10*time.Minute)
+	if runErr != nil || code != 0 {
+		reason := strings.TrimSpace(stderr)
+		if runErr != nil {
+			reason = runErr.Error() + " " + reason
+		}
+		logRoute(r, "sync_json -> Update-ToolCatalog.ps1", code, "ERROR", stdout, stderr, start)
+		writeJSON(w, http.StatusInternalServerError, map[string]interface{}{"status": "ERROR", "overridesWritten": true,
+			"error": "the overrides file was written, but the catalog build failed (tools.db unchanged): " + reason})
+		return
+	}
+	logRoute(r, "sync_json -> Update-ToolCatalog.ps1", 0, "COMPLETED", stdout, stderr, start)
+	writeJSON(w, http.StatusOK, map[string]interface{}{"status": "OK", "tools": len(req.Overrides),
+		"store": "LCM_Inventory/config/tool_catalog_overrides.json, LCM_Inventory/data/tools/tools.db"})
+}
+
+// handleRetiredToolRoute answers a Tool Explorer route the DO daemon does not implement with an explicit error.
+func handleRetiredToolRoute(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusNotImplemented, map[string]string{"status": "ERROR",
+		"error": r.URL.Path + " is not available in the DO daemon (BUG-429); nothing was changed"})
 }
 
 // --------------------------------------------------------------------------------------------------- routes

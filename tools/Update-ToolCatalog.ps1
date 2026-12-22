@@ -11,10 +11,10 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory\tools\Update-ToolCatalog.ps1
   Authors: Rolf, Claude, LCM_AI Engine
-  Version: 10.8.17
+  Version: 10.8.18
   Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin; legacy
   true -> 3, false -> 1); controlled tools carry AllowedAtoms; new tools land at 0 unless admin code is found.
-  Date: 2026-12-21
+  Date: 2026-12-22
   Implementation Choices (CRP-358): the catalog and the intents are read from and written to tools.db through
   Get-LcmToolStoreDocument / Save-LcmToolStoreDocument (modules/LcmToolCatalog.psm1); the JSON files are retired.
   Implementation Choices (BUG-388): generated trampolines never start pwsh with -NoExit.
@@ -22,6 +22,9 @@
   atom) through DO with -elevated -noexit (elevated consoles stay open, RULE-ELEV-005), never the trampoline itself,
   and exits with the DO exit code; DO refuses an
   elevation it does not grant, so a non-elevated window can no longer re-dispatch in a loop.
+  Implementation Choices (BUG-429): the build ends with the DO elevation policy export (Export-LcmElevationPolicy.py,
+  CRP-343 T3), because the daemon reads only data/tools/elevation_policy.json; a failed export fails the build. With
+  LCM_TOOLS_DB_PATH set (isolated store) the export reads that store and writes the policy next to it.
   Implementation Choices (CRP-366): Python launchers and examples name the registered interpreter
   (tools.db table runtimes via LcmRuntimeAtoms, RULE-PY-010) instead of a bare 'python' resolved through PATH;
   if the registry cannot be read, a warning is shown and the launchers keep 'python' (bookkeeping never aborts).
@@ -55,7 +58,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = '10.8.17'
+$scriptVersion = '10.8.18'
 $scriptName = "Update-ToolCatalog"
 
 # ------------------------------------------------------------------------------
@@ -1571,6 +1574,20 @@ try {
   $intentsJsonContent = $intentsPayload | ConvertTo-Json -Depth 6
   Save-LcmToolStoreDocument -Store intents -Document $intentsJsonContent
   Write-ToolLog -Message "Synchronized tool intents ledger ($($intentsDict.Count) intents): $catalogStoreLabel (tool_intents)" -Level ACTION
+
+  # ----------------------------------------------------------------------------
+  # 6.6 Export the DO elevation policy (BUG-429): the daemon decides from data/tools/elevation_policy.json only, so the
+  #     policy follows every catalog build; a failed export fails the build (a stale policy keeps old levels in force).
+  # ----------------------------------------------------------------------------
+  $policyArgs = @('-I', (Join-Path $toolsDir 'Export-LcmElevationPolicy.py'))
+  if (-not [string]::IsNullOrWhiteSpace($env:LCM_TOOLS_DB_PATH)) {
+    $policyArgs += @('--db', $env:LCM_TOOLS_DB_PATH, '--out', (Join-Path (Split-Path -Path $env:LCM_TOOLS_DB_PATH -Parent) 'elevation_policy.json'))
+  }
+  $policyOutput = @(& $script:LcmPythonExe @policyArgs 2>&1)
+  if (0 -ne $LASTEXITCODE) {
+    throw ('Elevation policy export failed (exit {0}): {1}' -f $LASTEXITCODE, ($policyOutput -join ' '))
+  }
+  Write-ToolLog -Message ('Exported DO elevation policy: {0}' -f [string]($policyOutput | Select-Object -First 1)) -Level ACTION
 
   # ----------------------------------------------------------------------------
   # 7. Generate README.md Reference

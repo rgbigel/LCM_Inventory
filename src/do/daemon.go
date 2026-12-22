@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and telemetry.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-21
-VERSION        : 10.2.19
+LAST MODIFIED  : 2026-12-22
+VERSION        : 10.2.20
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -27,6 +27,8 @@ CHANGE LOG:
 2026-12-01 - 10.2.10: CRP-358 step 5 GET /proposals.json serves the export of proposals.db (launcher
                       lcmproposalstore.cmd, explorer token); proposals.json is no longer read; a failed
                       export answers 500 instead of an empty ledger.
+2026-12-22 - 10.2.20: BUG-429 POST /sync_json and /sync_overrides store the Tool Explorer edits (legacy_routes.go);
+                      the Tool Explorer routes the daemon does not implement answer 501 instead of the status reply.
 2026-12-21 - 10.2.19: BUG-421 /execute refuses a request with -elevated whose elevation verdict is non-elevated
                       (status REFUSED, exit code 1, logged) instead of running it non-elevated. An elevated
                       asynchronous start uses startDetached (no null-device stdin), so -noexit consoles stay open.
@@ -162,6 +164,14 @@ func RunDaemon(port int) error {
 	for _, p := range []string{"/abort", "/abort_execution", "/api/abort"} {
 		daemonMux.HandleFunc(p, handleAbort)
 	}
+	// BUG-429: Tool Explorer writes. Edits reach the store; the routes not implemented answer 501 (before, "/"
+	// answered them with the status reply and the page reported success while nothing was stored).
+	for _, p := range []string{"/sync_json", "/sync_overrides"} {
+		daemonMux.HandleFunc(p, handleSyncOverrides)
+	}
+	for _, p := range retiredToolRoutes {
+		daemonMux.HandleFunc(p, handleRetiredToolRoute)
+	}
 
 	daemonMux.HandleFunc("/session_state", handleSessionState)
 	daemonMux.HandleFunc("/api/session_state", handleSessionState)
@@ -247,7 +257,7 @@ func handleStatusOrPing(w http.ResponseWriter, r *http.Request) {
 		StandardDisplays: 1,
 		User:             GetCurrentUsername(),
 		WorkingSetMB:     workingSetMB,
-		Version:          "10.2.19",
+		Version:          "10.2.20",
 		SessionID:        GetCurrentSessionID(),
 		LogFile:          logPath,
 		Port:             GetDaemonPort(),
