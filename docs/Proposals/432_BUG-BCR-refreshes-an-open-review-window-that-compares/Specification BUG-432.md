@@ -5,8 +5,8 @@ Purpose: BUG: BCR refreshes an open review window that compares an older baselin
 Path: LCM_Inventory/docs/Proposals/432_BUG-BCR-refreshes-an-open-review-window-that-compares/Specification BUG-432.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
-Date: 2026-12-22 13:44:27
+Status: In Review  
+Date: 2026-12-22 17:18:48
 
 ```yaml
 CRP-ID: BUG-432
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 13:44:27
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 8
 App-ID: None
 ```
@@ -29,13 +29,21 @@ Operator 2026-12-22 (BUG-429 review): bcr_baselines.json names the newest baseli
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract
+
 ### Target State
-Define the observable completed state this proposal will achieve.
+
+- BCR refreshes only the window it recorded for the resolved baseline; when that window is closed it launches a new one and
+  adopts no window it did not start (unknown baseline).
+- A recorded window that compares another baseline stays open (RULE-REV-012: tools never close review windows) and is marked
+  stale in its title, so the operator does not review in it.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+
+- RULE-REV-012 unchanged: refresh instead of relaunch for the same review (same compare roots); no window closed by a tool.
+- Logs 2026-12-22 (evidence): 10:03 the F: window (PID 2472) was correctly not reused, a G: window (PID 2724) was opened;
+  14:47 a window BCR had not started (PID 31012) was adopted by the title fallback after the recorded one had closed.
+- Parser clean; Pester BcrReviewWindowRecord (new cases) and MacriumBcrReview green.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+
+- No automatic closing of stale windows; no change of the baseline choice (it chose G: correctly).

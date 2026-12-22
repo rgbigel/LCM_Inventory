@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-20 17:30:04",
+  "generated_at": "2026-12-22 17:10:14",
   "generator": "LCM_Inventory/tools/Export-LcmElevationPolicy.py",
   "source": "LCM_Inventory/data/tools/tools.db",
   "rule": "CRP-343: elevated only for atoms with tool_intents.elevated = 1 whose owning tool has admin level 3; callers: level 3, or level 2 with the atom in its list",
@@ -979,9 +979,11 @@
     "LCM_Inventory\\tools\\Set-LcmWindowZone.py": 0,
     "LCM_Inventory\\tools\\Set-RealRepoTestPlan.ps1": 1,
     "LCM_Inventory\\tools\\Show-Actions.ps1": 1,
+    "LCM_Inventory\\tools\\Show-Atoms.py": 1,
     "LCM_Inventory\\tools\\Show-CmdFolderAnalysis.ps1": 3,
     "LCM_Inventory\\tools\\Show-FailureAnalysis.ps1": 1,
     "LCM_Inventory\\tools\\Show-HaInventory.ps1": 1,
+    "LCM_Inventory\\tools\\Show-Home.py": 1,
     "LCM_Inventory\\tools\\Show-LCM_InventoryApp.ps1": 1,
     "LCM_Inventory\\tools\\Show-LCM_Readiness.ps1": 1,
     "LCM_Inventory\\tools\\Show-LastLog.ps1": 1,
@@ -990,6 +992,7 @@
     "LCM_Inventory\\tools\\Show-LcmControl.ps1": 1,
     "LCM_Inventory\\tools\\Show-LcmDaemon.ps1": 1,
     "LCM_Inventory\\tools\\Show-LcmFailureDiagnostic.ps1": 1,
+    "LCM_Inventory\\tools\\Show-LiveReview.py": 1,
     "LCM_Inventory\\tools\\Show-Repos.ps1": 1,
     "LCM_Inventory\\tools\\Show-Rules.ps1": 1,
     "LCM_Inventory\\tools\\Show-Strategies.ps1": 1,
@@ -1017,6 +1020,7 @@
     "LCM_Inventory\\tools\\Test-LCM_Readiness.ps1": 1,
     "LCM_Inventory\\tools\\Test-LcmDeterministicGate.ps1": 3,
     "LCM_Inventory\\tools\\Test-LcmExternalToolDocumentation.ps1": 1,
+    "LCM_Inventory\\tools\\Test-LcmGitRootPaths.py": 0,
     "LCM_Inventory\\tools\\Test-LcmStrategyConsistency.ps1": 1,
     "LCM_Inventory\\tools\\Test-MacriumCurrentBaseline.ps1": 1,
     "LCM_Inventory\\tools\\Test-RealRepoProposalCleanup.ps1": 1,
@@ -1030,12 +1034,27 @@
     "LCM_Inventory\\tools\\automation\\Mount-MacriumBrowseDialog.ahk": 3,
     "LCM_Inventory\\tools\\automation\\Select-BeyondCompareTab.ahk": 1,
     "LCM_Inventory\\tools\\build_offline_docs.py": 1,
+    "LCM_Inventory\\tools\\lcm_atom_calls.py": 0,
+    "LCM_Inventory\\tools\\lcm_browser_extension.py": 0,
+    "LCM_Inventory\\tools\\lcm_catalog_tables.py": 0,
+    "LCM_Inventory\\tools\\lcm_data_service.py": 0,
+    "LCM_Inventory\\tools\\lcm_db_store.py": 0,
+    "LCM_Inventory\\tools\\lcm_display_contract_check.py": 0,
+    "LCM_Inventory\\tools\\lcm_display_registry.py": 0,
+    "LCM_Inventory\\tools\\lcm_doc_check.py": 0,
+    "LCM_Inventory\\tools\\lcm_junction_guard.py": 0,
+    "LCM_Inventory\\tools\\lcm_lifecycle_tables.py": 0,
+    "LCM_Inventory\\tools\\lcm_live_review.py": 0,
+    "LCM_Inventory\\tools\\lcm_open_items.py": 0,
+    "LCM_Inventory\\tools\\lcm_proposal_store.py": 0,
+    "LCM_Inventory\\tools\\lcm_rule_drift.py": 0,
     "LCM_Inventory\\tools\\sync_proposals_db.py": 1,
     "LCM_Inventory\\tools\\sync_tool_catalog_db.py": 1,
     "LCM_Supervision\\tools\\Invoke-SupervisionRunner.ps1": 1,
     "LCM_Supervision\\tools\\Manage-SupervisionTask.ps1": 1,
     "LCM_Supervision\\tools\\Show-Supervision.ps1": 1,
     "LCM_Supervision\\tools\\Test-RepoReadiness.ps1": 1,
+    "LCM_Supervision_Inventory\\tools\\lcm_supervision_store.py": 0,
     "LCM_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": 3,
     "LCM_Tools\\tools\\@Repair_Test-OneDriveSync.ps1": 3,
     "LCM_Tools\\tools\\Activate.ps1": 1,
@@ -1156,6 +1175,7 @@
     "SystemConfiguration\\Source\\GetInternetConnectivityData.ps1": 1,
     "SystemConfiguration\\Source\\GetvEthernetData.ps1": 1,
     "SystemConfiguration\\Source\\GoAdm.ps1": 3,
+    "SystemConfiguration\\Source\\Install-MermaidCli.ps1": 1,
     "SystemConfiguration\\Source\\Install-OCRTools.ps1": 1,
     "SystemConfiguration\\Source\\Install-PowerShell7Runtime.ps1": 1,
     "SystemConfiguration\\Source\\Install-Tesseract.ps1": 1,
@@ -1165,6 +1185,8 @@
     "SystemConfiguration\\Source\\Kill-LogitechUpdate.ps1": 3,
     "SystemConfiguration\\Source\\PS_SystemPrivilege.cmd": 3,
     "SystemConfiguration\\Source\\Repair-EdgeWebViewRuntime.ps1": 3,
+    "SystemConfiguration\\Source\\Repair-ExternalToolPaths.ps1": 1,
+    "SystemConfiguration\\Source\\Repair-NodeNpm.ps1": 1,
     "SystemConfiguration\\Source\\Repair-SystemAcl.ps1": 3,
     "SystemConfiguration\\Source\\Repair-UserProfile.ps1": 3,
     "SystemConfiguration\\Source\\Reset-RecycleBin.ps1": 3,
@@ -1208,13 +1230,13 @@
       "kind": "non-admin-tool-invokes-elevated-atom",
       "tool": "HaSSD06_Inventory\\tools\\Build-HaInventoryViewer.ps1",
       "atom": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "detail": "admin level 1; line 87: $dispatcher = join-path $workspaceroot 'lcm_inventory\\tools\\invoke-interactivedesktop.ps1'"
+      "detail": "admin level 1; line 86: $dispatcher = join-path $workspaceroot 'lcm_inventory\\tools\\invoke-interactivedesktop.ps1'"
     },
     {
       "kind": "non-admin-tool-invokes-elevated-atom",
       "tool": "HaSSD06_Inventory\\tools\\Show-HaInventoryApp.ps1",
       "atom": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "detail": "admin level 1; line 3883: $dispatcher = join-path $workspaceroot 'lcm_inventory\\tools\\invoke-interactivedesktop.ps1'"
+      "detail": "admin level 1; line 3903: $dispatcher = join-path $workspaceroot 'lcm_inventory\\tools\\invoke-interactivedesktop.ps1'"
     },
     {
       "kind": "non-admin-tool-invokes-elevated-atom",
@@ -1269,6 +1291,12 @@
       "tool": "LCM_Inventory\\tools\\Show-LcmDaemon.ps1",
       "atom": "LCM_Inventory/tools/LcmDesktopDaemon.ps1",
       "detail": "admin level 1; line 100: $daemonscript = join-path $toolsdir 'lcmdesktopdaemon.ps1'"
+    },
+    {
+      "kind": "non-admin-tool-invokes-elevated-atom",
+      "tool": "SystemConfiguration\\Source\\Repair-ExternalToolPaths.ps1",
+      "atom": "LCM_Inventory/tools/Set-GitRoot.ps1",
+      "detail": "admin level 1; line 74: write-host 'admin dependencies: set-gitroot.ps1 through dot\\do.exe -elevated -sync.'"
     }
   ]
 }

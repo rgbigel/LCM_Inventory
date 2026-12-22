@@ -1,5 +1,9 @@
-# Implementation Plan: BUG-432 - BUG: BCR refreshes an open review window that compares an older baseline
+# Implementation Plan: BUG-432 - BCR refreshes an open review window that compares an older baseline
 
-Date: 2026-12-22 13:44:27
+Date: 2026-12-22 17:18:48
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+| File | Change |
+|:--|:--|
+| `tools/Invoke-MacriumDailyBcrBaseline.ps1` 10.8.17 | no adoption of foreign windows when a record exists; stale marker on the former window |
+| `tests/BcrReviewWindowRecord.Tests.ps1` 10.8.6 | three reuse cases |
+| `docs/Implementation.md` 10.8.30 | 3.4 review window reuse |

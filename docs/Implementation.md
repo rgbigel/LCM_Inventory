@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.29
+Version: 10.8.30
 Status: Authoritative Implementation  
-Date: 2026-12-22 16:18:37
+Date: 2026-12-22 17:18:48
 
 ---
 
@@ -217,6 +217,12 @@ flowchart TD
     MT --> MT1["Get-LcmBaselineIdentity of the new drive<br/>Add-LcmBaselineImage; twin drive -> NOTICE"] --> WIN
     WIN["pin after -Image; Mounts = live list; Limit-CatalogToCurrent; Save-LcmBaselineCatalog<br/>push-newer NOTICE; Test-LcmBcrProfile; Open-LcmReviewWindow<br/>HKLM telemetry MRM* (on mount), actM*, ActMTimeStamp = identity"]
 ```
+Review window reuse (BUG-432, `Invoke-MacriumDailyBcrBaseline.ps1` 10.8.17): the record `scratch/BC_Review/review-window.json`
+(process id, start time, handle, compared drive) decides; when the recorded window is closed, BCR launches a new window and
+adopts no other Beyond Compare window (its baseline is unknown); only without any record is the single `_LCM` window adopted
+(windows from before CRP-346). A recorded window that compares another baseline stays open and gets the title marker
+`[STALE: compares <drive>, current baseline <drive> - close it]` once the new window is open.
+
 ### 3.5 ADMINMODE State (RULE-REV-011)
 
 The authorization model is described in `Architecture.md` section 6; this section is the implementation.

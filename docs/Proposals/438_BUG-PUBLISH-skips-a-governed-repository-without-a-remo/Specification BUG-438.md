@@ -5,7 +5,7 @@ Purpose: BUG: PUBLISH skips a governed repository without a remote and still mar
 Path: LCM_Inventory/docs/Proposals/438_BUG-PUBLISH-skips-a-governed-repository-without-a-remo/Specification BUG-438.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-22 15:22:55
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 15:22:55
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 9
 App-ID: None
 ```

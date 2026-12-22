@@ -25,11 +25,14 @@
   a remount of a newer image on the same drive - refreshes its _LCM tab through the registered AHK tab atom
   instead of launching; a new window is launched only when no reusable window or no _LCM tab exists. Windows
   started before CRP-346 are adopted when exactly one window shows the _LCM tab.
-  Version: 10.8.16
+  Version: 10.8.17
   Implementation Choices (CRP-398 T1): the open states for the review scope (main path up to in_review) come from the
   lifecycle tables (Get-LcmLifecycleStates), no state list literal.
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-  Date: 2026-12-14
+  Date: 2026-12-22
+  Implementation Choices (BUG-432): when a window record exists, a window BCR did not start is never adopted (its
+  baseline is unknown; 2026-12-22 a foreign window was taken over after the recorded one had closed); a recorded window
+  that compares another baseline stays open and is marked "[STALE: compares <drive>, current baseline <drive> - close it]".
   Implementation Choices (BUG-402): today's completed image is taken from the backup directory on disk through the
   atom Get-MacriumBackupStatus; Macrium HTML reports are no longer parsed (their first image path can be a purged file).
   The mount child process output goes to the host (Out-Host); before, its console lines were returned with the result object and
@@ -543,6 +546,10 @@ function Test-LcmSameProcessStart {
   return [math]::Abs(($recordedUtc - $Actual.ToUniversalTime()).TotalMilliseconds) -lt 1
 }
 
+# BUG-432: a recorded window that compares another baseline is left open (never closed by a tool, RULE-REV-012) and
+# marked stale in its title once the new window is open, so the operator does not review in it by mistake.
+$script:StaleReviewWindow = $null
+
 function Find-LcmReusableReviewWindow {
   param([Parameter(Mandatory = $true)] [string]$MountedDrive)
   $drive = $MountedDrive.TrimEnd(':').ToUpperInvariant() + ':'
@@ -554,8 +561,12 @@ function Find-LcmReusableReviewWindow {
           (Test-LcmSameProcessStart -Recorded $record.StartTime -Actual $window.StartTime)) {
         if ([string]$record.MountedDrive -eq $drive) { return $window }
         Write-BaselineLog -Level INFO -Message "Recorded review window (PID $($window.Id)) compares $($record.MountedDrive), not $drive; a new window is needed."
+        $script:StaleReviewWindow = [pscustomobject]@{ Window = $window; Drive = [string]$record.MountedDrive }
         return $null
       }
+      # BUG-432: the recorded window is gone; a window BCR did not start compares an unknown baseline and is not adopted.
+      Write-BaselineLog -Level INFO -Message "Recorded review window (PID $($record.ProcessId)) is no longer open; a new window is launched (other Beyond Compare windows are not adopted: their baseline is unknown)."
+      return $null
     } catch {
       Write-BaselineLog -Level WARN -Message "Review window record unreadable ($($_.Exception.Message)); falling back to title search."
     }
@@ -614,6 +625,10 @@ function Open-LcmReviewWindow {
     Save-LcmReviewWindowRecord -Window $window -MountedDrive $MountedDrive -Scope $Scope
     $reviewTitle = Set-LcmReviewWindowTitle -Window $window -Scope $Scope
     Write-BaselineLog -Level INFO -Message "Set Beyond Compare review title to '$reviewTitle' (own window, PID $($window.Id))."
+    if ($null -ne $script:StaleReviewWindow -and -not $script:StaleReviewWindow.Window.HasExited) {
+      $staleTitle = Set-LcmReviewWindowTitle -Window $script:StaleReviewWindow.Window -Scope ("STALE: compares {0}, current baseline {1} - close it" -f $script:StaleReviewWindow.Drive, ($MountedDrive.TrimEnd(':').ToUpperInvariant() + ':'))
+      Write-BaselineLog -Level WARN -Message "Former review window (PID $($script:StaleReviewWindow.Window.Id)) still compares $($script:StaleReviewWindow.Drive); marked '$staleTitle'. It stays open until the operator closes it (RULE-REV-012)."
+    }
   } else {
     Write-BaselineLog -Level INFO -Message 'Beyond Compare launched; the new window did not appear within 60 s, so it was not recorded or tagged.'
   }
