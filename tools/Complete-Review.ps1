@@ -10,8 +10,11 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.16
-    Date: 2026-12-15
+    Version: 10.8.17
+    Date: 2026-12-22
+    Implementation Choices (CRP-434): the origin repository of an item is committed too when it is outside the
+    governed list of Get-LcmChangedGovernedRepositories (a subsystem such as SystemConfiguration) and has changes on
+    disk; before, such an item completed with its own repository left uncommitted.
     Implementation Choices (CRP-371 completion): for an item already completed, each remaining repository's review
              obligation is resolved right after its commit (before: only for open items, after the loop).
     Implementation Choices (CRP-398 T1): the completable states (in_progress through completed) come from the lifecycle
@@ -196,7 +199,16 @@ if ($isProductionSubmit) {
 
 $changed = @(Get-LcmChangedGovernedRepositories -WorkspaceRoot $WorkspaceRoot)
 $obligationRepos = @($members | ForEach-Object { Get-LcmProposalReviewObligations -Proposal $_ -UnresolvedOnly } | ForEach-Object { [string]$_.repository })
-$repositories = @(@($obligationRepos) + @($changed) | Where-Object { $_ } | Select-Object -Unique)
+# CRP-434: the origin repository of an item outside the governed list (e.g. SystemConfiguration) when it has changes
+$originRepos = @($members | ForEach-Object {
+        $member = $_
+        $origin = if ($member.PSObject.Properties['origin_repo']) { [string]$member.origin_repo } elseif ($member.PSObject.Properties['OriginRepo']) { [string]$member.OriginRepo } else { '' }
+        if (-not [string]::IsNullOrWhiteSpace($origin) -and $changed -notcontains $origin) {
+            $originPath = Join-Path $WorkspaceRoot $origin
+            if ((Test-Path -LiteralPath (Join-Path $originPath '.git')) -and @(& git -C $originPath status --porcelain 2>$null).Count -gt 0) { $origin }
+        }
+    })
+$repositories = @(@($obligationRepos) + @($changed) + @($originRepos) | Where-Object { $_ } | Select-Object -Unique)
 
 # BUG-403 (operator 2026-12-12 Q1 A): functional code is committed only together with its main documentation
 if ($isProductionSubmit -and -not $Plan -and $repositories.Count -gt 0) {
