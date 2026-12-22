@@ -1,0 +1,6 @@
+---
+CRP-ID: BUG-429
+column_name: bcr_disposition_notes
+title: "BUG: Tool Explorer edits are not saved (writes go to retired daemon routes)"
+---
+BUG-429: Tool Explorer edits reach the tool store. DO daemon 10.2.20 (legacy_routes.go 10.2.12): POST /sync_json, /sync_overrides merge the staged fields (allowed fields, Admin 0..3) into config/tool_catalog_overrides.json and run the catalog build (explorer token), status OK only when both succeeded; /rename, /archive, /cleanup, /query_cleanup, /delete_short_name, /add_explorer_option answer 501. Tool Explorer 10.8.2: edits staged until Set, Set the only store write, success only on confirmed write, Revert local, edits left in the browser by the broken save shown as unsaved; details dialog shows the command the DO runs (LcmToolCatalog 10.8.11). Update-ToolCatalog 10.8.18: every build ends with the elevation policy export (from CRP-427 item 9). Show-ToolsExplorer 10.8.3 header corrected (from CRP-428 items 7, 9). Implementation 10.8.23: section 3.19 Tool Catalog And Elevation (CRP-422 Part 1 step 1, rides along) with the BUG-429 behaviour. Riding along: CRP-422 Part 1 inventory R001, bundles CRP-422..428. Operator COMPLETE 429 (2026-12-22).
