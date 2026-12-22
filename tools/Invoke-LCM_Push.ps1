@@ -13,8 +13,16 @@
     Implementation Choices (BUG-348): -DryRun skips every mutating pre-push step (Update-Gemini export commit,
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
-    Version: 10.8.15
-    Date: 2026-12-15
+    Version: 10.8.16
+    Date: 2026-12-22
+    Implementation Choices (CRP-439, operator 2026-12-22): no held repositories; a governed repository is published when
+    it passes readiness (step 4a); a failing gate with a known deterministic repair (gate 1 rules link: Repair-LCMRules.ps1,
+    gate 2 UTF-8 BOM: Repair-LcmLineEndings.py --strip-bom) is repaired, re-checked and committed as a checkpoint
+    (LCM_COMMIT_KIND=checkpoint, RULE-REV-001 item 7) before the push; other failures skip the repository with the
+    proposed step. A repository that is not governed is not pushed; it is listed with its onboarding steps.
+    Implementation Choices (BUG-438): an item stays completed while one of its repositories holds commits on no remote
+    (a held repository with commits ahead, or a repository without a remote, e.g. the held SystemConfiguration); a held
+    repository without a remote is reported with its local commit count (before: silent, and its item became pushed).
     Implementation Choices (CRP-406 revision 4, RULE-LCM-013 item 4): publish is not push - step 4a runs Test-GeneralReadiness.ps1
     for every repository to be published (also under -DryRun, it only reads); a failing repository is not published (LCM core:
     failed, so no item moves to pushed). -OverwriteRemote replaces the remote history of explicitly named
@@ -178,16 +186,15 @@ if (Test-Path -LiteralPath $inventoryFile) {
     $inventoryRepositories = @((Get-Content -LiteralPath $inventoryFile -Raw -Encoding UTF8 | ConvertFrom-Json).repositories)
 }
 $activeLcmVersion = [string](Get-Content -LiteralPath (Join-Path $workspaceRoot 'LCM_AI\.agents\version.json') -Raw | ConvertFrom-Json).version
-$heldRepositories = @(Get-LCM_UnconvergedPushRepositories -InventoryRepositories $inventoryRepositories -LcmVersion $activeLcmVersion)
-foreach ($held in $heldRepositories) {
-    $heldState = @($allRepositoryStates | Where-Object { $_.Name -eq $held.Name -and $_.AheadCount -gt 0 })
-    if ($heldState.Count -gt 0) {
-        Write-Host "  [$($held.Name)] governed, $($held.Reason): held back, $($heldState[0].AheadCount) commit(s) stay local until LCM convergence." -ForegroundColor Yellow
-    }
+# CRP-439 (operator 2026-12-22): no held repositories. A repository that is not governed is not pushed until it is
+# governed; it is listed with the steps that bring it into the governed state.
+$excludedNames = @(Get-LCM_UngovernedPushRepositories -RepositoryNames @($allRepositoryStates | Where-Object { $_.HasGit } | ForEach-Object { $_.Name }) -InventoryRepositories $inventoryRepositories)
+foreach ($excluded in $excludedNames) {
+    Write-Host "  [$excluded] not governed: not pushed (CRP-439). Onboarding: root AGENTS.md with an Elevation: line, .agents as relative symlink to LCM_AI\.agents (Repair-LCMRules.ps1), tripartite docs (docs/Architecture.md, Requirements.md, Implementation.md), then Invoke-LCM_Audit.ps1 classifies it lcm-governed." -ForegroundColor Yellow
 }
 # CRP-406 revision 3: a repository without a remote but with commits is a push target; its remote is created right
 # before its push (step 4b). Held repositories stay local.
-$heldNames = @($heldRepositories | ForEach-Object { $_.Name })
+$heldNames = @($excludedNames)
 foreach ($noRemoteState in @($allRepositoryStates | Where-Object { $_.HasGit -and -not $_.HasRemote -and $_.Name -notin $heldNames })) {
     $commitCount = [int](git -C $noRemoteState.Path rev-list --count HEAD 2>$null)
     if ($commitCount -gt 0) {
@@ -214,7 +221,7 @@ if (@($aheadRepositories).Count -eq 0 -and @($requestedRepositories).Count -eq 0
 }
 # CRP-406 revision 2: review obligations name every repository holding an item's accepted commits.
 $reviewObligations = @(if ($ledgerJson.PSObject.Properties['review_obligation_ledger'] -and $null -ne $ledgerJson.review_obligation_ledger -and $ledgerJson.review_obligation_ledger.PSObject.Properties['entries']) { $ledgerJson.review_obligation_ledger.entries })
-$pushPlan = Resolve-WorkspacePushPlan -Proposals @($ledgerJson.proposals) -AheadRepositories $aheadRepositories -RequestedRepositories $requestedRepositories -ProposalIds $requestedProposalIds -HeldRepositories @($heldRepositories | ForEach-Object { $_.Name }) -ReviewObligations $reviewObligations
+$pushPlan = Resolve-WorkspacePushPlan -Proposals @($ledgerJson.proposals) -AheadRepositories $aheadRepositories -RequestedRepositories $requestedRepositories -ProposalIds $requestedProposalIds -ExcludedRepositories $excludedNames -ReviewObligations $reviewObligations
 if (@($pushPlan.WidenedRepositories).Count -gt 0) {
     Write-Host ('  -> Push widened to the repositories of the completed items (CRP-406 revision 2): {0}' -f (@($pushPlan.WidenedRepositories) -join ', ')) -ForegroundColor Green
 }
@@ -383,7 +390,7 @@ foreach ($refreshed in @($refreshedStates | Where-Object { $_.HasRemote -and $_.
         $existing[0].AheadCount = $refreshed.AheadCount
         continue
     }
-    if ($refreshed.Name -in @($heldRepositories | ForEach-Object { $_.Name })) {
+    if ($refreshed.Name -in $excludedNames) {  # CRP-439: not governed, not pushed
         continue
     }
     if ($requestedRepositories.Count -eq 0 -or $refreshed.Name -eq 'LCM_AI') {
@@ -418,6 +425,48 @@ foreach ($publishState in @($repositoryStates)) {
     }
     $reason = [string]@($readinessOutput)[-1]
     $reason = $reason -replace "^General readiness quality gate failed for '[^']+': ", ''
+    # CRP-439: known deterministic repairs (gate 1 rules link, gate 2 UTF-8 BOM) are applied, re-checked and committed
+    # as a checkpoint; only a repository with no other pending change is repaired (the commit holds the repair only).
+    $failedGates = @([regex]::Matches($reason, 'Gate (\d+):') | ForEach-Object { [int]$_.Groups[1].Value } | Select-Object -Unique)
+    $repairable = ($failedGates.Count -gt 0) -and (@($failedGates | Where-Object { $_ -notin @(1, 2) }).Count -eq 0)
+    $pendingBefore = @(git -C $publishState.Path status --porcelain 2>$null | Where-Object { $_ })
+    if ($repairable -and $pendingBefore.Count -eq 0 -and -not $DryRun) {
+        Write-Host "  [PUBLISH REPAIR] [$($publishState.Name)] gate(s) $($failedGates -join ', '): applying the known repair." -ForegroundColor Yellow
+        if ($failedGates -contains 1) {
+            & (Join-Path $workspaceRoot 'LCM_Inventory\tools\Repair-LCMRules.ps1') -TargetRepository $publishState.Name 2>&1 | ForEach-Object { Write-Host "    $_" }
+        }
+        if ($failedGates -contains 2) {
+            Import-Module -Name (Join-Path $workspaceRoot 'LCM_Inventory\modules\LcmRuntimeAtoms.psm1') -Force
+            & (Get-LcmRuntimePath -Key 'python') -I (Join-Path $workspaceRoot 'LCM_Inventory\tools\Repair-LcmLineEndings.py') --apply --strip-bom --quiet $publishState.Path 2>&1 | ForEach-Object { Write-Host "    $_" }
+        }
+        $repairPassed = $true
+        try { $null = @(& $readinessScript -RepositoryPath $publishState.Path 6>&1 2>&1 3>&1) } catch { $repairPassed = $false }
+        $repairChanged = @(git -C $publishState.Path status --porcelain 2>$null | Where-Object { $_ })
+        if ($repairPassed -and $repairChanged.Count -gt 0) {
+            $env:LCM_COMMIT_KIND = 'checkpoint'
+            try {
+                git -C $publishState.Path add -A 2>&1 | Out-Null
+                git -C $publishState.Path commit -m ("chore(readiness): PUBLISH repair of gate(s) {0} ({1}; CRP-439, checkpoint)" -f ($failedGates -join ', '), $reason) 2>&1 | ForEach-Object { Write-Host "    $_" }
+            } finally {
+                Remove-Item Env:LCM_COMMIT_KIND -ErrorAction SilentlyContinue
+            }
+            if (0 -eq $LASTEXITCODE) {
+                $publishState.AheadCount = [int]$publishState.AheadCount + 1
+                Write-Host "  [PUBLISH REPAIR] [$($publishState.Name)] repaired, readiness passed, checkpoint commit made." -ForegroundColor Green
+                Add-Content -LiteralPath $cmLogFile -Encoding UTF8 -Value ("[{0}] [SUCCESS] [Target: {1}] PUBLISH_REPAIR - gate(s) {2} repaired ({3}); checkpoint commit (CRP-439)" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $publishState.Name, ($failedGates -join ', '), $reason)
+                continue
+            }
+            Write-Host "  [PUBLISH REPAIR] [$($publishState.Name)] checkpoint commit failed." -ForegroundColor Red
+        } elseif (-not $repairPassed) {
+            Write-Host "  [PUBLISH REPAIR] [$($publishState.Name)] readiness still fails after the repair; the changes stay uncommitted for review." -ForegroundColor Red
+        }
+    } elseif ($repairable -and $DryRun) {
+        Write-Host "  [PUBLISH REPAIR] [$($publishState.Name)] [DRY RUN] would repair gate(s) $($failedGates -join ', ') (rules link: Repair-LCMRules.ps1; BOM: Repair-LcmLineEndings.py --apply --strip-bom), re-check, commit as checkpoint and push." -ForegroundColor Yellow
+    } elseif ($repairable -and $pendingBefore.Count -gt 0) {
+        Write-Host "  [PUBLISH REPAIR] [$($publishState.Name)] not repaired: the repository has other pending changes ($($pendingBefore.Count))." -ForegroundColor Yellow
+    } elseif (-not $repairable) {
+        Write-Host "  [PUBLISH REPAIR] [$($publishState.Name)] no automatic repair for gate(s) $($failedGates -join ', '); proposed step: fix the reported files, then COMPLETE and PUBLISH." -ForegroundColor Yellow
+    }
     Write-Host "  [PUBLISH CHECK] [$($publishState.Name)] general readiness FAILED: $reason -> not published." -ForegroundColor Red
     $publishState | Add-Member -NotePropertyName 'SkipPush' -NotePropertyValue $true -Force
     $readinessFailedRepos += $publishState.Name
@@ -574,6 +623,13 @@ if ($cohortPushed) {
         }
 
         # Transition only completed proposals in the successfully pushed cohort.
+        # BUG-438: a repository whose commits are on no remote (held with commits ahead, or without a remote) keeps the
+        # items of that repository completed, like a repository still ahead (CRP-406 revision 2).
+        $unpushedRepos = @($allRepositoryStates | Where-Object {
+                $_.HasGit -and $_.Name -notin $pushedRepos -and (
+                    ($_.HasRemote -and [int]$_.AheadCount -gt 0) -or
+                    (-not $_.HasRemote -and [int](git -C $_.Path rev-list --count HEAD 2>$null) -gt 0))
+            } | ForEach-Object { $_.Name })
         $transitionCount = 0
         foreach ($p in $ledgerJson.proposals) {
             $plannedProposal = @($pushPlan.CompletedProposals | Where-Object { $_.Id -eq [int]$p.id })
@@ -581,7 +637,7 @@ if ($cohortPushed) {
                 continue
             }
             # CRP-406 revision 2: never pushed while one of the item's repositories is still ahead.
-            $stillLocal = @($plannedProposal[0].Repositories | Where-Object { $_ -in $pushPlan.AheadRepositories -and $_ -notin $pushedRepos })
+            $stillLocal = @($plannedProposal[0].Repositories | Where-Object { ($_ -in $pushPlan.AheadRepositories -or $_ -in $unpushedRepos) -and $_ -notin $pushedRepos })
             if ($stillLocal.Count -gt 0) {
                 Write-Host ('  -> CRP-{0} stays completed: accepted commits not pushed in {1}.' -f $p.id, ($stillLocal -join ', ')) -ForegroundColor Yellow
                 continue

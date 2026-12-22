@@ -4,8 +4,8 @@ Purpose: Single source of the LCM line-ending policy: reports or converts text f
          (CRLF for Windows-native consumers that mis-parse LF, LF for every other text file).
 Path: LCM_Inventory/tools/Repair-LcmLineEndings.py
 Authors: Rolf, Claude
-Version: 10.8.6
-Date: 2026-12-14
+Version: 10.8.7
+Date: 2026-12-22
 Rule: InvariantRules newline-lf (BUG-365; operator Option B 2026-11-16, CRP-332 section 0a)
 Implementation Choices (BUG-365):
   - Python rewrite of LcmLineEndingAtoms.psm1 / Repair-LcmLineEndings.ps1 (operator 2026-11-19: Python default,
@@ -18,6 +18,9 @@ Implementation Choices (BUG-365):
   - Files are rewritten in place (r+b, truncate) so hard links stay intact.
   - A run of CRs before an LF (\r\r\n, trace of an earlier double conversion) is one line break; a lone CR is kept.
   - Directory walks never follow links or symbolic links.
+Implementation Choices (CRP-439): --strip-bom also removes a UTF-8 byte order mark (EF BB BF) from governed text
+  files (UTF-8 without BOM, InvariantRules); the line ending policy is applied as before. Used by the PUBLISH readiness
+  repair of gate 2.
 Caveats: a file locked by another process is reported as failed, not retried.
 """
 
@@ -65,8 +68,11 @@ def convert(data, ending):
     return normalized if ending == b'\n' else normalized.replace(b'\n', b'\r\n')
 
 
-def repair_file(path, apply=False):
-    """Checks one file; with apply=True converts it in place. Returns a result dict."""
+UTF8_BOM = b'\xef\xbb\xbf'
+
+
+def repair_file(path, apply=False, strip_bom=False):
+    """Checks one file; with apply=True converts it in place; strip_bom also drops a UTF-8 BOM. Returns a result dict."""
     result = {'path': path, 'status': 'clean', 'target': '', 'reason': ''}
     if not os.path.isfile(path):
         result.update(status='skipped', reason='not a file')
@@ -82,7 +88,8 @@ def repair_file(path, apply=False):
         if is_binary(data):
             result.update(status='skipped', reason='binary or UTF-16/32')
             return result
-        converted = convert(data, ending)
+        source = data[len(UTF8_BOM):] if strip_bom and data.startswith(UTF8_BOM) else data
+        converted = convert(source, ending)
         if converted == data:
             return result
         if not apply:
@@ -131,6 +138,7 @@ def main(argv=None):
     parser.add_argument('--no-recurse', action='store_true', help='do not descend into subdirectories')
     parser.add_argument('--json', action='store_true', help='print one JSON object per non-clean file')
     parser.add_argument('--quiet', action='store_true', help='print the summary line only')
+    parser.add_argument('--strip-bom', action='store_true', help='also remove a UTF-8 byte order mark (CRP-439)')
     args = parser.parse_args(argv)
     paths = list(args.paths)
     if args.stdin:
@@ -140,7 +148,7 @@ def main(argv=None):
     counts = {'clean': 0, 'would_convert': 0, 'converted': 0, 'skipped': 0, 'failed': 0}
     for root in paths:
         for path in iter_files(root, recurse=not args.no_recurse):
-            result = repair_file(path, apply=args.apply)
+            result = repair_file(path, apply=args.apply, strip_bom=args.strip_bom)
             counts[result['status']] += 1
             if result['status'] in ('would_convert', 'converted', 'failed') and not args.quiet:
                 if args.json:

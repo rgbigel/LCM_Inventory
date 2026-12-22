@@ -30,7 +30,7 @@ Describe 'Workspace push eligibility' {
     { Resolve-WorkspacePushPlan -Proposals $proposals -AheadRepositories @() } | Should -Throw '*nothing to push*'
   }
 
-  It 'pushes ahead repositories even without a completed proposal (push is maintenance and backup)' {
+  It 'pushes ahead repositories even without a completed proposal (push is maintenance)' {
     $proposals = @(
       [pscustomobject]@{ id = 101; origin_repo = 'ExampleRepo'; state = 'in_progress'; progress_state = 'in_progress' }
     )
@@ -195,22 +195,21 @@ Describe 'Workspace push eligibility' {
     Test-LCM_GovernedPushRepository -RepositoryName 'Unknown' -InventoryRepositories $inventory | Should -BeFalse
   }
 
-  It 'holds back every governed repository outside the core by default (operator 2026-11-20, BUG-389 option A)' {
+  It 'pushes every governed repository and excludes the ones that are not governed (CRP-439, operator 2026-12-22)' {
     $inventory = @(
       [pscustomobject]@{ RepositoryName = 'BootEntryManager'; LCMStatus = 'governed'; CurrentLCMVersion = '10.6.3' },
       [pscustomobject]@{ RepositoryName = 'VolumeInventory'; LCMStatus = 'governed'; CurrentLCMVersion = '10.8.4' },
-      [pscustomobject]@{ RepositoryName = 'LCM_Shared'; LCMStatus = 'governed'; CurrentLCMVersion = '10.6.3' },
       [pscustomobject]@{ RepositoryName = 'HaSSD06'; LCMStatus = 'not-lcm'; CurrentLCMVersion = $null }
     )
-    $held = @(Get-LCM_UnconvergedPushRepositories -InventoryRepositories $inventory -LcmVersion '10.8.4')
-    # BUG-389: the audited version (10.8.4 for VolumeInventory) is no convergence evidence; both stay held.
-    @($held.Name) | Should -Be @('BootEntryManager', 'VolumeInventory')
+    $names = @('BootEntryManager', 'VolumeInventory', 'HaSSD06', 'LCM_Inventory', 'Git_Repositories', 'Unknown')
+    $excluded = @(Get-LCM_UngovernedPushRepositories -RepositoryNames $names -InventoryRepositories $inventory)
+    $excluded | Should -Be @('HaSSD06', 'Unknown')
 
-    $plan = Resolve-WorkspacePushPlan -Proposals @() -AheadRepositories @('BootEntryManager', 'VolumeInventory', 'HaSSD06', 'LCM_Inventory') -HeldRepositories @($held.Name)
-    $plan.TargetRepositories | Should -Not -Contain 'BootEntryManager'
-    $plan.TargetRepositories | Should -Not -Contain 'VolumeInventory'
-    $plan.TargetRepositories | Should -Contain 'HaSSD06'
-    { Resolve-WorkspacePushPlan -Proposals @() -AheadRepositories @('BootEntryManager') -RequestedRepositories @('BootEntryManager') -HeldRepositories @('BootEntryManager') } | Should -Throw '*not converged*'
+    $plan = Resolve-WorkspacePushPlan -Proposals @() -AheadRepositories @('BootEntryManager', 'VolumeInventory', 'HaSSD06', 'LCM_Inventory') -ExcludedRepositories $excluded
+    $plan.TargetRepositories | Should -Contain 'BootEntryManager'
+    $plan.TargetRepositories | Should -Contain 'VolumeInventory'
+    $plan.TargetRepositories | Should -Not -Contain 'HaSSD06'
+    { Resolve-WorkspacePushPlan -Proposals @() -AheadRepositories @('HaSSD06') -RequestedRepositories @('HaSSD06') -ExcludedRepositories @('HaSSD06') } | Should -Throw '*not governed*'
   }
 
   It 'never refuses a push because of a non-governed repository (review item 10)' {
@@ -252,18 +251,18 @@ Describe 'Workspace push eligibility' {
     )
     $obligations = @(
       [pscustomobject]@{ proposal_id = 201; repository = 'LCM_Shared'; status = 'completed' },
-      [pscustomobject]@{ proposal_id = 201; repository = 'HeldRepo'; status = 'completed' },
+      [pscustomobject]@{ proposal_id = 201; repository = 'UngovernedRepo'; status = 'completed' },
       [pscustomobject]@{ proposal_id = 999; repository = 'OtherRepo'; status = 'completed' }
     )
 
-    $plan = Resolve-WorkspacePushPlan -Proposals $proposals -AheadRepositories @('LCM_Inventory', 'LCM_Shared', 'OtherRepo', 'HeldRepo') -RequestedRepositories @('LCM_Inventory') -HeldRepositories @('HeldRepo') -ReviewObligations $obligations
+    $plan = Resolve-WorkspacePushPlan -Proposals $proposals -AheadRepositories @('LCM_Inventory', 'LCM_Shared', 'OtherRepo', 'UngovernedRepo') -RequestedRepositories @('LCM_Inventory') -ExcludedRepositories @('UngovernedRepo') -ReviewObligations $obligations
 
     $plan.TargetRepositories | Should -Contain 'LCM_Shared'
     $plan.TargetRepositories | Should -Not -Contain 'OtherRepo'
-    $plan.TargetRepositories | Should -Not -Contain 'HeldRepo'
+    $plan.TargetRepositories | Should -Not -Contain 'UngovernedRepo'
     $plan.WidenedRepositories | Should -Be @('LCM_Shared')
-    $plan.CompletedProposals[0].Repositories | Should -Be @('LCM_Inventory', 'LCM_Shared', 'HeldRepo')
-    $plan.AheadRepositories | Should -Not -Contain 'HeldRepo'
+    $plan.CompletedProposals[0].Repositories | Should -Be @('LCM_Inventory', 'LCM_Shared', 'UngovernedRepo')
+    $plan.AheadRepositories | Should -Not -Contain 'UngovernedRepo'
   }
 
   It 'leaves an item completed while one of its repositories stays ahead (transition basis, CRP-406 revision 2)' {

@@ -5,7 +5,7 @@ Purpose: BUG: Daemon pages fail silently after a daemon restart (stale key, fals
 Path: LCM_Inventory/docs/Proposals/433_BUG-Daemon-pages-fail-silently-after-a-daemon-restart/Specification BUG-433.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-22 13:53:32
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 13:44:29
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 7
 App-ID: None
 ```

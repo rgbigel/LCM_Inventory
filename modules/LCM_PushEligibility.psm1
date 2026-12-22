@@ -26,8 +26,13 @@
   repositories of its completed review obligations); a -Repositories list narrower than those repositories widens to
   the ones still ahead (lockstep, RULE-LCM-016), and the plan exposes AheadRepositories so the pushed transition only
   happens once none of the item's repositories is still ahead. Held repositories are never ahead targets.
-  Version: 10.8.5
+  Version: 10.8.6
   Date: 2026-12-22
+  Implementation Choices (CRP-439, operator 2026-12-22: "there is no such thing as a held repository"): the hold of
+  governed repositories outside the core (BUG-389) is removed; readiness (Test-GeneralReadiness.ps1, step 4a of the
+  push) decides. A repository that is not governed is no push target any more (it was backup, BUG-380 review item
+  10): Get-LCM_UngovernedPushRepositories names it, the plan excludes it (-ExcludedRepositories) and the push lists it
+  with its onboarding steps. The BUG-389 and BUG-380 choices above are history.
   Implementation Choices (BUG-437): the lockstep preflight accepts a core repository without a remote when its state is
   marked NeedsRemote (commits, remote created by the push in step 4b, CRP-406 revision 3); before, a new core repository
   (LCM_Supervision_Inventory) blocked every PUBLISH.
@@ -123,9 +128,8 @@ function Test-LCM_GovernedPushRepository {
     [object[]]$InventoryRepositories = @()
   )
 
-  # Operator review item 10 with the operator correction of 2026-11-20: governed = the LCM core plus every repository
-  # the inventory classifies as governed (e.g. BootEntryManager, VolumeInventory); every other repository is a plain
-  # Git repository and is pushed as backup without LCM rules.
+  # Governed = the LCM core plus every repository the inventory classifies as governed (e.g. BootEntryManager,
+  # VolumeInventory); every other repository is not governed and is not pushed (CRP-439, operator 2026-12-22).
   if (Test-LCM_CorePushRepository -RepositoryName $RepositoryName) { return $true }
   $name = ConvertTo-WorkspacePushRepositoryName -RepositoryName $RepositoryName
   $entry = @($InventoryRepositories | Where-Object { $_.PSObject.Properties['RepositoryName'] -and [string]$_.RepositoryName -eq $name })
@@ -134,28 +138,24 @@ function Test-LCM_GovernedPushRepository {
   return ($status -eq 'governed')
 }
 
-function Get-LCM_UnconvergedPushRepositories {
+function Get-LCM_UngovernedPushRepositories {
   [CmdletBinding()]
   param(
     [Parameter(Mandatory = $true)]
     [AllowEmptyCollection()]
-    [object[]]$InventoryRepositories,
+    [string[]]$RepositoryNames,
 
-    [Parameter(Mandatory = $true)]
-    [string]$LcmVersion
+    [Parameter(Mandatory = $false)]
+    [AllowEmptyCollection()]
+    [object[]]$InventoryRepositories = @()
   )
 
-  # Operator 2026-11-20: a governed repository outside the LCM core is not pushed until it is brought to LCM
-  # convergence. BUG-389 (operator option A): held by default; the audited CurrentLCMVersion is no evidence, because
-  # Invoke-LCM_Audit stamps the shared baseline version on every governed repository. LcmVersion stays a parameter
-  # for the report text; the release record arrives with the first convergence CRP.
-  foreach ($entry in @($InventoryRepositories)) {
-    if (-not $entry.PSObject.Properties['RepositoryName'] -or -not $entry.RepositoryName) { continue }
-    $name = [string]$entry.RepositoryName
-    if (Test-LCM_CorePushRepository -RepositoryName $name) { continue }
-    if (-not (Test-LCM_GovernedPushRepository -RepositoryName $name -InventoryRepositories $InventoryRepositories)) { continue }
-    $version = if ($entry.PSObject.Properties['CurrentLCMVersion'] -and $entry.CurrentLCMVersion) { [string]$entry.CurrentLCMVersion } else { '' }
-    [pscustomobject]@{ Name = $name; Version = $version; Reason = "held by default until a convergence record releases it (active LCM $LcmVersion)" }
+  # CRP-439 (operator 2026-12-22): a repository that is not governed is not pushed until it is governed; the push lists
+  # it with its onboarding steps. Returns the names of the given repositories that are not governed.
+  foreach ($name in @($RepositoryNames | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })) {
+    if (-not (Test-LCM_GovernedPushRepository -RepositoryName $name -InventoryRepositories $InventoryRepositories)) {
+      ConvertTo-WorkspacePushRepositoryName -RepositoryName $name
+    }
   }
 }
 
@@ -227,7 +227,7 @@ function Resolve-LCM_PushPlan {
 
     [Parameter(Mandatory = $false)]
     [AllowEmptyCollection()]
-    [string[]]$HeldRepositories = @(),
+    [string[]]$ExcludedRepositories = @(),
 
     [Parameter(Mandatory = $false)]
     [AllowEmptyCollection()]
@@ -235,7 +235,7 @@ function Resolve-LCM_PushPlan {
   )
 
   # BUG-380 B12 (operator rule 2026-11-20): everything that was changed is pushed once it is completed and
-  # committed: every repository ahead of its remote, governed or not; unchanged repositories are not pushed.
+  # committed: every governed repository ahead of its remote (CRP-439: not governed = excluded, not pushed).
   # origin_repo is the ledger home (RULE-LCM-034), not the push target. A push is administrative
   # maintenance and backup; completed proposals only drive the completed -> pushed transition.
   $completedProposals = @(
@@ -257,9 +257,9 @@ function Resolve-LCM_PushPlan {
     $completedProposals = @($completedProposals | Where-Object { [int]$_.id -in $ProposalIds })
   }
 
-  # Operator 2026-11-20: held repositories (governed, not converged) are never push targets.
-  $heldTargets = @(
-    $HeldRepositories |
+  # CRP-439: excluded repositories (not governed) are never push targets.
+  $excludedTargets = @(
+    $ExcludedRepositories |
       Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
       ForEach-Object { ConvertTo-WorkspacePushRepositoryName -RepositoryName $_ }
   )
@@ -267,7 +267,7 @@ function Resolve-LCM_PushPlan {
     $AheadRepositories |
       Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
       ForEach-Object { ConvertTo-WorkspacePushRepositoryName -RepositoryName $_ } |
-      Where-Object { $_ -notin $heldTargets } |
+      Where-Object { $_ -notin $excludedTargets } |
       Select-Object -Unique
   )
 
@@ -278,9 +278,9 @@ function Resolve-LCM_PushPlan {
       Select-Object -Unique
   )
 
-  $heldRequested = @($requestedTargets | Where-Object { $_ -in $heldTargets })
-  if ($heldRequested.Count -gt 0) {
-    throw "PUSH: requested repositories are governed but not converged to the active LCM version: $($heldRequested -join ', ')."
+  $excludedRequested = @($requestedTargets | Where-Object { $_ -in $excludedTargets })
+  if ($excludedRequested.Count -gt 0) {
+    throw "PUSH: requested repositories are not governed (not pushed until governed, CRP-439): $($excludedRequested -join ', ')."
   }
   $notAheadRepositories = @($requestedTargets | Where-Object { $_ -notin $aheadTargets })
   if ($notAheadRepositories.Count -gt 0) {
@@ -429,4 +429,4 @@ function Test-LCM_ProposalBundlesInHead {
   return $allPresent
 }
 
-Export-ModuleMember -Function Test-LCM_CorePushRepository, Test-LCM_GovernedPushRepository, Get-LCM_UnconvergedPushRepositories, Get-LCM_PushRepositoryStates, Resolve-LCM_PushPlan, Resolve-WorkspacePushPlan, Test-LCM_PushCohort, Test-WorkspacePushCohort, Test-LCM_ProposalBundlesInHead, Test-WorkspaceProposalBundlesInHead -Alias Resolve-WorkspacePushPlan, Test-WorkspacePushCohort, Test-WorkspaceProposalBundlesInHead
+Export-ModuleMember -Function Test-LCM_CorePushRepository, Test-LCM_GovernedPushRepository, Get-LCM_UngovernedPushRepositories, Get-LCM_PushRepositoryStates, Resolve-LCM_PushPlan, Resolve-WorkspacePushPlan, Test-LCM_PushCohort, Test-WorkspacePushCohort, Test-LCM_ProposalBundlesInHead, Test-WorkspaceProposalBundlesInHead -Alias Resolve-WorkspacePushPlan, Test-WorkspacePushCohort, Test-WorkspaceProposalBundlesInHead

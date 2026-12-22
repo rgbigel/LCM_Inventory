@@ -5,7 +5,7 @@ Purpose: BUG: Tool Explorer edits are not saved (writes go to retired daemon rou
 Path: LCM_Inventory/docs/Proposals/429_BUG-Tool-Explorer-edits-are-not-saved-writes-go-to-ret/Specification BUG-429.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-22 12:56:31
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 12:26:02
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 9
 App-ID: None
 ```

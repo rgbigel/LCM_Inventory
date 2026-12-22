@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.16
+Version: 10.8.17
 Status: Authoritative Requirements  
-Date: 2026-12-22 14:44:18
+Date: 2026-12-22 16:18:37
 
 ---
 
@@ -294,6 +294,18 @@ Admin level and elevation:
   level: CRP-427).
 - Daemon pages MUST carry the daemon key only for same-origin requests; after a daemon restart a page MUST renew its key
   and repeat a refused request at most once; a foreign origin MUST NOT obtain the key (BUG-433).
+
+### REQ-WINV-020: Publish Criterion (CRP-439, operator 2026-12-22)
+
+- PUBLISH MUST push every governed repository (LCM core or classified governed) with commits not on its remote when it
+  passes the general readiness check; there is no held repository.
+- A governed repository that fails readiness at a gate with a known deterministic repair (rules link, UTF-8 BOM) MUST be
+  repaired, re-checked and committed as a checkpoint before its push, when it has no other pending change; any other
+  failure MUST skip the repository and report the failing gate with the proposed step.
+- A repository that is not governed MUST NOT be pushed; PUBLISH MUST list it with the steps that bring it into the
+  governed state.
+- A missing remote MUST be created first (private), then pushed (BUG-437); an item MUST stay completed while one of its
+  repositories holds commits on no remote (BUG-438).
 
 ### REQ-WINV-017: Completion Gates (CRP-386, BUG-393, BUG-403)
 

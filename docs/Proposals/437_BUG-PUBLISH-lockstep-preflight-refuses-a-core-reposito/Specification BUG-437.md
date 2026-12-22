@@ -5,7 +5,7 @@ Purpose: BUG: PUBLISH lockstep preflight refuses a core repository whose remote 
 Path: LCM_Inventory/docs/Proposals/437_BUG-PUBLISH-lockstep-preflight-refuses-a-core-reposito/Specification BUG-437.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-22 15:15:46
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 15:15:46
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 9
 App-ID: None
 ```

@@ -5,7 +5,7 @@ Purpose: Bring an already open display tab to the front through a browser extens
 Path: LCM_Inventory/docs/Proposals/414_CRP-Bring-an-already-open-display-tab-to-the-front-thr/Specification CRP-414.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-20 14:49:57
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-19 15:03:15
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```
