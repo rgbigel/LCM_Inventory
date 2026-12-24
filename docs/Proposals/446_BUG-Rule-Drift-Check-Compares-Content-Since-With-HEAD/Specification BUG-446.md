@@ -5,7 +5,7 @@ Purpose: Rule Drift Check Compares Content-Since With HEAD
 Path: LCM_Inventory/docs/Proposals/446_BUG-Rule-Drift-Check-Compares-Content-Since-With-HEAD/Specification BUG-446.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-24 14:58:19
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-24 14:58:19
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 8
 App-ID: None
 ```

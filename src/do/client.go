@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : CLI Client dispatcher connecting to the Port 9876 LCM Desktop Daemon.
 AUTHOR         : Rolf
 DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-21
-VERSION        : 10.2.10
+LAST MODIFIED  : 2026-12-24
+VERSION        : 10.2.22
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -20,6 +20,7 @@ CHANGE LOG:
 2026-11-20 - 10.2.9: BUG-380 B13 version strings only (binary 10.2.9, daemon parseExecuteBody).
 2026-12-21 - 10.2.10: BUG-421 a refused elevation (daemon status REFUSED) prints the reason and exits 1 in
                       both modes; -h states that -elevated is granted only for elevated atoms.
+2026-12-24 - 10.2.22: CRP-430 do -v prints the one version constant (version.go) instead of the stale literal v10.2.10.
 ================================================================================
 */
 
@@ -89,7 +90,7 @@ func RunClient(args []string) (int, error) {
 			PrintUsage()
 			return 0, nil
 		case "-v", "--version", "-version", "version":
-			fmt.Println("LCM DO Client/Daemon v10.2.10 (Go 1.22+ native single binary)")
+			fmt.Println(ProductName + " client/daemon v" + Version + " (Go native single binary)")
 			return 0, nil
 		default:
 			cmdParts = append(cmdParts, arg)

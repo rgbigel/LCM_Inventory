@@ -5,7 +5,7 @@ Purpose: Rule-Implementation: readable per-rule documentation section (interim)
 Path: LCM_Inventory/docs/Proposals/443_CRP-Rule-Implementation-readable-per-rule-documentatio/Specification CRP-443.md  
 Authors: Rolf, Claude (Anthropic)  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-24 14:18:43
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf
 Date: 2026-12-24 14:18:43
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```

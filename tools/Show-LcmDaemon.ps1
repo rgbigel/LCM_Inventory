@@ -12,8 +12,11 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Show-LcmDaemon.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-12-14
+  Version: 10.8.2
+  Date: 2026-12-24
+  Implementation Choices (CRP-430): the status card shows the PE version resource of DoT/do.exe (Binary) next to
+           the /status version; both come from src/do/version.go (tools/build_do.py), so a difference means the
+           running daemon is not the binary on disk.
 .PARAMETER Port
   Target TCP port to inspect (Default: 9876). Configurable via $env:LCM_DAEMON_PORT.
 .PARAMETER Log
@@ -297,6 +300,11 @@ if ($isOnline) {
 
   Write-Host "  Status      : " -NoNewline; Write-Host "ONLINE" -ForegroundColor Green
   Write-Host "  Version     : $($status.version)"
+  $doExe = Join-Path $lcdRoot 'DoT\do.exe'
+  if (Test-Path -LiteralPath $doExe) {
+    $binaryVersion = (Get-Item -LiteralPath $doExe).VersionInfo.FileVersion
+    Write-Host "  Binary      : $(if ($binaryVersion) { $binaryVersion } else { 'no version resource' }) (DoT\do.exe)"
+  }
   Write-Host "  Port        : $($status.port)"
   Write-Host "  PID         : $($status.pid)"
   Write-Host "  Session ID  : $($status.sessionId) (Interactive Desktop)"

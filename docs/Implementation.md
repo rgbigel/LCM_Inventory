@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.31
+Version: 10.8.32
 Status: Authoritative Implementation  
-Date: 2026-12-24 14:59:03
+Date: 2026-12-24 16:06:37
 
 ---
 
@@ -311,6 +311,15 @@ component, at section level; details stay in each file's header.
 | `tools/lcm_lifecycle_tables.py` | Lifecycle tables (CRP-398 T1): parses the lifecycle table of `LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md` and rebuilds `lifecycle_states` / `lifecycle_actions` / `lifecycle_transitions` when the rule file hash differs (`ensure`, also inside `export`); `import-own-data` (aliases, legacy columns); `check` = rule table = other rules in place = tables = code (exit 1 on a mismatch; `--report` read-only, used by `Invoke-LCM_Maintenance.ps1`). |
 | `tools/lcm_catalog_tables.py` | Governance catalog tables (CRP-398 T2-T4): `export` (item kinds, template rows), `export-apps` / `import-apps` (App catalog; a scan replaces the scanned repositories only), `import-kinds`, `sync-templates` (rows follow the template files), `check` (two-way template links, item kinds present). `--db-path` selects a sandbox database. |
 | `tools/lcm_doc_check.py` | Documentation check (BUG-403): `audit` lists UNDOCUMENTED / STALE functional code per repository; `gate` (called by `Complete-Review.ps1` before any commit) refuses functional code changes without a main-document change beyond header stamps, unless a bundle states `Documentation impact: none (<reason>)` (RULE-DOC-011 (5)). Not documentation subjects: runtime (`DoT/`), administration data, tests, bundles. |
+**DO version and build (CRP-430).** `src/do/version.go` holds the one version constant (`Version`, `ProductName`);
+GET `/status`, `do -v` and the PE version resource of `DoT/do.exe` take it from there. `tools/build_do.py` builds
+the binary: go-winres `simply` (manifest none) writes `src/do/rsrc_windows_amd64.syso` with FileVersion and
+ProductVersion = `Version`, then `go vet`, `go test`, `go build` into `scratch/do-build/`, and checks the resource;
+`--deploy` renames the running `DoT/do.exe` to `do.exe.old`, copies the new binary, stops the daemon (POST `/stop`),
+starts it through the logon task `LCM_DesktopDaemon_<user>` and checks that `/status` reports `Version`. `go` and
+`go-winres` are requisite entries of the tools.db table `runtimes`. `Show-LcmDaemon.ps1` (ShowDaemon) shows the
+`/status` version and the binary's FileVersion side by side.
+
 ### 3.7 DO Route Decision (CRP-361, `src/do/route.go`, `src/do/client.go`)
 
 `routeDecision` (pure function, every row unit-tested) chooses the route of a client call; the first matching row wins:

@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.17
+Version: 10.8.18
 Status: Authoritative Requirements  
-Date: 2026-12-22 16:18:37
+Date: 2026-12-24 16:06:37
 
 ---
 
@@ -20,6 +20,10 @@ Date: 2026-12-22 16:18:37
 4. **Encoding & Line Endings**: UTF-8 without BOM, CRLF line endings, 2-space JSON and Markdown indentation (`INVARIANT-RULES`).
    Status 2026-12-22 (CRP-422): LF line endings; CRLF only for `*.cmd`, `*.bat`, ANSI `*.reg` and VBA exports
    (INVARIANT-RULES newline-lf, canonical since BUG-365).
+5. **Build Requisites of `DoT/do.exe` (CRP-430)**: the Go toolchain (`go`) and go-winres (`go-winres`,
+   `go install github.com/tc-hib/go-winres@v0.3.3`) `MUST` be registered in the tools.db table `runtimes`; every build
+   `MUST` embed the source version of `src/do` as FileVersion and ProductVersion in the PE version resource, and
+   GET `/status`, `do -v` and that resource `MUST` report the same version.
 
 ---
 

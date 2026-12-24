@@ -5,7 +5,7 @@ Purpose: DO binary carries its source version in the PE version resource
 Path: LCM_Inventory/docs/Proposals/430_CRP-DO-binary-carries-its-source-version-in-the-PE-ver/Specification CRP-430.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-22 13:44:21
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 13:44:21
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```
@@ -26,16 +26,16 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 Operator 2026-12-22 (BUG-429 review): the DO display shows the PE header of DoT/do.exe, but the binary has no version resource (FileVersion / ProductVersion empty), so the display cannot show the source version (now 10.2.20, the Version reported by /status from daemon.go). Target: every build of src/do embeds the source version (and product name) in the PE version resource, from the one version constant of the source, and the DO display shows it.
-- Review: this Specification only (Plan and Walkthrough not written yet).
+- Review: the code (src/do version constant, tools/build_do.py, Show-LcmDaemon.ps1) and this Specification; evidence in the Walkthrough.
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+- `src/do/version.go` holds the one version constant; GET `/status`, `do -v` and the PE version resource of `DoT/do.exe` (FileVersion, ProductVersion) report it.
+- `tools/build_do.py` builds the binary with go-winres (operator 2026-12-24) and deploys it; `go` and `go-winres` are requisite entries of the tools.db table `runtimes` (operator 2026-12-24) and of Requirements section 1.
+- The DO display (ShowDaemon) shows the binary's version next to the `/status` version.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+- go vet, go test, build check of the resource, deployed daemon reports the same version; the binary keeps its execution behaviour (no manifest added).
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+- No icon, no manifest, no other change of the daemon.
