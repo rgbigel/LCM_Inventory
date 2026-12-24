@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/444_CRP-Rule-documentation-convergence-adapt-
 Authors: Rolf, Claude (Anthropic)  
 Version: 10.8  
 Status: Suggested  
-Date: 2026-12-24 14:18:43
+Date: 2026-12-24 15:36:31
 
 ```yaml
 CRP-ID: CRP-444
@@ -39,6 +39,10 @@ Follow-up of the Rule-Implementation CRP: adapt Show-Rules.ps1, build_offline_do
 - `RULE-AUTH-001` / `RULE-AUTH-002`, the rule headers, host files, `AGENTS.md`, `GEMINI.md`, `LCM_Supervision/AGENTS.md`, Architecture, `docs/README.md` and `LCM_Inventory/docs/Implementation.md` name no retired document.
 - Still valid detail of the retired documents is carried over first (RULE-DOC-008); the README names the last commit holding the full files.
 
+### Page Refresh
+- Every page of `Rule-Implementation/` is refreshed from the rules as they stand after the restructuring and code corrections: goal, demand and enforcement of each row are checked against the current rule text and tools; every rule identifier has exactly one entry and all links resolve.
+- Manual corrections already made to the pages are kept (the pages are not regenerated over them).
+
 ### Explicit Non-Goals
 - Changing what any rule demands.
 
@@ -47,3 +51,5 @@ Follow-up of the Rule-Implementation CRP: adapt Show-Rules.ps1, build_offline_do
 - Depends on CRP-443.
 - Finding (CRP-443): RULE-SUB-003 names `Assert-DiskTargetSafety`; no function of that name was found.
 - Finding (CRP-443): `Test-LCMIncrementalGovernance.ps1` has no automatic caller.
+- Refresh item (after CRP-443): `RULE-REV-015` (added by CRP-445) has no entry in `ReviewCommitGovernancePolicy.md`.
+- Refresh item: one page row has a stray space before a period (left where `(inferred)` was removed).
