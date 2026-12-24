@@ -5,7 +5,7 @@ Purpose: Register CapsOff AutoHotkey script in LCM_Tools
 Path: LCM_Inventory/docs/Proposals/441_CRP-Register-CapsOff-AutoHotkey-script-in-LCM-Tools/Specification CRP-441.md  
 Authors: Rolf  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-24 13:17:34
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf
 Date: 2026-12-24 13:17:34
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```
