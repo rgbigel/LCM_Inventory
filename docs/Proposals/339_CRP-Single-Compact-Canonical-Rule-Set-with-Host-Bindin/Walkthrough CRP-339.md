@@ -97,3 +97,9 @@ Date: 2026-12-20 15:51:12
   pointer, DO gateway reference, goals overview). The always-loaded rule text did not grow (advice is read at session
   start by every host, RULE-CTX-005).
 - Found at `verify`: `lcm_lifecycle_tables.py` (CRP-398, the lifecycle tables are generated from the rule) parsed the former full text (section `### Reinstating`; first line with four arrows = main path) and stopped on the compact file, so every `verify` failed. Fixed inside this item: the revision route is read from the compact `reinstate` line (same states: `suggested`, `in_progress`), the main path is the arrow line that starts with `suggested` and reaches `pushed`. `--action check`: OK (rule table = rules in place = tables = code); `ProposalLifecycle.Tests.ps1` 52/52; `ControlHubLaunchFilters.test.cjs` 8/9 (known restore-test failure).
+
+## Delta 2026-12-24 (operator, option A: memory into learned advice, Antigravity entry points)
+
+- Target 6 (memory pointers only): the last two Claude memory notes with content (DO gateway, goals overview) reduced to pointers; the DO gateway facts became an Accepted LEARNED_ADVICE entry; all other memory files were already pointers (migrated 2026-12-20).
+- Target 4 (host bindings): `LCM_AI/.agents/hosts/Antigravity.md` and root `AGENTS.md` now name the session continuity files (ACTIVE_SESSION, ACTIVE_CONTEXT, LEARNED_ADVICE), the `/learn` route and the pointers-only memory, as `CLAUDE.md` already does for Claude. No rule text changed.
+- Learned advice removed by explicit operator deletion (RULE-LCM-031 (4)): the git bash entry (2026-11-17); operator 2026-12-24: Bash is not the standard shell.
