@@ -204,6 +204,19 @@ $metadataOverrides = @{
   }
   # System Invariants & Hardware Stability
   # CRP-345: AHK atoms - registered intents only, run through Invoke-LcmAhkAtom (no .cmd trampoline).
+  "CapsOff.ahk" = @{
+    ShortName      = "CapsOffAtom"
+    Group          = "LCM_Tools"
+    Domain         = "LCM_Tools"
+    Audience       = "User"
+    Role           = "Atom"
+    Admin          = 0
+    IntentElevated = $false
+    NoExit         = $false
+    Category       = "Keyboard"
+    Description    = "AHK script (resident, started at logon from the Startup folder): forces Caps Lock off via SetCapsLockState AlwaysOff and a 500 ms timer; source LCM_Tools/tools/AHK/CapsOff.ahk."
+    Example        = "Start-Process AutoHotkey64.exe 'D:\Git_Repositories\LCM_Tools\tools\AHK\CapsOff.ahk'"
+  }
   "Mount-MacriumBrowseDialog.ahk" = @{
     ShortName      = "MacriumBrowseDialogAtom"
     Group          = "LCM_Inventory"

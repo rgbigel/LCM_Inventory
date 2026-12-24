@@ -5,7 +5,7 @@ Purpose: BUG: BCR refreshes an open review window that compares an older baselin
 Path: LCM_Inventory/docs/Proposals/432_BUG-BCR-refreshes-an-open-review-window-that-compares/Specification BUG-432.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-22 17:18:48
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 13:44:27
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 8
 App-ID: None
 ```
