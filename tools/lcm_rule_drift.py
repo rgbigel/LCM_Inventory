@@ -5,9 +5,9 @@ Purpose: Drift check between the canonical rules (LCM_AI/.agents/rules/) and the
          file inventory and tier, adapter hash table, Source version citation, coverage of the defined rule IDs.
 Path: LCM_Inventory/tools/lcm_rule_drift.py
 Authors: Rolf, Claude
-Version: 10.8.6
+Version: 10.8.7
 Status: Production Engine
-Date: 2026-12-20
+Date: 2026-12-24
 Implementation Choices (CRP-400, operator 2026-12-09): replaces the lost scratch Test-ClaudeAdapterDrift.ps1 named in the
          RULE-AUTH-001 [Claude] annotation. Run only where drift can arise: Submit-ReviewResult.ps1 calls it for an LCM_AI
          commit whose staged manifest touches .agents/rules/, .claude/rules/ or the hash table; any finding refuses the
@@ -18,12 +18,17 @@ Implementation Choices (CRP-339): when LCM_AI/.claude/rules is the relative syml
          hash table is not used (no copy to keep in step), and Content-Since stays maintained for the canonical files.
 Implementation Choices (CRP-412, RULE-DOC-003): every canonical rule file and adapter projection carries
          `Content-Since: <M.m.p>` after `Version:`: the version since which its rule text (the file without frontmatter
-         and header) is unchanged. The check compares the rule text with HEAD: changed text -> Content-Since must be
+         and header) is unchanged. The check compares the rule text with the accepted state of the previous version
+         (BUG-446; HEAD only when the history holds no other version): changed text -> Content-Since must be
          the file's Version; header-only change -> Content-Since must stay. --update-hashes sets it that way before
          hashing; --fill-content-since sets it once from the file history (git log --follow): the Version of the
          oldest revision with the same rule text; text unchanged back to the first tracked revision ->
          `<= <version> (history before the move not traced)`. Header layouts of older revisions (HTML comment
          blocks, no separator line) are skipped before comparing.
+Implementation Choices (BUG-446, RULE-REV-015): the reference is no longer HEAD. A checkpoint commit (pre-push sync,
+         GoodNight) may carry rule text that is not yet reviewed under the old Version; against HEAD the check then
+         refused the correct Content-Since. A version raise happens only at a review acceptance, so the oldest
+         revision carrying the previous Version is its accepted text; Git is read as a record only.
 Usage:
   lcm_rule_drift.py [--root ROOT]                        check (exit 0 = no drift, 1 = findings)
   lcm_rule_drift.py --update-hashes [--root ROOT]        set Content-Since, rewrite the hash table rows, then check
@@ -155,12 +160,52 @@ def rule_files(lcm_ai: Path) -> list[str]:
     return [p.relative_to(lcm_ai).as_posix() for p in files]
 
 
-def expected_content_since(lcm_ai: Path, rel: str, text: str) -> str | None:
-    """Content-Since the file must carry by its change against HEAD; None when only the first fill can tell."""
+def file_revisions(repo: Path, rel: str) -> list[tuple[str, str]]:
+    """(commit, path at that commit) of every revision of rel, newest first (git log --follow, read only)."""
+    log = git(repo, 'log', '--follow', '--name-only', '--format=%x00%H', '--', rel) or ''
+    revisions = []
+    for chunk in log.split('\x00')[1:]:
+        head, _, names = chunk.partition('\n')
+        revisions.append((head.strip(), next((n.strip() for n in names.splitlines() if n.strip()), rel)))
+    return revisions
+
+
+def accepted_reference(repo: Path, rel: str, version: str | None) -> tuple[str, str] | None:
+    """(text, version) of the accepted state of the previous version: the oldest revision carrying the newest recorded
+    Version other than the file's own. A version raise happens only at a review acceptance, so that revision is the
+    accepted text; checkpoint commits that carry unreviewed text under the old Version come later and are skipped
+    (BUG-446, RULE-REV-015). None when the history holds no other version."""
+    previous, reference = None, None
+    for commit, name in file_revisions(repo, rel):
+        old = git(repo, 'show', commit + ':' + name)
+        old_version = version_of(old)
+        if previous is None:
+            if old is None or old_version is None or old_version == version:
+                continue
+            previous = old_version
+        elif old_version != previous:
+            break
+        reference = old
+    return (reference, previous) if reference is not None else None
+
+
+def expected_content_since(lcm_ai: Path, rel: str, text: str) -> tuple[str | None, str]:
+    """(Content-Since the file must carry, basis of the comparison); Content-Since None when only the first fill can
+    tell. Reference: the accepted state of the previous version (accepted_reference); changed rule text -> the file's
+    Version, unchanged -> the Content-Since of that state. Without another version in the history: HEAD."""
+    reference = accepted_reference(lcm_ai, rel, version_of(text))
+    if reference is not None:
+        ref_text, ref_version = reference
+        basis = 'against the accepted ' + ref_version
+        if rule_body(ref_text) != rule_body(text):
+            return version_of(text), basis
+        since = content_since_of(ref_text)
+        if since is not None:
+            return since, basis
     head = git(lcm_ai, 'show', 'HEAD:' + rel)
     if head is None or rule_body(head) != rule_body(text):
-        return version_of(text)
-    return content_since_of(head)
+        return version_of(text), 'against HEAD'
+    return content_since_of(head), 'against HEAD'
 
 
 def content_since_findings(lcm_ai: Path) -> list[str]:
@@ -173,10 +218,10 @@ def content_since_findings(lcm_ai: Path) -> list[str]:
             if head is None or content_since_of(head) is not None:  # new file, or the line was removed
                 findings.append(f'{rel}: no Content-Since line (RULE-DOC-003)')
             continue  # not filled yet (before the first fill, --fill-content-since)
-        expected = expected_content_since(lcm_ai, rel, text)
+        expected, basis = expected_content_since(lcm_ai, rel, text)
         if expected is not None and actual != expected:
             findings.append(f'{rel}: Content-Since {actual}, expected {expected} (rule text '
-                            + ('changed' if expected == version_of(text) else 'unchanged') + ' against HEAD)')
+                            + ('changed' if expected == version_of(text) else 'unchanged') + ' ' + basis + ')')
     return findings
 
 
@@ -185,7 +230,7 @@ def update_content_since(lcm_ai: Path) -> int:
     for rel in rule_files(lcm_ai):
         path = lcm_ai / rel
         text = path.read_text(encoding='utf-8')
-        expected = expected_content_since(lcm_ai, rel, text)
+        expected, _ = expected_content_since(lcm_ai, rel, text)
         if expected is not None and content_since_of(text) != expected:
             path.write_text(set_content_since(text, expected), encoding='utf-8', newline='\n')
             changed += 1

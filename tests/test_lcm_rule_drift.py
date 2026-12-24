@@ -3,12 +3,13 @@
 """
 Module: tests/test_lcm_rule_drift.py
 Purpose: Tests of the Content-Since part of the rule drift check (CRP-412, RULE-DOC-003): rule text extraction across
-         header layouts, first fill from a git history, maintenance against HEAD (text change -> Version, header-only
-         change -> unchanged), findings.
+         header layouts, first fill from a git history, maintenance against the accepted state of the previous
+         version (text change -> Version, header-only change -> unchanged; a checkpoint commit with unreviewed text
+         under the old Version is skipped, BUG-446), findings.
 Path: LCM_Inventory/tests/test_lcm_rule_drift.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-19
+Version: 10.8.1
+Date: 2026-12-24
 """
 
 import os
@@ -101,6 +102,26 @@ class ContentSinceTests(unittest.TestCase):
         self.assertEqual(drift.update_content_since(self.repo), 1)
         self.assertEqual(drift.content_since_of(self.path.read_text(encoding="utf-8")), "10.8.1")
         self.assertEqual(drift.content_since_findings(self.repo), [])
+
+    def test_checkpoint_commit_with_unreviewed_text(self):
+        # BUG-446: a checkpoint commit carries changed rule text under the old Version; the review acceptance then
+        # raises Version and Content-Since together. Neither state may be a finding.
+        accepted = drift.set_content_since(NEW_LAYOUT, "10.8.0")
+        self.commit(accepted, "accepted 10.8.0")
+        unreviewed = accepted.replace("be precise", "be very precise")
+        self.commit(unreviewed, "checkpoint (pre-push sync)")
+        raised = unreviewed.replace("Version: 10.8.0", "Version: 10.8.1").replace("Content-Since: 10.8.0",
+                                                                                  "Content-Since: 10.8.1")
+        self.path.write_text(raised, encoding="utf-8", newline="\n")
+        self.assertEqual(drift.content_since_findings(self.repo), [])
+        self.assertEqual(drift.update_content_since(self.repo), 0)
+        self.commit(raised, "accepted 10.8.1")
+        self.assertEqual(drift.content_since_findings(self.repo), [])
+        kept = raised.replace("Content-Since: 10.8.1", "Content-Since: 10.8.0")
+        self.path.write_text(kept, encoding="utf-8", newline="\n")
+        findings = drift.content_since_findings(self.repo)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("expected 10.8.1 (rule text changed against the accepted 10.8.0)", findings[0])
 
     def test_missing_line_only_reported_after_fill(self):
         self.commit(NEW_LAYOUT, "not filled")

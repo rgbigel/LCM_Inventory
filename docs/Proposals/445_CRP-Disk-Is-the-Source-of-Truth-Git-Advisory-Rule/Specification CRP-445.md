@@ -12,6 +12,7 @@ Date: 2026-12-24 14:37:01
 CRP-ID: CRP-445
 Title: Disk Is the Source of Truth Git Advisory Rule
 Scope: LCM_Inventory
+Affected-Repos: LCM_AI, LCM_Inventory, Git_Repositories
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-24 14:37:01

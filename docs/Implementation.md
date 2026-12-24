@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.30
+Version: 10.8.31
 Status: Authoritative Implementation  
-Date: 2026-12-22 17:18:48
+Date: 2026-12-24 14:59:03
 
 ---
 
@@ -590,13 +590,16 @@ No file below the git root names the root by its absolute path (drive and root f
   projection (RULE-DOC-003 item 3). `Submit-ReviewResult.ps1` runs the check for every LCM_AI commit that touches
   rule files; a finding refuses the commit.
 - Content-Since: `rule_body` is the file without frontmatter, title, comment lines before it and header (up to
-  `---`, or up to the last header field in older layouts). Against HEAD: changed rule text -> the file's Version;
+  `---`, or up to the last header field in older layouts). Reference (BUG-446, RULE-REV-015): the accepted state of
+  the previous version, i.e. the oldest revision carrying the newest recorded Version other than the file's own (a
+  version raise happens only at a review acceptance; later checkpoint commits with unreviewed text under the old
+  Version are skipped); HEAD only when the history holds no other version. Changed rule text -> the file's Version;
   header-only change -> the value stays. `--update-hashes` sets it that way, then rewrites the hash rows;
   `--fill-content-since` set it once from `git log --follow` (Version of the oldest revision with the same rule
   text; unchanged back to the first revision in LCM_AI -> `<= <version> (history before the move not traced)`).
   Before the first fill a missing line was reported only for new files.
 - Tests: `tests/test_lcm_rule_drift.py` (rule text across header layouts, fill from a test history, maintenance
-  against HEAD, missing line).
+  against the accepted previous version, checkpoint commit with unreviewed text (BUG-446), missing line).
 - CRP-339: when `LCM_AI/.claude/rules` is the relative symlink to `../.agents/rules` (one rule set), the check verifies
   that link and the Content-Since lines of the canonical files only; the adapter comparisons and the hash table are
   gone (`translation/CANONICAL_HASHES.md` retired).
