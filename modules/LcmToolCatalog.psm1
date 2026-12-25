@@ -18,7 +18,7 @@ Implementation Choices (CRP-382 S4): the metric cards User, Admin, Invariants an
 data of the Tool Explorer (data service view tool_catalog) updates them in the open page.
   Implementation Choices (BUG-375, superseded by CRP-358): Update-LcmToolIntentCall writes to an isolated store when
   the test redirect is set (now LCM_TOOLS_DB_PATH), never to the live store.
-  Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin); the admin
+  Implementation Choices (CRP-427): Admin is yes / no (eligible for elevation); the admin
   metric counts level 3; the filter offers the four words.
   Implementation Choices (CRP-358): the tables of data/tools/tools.db are the only tool store; the JSON files
   config/tool_catalog.json and config/tool_intents.json are retired. Get-LcmToolStoreDocument / Save-LcmToolStoreDocument
@@ -131,7 +131,7 @@ function Measure-LcmToolCatalogMetrics {
   $totalCount = $Catalog.Count
   $userCount = @($Catalog | Where-Object { $_.Audience -eq 'User' }).Count
   $devCount = @($Catalog | Where-Object { $_.Audience -eq 'Developer' }).Count
-  $adminCount = @($Catalog | Where-Object { $X = $_; [int]$(if ($X.Admin -is [bool]) { if ($X.Admin) { 3 } else { 1 } } elseif ($null -ne $X.Admin -and "$($X.Admin)" -match '^[0-3]$') { [int]"$($X.Admin)" } else { 0 }) -eq 3 }).Count  # CRP-343
+  $adminCount = @($Catalog | Where-Object { $X = $_; [int]("$($X.Admin)" -in '1', 'True') -eq 1 }).Count  # CRP-343
   $noExitCount = @($Catalog | Where-Object { $_.NoExit -eq $true }).Count
   $invariantsCount = @($Catalog | Where-Object { $_.Role -in @('Invariants', 'SystemInvariants') }).Count
   $customizationsCount = @($Catalog | Where-Object { $_.Role -in @('Customization', 'SystemCustomization') }).Count
@@ -216,7 +216,7 @@ function Format-LcmToolCatalogCli {
 
   foreach ($t in $filtered) {
     $audBadge = if ($t.Audience -eq 'User') { "[User]" } else { "[Dev]" }
-    $X = $t; $admBadge = "[Permission:" + @('TBD', 'granted', 'controlled', 'admin')[[int]$(if ($X.Admin -is [bool]) { if ($X.Admin) { 3 } else { 1 } } elseif ($null -ne $X.Admin -and "$($X.Admin)" -match '^[0-3]$') { [int]"$($X.Admin)" } else { 0 })] + "]"  # CRP-343
+    $X = $t; $admBadge = "[Permission:" + @('no', 'yes')[[int]("$($X.Admin)" -in '1', 'True')] + "]"  # CRP-343
     $noExitBadge = if ($t.NoExit) { "[NoExit:🔴]" } else { "[NoExit:🟢]" }
     $envTag = [System.IO.Path]::GetExtension($t.Name).ToUpper().TrimStart('.')
     $subSystemVal = if ($t.PSObject.Properties['SubSystem']) { $t.SubSystem } elseif ($t.PSObject.Properties['Subsystem']) { $t.Subsystem } elseif ($t.PSObject.Properties['Group']) { $t.Group } else { '' }
@@ -503,10 +503,8 @@ function Build-LcmToolIndexHtml {
                         <th>
                             <select class="col-filter-select" id="admin-select" onchange="window.LcmTools.applyFilters()">
                                 <option value="All">All Privileges</option>
-                                <option value="admin">admin</option>
-                                <option value="controlled">controlled</option>
-                                <option value="granted">granted</option>
-                                <option value="TBD">TBD</option>
+                                <option value="yes">yes</option>
+              <option value="no">no</option>
                             </select>
                         </th>
                         <th>
@@ -1007,4 +1005,16 @@ function Update-LcmToolIntentCall {
   }
 }
 
-Export-ModuleMember -Function Get-LcmToolStoreDocument, Save-LcmToolStoreDocument, Get-LcmToolCatalogData, Measure-LcmToolCatalogMetrics, Format-LcmToolCatalogCli, Build-LcmToolIndexHtml, Send-LcmIncidentTelemetry, Update-LcmToolIntentCall
+function Test-LcmToolOwnElevation {
+  # CRP-427: true when the tool is eligible for elevation (Admin 1) and lists its own action. A tool without a list
+  # gets its own action at the store write, so an empty list counts as listing it.
+  param([Parameter(Mandatory = $true)][AllowNull()]$Tool)
+  if ($null -eq $Tool -or $null -eq $Tool.PSObject.Properties['Admin'] -or "$($Tool.Admin)" -notin '1', 'True') { return $false }
+  if ($null -eq $Tool.PSObject.Properties['AllowedAtoms'] -or $null -eq $Tool.AllowedAtoms) { return $true }
+  $stem = [System.IO.Path]::GetFileNameWithoutExtension([string]$Tool.Name).ToLowerInvariant()
+  $ownKeys = @($stem, ($stem -replace '[-_]', ''))
+  if ($Tool.PSObject.Properties['ShortName']) { $ownKeys += ([string]$Tool.ShortName).ToLowerInvariant() }
+  return @($Tool.AllowedAtoms | Where-Object { $ownKeys -contains $_ }).Count -gt 0
+}
+
+Export-ModuleMember -Function Test-LcmToolOwnElevation, Get-LcmToolStoreDocument, Save-LcmToolStoreDocument, Get-LcmToolCatalogData, Measure-LcmToolCatalogMetrics, Format-LcmToolCatalogCli, Build-LcmToolIndexHtml, Send-LcmIncidentTelemetry, Update-LcmToolIntentCall

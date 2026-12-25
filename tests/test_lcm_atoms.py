@@ -65,7 +65,7 @@ class CallLineTests(unittest.TestCase):
 
 
 class StoreTests(unittest.TestCase):
-    """A store with an elevated atom (owner level 3), a granted caller, a controlled caller with permission."""
+    """A store with an elevated atom (owner eligible), a not eligible caller, an eligible caller with permission."""
 
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix='lcm_atoms_')
@@ -83,7 +83,7 @@ class StoreTests(unittest.TestCase):
         conn = sqlite3.connect(self.db)
         store.init_db(conn, workspace_root=self.root)
         store.ensure_store_schema(conn)
-        tools = [(1, 'Admin.ps1', 3), (2, 'Granted.ps1', 1), (3, 'Controlled.ps1', 2), (4, 'Plain.ps1', 1)]
+        tools = [(1, 'Admin.ps1', 1), (2, 'Granted.ps1', 0), (3, 'Controlled.ps1', 1), (4, 'Plain.ps1', 0)]
         for tool_id, name, level in tools:
             conn.execute('INSERT INTO tools (id, name, short_name, subsystem, category, audience, type, relative_path, admin) '
                          "VALUES (?, ?, ?, 'Repo', 'Utility', 'Developer', 'PowerShell', ?, ?)",
@@ -115,9 +115,9 @@ class StoreTests(unittest.TestCase):
         rows = {r['script']: r for r in show.load_atoms(self.db)}
         admin = rows['repo/tools/admin.ps1']
         self.assertTrue(admin['elevated'])
-        self.assertEqual(admin['level_text'], 'admin')
+        self.assertEqual(admin['level_text'], 'yes')
         self.assertEqual(len(admin['callers']), 2)
-        self.assertEqual(len(admin['conflicts']), 1)  # granted caller; the controlled caller is permitted
+        self.assertEqual(len(admin['conflicts']), 1)  # not eligible caller; the eligible caller lists it
         self.assertIn('Granted.ps1', admin['conflicts'][0])
         self.assertEqual(rows['repo/tools/plain.ps1']['conflicts'], [])
 
@@ -126,7 +126,7 @@ class StoreTests(unittest.TestCase):
         item = doc['intents']['admintool']
         self.assertIsNotNone(item['atom_id'])
         self.assertTrue(item['atom_elevated'])
-        self.assertEqual((item['tool_level'], item['tool_level_text']), (3, 'admin'))
+        self.assertEqual((item['tool_level'], item['tool_level_text']), (1, 'yes'))
 
     def test_page_renders_rows(self):
         page = show.render_page(show.load_atoms(self.db))

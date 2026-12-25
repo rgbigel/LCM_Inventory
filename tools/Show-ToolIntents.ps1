@@ -17,7 +17,7 @@ from the daemon (/displays/data/tool_intents, data service view intents = export
 changes, so the call counters update in the open page; the display opens through the daemon (Open-LcmStandardDisplay)
 instead of the file. The CLI mode still reads the store.
   Implementation Choices (CRP-363 T4): the Privilege column (ADMIN / USER, a mapping of the old true/false) is
-  replaced by the level of the owning tool as text (0 TBD, 1 granted, 2 controlled, 3 admin) and a separate Elevated
+  replaced by the admin value of the owning tool (CRP-427: yes / no, eligible for elevation) and a separate Elevated
   column taken from the atom (atoms.elevated, the authority); the Elevated cell links to the atom row of ShowAtoms
   (/atoms?atom=<id>).
 .PARAMETER Filter
@@ -89,7 +89,7 @@ if ($Cli) {
       Group      = if ($item.group) { $item.group } else { '-' }
       Category   = if ($item.category) { $item.category } else { '-' }
       Audience   = if ($item.audience) { $item.audience } else { '-' }
-      Level      = if ($item.PSObject.Properties['tool_level_text'] -and $item.tool_level_text) { '{0} {1}' -f $item.tool_level, $item.tool_level_text } else { '-' }
+      Level      = if ($item.PSObject.Properties['tool_level_text'] -and $item.tool_level_text) { $item.tool_level_text } else { '-' }
       Elevated   = if ($item.PSObject.Properties['atom_elevated'] -and $null -ne $item.atom_elevated) { if ($item.atom_elevated) { 'YES' } else { 'no' } } elseif ($item.elevated) { 'YES' } else { 'no' }
       Atom       = if ($item.PSObject.Properties['atom_id'] -and $null -ne $item.atom_id) { $item.atom_id } else { '-' }
       Executable = $item.executable
@@ -470,7 +470,7 @@ $htmlContent = @"
                         <th class="sortable" onclick="sortTable('group')" style="width: 90px;">Group <span class="sort-icon" id="sort-group">⇅</span></th>
                         <th class="sortable" onclick="sortTable('category')" style="width: 130px;">Category <span class="sort-icon" id="sort-category">⇅</span></th>
                         <th class="sortable" onclick="sortTable('audience')" style="width: 80px;">Audience <span class="sort-icon" id="sort-audience">⇅</span></th>
-                        <th class="sortable" onclick="sortTable('level')" style="width: 95px;">Level <span class="sort-icon" id="sort-level">⇅</span></th>
+                        <th class="sortable" onclick="sortTable('level')" style="width: 95px;">Admin <span class="sort-icon" id="sort-level">⇅</span></th>
                         <th class="sortable" onclick="sortTable('elevated')" style="width: 85px;">Elevated <span class="sort-icon" id="sort-elevated">⇅</span></th>
                         <th class="sortable" onclick="sortTable('script')">Target Script & Parameters <span class="sort-icon" id="sort-script">⇅</span></th>
                         <th class="sortable" onclick="sortTable('trampoline')" style="width: 120px;">Trampoline <span class="sort-icon" id="sort-trampoline">⇅</span></th>
@@ -502,10 +502,8 @@ $htmlContent = @"
                         <th>
                             <select class="col-filter-select" id="col-filter-level" onchange="applyFilters()">
                                 <option value="">All</option>
-                                <option value="tbd">0 TBD</option>
-                                <option value="granted">1 granted</option>
-                                <option value="controlled">2 controlled</option>
-                                <option value="admin">3 admin</option>
+                                <option value="yes">yes</option>
+                                <option value="no">no</option>
                             </select>
                         </th>
                         <th>
@@ -550,7 +548,7 @@ $htmlContent = @"
                 <h4>Column Indicators & Badges</h4>
                 <ul>
                     <li><span class="badge badge-primary">Primary Intent</span> Standardized semantic shortcut (e.g. <code>bcr</code>, <code>mount</code>, <code>push</code>, <code>showtools</code>, <code>rules</code>).</li>
-                    <li><strong>Level</strong> of the owning tool (CRP-343): <code>0 TBD</code>, <code>1 granted</code>, <code>2 controlled</code> (may call the elevated atoms of its list), <code>3 admin</code>.</li>
+                    <li><strong>Admin</strong> of the owning tool (CRP-427): <code>yes</code> = eligible for elevation (it may call the elevated actions of its list, for an admin user), <code>no</code> = never elevated.</li>
                     <li><span class="badge badge-elevated">🛡️ yes</span> <strong>Elevated</strong>: the atom runs elevated (<code>atoms.elevated</code>); the link opens the atom in ShowAtoms with its callers and conflicts.</li>
                     <li><strong>Audience (User vs. Developer):</strong> <code>User</code> identifies daily operator tools; <code>Developer</code> indicates internal plumbing and diagnostics.</li>
                 </ul>
@@ -580,7 +578,7 @@ $htmlContent = @"
                 category: item.category || '',
                 audience: item.audience || 'User',
                 level: typeof item.tool_level === 'number' ? item.tool_level : 0,
-                level_text: item.tool_level_text || 'TBD',
+                level_text: item.tool_level_text || 'no',
                 elevated: (item.atom_elevated === true || item.atom_elevated === false) ? item.atom_elevated : item.elevated === true,
                 atom_id: typeof item.atom_id === 'number' ? item.atom_id : null,
                 executable: item.executable || 'pwsh.exe',
@@ -747,7 +745,7 @@ $htmlContent = @"
                     '<td><span class="code-snippet">' + (item.group || '-') + '</span></td>' +
                     '<td>' + (item.category || '-') + '</td>' +
                     '<td><span class="badge ' + (item.audience === 'User' ? 'badge-user' : 'badge-dev') + '">' + item.audience + '</span></td>' +
-                    '<td><span class="badge ' + (item.level === 3 ? 'badge-elevated' : (item.level === 2 ? 'badge-primary' : 'badge-user')) + '">' + item.level + ' ' + item.level_text + '</span></td>' +
+                    '<td><span class="badge ' + (item.level === 1 ? 'badge-elevated' : 'badge-user') + '">' + item.level_text + '</span></td>' +
                     '<td>' + (item.elevated ? '<span class="badge badge-elevated">🛡️ yes</span>' : '<span style="color:var(--text-muted)">no</span>') +
                         (item.atom_id !== null ? '<div style="margin-top: 3px; font-size: 10.5px;"><a href="/atoms?atom=' + item.atom_id + '" target="_blank" title="Open the atom in ShowAtoms" style="color: var(--accent);">atom ' + item.atom_id + '</a></div>' : '') + '</td>' +
                     '<td>' +

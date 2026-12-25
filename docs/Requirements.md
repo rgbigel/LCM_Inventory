@@ -274,7 +274,7 @@ review (CRP-<nnn>)" is current behaviour whose correction is planned there; it i
 flowchart LR
     OP(["Operator"]) --> U1["start a tool<br/>by short name"]
     OP --> U2["change catalog values<br/>Tool Explorer, Set"]
-    OP --> U3["review admin levels"]
+    OP --> U3["review admin values<br/>and permitted actions"]
     AI(["AI host"]) --> U4["run a tool<br/>through DO"]
     U1 --> DO["DO daemon decides<br/>elevation"]
     U4 --> DO
@@ -287,22 +287,22 @@ Catalog:
 - Every tool file in the scan locations MUST have exactly one `tools` row and one trampoline per short name and alias
   (AutoHotkey atoms none); the catalog build MUST write `tools.db`, the trampolines and the elevation policy in the same
   run, and a failed policy export MUST fail the build (BUG-429).
-- The catalog values come from the stored row, a dictionary in the build script, `config/tool_catalog_overrides.json`
-  and heuristics, a later source winning (under review: CRP-427, CRP-428).
+- The catalog values come from the stored row, a dictionary in the build script and
+  `config/tool_catalog_overrides.json`, a later source winning (under review: CRP-428). The build MUST keep a stored
+  `tools.admin`; a new tool MUST start as no (CRP-427).
 - A Tool Explorer edit MUST be stored in `config/tool_catalog_overrides.json` and applied by the catalog build before the
   page reports success; the page MUST NOT report success without a confirmed store write and MUST NOT show a value held
   in the browser as a catalog value (BUG-429). A Tool Explorer action the DO daemon does not implement MUST answer an
   error, never a success (BUG-429; decision per action: CRP-428).
 
-Admin level and elevation:
-- `tools.admin` holds a level 0 TBD, 1 granted, 2 controlled, 3 admin; a level-3 tool's trampoline MUST ask the DO
-  daemon for elevation when started non-elevated, naming the tool script, never itself (BUG-421) (under review: the
-  levels are in no rule, and every level-3 tool asks for elevation: CRP-427).
-- The DO daemon MUST run a command elevated only when it names exactly one elevated atom of the policy and the caller is
-  authenticated, or, on the slow path, when the identified caller tool is at level 3 (legal atom) or at level 2 with
-  every named atom in its permission list; a composite command and every request of an unauthenticated caller MUST run
-  non-elevated (under review: the user's admin state is not consulted, and the fast path does not check the caller's
-  level: CRP-427).
+Elevation (CRP-427, RULE-ELEV-001):
+- `tools.admin` MUST be yes (1) or no (0). Yes means eligible for elevation and MUST NOT elevate by itself.
+- Every eligible tool MUST have a list of the elevated actions it may call.
+- The DO daemon MUST run a command elevated only when the request is authenticated, the user is an administrator, the
+  calling tool (else the action itself) is eligible and every named elevated action is in its list; a composite command
+  MUST run non-elevated.
+- A trampoline of an eligible tool that lists its own action MUST ask the DO daemon for elevation when started
+  non-elevated, naming the tool script, never itself (BUG-421).
 - Daemon pages MUST carry the daemon key only for same-origin requests; after a daemon restart a page MUST renew its key
   and repeat a refused request at most once; a foreign origin MUST NOT obtain the key (BUG-433).
 

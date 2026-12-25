@@ -5,7 +5,7 @@ Purpose: DoT Trampolines Broken Unmanaged Or Wrongly Launched
 Path: LCM_Inventory/docs/Proposals/391_BUG-DoT-Trampolines-Broken-Unmanaged-Or-Wrongly-Launch/Specification BUG-391.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Held  
+Status: Suggested  
 Date: 2026-12-01 16:47:04
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-01 16:47:04
-Status: Held
-Plan-State: held
-Progress-State: blocked
+Status: Suggested
+Plan-State: suggested
+Progress-State: undecided
 Priority: 6
 App-ID: None
 ```

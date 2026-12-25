@@ -217,7 +217,7 @@ def tool_catalog_view(db_path):
         "Total": len(tools),
         "User": sum(1 for t in tools if _text(t.get("Audience")).lower() == "user"),
         "Dev": sum(1 for t in tools if _text(t.get("Audience")).lower() == "developer"),
-        "Admin": sum(1 for t in tools if sync_tool_catalog_db.admin_level(t.get("Admin")) == 3),
+        "Admin": sum(1 for t in tools if sync_tool_catalog_db.admin_level(t.get("Admin")) == 1),
         "NoExit": sum(1 for t in tools if t.get("NoExit") is True),
         "Invariants": sum(1 for t in tools if role_in(t, ("invariants", "systeminvariants"))),
         "Customizations": sum(1 for t in tools if role_in(t, ("customization", "systemcustomization"))),

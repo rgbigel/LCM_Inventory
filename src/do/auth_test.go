@@ -155,71 +155,57 @@ func TestBuildCommandLine(t *testing.T) {
 	}
 }
 
-func TestVerifyLegalElevationFastPath(t *testing.T) {
+// TestElevationDecisionCases covers every grant and deny case of CRP-427 G2.
+func TestElevationDecisionCases(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "LCM_Inventory", "data", "tools")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	pol := `{"elevated_atoms":[{"script":"LCM_Inventory/tools/Mount-MacriumLatestBaseline.ps1","tool_admin":3,"parameters":""},` +
-		`{"script":"LCM_Inventory/tools/Worker.ps1","tool_admin":3,"parameters":"-ElevatedWorker"},` +
-		`{"script":"LCM_Inventory/tools/Bad.ps1","tool_admin":1,"parameters":""}],"tools":{"LCM_Inventory\\tools\\Mount-MacriumLatestBaseline.ps1":3}}`
+	pol := `{"elevated_atoms":[{"script":"T/Own.ps1","parameters":""},{"script":"T/Worker.ps1","parameters":"-ElevatedWorker"},` +
+		`{"script":"T/No.ps1","parameters":""}],` +
+		`"tools":{"T\\Own.ps1":1,"T\\Menu.ps1":1,"T\\No.ps1":0,"T\\Worker.ps1":1},` +
+		`"allowed_atoms":{"T\\Own.ps1":["own"],"T\\Menu.ps1":["own"],"T\\Worker.ps1":["worker"],"T\\No.ps1":["no"]},` +
+		`"x":0}`
+	pol = strings.Replace(pol, `"parameters":""},{"script":"T/Worker.ps1"`, `"intent_keys":["own"],"parameters":""},{"script":"T/Worker.ps1"`, 1)
+	pol = strings.Replace(pol, `"parameters":"-ElevatedWorker"}`, `"intent_keys":["worker"],"parameters":"-ElevatedWorker"}`, 1)
+	pol = strings.Replace(pol, `{"script":"T/No.ps1","parameters":""}`, `{"script":"T/No.ps1","intent_keys":["no"],"parameters":""}`, 1)
 	if err := os.WriteFile(filepath.Join(dir, "elevation_policy.json"), []byte(pol), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	policyCache = nil
-	mount := filepath.Join(root, "LCM_Inventory", "tools", "Mount-MacriumLatestBaseline.ps1")
-	cases := []struct {
-		name string
-		req  elevationRequest
-		want bool
-		path string
-	}{
-		{"atom+auth", elevationRequest{Command: "pwsh -File " + mount, Authenticated: true}, true, "fast"},
-		{"atom no auth", elevationRequest{Command: "pwsh -File " + mount}, false, "fast"},
-		{"no atom", elevationRequest{Command: "whoami /groups", Authenticated: true}, false, "fast"},
-		{"catalog error owner below level 3", elevationRequest{Command: "pwsh -File LCM_Inventory\\tools\\Bad.ps1", Authenticated: true}, false, "fast"},
-		{"switch missing", elevationRequest{Command: "pwsh -File LCM_Inventory\\tools\\Worker.ps1", Authenticated: false}, false, "slow"},
-		{"switch present", elevationRequest{Command: "pwsh -File LCM_Inventory\\tools\\Worker.ps1 -ElevatedWorker", Authenticated: true}, true, "fast"},
-		{"elevated flag no atom", elevationRequest{Command: "whoami", AskedElevated: true}, false, "slow"},
-	}
-	for _, c := range cases {
-		v := verifyLegalElevation(c.req, root)
-		if v.Elevate != c.want || v.Path != c.path {
-			t.Errorf("%s: got elevate=%t path=%s (%s)", c.name, v.Elevate, v.Path, v.Reason)
-		}
-	}
-	policyCache = nil
-}
+	oldChain, oldAdmin := callerChainFn, userIsAdmin
+	defer func() { callerChainFn, userIsAdmin = oldChain, oldAdmin }()
 
-// TestCallerDecision covers the CRP-343 call table (Specification T2) row by row.
-func TestCallerDecision(t *testing.T) {
-	list := map[string]bool{"lcm_inventory/tools/invoke-macriummountworker.ps1": true}
-	worker := []string{"lcm_inventory/tools/invoke-macriummountworker.ps1"}
-	registry := []string{"lcm_inventory/tools/set-lcmmachineregistry.ps1"}
+	run := func(script string) string { return "pwsh.exe -File " + script }
 	cases := []struct {
-		name          string
-		tool          string
-		level         int
-		allowed       map[string]bool
-		atoms         []string
-		switchMissing bool
-		want          bool
+		name, caller, cmd string
+		auth, admin, want bool
 	}{
-		{"admin caller, legal atom", "t", adminFull, nil, worker, false, true},
-		{"controlled caller, listed atom", "t", adminControlled, list, worker, false, true},
-		{"controlled caller, unlisted atom", "t", adminControlled, list, registry, false, false},
-		{"controlled caller, listed and unlisted", "t", adminControlled, list, append(append([]string{}, worker...), registry...), false, false},
-		{"granted caller", "t", adminGranted, nil, worker, false, false},
-		{"TBD caller", "t", adminTBD, nil, worker, false, false},
-		{"no caller tool", "", adminFull, nil, worker, false, false},
-		{"admin caller, no atom", "t", adminFull, nil, nil, false, false},
-		{"admin caller, switch missing", "t", adminFull, nil, worker, true, false},
+		{"own atom, eligible, admin", "", run("T/Own.ps1"), true, true, true},
+		{"own atom, non-admin user", "", run("T/Own.ps1"), true, false, false},
+		{"own atom, unauthenticated", "", run("T/Own.ps1"), false, true, false},
+		{"own atom, tool not eligible", "", run("T/No.ps1"), true, true, false},
+		{"listed atom, eligible caller", "T/Menu.ps1", run("T/Own.ps1"), true, true, true},
+		{"unlisted atom, eligible caller", "T/Menu.ps1", run("T/Worker.ps1") + " -ElevatedWorker", true, true, false},
+		{"caller not eligible", "T/No.ps1", run("T/Own.ps1"), true, true, false},
+		{"switch missing", "", run("T/Worker.ps1"), true, true, false},
+		{"switch present", "", run("T/Worker.ps1") + " -ElevatedWorker", true, true, true},
+		{"composite", "", run("T/Own.ps1") + " ; whoami", true, true, false},
+		{"no atom", "", "whoami", true, true, false},
 	}
 	for _, c := range cases {
-		got, why := callerDecision(c.tool, c.level, c.allowed, c.atoms, c.switchMissing)
-		if got != c.want {
-			t.Errorf("%s: want %t, got %t (%s)", c.name, c.want, got, why)
+		callerChainFn = func(string, int) ([]callerProcess, error) {
+			// the DO client carries the command itself and must be skipped
+			chain := []callerProcess{{CommandLine: `do.exe ` + c.cmd}}
+			if c.caller != "" {
+				chain = append(chain, callerProcess{CommandLine: "pwsh.exe -File " + c.caller})
+			}
+			return chain, nil
+		}
+		userIsAdmin = func() (bool, error) { return c.admin, nil }
+		v := verifyLegalElevation(elevationRequest{Command: c.cmd, Authenticated: c.auth, AskedElevated: true}, root)
+		if v.Elevate != c.want {
+			t.Errorf("%s: elevate=%v, want %v (%s)", c.name, v.Elevate, c.want, v.Reason)
 		}
 	}
 }

@@ -6,25 +6,18 @@ Purpose: Reads LCM_Inventory/data/tools/tools.db read-only and (1) exports the a
 Path: LCM_Inventory/tools/Export-LcmElevationPolicy.py
 Authors: Rolf, Claude
 Version: 10.8.5
-Date: 2026-11-19
+Date: 2026-12-25
 Rule: RULE-ELEV-001, RULE-ELEV-003, RULE-ELEV-006 (CRP-343)
 Implementation Choices (CRP-343):
-  - tool_intents.elevated is the atom-level authority (runs elevated); tools.admin is the
-    tool-level access restriction (admin users only). An intent is joined to its owning tool
-    by script path (tool_intents.script == tools.relative_path, separators normalized).
+  - tool_intents.elevated is the one elevation flag of an atom (atoms.elevated mirrors it). An intent is joined to
+    its owning tool by script path (tool_intents.script == tools.relative_path, separators normalized).
   - The daemon has no SQLite driver (Go, no dependencies), so it reads this generated JSON;
     the JSON is a mechanical artifact (RULE-EFF-001 class) regenerated from tools.db.
-  - Direct-caller check (operator 2026-11-17, option A): an elevated atom may be invoked
-    directly only by admin tools; a non-admin tool may call admin tools. Only real invocation
-    lines count (&, -File, do.exe/do.cmd, Start-Process, Join-Path building the path);
-    comment lines and mere mentions (e.g. catalog data) are ignored.
-Implementation Choices (CRP-343 segment 2): tools.admin is a level 0 = TBD, 1 = granted, 2 = controlled, 3 = admin.
-  An elevated atom is legal only when its owning tool has level 3; a controlled tool may call the elevated atoms of
-  its list (table tool_atom_permissions) through the DO; levels 0 and 1 call no elevated atom. The policy carries the
-  levels and the lists for the daemon's caller check.
-Implementation Choices (CRP-343, 2026-11-19, operator option C): property assignments of a string literal
-  (catalog seed data such as Example = 'pwsh -File ...') are mentions, not calls (DATA_LITERAL); so are HTML markup
-  lines such as a button's onclick command string (MARKUP_LINE; operator case 18, 2026-11-19).
+  - Only real invocation lines count as calls (&, -File, do.exe/do.cmd, Start-Process, Join-Path building the
+    path); comment lines, Write-Host text, markup and property assignments of a string literal are mentions.
+Implementation Choices (CRP-427): tools.admin is yes (1, eligible for elevation) or no (0); it never elevates by
+  itself. Table tool_atom_permissions lists the elevated actions of every tool. A call of an elevated atom is legal
+  only when the calling tool is yes and lists it; an elevated atom no eligible tool lists is a violation.
 Caveats: the database is opened with mode=ro; this tool never writes tools.db.
 """
 
@@ -75,6 +68,7 @@ def load(db_path):
             k = norm(script) or norm(exe)
             entry = atoms.setdefault(k, {'script': script or '', 'executable': exe or '', 'intent_keys': [], 'parameters': ''})
             entry['intent_keys'].append(key)
+            entry.setdefault('intent_keys_lower', []).append(key.lower())
             p = (params or '').strip()
             if p.startswith('-') and not entry['parameters']:
                 entry['parameters'] = p
@@ -86,18 +80,18 @@ def load(db_path):
 def check(atoms, tools):
     """Return the list of consistency violations."""
     violations = []
+    permitted = {key for t in tools.values() if t['admin'] == 1 for key in t['allowed_atoms']}
     for k, atom in sorted(atoms.items()):
-        owner = tools.get(k)
-        if owner is None:
+        if k not in tools:
             violations.append({'kind': 'elevated-atom-without-tool', 'atom': atom['script'] or atom['executable'],
                                'detail': 'no tools row for the elevated atom'})
-        elif owner['admin'] != 3:
-            violations.append({'kind': 'elevated-atom-in-non-admin-tool', 'atom': atom['script'],
-                               'detail': 'owning tool has admin level {0} (3 required)'.format(owner['admin'])})
+        elif not permitted & set(atom['intent_keys_lower']):
+            violations.append({'kind': 'elevated-atom-without-permission', 'atom': atom['script'],
+                               'detail': 'no eligible tool lists this elevated atom'})
     leaves = {os.path.basename(k): atom['script'] for k, atom in atoms.items() if k}
-    keys_by_leaf = {os.path.basename(k): set(a['intent_keys']) for k, a in atoms.items() if k}
+    keys_by_leaf = {os.path.basename(k): set(a['intent_keys_lower']) for k, a in atoms.items() if k}
     for k, tool in sorted(tools.items()):
-        if tool['admin'] == 3 or not k.endswith(SOURCE_EXT):
+        if not k.endswith(SOURCE_EXT):
             continue
         path = os.path.join(GIT_ROOT, tool['relative_path'].replace('\\', os.sep))
         try:
@@ -111,13 +105,13 @@ def check(atoms, tools):
                 continue
             for no, line in enumerate(lines, 1):
                 s = line.strip()
-                if (leaf in s and not s.startswith(('#', 'rem ', '::', '//')) and not DATA_LITERAL.match(s) and not MARKUP_LINE.match(s)
+                if (leaf in s and not s.startswith(('#', 'rem ', '::', '//', 'write-host ')) and not DATA_LITERAL.match(s) and not MARKUP_LINE.match(s)
                         and CALL_MARKERS.search(s)):
-                    if tool['admin'] == 2 and keys_by_leaf.get(leaf, set()) & set(tool['allowed_atoms']):
-                        break  # controlled tool, atom in its list (CRP-343): allowed through the DO
-                    kind = 'controlled-tool-invokes-unlisted-atom' if tool['admin'] == 2 else 'non-admin-tool-invokes-elevated-atom'
+                    if tool['admin'] == 1 and keys_by_leaf.get(leaf, set()) & set(tool['allowed_atoms']):
+                        break
+                    kind = 'eligible-tool-invokes-unlisted-atom' if tool['admin'] == 1 else 'non-eligible-tool-invokes-elevated-atom'
                     violations.append({'kind': kind, 'tool': tool['relative_path'], 'atom': script,
-                                       'detail': 'admin level {0}; line {1}: {2}'.format(tool['admin'], no, s[:160])})
+                                       'detail': 'admin {0}; line {1}: {2}'.format(tool['admin'], no, s[:160])})
                     break
     return violations
 
@@ -141,11 +135,10 @@ def main(argv):
         'generated_at': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
         'generator': 'LCM_Inventory/tools/Export-LcmElevationPolicy.py',
         'source': 'LCM_Inventory/data/tools/tools.db',
-        'rule': 'CRP-343: elevated only for atoms with tool_intents.elevated = 1 whose owning tool has admin level 3; callers: level 3, or level 2 with the atom in its list',
-        'levels': {'0': 'TBD', '1': 'granted', '2': 'controlled', '3': 'admin'},
+        'rule': 'CRP-427: elevated only for an atom in the list of a tool with admin 1 and an admin user; without a caller tool the atom lists itself',
         'elevated_atoms': [
             {'script': a['script'], 'executable': a['executable'], 'intent_keys': a['intent_keys'],
-             'parameters': a['parameters'], 'tool_admin': (tools.get(k) or {}).get('admin', 0)}
+             'parameters': a['parameters']}
             for k, a in sorted(atoms.items())
         ],
         'tools': {t['relative_path']: t['admin'] for t in sorted(tools.values(), key=lambda v: v['relative_path'])},

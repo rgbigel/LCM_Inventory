@@ -158,7 +158,7 @@ func validateOverrides(edits map[string]map[string]interface{}) error {
 			if name == "Admin" {
 				n, ok := value.(float64)
 				if !ok || n != float64(int(n)) || n < 0 || n > 3 {
-					return fmt.Errorf("tool %s: Admin must be a level 0..3", key)
+					return fmt.Errorf("tool %s: Admin must be 0 (no) or 1 (yes)", key)
 				}
 			}
 		}

@@ -337,7 +337,7 @@ not.
 
 Every tool the operator or an AI starts by name is a row of the tool catalog (`data/tools/tools.db`, data design
 `DataDesign-Tools.md`); its short name is a trampoline in `DoT/`. Whether a tool may run elevated is decided in two
-places: the catalog build gives every tool an admin level and generates its trampoline, and the DO daemon decides
+places: the catalog build keeps every tool's admin value (eligible or not) and generates its trampoline, and the DO daemon decides
 each request from the elevation policy exported from the catalog. Details of every step: Implementation 3.19. The
 three charts below show the current behaviour; places marked "under review" are planned in the named item.
 
@@ -352,7 +352,6 @@ flowchart LR
     ROW["1 stored row<br/>tools.db"] --> MERGE
     DICT["2 dictionary in<br/>Update-ToolCatalog.ps1"] --> MERGE
     OVR["3 overrides file<br/>tool_catalog_overrides.json"] --> MERGE
-    HEUR["4 heuristics<br/>admin text, AGENTS.md"] --> MERGE
     TE["Tool Explorer<br/>Set"] -- "POST /sync_json" --> OVR
     MERGE["metadata merge<br/>later source wins"] --> BUILD["catalog build<br/>Update-ToolCatalog.ps1"]
     BUILD --> DB[("tools.db<br/>tools, intents, atoms")]
@@ -362,17 +361,18 @@ flowchart LR
     POL --> DO["DO daemon"]
 ```
 
-Under review: four metadata sources and three elevation flags (CRP-427, CRP-428); the per-browser staging of Tool
-Explorer edits (CRP-428).
+Under review: the metadata sources of the other columns (CRP-428) and the per-browser staging of Tool Explorer edits
+(CRP-428).
 
 ### 7.2 Trampoline Launch
 
-What happens when a short name is typed in a console. Only tools at admin level 3 have the elevation branch.
+What happens when a short name is typed in a console. Only eligible tools that list their own action have the
+elevation branch.
 
 ```mermaid
 flowchart LR
-    OP["operator types<br/>a short name"] --> LVL{"tool at<br/>admin level 3?"}
-    LVL -- "no (0, 1, 2)" --> RUN["tool runs with<br/>the console's rights"]
+    OP["operator types<br/>a short name"] --> LVL{"admin yes and<br/>own action listed?"}
+    LVL -- "no" --> RUN["tool runs with<br/>the console's rights"]
     LVL -- "yes" --> NS{"console already<br/>elevated?"}
     NS -- "yes" --> RUN
     NS -- "no" --> DOE["do.cmd -elevated -noexit<br/>names the tool script"]
@@ -381,32 +381,23 @@ flowchart LR
     DEC -- "refused" --> REF["REFUSED, exit 1<br/>nothing runs"]
 ```
 
-Under review: every level-3 tool asks for elevation, also tools that need none (86 tools; CRP-427).
-
 ### 7.3 DO Elevation Decision
 
-How the DO daemon decides a request (`/execute`, `/api/action`). The policy names the elevated atoms: scripts with an
-elevated intent whose owning tool is at level 3.
+How the DO daemon decides a request (`/execute`, `/api/action`). The policy names the elevated actions, the admin
+value of every tool and its list. One decision serves every request (CRP-427).
 
 ```mermaid
 flowchart LR
-    REQ["request<br/>command, -elevated?"] --> ATM{"elevated atoms<br/>named?"}
-    ATM -- "none and no -elevated,<br/>or composite command" --> NEL["non-elevated"]
-    ATM -- "exactly one" --> AUT{"caller<br/>authenticated?"}
-    AUT -- "yes" --> ELV["elevated"]
-    AUT -- "no" --> NEL
-    ATM -- "several, switch missing,<br/>or -elevated without atom" --> SLW["slow path<br/>find caller tool"]
-    SLW --> CLV{"caller tool<br/>level"}
-    CLV -- "3, legal atom" --> ELV
-    CLV -- "2, atoms in its list" --> ELV
-    CLV -- "other" --> NEL
+    REQ["request<br/>command, -elevated?"] --> ATM{"elevated action,<br/>single command,<br/>authenticated?"}
+    ATM -- "no" --> NEL["non-elevated"]
+    ATM -- "yes" --> ADM{"user is an<br/>administrator?"}
+    ADM -- "no" --> NEL
+    ADM -- "yes" --> WHO["tool = catalogued caller,<br/>else the action itself"]
+    WHO --> LST{"tool eligible and<br/>action in its list?"}
+    LST -- "no" --> NEL
+    LST -- "yes" --> ELV["elevated"]
     NEL --> ASK{"-elevated<br/>asked?"}
     ASK -- "yes" --> RFS["REFUSED, exit 1"]
     ASK -- "no" --> RUNU["runs with the<br/>explorer token"]
     ELV --> RUNE["runs with the<br/>daemon token"]
 ```
-
-Under review: the decision never asks whether the operator is an administrator, and the fast path ("exactly one")
-does not look at the caller's level (CRP-427). The operator model: the admin level of the tool is the first decision
-(eligible for elevation), the operator's admin state decides the actual elevation, and the atom check is a second
-check of a tool's internal calls.

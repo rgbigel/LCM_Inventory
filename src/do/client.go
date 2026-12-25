@@ -317,7 +317,7 @@ func PrintUsage() {
 	fmt.Println("FLAGS:")
 	fmt.Println("  -sync, -s      : Synchronous execution; captures and streams stdout/stderr.")
 	fmt.Println("  -elevated, -e  : Requests elevation; the daemon grants it only when the command names an elevated")
-	fmt.Println("                   atom of an admin tool (CRP-343) and otherwise refuses it (exit 1).")
+	fmt.Println("                   action of an eligible tool for an admin user (CRP-427), else refuses (exit 1).")
 	fmt.Println("  -noexit, -k    : Keeps console window open upon completion.")
 	fmt.Println("  -timeout, -t   : Execution timeout in seconds (default: 30).")
 	fmt.Println("  -daemon        : Always use the daemon (no local path).")

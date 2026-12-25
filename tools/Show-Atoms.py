@@ -8,13 +8,12 @@ Purpose: ShowAtoms Standard Display (CRP-363 T3): one row per atom of the tool s
 Path: LCM_Inventory/tools/Show-Atoms.py
 Authors: Rolf, Claude
 Version: 10.8.1
-Date: 2026-12-19
+Date: 2026-12-25
 ShortName: ShowAtoms
 Implementation Choices (CRP-363 T3):
   - Reads tools.db read-only (mode=ro); writes only data/artifacts/SHOW_ATOMS.html (atomic replace).
-  - Conflicts are the CRP-343 rules applied to the stored data: an elevated atom whose owning tool is below level 3,
-    and a scanned call of an elevated atom by a tool below level 3 that is not a controlled tool (level 2) with the
-    atom in its permission list. The rule itself is unchanged; the display only shows it.
+  - Conflicts are the CRP-427 rules applied to the stored data: an elevated atom no eligible tool lists, and a
+    scanned call of an elevated atom by a tool that is not eligible (tools.admin no) or does not list it.
   - Without --no-launch the display opens through Open-LcmStandardDisplay (port 9876, no file fallback).
 Implementation Choices (CRP-382 S4): live data. The page is written without rows; the revision adapter loads them from
   the daemon (/displays/data/atoms, data service view atoms = load_atoms) at load and when tools.db changes
@@ -36,7 +35,7 @@ INVENTORY_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__
 DB_PATH = os.path.join(INVENTORY_ROOT, 'data', 'tools', 'tools.db')
 OUT_PATH = os.path.join(INVENTORY_ROOT, 'data', 'artifacts', 'SHOW_ATOMS.html')
 VERSION = '10.8.1'
-LEVEL_TEXT = {0: 'TBD', 1: 'granted', 2: 'controlled', 3: 'admin'}
+LEVEL_TEXT = {0: 'no', 1: 'yes'}
 
 HELP = """ShowAtoms (Show-Atoms.py) v{0} - atoms of the tool store (CRP-363)
 
@@ -58,7 +57,11 @@ def load_atoms(db_path):
         levels = {tid: int(adm or 0) for tid, adm in conn.execute('SELECT id, admin FROM tools')}
         paths = {tid: rel for tid, rel in conn.execute('SELECT id, relative_path FROM tools')}
         permitted = {}
-        for tool_id, atom_id in conn.execute('SELECT tool_id, atom_id FROM atom_permissions'):
+        for tool_id, atom_id in conn.execute(
+                "SELECT t.id, i.atom_id FROM tool_atom_permissions p "
+                "JOIN tool_intents i ON lower(i.intent_key) = lower(p.intent_key) "
+                "JOIN tools t ON lower(replace(t.relative_path, char(92), '/')) = "
+                "lower(replace(p.tool_relative_path, char(92), '/')) WHERE i.atom_id IS NOT NULL"):
             permitted.setdefault(atom_id, set()).add(tool_id)
         calls = {}
         for caller_id, atom_id, source_path, line in conn.execute(
@@ -69,16 +72,16 @@ def load_atoms(db_path):
                 'SELECT atom_id, script_path, entry_point, elevated, required_switch, runtime_key, owning_tool, '
                 'tool_level, tool_level_text, intent_keys FROM v_atoms WHERE archived_at IS NULL ORDER BY script_path'):
             conflicts = []
-            if elevated == 1 and int(level or 0) != 3:
-                conflicts.append('elevated atom, owning tool level {0} (3 required)'.format(level))
+            if elevated == 1 and not any(levels.get(t) == 1 for t in permitted.get(atom_id, set())):
+                conflicts.append('elevated atom, no eligible tool lists it')
             callers = []
             for caller_id, source_path, line in calls.get(atom_id, []):
                 caller_level = levels.get(caller_id, 0)
-                callers.append({'tool': paths.get(caller_id, '?'), 'level': LEVEL_TEXT.get(caller_level, 'TBD'),
+                callers.append({'tool': paths.get(caller_id, '?'), 'level': LEVEL_TEXT.get(caller_level, 'no'),
                                 'line': line})
-                if elevated == 1 and caller_level != 3 and not (
-                        caller_level == 2 and caller_id in permitted.get(atom_id, set())):
-                    conflicts.append('{0} (level {1}) calls it, line {2}'.format(source_path, caller_level, line))
+                if elevated == 1 and not (caller_level == 1 and caller_id in permitted.get(atom_id, set())):
+                    conflicts.append('{0} (admin {1}) calls it, line {2}'.format(
+                        source_path, LEVEL_TEXT.get(caller_level, 'no'), line))
             rows.append({
                 'atom_id': atom_id,
                 'script': script,
@@ -89,7 +92,7 @@ def load_atoms(db_path):
                 'owner': owner or '',
                 'repository': (owner or script or '').replace('\\', '/').split('/', 1)[0],
                 'level': int(level or 0),
-                'level_text': level_text or 'TBD',
+                'level_text': level_text or 'no',
                 'intent_keys': keys or '',
                 'permitted': sorted(paths.get(t, '?') for t in permitted.get(atom_id, set())),
                 'callers': callers,
@@ -117,9 +120,8 @@ PAGE = """<!DOCTYPE html>
   .atoms-toolbar select { padding: 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-primary); }
   td.mono { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12px; }
   .lvl { white-space: nowrap; display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); }
-  .lvl-admin { color: #f85149; border-color: rgba(248,81,73,.5); }
-  .lvl-controlled { color: #d29922; border-color: rgba(210,153,34,.5); }
-  .lvl-granted { color: #3fb950; border-color: rgba(63,185,80,.5); }
+  .lvl-yes { color: #f85149; border-color: rgba(248,81,73,.5); }
+  .lvl-no { color: #3fb950; border-color: rgba(63,185,80,.5); }
   .conflict { color: #f85149; font-weight: 600; }
   .caller { white-space: nowrap; }
   td ul { margin: 0; padding-left: 14px; }
@@ -141,7 +143,7 @@ PAGE = """<!DOCTYPE html>
   <div class="atoms-toolbar">
     <input type="text" id="q" placeholder="Search script, owning tool, intent keys, callers (!term negates)" oninput="render()">
     <select id="repo" onchange="render()"><option value="">All repositories</option></select>
-    <select id="level" onchange="render()"><option value="">All levels</option><option>TBD</option><option>granted</option><option>controlled</option><option>admin</option></select>
+    <select id="level" onchange="render()"><option value="">Admin: all</option><option>yes</option><option>no</option></select>
     <label><input type="checkbox" id="elev" onchange="render()"> elevated only</label>
     <label><input type="checkbox" id="conf" onchange="render()"> conflicts only</label>
     <label><input type="checkbox" id="called" onchange="render()"> called only</label>

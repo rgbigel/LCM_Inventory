@@ -12,8 +12,8 @@
   Path: LCM_Inventory\tools\Update-ToolCatalog.ps1
   Authors: Rolf, Claude, LCM_AI Engine
   Version: 10.8.18
-  Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 (TBD / granted / controlled / admin; legacy
-  true -> 3, false -> 1); controlled tools carry AllowedAtoms; new tools land at 0 unless admin code is found.
+  Implementation Choices (CRP-427): Admin is 1 (eligible for elevation) or 0; AllowedAtoms lists the elevated
+  actions of a tool. The stored value is kept across builds; a new tool starts as 0.
   Date: 2026-12-22
   Implementation Choices (CRP-358): the catalog and the intents are read from and written to tools.db through
   Get-LcmToolStoreDocument / Save-LcmToolStoreDocument (modules/LcmToolCatalog.psm1); the JSON files are retired.
@@ -175,7 +175,6 @@ $metadataOverrides = @{
     Domain      = "LCM_Inventory"
     Audience    = "User"
     Role        = "Gateway"
-    Admin       = 1
     NoExit      = $false
     Category    = "Execution Gateway"
     Description = "Dispatches commands through the LCM Desktop Daemon on port 9876 for elevated or sandbox-free user desktop execution."
@@ -210,7 +209,6 @@ $metadataOverrides = @{
     Domain         = "LCM_Tools"
     Audience       = "User"
     Role           = "Atom"
-    Admin          = 0
     IntentElevated = $false
     NoExit         = $false
     Category       = "Keyboard"
@@ -223,7 +221,6 @@ $metadataOverrides = @{
     Domain         = "LCM_Inventory"
     Audience       = "Developer"
     Role           = "Atom"
-    Admin          = 3
     IntentElevated = $true
     NoExit         = $false
     Category       = "Macrium BCR Baseline"
@@ -236,7 +233,6 @@ $metadataOverrides = @{
     Domain         = "LCM_Inventory"
     Audience       = "Developer"
     Role           = "Atom"
-    Admin          = 1
     IntentElevated = $false
     NoExit         = $false
     Category       = "Beyond Compare Review"
@@ -245,8 +241,6 @@ $metadataOverrides = @{
   }
   "Invoke-MacriumDailyBcrBaseline.ps1" = @{
     ShortName   = "MacriumDailyBcrBaseline"
-    Admin       = 2  # CRP-343: controlled
-    AllowedAtoms = @("invoke-macriummountworker", "set-lcmmachineregistry")
     Audience    = "Developer"
     Role        = "ReviewGate"
     Category    = "Beyond Compare Review"
@@ -304,7 +298,6 @@ $metadataOverrides = @{
     Aliases     = @("@00-RegKeyDefaultTypeSet", "@00-RegKey")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Registry Tweaks"
     Description = "Configures default registry key types, associations, and type safety flags."
@@ -314,7 +307,6 @@ $metadataOverrides = @{
     ShortName   = "SetSystemFontVerdanaMedion"
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     Category    = "System Fonts"
     Description = "Sets system UI font to Verdana (Medion PC hardware profile)."
     Example     = 'reg import "SystemConfiguration\Source\@00-Set_System_Font_Verdana-MedionPC.reg"'
@@ -323,7 +315,6 @@ $metadataOverrides = @{
     ShortName   = "SetSystemFontVerdana"
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     Category    = "System Fonts"
     Description = "Sets system UI font to Verdana across all Windows desktop interface elements."
     Example     = 'reg import "SystemConfiguration\Source\@00-Set_System_Font_Verdana.reg"'
@@ -333,7 +324,6 @@ $metadataOverrides = @{
     Aliases     = @("@00-Skip_TPM_Check_on_Dynamic_Update", "@00-SkipTPM")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "System Setup"
     Description = "Applies bypass registry keys for TPM and CPU compatibility checks during dynamic updates."
@@ -352,7 +342,6 @@ $metadataOverrides = @{
     Aliases     = @("@02-SetDateTimeFormatAdm")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Regional Settings"
     Description = "Configures ISO-standard date/time format (yyyy-MM-dd HH:mm:ss) system-wide across all user profiles."
@@ -362,7 +351,6 @@ $metadataOverrides = @{
     ShortName   = "SetDateTimeFormatHkcu"
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 1
     Category    = "Regional Settings"
     Description = "Applies ISO date/time format registry overrides for current user (HKCU)."
     Example     = 'reg import "SystemConfiguration\Source\@03-Set_the_date_and_time_format_(HKCU_and_Current).reg"'
@@ -371,7 +359,6 @@ $metadataOverrides = @{
     ShortName   = "RemoveRemovableDriveIcon"
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     Category    = "Explorer Tweaks"
     Description = "Removes redundant removable drive duplicate icons from Explorer navigation tree."
     Example     = 'reg import "SystemConfiguration\Source\@04-Remove_Removable_Drive_Icon.reg"'
@@ -380,7 +367,6 @@ $metadataOverrides = @{
     ShortName   = "KillExplorerFriendlyNames"
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     Category    = "Explorer Tweaks"
     Description = "Disables friendly dates and abstracted filenames in Windows Explorer for raw canonical names."
     Example     = 'reg import "SystemConfiguration\Source\@05-Kill_Explorer_showing_friendly_names.reg"'
@@ -397,7 +383,6 @@ $metadataOverrides = @{
     ShortName   = "AutorunRenderLockScreen"
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Desktop Personalization"
     Description = "Configures autorun startup registry entry for lock screen rendering runner."
@@ -423,7 +408,6 @@ $metadataOverrides = @{
     ShortName   = "MoreOptionsOff"
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     Category    = "Context Menus"
     Description = "Disables Windows 11 'Show more options' collapsed context menu to restore classic full menu."
     Example     = 'reg import "SystemConfiguration\Source\@10-More_Options_OFF.reg"'
@@ -457,7 +441,6 @@ $metadataOverrides = @{
     Aliases     = @("@14-SecureDesktopOff")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Security Tweaks"
     Description = "Disables UAC secure desktop dimming switch (PromptOnSecureDesktop=0) for automation workflows."
@@ -468,7 +451,6 @@ $metadataOverrides = @{
     Aliases     = @("@15-PS7AppKiller")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Process Management"
     Description = "Terminates lingering or frozen background PowerShell 7 host processes."
@@ -479,7 +461,6 @@ $metadataOverrides = @{
     Aliases     = @("@16-GoAdm_changer")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Administrative Privileges"
     Description = "Configures and switches GoAdm administrative privilege profiles."
@@ -490,7 +471,6 @@ $metadataOverrides = @{
     Aliases     = @("@17-FiraFonts")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "System Fonts"
     Description = "Installs and registers Fira Code and Fira Sans fonts system-wide in Windows Font Table."
@@ -501,7 +481,6 @@ $metadataOverrides = @{
     Aliases     = @("@18-ShellNewPS1")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Explorer Tweaks"
     Description = "Registers PowerShell (.ps1) script creation entry in Windows Explorer 'New' context menu."
@@ -512,7 +491,6 @@ $metadataOverrides = @{
     Aliases     = @("@19-DefineSecureD")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Volume Security"
     Description = "Sets secure NTFS ACLs, volume labels, and link permissions on D: drive."
@@ -523,7 +501,6 @@ $metadataOverrides = @{
     Aliases     = @("@20-KillLogitechUpdateFull")
     Audience    = "User"
     Role        = "Invariants"
-    Admin       = 3
     NoExit      = $true
     Category    = "Hardware Stability"
     Description = "Enforces 54/54 Logitech updater suppressions across scheduled tasks, registry run keys, and services."
@@ -534,7 +511,6 @@ $metadataOverrides = @{
     Aliases     = @("@21-FixMouseFlickerInvariants")
     Audience    = "User"
     Role        = "Invariants"
-    Admin       = 3
     NoExit      = $true
     Category    = "Hardware Stability"
     Description = "Enforces AMD Radeon RX 580 ULPS disabled, DWM MPO OverlayTestMode=5, and PowerToys hook locks."
@@ -545,7 +521,6 @@ $metadataOverrides = @{
     Aliases     = @("@21-DesktopSubFoldersLauncher")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Desktop Personalization"
     Description = "Launches master customization applicator with optional trace, pause, and hidden parameters."
@@ -558,7 +533,6 @@ $metadataOverrides = @{
     Aliases     = @("ApplyCustomizations", "ApplyCustomization", "ApplyAllCustomization")
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "System Customization"
     Description = "Executes all @00- to @21- system customization scripts in numerical order."
@@ -584,7 +558,6 @@ $metadataOverrides = @{
     ShortName   = "ToggleSecure"
     Audience    = "User"
     Role        = "Customization"
-    Admin       = 3
     NoExit      = $true
     Category    = "Registry Tweaks"
     Description = "Toggles or sets Windows EnableSecureUIPaths (HKLM Policies\System) with live confirmation."
@@ -636,16 +609,11 @@ $metadataOverrides = @{
     Description = "Interactive HTML viewer analyzing all legacy batch scripts and modern PowerShell tool equivalents."
   }
   "AdminShell.ps1" = @{
-    Admin       = 2  # CRP-343: controlled (operator 2026-11-19, case C: menu calls the elevated Disable / Enable / Uninstall atoms through the DO)
-    AllowedAtoms = @("disable", "enable", "uninstall")
   }
   "Mount-MacriumLatestBaseline.ps1" = @{
-    Admin       = 2  # CRP-343: controlled (manual mount entry; dispatches the mount worker atom through the DO)
-    AllowedAtoms = @("invoke-macriummountworker")
   }
   "Invoke-MacriumBcrReview.ps1" = @{
     ShortName   = "BCR"
-    Admin       = 1  # CRP-343: granted (calls no elevated atom itself)
     Aliases     = @("MacriumBcrReview")
     Audience    = "User"
     Role        = "ReviewGate"
@@ -836,11 +804,10 @@ if (Test-Path -LiteralPath $overridesFile) {
 # 3. Helper Functions: Taxonomy Short-Name Derivation & AST Dependency Parsing
 # ------------------------------------------------------------------------------
 function ConvertTo-LcmAdminLevel {
-  # CRP-343: tools.admin levels 0 = TBD, 1 = granted, 2 = controlled, 3 = admin; legacy booleans map true -> 3, false -> 1.
+  # CRP-427: tools.admin 1 = eligible for elevation, 0 = not; anything else is 0.
   param($Value)
-  if ($Value -is [bool]) { return $(if ($Value) { 3 } else { 1 }) }
-  $n = 0
-  if ($null -ne $Value -and [int]::TryParse([string]$Value, [ref]$n) -and $n -ge 0 -and $n -le 3) { return $n }
+  if ($Value -is [bool]) { return [int]$Value }
+  if ($null -ne $Value -and [string]$Value -eq '1') { return 1 }
   return 0
 }
 
@@ -1161,33 +1128,8 @@ try {
       $catVal  = if ($meta.ContainsKey('Category')) { $meta.Category } else { 'Utility' }
       $descVal = if ($meta.ContainsKey('Description')) { $meta.Description } else { "$baseStem execution tool." }
 
-      # Admin level (CRP-343): declared/existing level first; a new tool is 3 when the heuristic finds admin code, else 0 (TBD)
-      $adminLevel = 0
-      if ($meta.ContainsKey('Admin')) {
-        $adminLevel = ConvertTo-LcmAdminLevel $meta.Admin
-      } else {
-        $contentPreview = ""
-        try { $contentPreview = (Get-Content -LiteralPath $f.FullName -TotalCount 250 -ErrorAction SilentlyContinue) -join "`n" } catch {}
-        if ($contentPreview -match 'Requires -RunAsAdministrator|Administrator|IsInRole|Verb RunAs|HKLM:|powercfg|icacls|takeown|fltmc|sc\.exe|Set-Service|Stop-Service|SystemPrivilege|PsExec|\[EnvironmentVariableTarget\]::Machine|''Machine''' -or
-            $roleVal -in @('Invariants', 'Repair', 'SystemInvariants', 'SystemRepair') -or
-            $baseStem -in @('GoAdm', 'Set-MachineWideExecutionPolicy', 'Set-SecureDVolume', 'Kill-LogitechUpdate', 'Set-MouseFlickerInvariants', 'Invoke-AsusDebloater', 'Set-BluetoothAlwaysOn', 'Enter-PSSystemPrivilege', 'Enter-XYSystemPrivilege', 'PS_SystemPrivilege', 'SystemPrivilege_XY', 'Unlock-ForcedUSO', 'Invoke-AcronisMiniFilterCleanup', '@14-SecureDesktopOff', '@15-PS7AppKiller', '@16-GoAdm_changer', '@17-FiraFonts', '@18-ShellNewPS1', '@19-DefineSecureD', '@20-KillLogitechUpdateFull', '@21-FixMouseFlickerInvariants', '@00-RegKeyDefaultTypeSet', '@00-Skip_TPM_Check_on_Dynamic_Update', '@02-Set_the_date_and_time_format_(ADM_systemwide)', 'Apply-AllCustomizations', 'Set-GitRoot', 'Repair-VolumeAcl', 'Repair-SystemAcl', 'Get-SystemAclAudit', 'Forced USO Unlock', 'AcronisMiniFilterCleanup') -or
-            $baseStem -match 'SystemPrivilege|SystemPriviledge|PsExec') {
-          $adminLevel = 3
-        }
-      }
-
-      # Repository-level declaration (AGENTS.md 'Elevation: Administrator') always applies
-      $repoRelParts = @($f.FullName.Substring($workspaceRoot.Length).TrimStart('\') -split '\\')
-      $repoCandidates = @($baseStem)
-      if ($repoRelParts.Count -gt 1) { $repoCandidates += $repoRelParts[0] }
-      foreach ($repoName in $repoCandidates) {
-        if (-not $script:RepoElevationCache.ContainsKey($repoName)) {
-          $agentsFile = Join-Path (Join-Path $workspaceRoot $repoName) 'AGENTS.md'
-          $script:RepoElevationCache[$repoName] = (Test-Path -LiteralPath $agentsFile) -and
-            [bool](Select-String -LiteralPath $agentsFile -Pattern '^\s*Elevation:\s*Administrator\s*$' -Quiet)
-        }
-        if ($script:RepoElevationCache[$repoName] -and $adminLevel -ne 2) { $adminLevel = 3 }
-      }
+      # CRP-427: the stored value (or an operator edit) is kept; a new tool starts as no
+      $adminLevel = if ($meta.ContainsKey('Admin')) { ConvertTo-LcmAdminLevel $meta.Admin } else { 0 }
 
       # Compute accurate environment-specific Example command (preferring ShortName)
       $exampleCmd = if ($meta.ContainsKey('Example') -and -not [string]::IsNullOrWhiteSpace($meta.Example) -and $meta.Example -notlike '*tools\*') {
@@ -1267,7 +1209,7 @@ try {
       } else {
         if ($baseStem -in @('Show-ToolsExplorer', 'ToolsExplorer', 'Show-Tools', 'ShowTools', 'Show-ToolIndex', 'Show-HaInventory', 'ShowHaInventory', 'Show-HaInventoryApp', 'Build-HaInventoryViewer', 'Update-ToolCatalog', 'Sync-ToolSymlinks', 'Show-WorkspaceInventoryApp', 'Show-LCM_InventoryApp', 'Update-HaInventory') -or
             $roleVal -in @('DesktopGUI', 'SubsystemGUI', 'GUI') -or
-            ($roleVal -in @('QualityGate', 'InventoryTelemetry', 'SubsystemTelemetry', 'ReviewCommit') -and $adminLevel -lt 3 -and $audVal -eq 'Developer')) {
+            ($roleVal -in @('QualityGate', 'InventoryTelemetry', 'SubsystemTelemetry', 'ReviewCommit') -and $adminLevel -ne 1 -and $audVal -eq 'Developer')) {
           $noExitRequired = $false
         }
       }
@@ -1378,7 +1320,8 @@ try {
       }
       # The branch sits after the body as a label: an exit code set inside a parenthesized block or kept through
       # goto :eof is lost under cmd /c; exit /b %errorlevel% outside a block keeps it (tested 2026-12-21).
-      $isAdminLauncher = (ConvertTo-LcmAdminLevel $t.Admin) -ge 3
+      # CRP-427: the launcher elevates only a tool that is eligible and lists its own action
+      $isAdminLauncher = Test-LcmToolOwnElevation -Tool $t
       $elevationCheck = if ($isAdminLauncher) { "net session >nul 2>&1`r`nif %errorlevel% neq 0 goto :lcm_elevate`r`n" } else { "" }
       $elevationTail = if ($isAdminLauncher) {
         "exit /b %errorlevel%`r`n:lcm_elevate`r`ncall `"%~dp0do.cmd`" -elevated -noexit -command `"$atomLaunch`"`r`nexit /b %errorlevel%`r`n"

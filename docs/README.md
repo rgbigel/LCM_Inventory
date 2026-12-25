@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-25 15:33:23  
+Updated: 2026-12-25 17:02:15  
 
 ---
 
@@ -135,6 +135,7 @@ TestWorkspaceReadiness
 | **CompleteReviewCohort** | [Complete-ReviewCohort.ps1](file:///LCM_Inventory/tools/Complete-ReviewCohort.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Complete-ReviewCohort execution tool. | CompleteReviewCohort |
 | **CompleteToolDocumentation** | [Complete-ToolDocumentation.ps1](file:///LCM_Inventory/tools/Complete-ToolDocumentation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Complete-ToolDocumentation execution tool. | CompleteToolDocumentation |
 | **ConfigureEasyContextMenu** | [@06-ConfigureEasyContextMenu.lnk](file:///SystemConfiguration/Source/@06-ConfigureEasyContextMenu.lnk) | Utility | SystemConfiguration | Shortcut | Utility | @06-ConfigureEasyContextMenu execution tool. | ConfigureEasyContextMenu |
+| **convertcrp427admin** | [convert_crp427_admin.py](file:///LCM_Inventory/tools/convert_crp427_admin.py) | Utility | LCM_Inventory | Python | Utility | convert_crp427_admin execution tool. | convertcrp427admin |
 | **ConvertToWorkspaceUtf8** | [ConvertTo-WorkspaceUtf8.ps1](file:///SystemConfiguration/Source/ConvertTo-WorkspaceUtf8.ps1) | Utility | SystemConfiguration | PowerShell | Utility | ConvertTo-WorkspaceUtf8 execution tool. | ConvertToWorkspaceUtf8 |
 | **CopilotReasoningAnalysis** | [Invoke-CopilotReasoningAnalysis.ps1](file:///LCM_Tools/tools/Invoke-CopilotReasoningAnalysis.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-CopilotReasoningAnalysis execution tool. | CopilotReasoningAnalysis |
 | **CreateContextSnapshot** | [Create-ContextSnapshot.ps1](file:///LCM_Tools/tools/Create-ContextSnapshot.ps1) | Utility | LCM_Tools | PowerShell | Utility | Create-ContextSnapshot execution tool. | CreateContextSnapshot |

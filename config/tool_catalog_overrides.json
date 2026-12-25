@@ -41,7 +41,6 @@
     "ShortName": "MountMacriumBaseline"
   },
   "Show-Atoms.py": {
-    "Admin": 1,
     "Audience": "User",
     "Category": "Tool Store Atoms",
     "Description": "Atoms of the tool store: elevation, owning tool level, intent keys, permitted and scanned callers, CRP-343 conflicts (CRP-363).",
@@ -59,7 +58,6 @@
     "ShortName": "ShowFailureAnalysis"
   },
   "Show-Home.py": {
-    "Admin": 1,
     "Audience": "User",
     "Category": "Standard Displays",
     "Description": "Master home page of all standard displays by subsystem and significance, with call-up and display hierarchy (CRP-410).",
@@ -77,7 +75,6 @@
     "ShortName": "ShowFailureDiagnostic"
   },
   "Show-LiveReview.py": {
-    "Admin": 1,
     "Audience": "User",
     "Category": "Standard Displays",
     "Description": "Guided operator live review: steps of an item's Live Test table, answered on the page and recorded in proposals.db (CRP-419).",
@@ -86,19 +83,16 @@
     "ShortName": "ShowLiveReview"
   },
   "SystemConfiguration\\Source\\Install-MermaidCli.ps1": {
-    "Admin": 1,
     "Audience": "Developer",
     "Category": "Machine Setup",
     "Role": "Repair"
   },
   "SystemConfiguration\\Source\\Repair-ExternalToolPaths.ps1": {
-    "Admin": 1,
     "Audience": "Developer",
     "Category": "Machine Setup",
     "Role": "Repair"
   },
   "SystemConfiguration\\Source\\Repair-NodeNpm.ps1": {
-    "Admin": 1,
     "Audience": "Developer",
     "Category": "Machine Setup",
     "Role": "Repair"

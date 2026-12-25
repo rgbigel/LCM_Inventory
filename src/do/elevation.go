@@ -2,12 +2,12 @@
 ================================================================================
 FILE NAME      : elevation.go
 PACKAGE        : main
-DESCRIPTION    : Atom-level elevation decision (CRP-343, decision D3 A) and the
+DESCRIPTION    : Elevation decision (CRP-427: eligible tool, listed atom, admin user) and the
                  non-elevated launcher (decision D1 A: explorer token +
                  CreateProcessWithTokenW).
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-12-21
+LAST MODIFIED  : 2026-12-25
 VERSION        : 10.2.12
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
@@ -24,17 +24,18 @@ CHANGE LOG:
 Implementation Choices (CRP-343):
   - The policy is LCM_Inventory/data/tools/elevation_policy.json, generated from tools.db by
     tools/Export-LcmElevationPolicy.py (the daemon has no SQLite driver); reloaded on change.
-  - verifyLegalElevation (D3/D4): fast path = intent table (elevated atom of an admin tool,
-    caller authenticated); slow path only when inconclusive (several atoms, missing parameter
-    switch, -elevated without atom): the direct caller tool on the process chain must have
-    tools.admin = 1. The client's -elevated flag alone grants nothing.
-  - Everything else runs with the token of the operator's explorer.exe (medium integrity,
+  - Everything not elevated runs with the token of the operator's explorer.exe (medium integrity,
     Session 1 desktop). Without an explorer token the request fails; there is no silent
     elevated fallback.
+Implementation Choices (CRP-427): one decision for every request (verifyLegalElevation). An elevated
+  atom runs elevated only when the request is authenticated, the user of the shell is an administrator,
+  and the tool is eligible (tools.admin yes) with the atom in its list. The tool is the catalogued caller
+  on the process chain; without one it is the atom itself. The client's -elevated flag grants nothing.
 Caveats: verified 2026-11-17 by probe: CreateProcessAsUser with the explorer token fails
   (privilege not held) and the linked token cannot be made primary; CreateProcessWithTokenW
   works and yields Medium Mandatory Level.
-2026-11-19 - 10.2.7: CRP-343 segment 2: tools.admin levels 0..3; an atom is legal only for an owner of level 3; slow-path caller decision (callerDecision): level 3, or level 2 with every requested atom in its list.
+2026-11-19 - 10.2.7: CRP-343 segment 2: tools.admin levels 0..3 (replaced by CRP-427).
+2026-12-25 - 10.2.13: CRP-427: tools.admin yes/no plus the list of permitted atoms; one decision; user-is-admin check.
 ================================================================================
 */
 
@@ -58,7 +59,6 @@ type policyAtom struct {
 	Executable string   `json:"executable"`
 	IntentKeys []string `json:"intent_keys"`
 	Parameters string   `json:"parameters"`
-	ToolAdmin  int      `json:"tool_admin"`
 }
 
 type elevationPolicy struct {
@@ -68,19 +68,14 @@ type elevationPolicy struct {
 	AllowedAtoms  map[string][]string `json:"allowed_atoms"`
 }
 
-// Admin levels of tools.admin (CRP-343 segment 2).
-const (
-	adminTBD        = 0
-	adminGranted    = 1
-	adminControlled = 2
-	adminFull       = 3
-)
+// toolEligible is the tools.admin value of a tool that may be granted elevation (CRP-427: 1 yes, 0 no).
+const toolEligible = 1
 
 // loadedPolicy is the normalized view of elevation_policy.json.
 type loadedPolicy struct {
-	Atoms   map[string]string          // normalized script -> required parameter switch ("" = none)
-	Tools   map[string]int             // normalized tool path -> admin level 0..3
-	Allowed map[string]map[string]bool // normalized controlled tool path -> normalized atom scripts it may call
+	Atoms   map[string]string          // normalized elevated script -> required parameter switch ("" = none)
+	Tools   map[string]int             // normalized tool path -> 1 eligible, 0 not
+	Allowed map[string]map[string]bool // normalized tool path -> normalized atom scripts it may call
 }
 
 func newLoadedPolicy() *loadedPolicy {
@@ -131,9 +126,6 @@ func loadPolicy(gitRoot string) *loadedPolicy {
 			byIntent := map[string]string{}
 			for i := range pol.ElevatedAtoms {
 				a := &pol.ElevatedAtoms[i]
-				if a.ToolAdmin != adminFull { // catalog error: an elevated atom of a tool below level 3 is never elevated
-					continue
-				}
 				if key := normalizeAtomPath(a.Script, gitRoot); key != "" {
 					lp.Atoms[key] = strings.ToLower(strings.TrimSpace(a.Parameters))
 					for _, ik := range a.IntentKeys {
@@ -232,76 +224,88 @@ type elevationVerdict struct {
 	Chain      string `json:"chain,omitempty"`
 }
 
-// verifyLegalElevation implements CRP-343 D3/D4: fast path from the intent table; slow path
-// (caller identification) only when the fast path is inconclusive.
+// callerChainFn and userIsAdmin are replaced by the unit tests.
+var (
+	callerChainFn = callerChain
+	userIsAdmin   = shellUserIsAdmin
+)
+
+// shellUserIsAdmin reports whether the user of the desktop shell is an administrator: a split UAC token
+// (limited or full) or, without UAC, an elevated shell token.
+func shellUserIsAdmin() (bool, error) {
+	tok, err := explorerPrimaryToken()
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = tok.Close() }()
+	var value, n uint32
+	if err := syscall.GetTokenInformation(tok, 18, (*byte)(unsafe.Pointer(&value)), 4, &n); err != nil { // TokenElevationType
+		return false, fmt.Errorf("token elevation type: %w", err)
+	}
+	if value != 1 { // not TokenElevationTypeDefault
+		return true, nil
+	}
+	if err := syscall.GetTokenInformation(tok, 20, (*byte)(unsafe.Pointer(&value)), 4, &n); err != nil { // TokenElevation
+		return false, fmt.Errorf("token elevation: %w", err)
+	}
+	return value != 0, nil
+}
+
+// verifyLegalElevation is the single elevation decision (CRP-427 G2).
 func verifyLegalElevation(req elevationRequest, gitRoot string) elevationVerdict {
 	pol := loadPolicy(gitRoot)
 	atoms, switchMissing := namedAtoms(req.Command, gitRoot, pol)
+	v := elevationVerdict{Elevate: false, Path: "decision"}
+	refuse := func(why string) elevationVerdict {
+		v.Reason = why + ": runs non-elevated"
+		return v
+	}
 
-	inconclusive := ""
 	switch {
-	case len(atoms) > 1:
-		inconclusive = "command names several elevated atoms (" + strings.Join(atoms, ", ") + ")"
-	case len(atoms) == 1 && switchMissing:
-		inconclusive = "elevated atom " + atoms[0] + " is narrowed by a parameter switch that the command lacks"
 	case len(atoms) == 0 && req.AskedElevated:
-		inconclusive = "-elevated requested for a command that names no elevated atom"
+		return refuse("-elevated requested for a command that names no elevated atom")
+	case len(atoms) == 0:
+		return refuse("not an elevated atom")
+	case isCompositeCommand(req.Command):
+		return refuse("composite command: an elevated atom runs elevated only as a single invocation (no ;, |, &&, redirection, newline, $( or backtick)")
+	case !req.Authenticated:
+		return refuse("elevated atom " + atoms[0] + " requested by an unauthenticated caller")
+	case switchMissing:
+		return refuse("elevated atom " + strings.Join(atoms, ", ") + " is narrowed by a parameter switch that the command lacks")
 	}
-
-	if len(atoms) > 0 && isCompositeCommand(req.Command) {
-		return elevationVerdict{Elevate: false, Path: "fast", Reason: "composite command: an elevated atom runs elevated only as a single invocation (no ;, |, &&, redirection, newline, $( or backtick): runs non-elevated"}
-	}
-
-	if inconclusive == "" {
-		switch {
-		case len(atoms) == 0:
-			return elevationVerdict{Elevate: false, Path: "fast", Reason: "not an elevated atom: runs non-elevated"}
-		case !req.Authenticated:
-			return elevationVerdict{Elevate: false, Path: "fast", Reason: "elevated atom " + atoms[0] + " requested by an unauthenticated caller: runs non-elevated"}
-		default:
-			return elevationVerdict{Elevate: true, Path: "fast", Reason: "elevated atom " + atoms[0]}
-		}
-	}
-
-	v := elevationVerdict{Elevate: false, Path: "slow", Reason: inconclusive}
-	if !req.Authenticated {
-		v.Reason += "; caller unauthenticated: runs non-elevated"
-		return v
-	}
-	chain, err := callerChain(req.RemoteAddr, daemonPort)
+	admin, err := userIsAdmin()
 	if err != nil {
-		v.Reason += "; caller not identified (" + err.Error() + "): runs non-elevated"
-		return v
+		return refuse("user not identified (" + err.Error() + ")")
+	}
+	if !admin {
+		return refuse("the user is not an administrator")
+	}
+	chain, err := callerChainFn(req.RemoteAddr, daemonPort)
+	if err != nil {
+		return refuse("caller not identified (" + err.Error() + ")")
 	}
 	v.Chain = describeChain(chain)
-	tool, level := directCallerTool(chain, gitRoot, pol.Tools)
-	v.CallerTool = tool
-	elevate, why := callerDecision(tool, level, pol.Allowed[tool], atoms, switchMissing)
-	v.Elevate = elevate
-	v.Reason += "; " + why
+	v.CallerTool, _ = directCallerTool(chain, gitRoot, pol.Tools)
+	v.Elevate, v.Reason = elevationDecision(v.CallerTool, pol, atoms)
 	return v
 }
 
-// callerDecision applies the CRP-343 call table to the direct caller tool: level 3 may use any legal
-// elevated atom; level 2 only atoms of its list; levels 0 and 1 none. Pure, so the table is unit-tested.
-func callerDecision(tool string, level int, allowed map[string]bool, atoms []string, switchMissing bool) (bool, string) {
-	switch {
-	case tool == "":
-		return false, "no catalogued caller tool on the process chain: runs non-elevated"
-	case len(atoms) == 0 || switchMissing:
-		return false, "caller tool " + tool + " requests no legal elevated atom: runs non-elevated"
-	case level == adminFull:
-		return true, "direct caller tool " + tool + " has level 3 (admin): elevated"
-	case level == adminControlled:
-		for _, a := range atoms {
-			if !allowed[a] {
-				return false, "direct caller tool " + tool + " is controlled and " + a + " is not in its atom list: runs non-elevated"
-			}
+// elevationDecision grants only when the tool is eligible and lists every requested atom. The tool is the
+// catalogued caller; without one each atom must be permitted to itself. Pure, so it is unit-tested.
+func elevationDecision(caller string, pol *loadedPolicy, atoms []string) (bool, string) {
+	for _, a := range atoms {
+		tool := caller
+		if tool == "" {
+			tool = a
 		}
-		return true, "direct caller tool " + tool + " is controlled and every requested atom is in its list: elevated"
-	default:
-		return false, fmt.Sprintf("direct caller tool %s has level %d: runs non-elevated", tool, level)
+		if pol.Tools[tool] != toolEligible {
+			return false, "tool " + tool + " is not eligible for elevation: runs non-elevated"
+		}
+		if !pol.Allowed[tool][a] {
+			return false, "atom " + a + " is not in the list of tool " + tool + ": runs non-elevated"
+		}
 	}
+	return len(atoms) > 0, "elevated atom " + strings.Join(atoms, ", ") + " permitted"
 }
 
 // elevationRefusal reports whether a request must be refused (BUG-421): -elevated was asked but the verdict
@@ -312,7 +316,7 @@ func elevationRefusal(askedElevated bool, v elevationVerdict) (string, bool) {
 		return "", false
 	}
 	return "[DO] -elevated refused, nothing was run: " + v.Path + " path: " + strings.TrimSuffix(v.Reason, ": runs non-elevated") +
-		". Elevation is granted only for a command that names an elevated atom of an admin tool (CRP-343), " +
+		". Elevation is granted only for an elevated atom in the list of an eligible tool and an admin user (CRP-427), " +
 		"for example pwsh.exe -File <tool>.ps1.", true
 }
 

@@ -61,3 +61,9 @@ T2 Missing mechanical checks are added; the Python unit tests (tests/test_*.py, 
      `Show-Actions.ps1`, `Show-LastLog.ps1` -> `Invoke-InteractiveDesktop.ps1`; `Show-LcmDaemon.ps1` ->
      `LcmDesktopDaemon.ps1`). Candidate: `Export-LcmElevationPolicy.py --check` (exit 3 on violations) as a readiness
      check (RULE-ELEV-003).
+
+## Carried From CRP-427 (2026-12-25)
+
+- 11 findings of `Export-LcmElevationPolicy.py --check`: 7 callers of the retired `Invoke-InteractiveDesktop.ps1`, 3 of
+  the old daemon scripts (`LcmDesktopDaemon.ps1`, `Register-LcmDesktopDaemon.ps1`), 1 of the mount worker's AHK helper.
+- Retirement of `LcmDesktopDaemon.ps1` and `Invoke-InteractiveDesktop.ps1`.

@@ -21,9 +21,8 @@
  * Implementation Choices (CRP-410 live test O3): the header subsystem is a text showing the active Subsystem column
  *   filter (showHeaderSubsystem), no dropdown.
  * Implementation Choices (CRP-361): "Code editor" starts VS Code as itself through the DO (no /open_editor).
- * Implementation Choices (CRP-343 segment 2): Admin is a level 0..3 shown as TBD / granted / controlled / admin
- *   (legacy booleans: true = admin, false = granted); filter, badge, editor and modal use the words; a run never adds
- *   -Elevated by itself, the DO decides per atom.
+ * Implementation Choices (CRP-427): Admin is yes / no (eligible for elevation); filter, badge, editor and
+ *   modal use the words.
  * Implementation Choices (BUG-352): DO requests carry the full command line (Run Selection); Admin filter accepts
  *   the dropdown values true/false; ToolHelp writes all output streams to a help file opened in Notepad++.
  * Modern dashboard controller supporting:
@@ -222,14 +221,9 @@
     let currentTool = sessionStorage.getItem('lcm_tools_tool') || initialConfig.Tool || 'All';
     let currentEnv = sessionStorage.getItem('lcm_tools_env') || initialConfig.Env || 'All';
     let currentAdmin = sessionStorage.getItem('lcm_tools_admin') || 'All';
-    // CRP-343: tools.admin level 0 = TBD, 1 = granted, 2 = controlled, 3 = admin (legacy true -> 3, false -> 1)
-    const ADMIN_WORDS = ['TBD', 'granted', 'controlled', 'admin'];
-    function adminLevel(v) {
-        if (v === true) return 3;
-        if (v === false) return 1;
-        const n = Number(v);
-        return (Number.isInteger(n) && n >= 0 && n <= 3) ? n : 0;
-    }
+    // CRP-427: tools.admin 1 = eligible for elevation (yes), 0 = no
+    const ADMIN_WORDS = ['no', 'yes'];
+    function adminLevel(v) { return (v === true || Number(v) === 1) ? 1 : 0; }
     function adminWord(v) { return ADMIN_WORDS[adminLevel(v)]; }
     let searchFilter = sessionStorage.getItem('lcm_tools_search') || initialConfig.Filter || '';
     
@@ -316,7 +310,7 @@
                 audBadge = '<span class="badge badge-internal badge-internal-solid">Internal</span>';
             }
             const admLevel = adminLevel(t.Admin); // CRP-343
-            const admBadge = '<span class="badge ' + (admLevel === 3 ? 'badge-admin-yes' : 'badge-admin-no') + '" title="Tool permission (CRP-343): ' + adminWord(t.Admin) + '">' + ['❔', '👤', '🔐', '🛡️'][admLevel] + ' ' + adminWord(t.Admin) + '</span>';
+            const admBadge = '<span class="badge ' + (admLevel === 1 ? 'badge-admin-yes' : 'badge-admin-no') + '" title="Eligible for elevation (CRP-427): ' + adminWord(t.Admin) + '">' + ['👤', '🛡️'][admLevel] + ' ' + adminWord(t.Admin) + '</span>';
             const editedMarker = t._edited ? '<span class="edited-tag" title="Cell overridden client-side">✏️</span>' : '';
 
             const extDisplay = '<span class="tool-ext-badge ' + ext.cls + '">' + ext.label + '</span>';
@@ -1194,8 +1188,8 @@
                 (t.Domain === groupVal) || 
                 (groupVal === 'HaSSD06' && ((t.SubSystem && t.SubSystem.startsWith('HaSSD06')) || (t.Group && t.Group.startsWith('HaSSD06')) || (t.Domain && t.Domain.startsWith('HaSSD06'))));
             
-            const legacyAdminVal = { 'Admin': 'admin', 'true': 'admin' }[adminVal] || adminVal; // CRP-343: words; legacy values mapped
-            const matchAdmin = (legacyAdminVal === 'All') || ((legacyAdminVal === 'User' || legacyAdminVal === 'false') ? adminLevel(t.Admin) < 3 : adminWord(t.Admin) === legacyAdminVal);
+            const legacyAdminVal = { 'Admin': 'yes', 'admin': 'yes', 'true': 'yes' }[adminVal] || adminVal; // CRP-343: words; legacy values mapped
+            const matchAdmin = (legacyAdminVal === 'All') || ((legacyAdminVal === 'User' || legacyAdminVal === 'false') ? adminLevel(t.Admin) === 0 : adminWord(t.Admin) === legacyAdminVal);
             const matchNoExit = (noexitVal === 'All') || (noexitVal === 'true' && t.NoExit) || (noexitVal === 'false' && !t.NoExit);
             const matchCat = (catVal === 'All') || (t.Category === catVal);
             const matchDesc = matchQuery(t.Description, descFilter);
@@ -1268,7 +1262,7 @@
         } else if (cardType === 'admin') {
             document.getElementById('card-admin').classList.add('active');
             resetColumnFilters(false);
-            document.getElementById('admin-select').value = 'admin';
+            document.getElementById('admin-select').value = 'yes';
             setAudienceTab('All');
         } else if (cardType === 'noexit') {
             const c = document.getElementById('card-noexit'); if (c) c.classList.add('active');
@@ -2197,7 +2191,7 @@
         const targetTool = toolsData[activeEditCell.idx];
         if (!targetTool) return;
         const baseStem = targetTool.Name.replace(/\.[^/.]+$/, "");
-        const parsedVal = activeEditCell.field === 'Admin' ? adminLevel(parseInt(val, 10)) : val; // CRP-343: level 0..3
+        const parsedVal = activeEditCell.field === 'Admin' ? adminLevel(parseInt(val, 10)) : val; // CRP-427: 0 / 1
 
         let stored = {};
         try { stored = JSON.parse(localStorage.getItem('lcm_tools_overrides') || '{}'); } catch(e) {}

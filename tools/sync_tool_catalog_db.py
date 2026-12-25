@@ -17,9 +17,9 @@ tools/lcm_display_registry.py); every store write inserts missing seed rows and 
 Implementation Choices (CRP-363 T3/T4, 2026-12-15): every store write refreshes atom_calls from the call scan
 (tools/lcm_atom_calls.py, full call graph); v_atoms carries the scanned callers; the intents export carries the atom
 of each intent with its elevation (the authority, atoms.elevated) and the level of the owning tool (0..3 and as text).
-Implementation Choices (CRP-343 segment 2): tools.admin is a level 0 = TBD, 1 = granted, 2 = controlled, 3 = admin
-(legacy JSON booleans: true -> 3, false -> 1); table tool_atom_permissions holds the elevated atoms a controlled tool
-may call (catalog field AllowedAtoms).
+Implementation Choices (CRP-427): tools.admin is 1 (yes, eligible for elevation) or 0 (no); table
+tool_atom_permissions is the one list of the elevated actions of a tool. An eligible tool without a list gets
+its own elevated action. atom_permissions is no longer filled.
 Implementation Choices (CRP-366): table runtimes is the interpreter registry (RULE-PY-010). It is owned by the
 database, not by the JSON catalog: the sync never deletes it, seed rows are inserted only when missing
 (ensure_runtimes), and the SQL dump carries the current rows. Paths inside the git root are stored relative to it
@@ -56,16 +56,11 @@ GIT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__
 
 
 def admin_level(value):
-    """CRP-343: tools.admin level 0..3; legacy booleans true -> 3, false -> 1; anything else -> 0 (TBD)."""
-    if value is True:
-        return 3
-    if value is False:
-        return 1
+    """CRP-427: tools.admin 1 = eligible for elevation, 0 = not; anything else -> 0."""
     try:
-        level = int(value)
+        return 1 if int(value) == 1 else 0
     except (TypeError, ValueError):
         return 0
-    return level if 0 <= level <= 3 else 0
 
 
 def get_default_paths():
@@ -209,7 +204,7 @@ def init_db(conn, workspace_root=None, workspace_role="LIVE", lcm_version="10.2.
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_intents_audience ON tool_intents(audience)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_intents_trampoline ON tool_intents(trampoline)")
 
-    # Table: tool_atom_permissions (CRP-343: elevated atoms a controlled tool may call through the DO)
+    # Table: tool_atom_permissions (CRP-427: elevated actions an eligible tool may call)
     cursor.execute(
         """
         CREATE TABLE IF NOT EXISTS tool_atom_permissions (
@@ -376,14 +371,17 @@ def ensure_store_schema(conn):
         CREATE VIEW v_atoms AS
         SELECT a.atom_id, a.script_path, a.entry_point, a.elevated, a.required_switch, a.runtime_key, a.archived_at,
                t.relative_path AS owning_tool, t.admin AS tool_level,
-               CASE t.admin WHEN 0 THEN 'TBD' WHEN 1 THEN 'granted' WHEN 2 THEN 'controlled' WHEN 3 THEN 'admin'
-                    ELSE 'TBD' END AS tool_level_text,
+               CASE t.admin WHEN 1 THEN 'yes' ELSE 'no' END AS tool_level_text,
                (SELECT group_concat(i.intent_key, ', ') FROM tool_intents i WHERE i.atom_id = a.atom_id) AS intent_keys,
-               (SELECT group_concat(pt.relative_path, ', ') FROM atom_permissions p JOIN tools pt ON pt.id = p.tool_id
-                 WHERE p.atom_id = a.atom_id) AS permitted_callers,
+               (SELECT group_concat(DISTINCT p.tool_relative_path) FROM tool_atom_permissions p
+                 JOIN tool_intents i ON lower(i.intent_key) = lower(p.intent_key)
+                 WHERE i.atom_id = a.atom_id) AS permitted_callers,
                (SELECT group_concat(DISTINCT ct.relative_path) FROM atom_calls c JOIN tools ct ON ct.id = c.caller_tool_id
                  WHERE c.atom_id = a.atom_id) AS callers,
-               CASE WHEN a.elevated = 1 AND t.admin <> 3 THEN 1 ELSE 0 END AS conflict
+               CASE WHEN a.elevated = 1 AND NOT EXISTS (SELECT 1 FROM tool_atom_permissions p
+                 JOIN tool_intents i ON lower(i.intent_key) = lower(p.intent_key)
+                 JOIN tools pt ON lower(replace(pt.relative_path, char(92), '/')) = lower(replace(p.tool_relative_path, char(92), '/'))
+                 WHERE i.atom_id = a.atom_id AND pt.admin = 1) THEN 1 ELSE 0 END AS conflict
         FROM atoms a LEFT JOIN tools t ON t.id = a.tool_id
         """
     )
@@ -480,7 +478,7 @@ def write_tools(conn, tools_list, now_iso):
                  default_text, default_kind, prm.get("Description")),
             )
         rel_path = t.get("RelativePath") or ""
-        for intent_key in as_list(t.get("AllowedAtoms")):  # CRP-343: elevated atoms a controlled tool may call
+        for intent_key in as_list(t.get("AllowedAtoms")):  # CRP-427: elevated actions the tool may call
             if rel_path and intent_key:
                 cursor.execute(
                     "INSERT OR IGNORE INTO tool_atom_permissions (tool_relative_path, intent_key) VALUES (?, ?)",
@@ -542,6 +540,26 @@ def write_intents(conn, intents_doc, now_iso):
     return len(intents_dict)
 
 
+def own_intent_key(script, keys):
+    """The intent key of a script's own action: the file stem when it is one of its keys, else the first key."""
+    stem = os.path.splitext(os.path.basename(norm_path(script)))[0]
+    lower = sorted(k.lower() for k in keys)
+    return stem if stem in lower else lower[0]
+
+
+def add_own_permissions(conn):
+    """CRP-427 G2: an eligible tool without a list may call its own elevated action."""
+    elevated = {}
+    for key, script in conn.execute("SELECT intent_key, script FROM tool_intents WHERE elevated = 1"):
+        elevated.setdefault(norm_path(script), []).append(key)
+    listed = {norm_path(r[0]) for r in conn.execute("SELECT tool_relative_path FROM tool_atom_permissions")}
+    for rel, in conn.execute("SELECT relative_path FROM tools WHERE admin = 1").fetchall():
+        path = norm_path(rel)
+        if path in elevated and path not in listed:
+            conn.execute("INSERT OR IGNORE INTO tool_atom_permissions (tool_relative_path, intent_key) VALUES (?, ?)",
+                         (rel, own_intent_key(path, elevated[path])))
+
+
 def rebuild_atoms(conn, now_iso):
     """CRP-363: one atom per intent script (entry_point NULL), owned by the tool of the same file; rows are never
     deleted - an atom without a script any more is archived (archived_at)."""
@@ -582,16 +600,8 @@ def rebuild_atoms(conn, now_iso):
     for intent_id, script in cursor.execute("SELECT id, script FROM tool_intents").fetchall():
         cursor.execute("UPDATE tool_intents SET atom_id = ? WHERE id = ?",
                        (atom_by_script.get(norm_path(script)), intent_id))
-    cursor.execute("DELETE FROM atom_permissions")
-    intent_script = {k.lower(): norm_path(s) for k, s in cursor.execute(
-        "SELECT intent_key, script FROM tool_intents")}
-    for rel_path, intent_key in cursor.execute(
-        "SELECT tool_relative_path, intent_key FROM tool_atom_permissions").fetchall():
-        tool_id = tools_by_path.get(norm_path(rel_path))
-        atom_id = atom_by_script.get(intent_script.get(str(intent_key).lower(), ""))
-        if tool_id is not None and atom_id is not None:
-            cursor.execute("INSERT OR IGNORE INTO atom_permissions (tool_id, atom_id) VALUES (?, ?)",
-                           (tool_id, atom_id))
+    cursor.execute("DELETE FROM atom_permissions")  # CRP-427: replaced by tool_atom_permissions
+    add_own_permissions(conn)
     refresh_atom_calls(conn, GIT_ROOT)  # CRP-363 T3: full call graph
     if os.environ.get("LCM_TOOLS_DB_PATH"):  # isolated test store: registry export goes next to it
         lcm_display_registry.refresh(conn, now_iso, os.path.join(os.path.dirname(os.environ["LCM_TOOLS_DB_PATH"]), "standard_displays.json"))

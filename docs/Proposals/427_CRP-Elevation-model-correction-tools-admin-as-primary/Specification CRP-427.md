@@ -5,7 +5,7 @@ Purpose: Elevation model correction: tools.admin as primary eligibility, atom ch
 Path: LCM_Inventory/docs/Proposals/427_CRP-Elevation-model-correction-tools-admin-as-primary/Specification CRP-427.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: In Progress  
+Status: In Review  
 Date: 2026-12-22 12:44:38
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 12:01:49
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 9
 App-ID: None
 ```
@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Follow-up of CRP-422 part 1 (deviation found 2026-12-22). Current behaviour: CRP-343 decides elevation per atom (tool_intents.elevated), tools.admin carries four levels 0 TBD / 1 granted / 2 controlled / 3 admin that never reached the rules (CRP-343 T6); the DO fast path elevates any authenticated command naming a level-3 script without checking the user's admin state; BUG-421 made the 86 level-3 tools (101 trampolines) really elevate. Operator model: tools.admin (Tool Explorer admin column) is the first level: admin-required = eligible for elevation, actual elevation depends on whether the user is an admin; the atom check is a secondary check of a tool's internal calls. Target model (binary column, or binary plus a list of permitted elevated callees) decided only after CRP-422 part 1 is documented (operator Q3 open). Includes the review of the 86 level-3 tools by the operator.
+Follow-up of CRP-422 part 1 (deviation found 2026-12-22). Current behaviour: CRP-343 decides elevation per atom (tool_intents.elevated), tools.admin carries four levels 0 TBD / 1 granted / 2 controlled / 3 admin that never reached the rules (CRP-343 T6); the DO fast path elevates any authenticated command naming a level-3 script without checking the user's admin state; BUG-421 made the 86 level-3 tools (101 trampolines) really elevate. Operator model: tools.admin (Tool Explorer admin column) is the first level: admin-required = eligible for elevation, actual elevation depends on whether the user is an admin; the atom check is a secondary check of a tool's internal calls. Target model (binary column, or binary plus a list of permitted elevated callees) decided only after CRP-422 part 1 is documented (operator Q3 open). Includes the review of the 86 level-3 tools by the operator. DONE (2026-12-25, this item).
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract
@@ -67,14 +67,14 @@ Model decided by the operator 2026-12-25: yes/no plus a list of permitted calls.
 
 Deviations found by CRP-422 Part 1 (inventory `LCM_Inventory/data/analysis/CRP-422/Part1-Inventory-R001.md`); documented there as current behaviour:
 
-1. `tools.admin` holds four levels (0 TBD / 1 granted / 2 controlled / 3 admin, CRP-343); the operator model is binary; the levels are in no rule (CRP-343 T6 not done).
-2. DO fast path (`src/do/elevation.go` `verifyLegalElevation`) elevates any authenticated single command naming one elevated atom, without the caller's level and without the user's admin state.
-3. Slow path `callerDecision`: level 3 any atom, level 2 listed atoms, levels 0 / 1 none.
-4. Since BUG-421 every level-3 tool (86 tools, 101 trampolines) really elevates when started non-elevated; many need no elevation (operator review of the level-3 list, e.g. `Create-LcmTool.ps1`).
-5. Three elevation flags: `tools.intent_elevated`, `tool_intents.elevated`, `atoms.elevated`.
-6. Two permission tables for the same fact: `atom_permissions` (by id) and `tool_atom_permissions` (by path and intent key).
+1. `tools.admin` holds four levels (0 TBD / 1 granted / 2 controlled / 3 admin, CRP-343); the operator model is binary; the levels are in no rule (CRP-343 T6 not done). DONE (2026-12-25).
+2. DO fast path (`src/do/elevation.go` `verifyLegalElevation`) elevates any authenticated single command naming one elevated atom, without the caller's level and without the user's admin state. DONE (2026-12-25).
+3. Slow path `callerDecision`: level 3 any atom, level 2 listed atoms, levels 0 / 1 none. DONE (2026-12-25).
+4. Since BUG-421 every level-3 tool (86 tools, 101 trampolines) really elevates when started non-elevated; many need no elevation (operator review of the level-3 list, e.g. `Create-LcmTool.ps1`). DONE (2026-12-25).
+5. Three elevation flags: `tools.intent_elevated`, `tool_intents.elevated`, `atoms.elevated`. DONE (2026-12-25).
+6. Two permission tables for the same fact: `atom_permissions` (by id) and `tool_atom_permissions` (by path and intent key). DONE (2026-12-25).
 7. `Export-LcmElevationPolicy.py` reports 11 open `non-admin-tool-invokes-elevated-atom` violations (also carried in CRP-373).
-8. Catalog build precedence (`tools/Update-ToolCatalog.ps1`): the stored `tools.db` row is overridden by the code dictionary `$metadataOverrides` inside the script (29 `Admin`, 67 `Audience` entries), which is overridden by `config/tool_catalog_overrides.json`; a tool without a declared level gets 3 from a text heuristic (patterns such as `Administrator`, `HKLM:`, `icacls`, role Invariants / Repair, a fixed name list) else 0; a repository whose `AGENTS.md` says `Elevation: Administrator` forces 3 (unless 2). A value stored in `tools.db` is therefore replaced at the next catalog sync wherever a higher source names it. Applies to `Admin` (and `AllowedAtoms`).
+8. Catalog build precedence (`tools/Update-ToolCatalog.ps1`): the stored `tools.db` row is overridden by the code dictionary `$metadataOverrides` inside the script (29 `Admin`, 67 `Audience` entries), which is overridden by `config/tool_catalog_overrides.json`; a tool without a declared level gets 3 from a text heuristic (patterns such as `Administrator`, `HKLM:`, `icacls`, role Invariants / Repair, a fixed name list) else 0; a repository whose `AGENTS.md` says `Elevation: Administrator` forces 3 (unless 2). A value stored in `tools.db` is therefore replaced at the next catalog sync wherever a higher source names it. Applies to `Admin` (and `AllowedAtoms`). DONE for `Admin` (2026-12-25); other columns -> CRP-428.
 9. Moved to BUG-429 (operator 2026-12-22). No tool runs `Export-LcmElevationPolicy.py`; `data/tools/elevation_policy.json` is regenerated only by a manual run (last 2026-12-21 13:30), so the DO daemon can decide on a policy older than `tools.db` (CRP-343 T3 "regenerated by every catalog sync" not implemented).
 
 ## 4. Carried From CRP-343 (superseded by CRP-427, operator 2026-12-25)

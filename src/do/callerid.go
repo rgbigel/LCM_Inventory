@@ -2,8 +2,8 @@
 ================================================================================
 FILE NAME      : callerid.go
 PACKAGE        : main
-DESCRIPTION    : Slow-path caller identification for the verify-legal-elevation helper
-                 (CRP-343 D4): loopback connection -> PID -> command line -> parent chain.
+DESCRIPTION    : Caller identification for the elevation decision (CRP-343 D4, CRP-427):
+                 loopback connection -> PID -> command line -> parent chain.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17
 LAST MODIFIED  : 2026-11-19
@@ -14,14 +14,16 @@ ENCODING       : UTF-8 (No BOM)
 CHANGE LOG:
 2026-11-17 - 10.2.4: CRP-343 initial implementation.
 ================================================================================
-Implementation Choices (CRP-343 D4): used only when the intent-table fast path is
-  inconclusive. The client PID comes from the OS TCP table (connection whose local port is
+Implementation Choices (CRP-343 D4, CRP-427): used for every request that names an elevated
+  atom. The DO client and gateway processes are skipped: their command lines carry the requested
+  command, not the caller. The client PID comes from the OS TCP table (connection whose local port is
   the request's remote port), never from request fields. The chain is walked at most
   maxCallerDepth parents; the first process whose command line names a catalogued tool is
   the direct caller tool.
 Caveats: in-process calls (pwsh "& script") are invisible at process level; the slow path
   sees the process that opened the connection.
-2026-11-19 - 10.2.7: CRP-343 segment 2: directCallerTool returns the caller tool's admin level 0..3.
+2026-11-19 - 10.2.7: CRP-343 segment 2: directCallerTool returns the caller tool's tools.admin value.
+2026-12-25 - 10.2.13: CRP-427: client and gateway processes skipped.
 ================================================================================
 */
 
@@ -160,20 +162,45 @@ func callerChain(remoteAddr string, serverPort int) ([]callerProcess, error) {
 	return chain, nil
 }
 
+// gatewayTools pass a request on for their caller; they are never the caller tool (CRP-427).
+var gatewayTools = map[string]bool{
+	"lcm_inventory/tools/invoke-lcmdo.ps1":              true,
+	"lcm_inventory/tools/invoke-lcmaction.ps1":          true,
+	"lcm_inventory/tools/invoke-interactivedesktop.ps1": true,
+}
+
+// isGatewayProcess reports the DO client or a gateway script.
+func isGatewayProcess(tokens []string, gitRoot string) bool {
+	for i, tok := range tokens {
+		t := strings.ToLower(strings.ReplaceAll(strings.Trim(tok, `"'`), `\`, "/"))
+		if i == 0 && (t == "do" || t == "do.exe" || strings.HasSuffix(t, "/do.exe")) {
+			return true
+		}
+		if gatewayTools[normalizeAtomPath(tok, gitRoot)] {
+			return true
+		}
+	}
+	return false
+}
+
 // directCallerTool returns the first catalogued tool named on the chain's command lines.
 func directCallerTool(chain []callerProcess, gitRoot string, tools map[string]int) (string, int) {
 	for i := range chain {
-		for _, tok := range splitCommandLine(chain[i].CommandLine) {
+		tokens := splitCommandLine(chain[i].CommandLine)
+		if isGatewayProcess(tokens, gitRoot) {
+			continue
+		}
+		for _, tok := range tokens {
 			key := normalizeAtomPath(tok, gitRoot)
 			if key == "" {
 				continue
 			}
-			if level, ok := tools[key]; ok {
-				return key, level
+			if admin, ok := tools[key]; ok {
+				return key, admin
 			}
 		}
 	}
-	return "", adminTBD
+	return "", 0
 }
 
 // describeChain renders the chain for the log.
