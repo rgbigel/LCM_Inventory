@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 17:10:14",
+  "generated_at": "2026-12-24 16:17:12",
   "generator": "LCM_Inventory/tools/Export-LcmElevationPolicy.py",
   "source": "LCM_Inventory/data/tools/tools.db",
   "rule": "CRP-343: elevated only for atoms with tool_intents.elevated = 1 whose owning tool has admin level 3; callers: level 3, or level 2 with the atom in its list",
@@ -1033,6 +1033,7 @@
     "LCM_Inventory\\tools\\ValidateRules.ps1": 1,
     "LCM_Inventory\\tools\\automation\\Mount-MacriumBrowseDialog.ahk": 3,
     "LCM_Inventory\\tools\\automation\\Select-BeyondCompareTab.ahk": 1,
+    "LCM_Inventory\\tools\\build_do.py": 0,
     "LCM_Inventory\\tools\\build_offline_docs.py": 1,
     "LCM_Inventory\\tools\\lcm_atom_calls.py": 0,
     "LCM_Inventory\\tools\\lcm_browser_extension.py": 0,
@@ -1290,7 +1291,7 @@
       "kind": "non-admin-tool-invokes-elevated-atom",
       "tool": "LCM_Inventory\\tools\\Show-LcmDaemon.ps1",
       "atom": "LCM_Inventory/tools/LcmDesktopDaemon.ps1",
-      "detail": "admin level 1; line 100: $daemonscript = join-path $toolsdir 'lcmdesktopdaemon.ps1'"
+      "detail": "admin level 1; line 103: $daemonscript = join-path $toolsdir 'lcmdesktopdaemon.ps1'"
     },
     {
       "kind": "non-admin-tool-invokes-elevated-atom",
