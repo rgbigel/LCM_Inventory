@@ -350,8 +350,8 @@
       "data_views": [],
       "template_path": null,
       "format_paths": [],
-      "subsystem": "HaSSD06",
-      "back_url": "/home#HaSSD06"
+      "subsystem": "HaSSD06_Inventory",
+      "back_url": "/home#HaSSD06_Inventory"
     },
     {
       "display_id": "live_review",
