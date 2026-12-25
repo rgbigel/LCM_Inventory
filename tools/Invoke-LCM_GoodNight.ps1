@@ -6,15 +6,16 @@
   Purpose: Executes the canonical LCM "Good Night" / "Save All" sequence:
            1. Scans workspace repositories for uncommitted changes and reports working-tree state.
            2. Save all: writes the session memory (Save-AllSessionMemory.ps1).
-           3. Archives daemon-log evidence before any publish-owned maintenance can change it.
+           3. Archives daemon-log evidence before any publish-owned maintenance can change it, then removes old,
+              unused temporary items of LCM_Inventory/scratch (lcm_scratch_cleanup.py, CRP-448; -DryRun only lists).
            4. Refreshes Control Hub data and AI governance exports (Update-Gemini.ps1, Show-LcmControl.ps1 -NoLaunch).
            5. Checkpoint commit of every Git repository below the git root that has changes (RULE-REV-001 item 7).
            6. Only with -Push: lockstep multi-repository publish (Invoke-LCM_Push.ps1).
            7. Logs structured [GOOD_NIGHT] audit receipt to cm_activity.log.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
-  Date: 2026-12-15
+  Version: 10.8.4
+  Date: 2026-12-24
   Implementation Choices (CRP-406 revision 1, operator 2026-12-15: a commit is a checkpoint of the state, not a
            review statement): every Git repository below the git root is committed (was a hard-coded list of 11);
            the commits declare LCM_COMMIT_KIND=checkpoint to the hook instead of --no-verify; SupportsShouldProcess
@@ -56,7 +57,7 @@ if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt
     throw 'Invoke-LCM_GoodNight.ps1 requires PowerShell 7 (pwsh.exe). Windows PowerShell (powershell.exe) is not supported.'
 }
 
-$scriptVersion = '10.8.3'
+$scriptVersion = '10.8.4'
 $scriptName = 'Invoke-LCM_GoodNight'
 
 if ($Help) {
@@ -157,6 +158,19 @@ if (Test-Path -LiteralPath $archiveScript) {
     Write-Host "  [OK] Selected $($archiveResult.FilesSelected) daemon log file(s); archived $($archiveResult.FilesArchived)." -ForegroundColor Green
 } else {
     throw "Archive-LcmDaemonLogs.ps1 was not found: $archiveScript"
+}
+
+# ------------------------------------------------------------------------------
+# 3b. Temporary Item Cleanup (CRP-448): a failure is reported and never stops GoodNight (RULE-EFF-002)
+# ------------------------------------------------------------------------------
+$cleanupScript = Join-Path $toolsDir 'lcm_scratch_cleanup.py'
+if (Test-Path -LiteralPath $cleanupScript) {
+  Write-Host "`n[3b] Removing Old Temporary Items (scratch, 7 days)..." -ForegroundColor Yellow
+  Import-Module -Name (Join-Path (Split-Path $toolsDir -Parent) 'modules\LcmRuntimeAtoms.psm1')
+  $cleanupArgs = @('-I', $cleanupScript)
+  if (-not $DryRun) { $cleanupArgs += '--apply' }
+  & (Get-LcmRuntimePath -Key 'python') @cleanupArgs
+  if (0 -ne $LASTEXITCODE) { Write-Warning 'Temporary item cleanup reported failures (see above).' }
 }
 
 # ------------------------------------------------------------------------------

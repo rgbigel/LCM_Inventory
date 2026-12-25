@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.33
+Version: 10.8.34
 Status: Authoritative Implementation  
-Date: 2026-12-24 16:36:00
+Date: 2026-12-24 16:45:40
 
 ---
 
@@ -319,6 +319,19 @@ ProductVersion = `Version`, then `go vet`, `go test`, `go build` into `scratch/d
 starts it through the logon task `LCM_DesktopDaemon_<user>` and checks that `/status` reports `Version`. `go` and
 `go-winres` are requisite entries of the tools.db table `runtimes`. `Show-LcmDaemon.ps1` (ShowDaemon) shows the
 `/status` version and the binary's FileVersion side by side.
+
+**Temporary item cleanup (CRP-448).** `tools/lcm_scratch_cleanup.py [--apply] [--days 7]` (GoodNight step 3b with
+`--apply`; without it only the plan is printed). Unit: a direct child of `scratch`, one folder of `BC_Review`, one
+session folder or loose file of `claude`; age = newest file time inside (folder modification times are not used).
+Never removed: what an unfinished proposal refers to (ledger row, bundle documents in any repository, item texts:
+path below `scratch`, file name of a loose file) or what is named after it; unfinished = every state except pushed,
+rejected, withdrawn, superseded. Temporary copies do not wait for the age limit: `db-backups` / `db-dumps` entries go once a push happened after them
+(`PUSH_EXECUTED` in `cm_activity.log`), a unit named after a pushed proposal at once. Also kept: `claude/bundled-skills`, `BC_Review` while Beyond Compare runs, cohort review folders while any cohort is open, units named by a scheduled task or
+targeted by a link that stays. A unit that only removed units link to is removed with them; links are removed, never
+followed; nothing outside `scratch` is removed; a git worktree entry is dropped only when its folder lay inside a removed item
+(no general prune). Administration data (ledger, tool catalog, inventory, review receipts, logs, SQL projections) is
+never deleted or changed: the databases are read-only, the only write is the own log. Log in
+`data/logs/lcm/`. Tests: `tests/test_lcm_scratch_cleanup.py`.
 
 ### 3.7 DO Route Decision (CRP-361, `src/do/route.go`, `src/do/client.go`)
 
