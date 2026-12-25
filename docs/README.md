@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-24 16:17:12  
+Updated: 2026-12-25 15:33:23  
 
 ---
 
@@ -239,6 +239,7 @@ TestWorkspaceReadiness
 | **LcmRepositoryNamingMigrationStaged** | [Invoke-LcmRepositoryNamingMigrationStaged.ps1](file:///LCM_Tools/tools/Invoke-LcmRepositoryNamingMigrationStaged.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-LcmRepositoryNamingMigrationStaged execution tool. | LcmRepositoryNamingMigrationStaged |
 | **LCMReviewIntake** | [Invoke-LCMReviewIntake.ps1](file:///LCM_Tools/tools/Invoke-LCMReviewIntake.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-LCMReviewIntake execution tool. | LCMReviewIntake |
 | **lcmruledrift** | [lcm_rule_drift.py](file:///LCM_Inventory/tools/lcm_rule_drift.py) | Utility | LCM_Inventory | Python | Utility | lcm_rule_drift execution tool. | lcmruledrift |
+| **lcmscratchcleanup** | [lcm_scratch_cleanup.py](file:///LCM_Inventory/tools/lcm_scratch_cleanup.py) | Utility | LCM_Inventory | Python | Utility | lcm_scratch_cleanup execution tool. | lcmscratchcleanup |
 | **LcmStageTwoFallback** | [Invoke-LcmStageTwoFallback.ps1](file:///LCM_Inventory/tools/Invoke-LcmStageTwoFallback.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmStageTwoFallback execution tool. | LcmStageTwoFallback |
 | **LCMStructureFixPostcleanup** | [LCM_StructureFix-Post-cleanup.ps1](file:///LCM_Tools/tools/LCM_StructureFix-Post-cleanup.ps1) | Utility | LCM_Tools | PowerShell | Utility | LCM_StructureFix-Post-cleanup execution tool. | LCMStructureFixPostcleanup |
 | **lcmsupervisionstore** | [lcm_supervision_store.py](file:///LCM_Supervision_Inventory/tools/lcm_supervision_store.py) | Utility | LCM_Supervision | Python | Utility | lcm_supervision_store execution tool. | lcmsupervisionstore |

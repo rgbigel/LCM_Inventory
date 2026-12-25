@@ -5,7 +5,7 @@ Purpose: Intent-Level Elevation Driven By Tool Intents Table
 Path: LCM_Inventory/docs/Proposals/343_CRP-Intent-Level-Elevation-Driven-By-Tool-Intents-Tabl/Specification CRP-343.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: In Progress  
+Status: Superseded  
 Date: 2026-12-09 19:21:22
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.6.4
 Author: Rolf, Claude
 Date: 2026-11-18 21:10:07
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Status: Superseded
+Plan-State: superseded
+Progress-State: deferred
 Priority: 7
 App-ID: None
 ```

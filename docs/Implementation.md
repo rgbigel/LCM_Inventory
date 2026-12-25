@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.34
+Version: 10.8.35
 Status: Authoritative Implementation  
-Date: 2026-12-24 16:45:40
+Date: 2026-12-25 16:15:57
 
 ---
 
@@ -103,6 +103,9 @@ Reinstate Revision, Hold, and the BCR of a cohort. Each action runs `tools/Invok
 
 The inspector also makes missing historical plan or walkthrough paths explicit; it
 does not invent cached document content when an old ledger reference no longer exists.
+
+- CRP-450: in the Control Hub (`assets/CM_CONTROL_HUB.html` 10.8.16) a click on a proposal name (work queue, dates
+  table) performs "Show CRP" (`showProposalBundle`); the rest of the row selects the ITEM.
 
 ### 3.2 Enforced Review Commit Gate
 

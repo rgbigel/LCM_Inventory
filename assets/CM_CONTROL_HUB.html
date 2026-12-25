@@ -1,7 +1,9 @@
 <!--
   Template: CM_CONTROL_HUB.html
-  Version: 10.8.15
-  Date: 2026-12-20 14:20:00
+  Version: 10.8.16
+  Date: 2026-12-25 16:15:57
+  Implementation Choices (CRP-450): a click on a proposal name (work queue and dates table) performs "Show CRP"
+  (showProposalBundle); the click does not also select the row. The rest of the row selects the ITEM as before.
   Implementation Choices (CRP-381 T3): the selected ITEM is an item view with its own URL (?Item=CRP:<id> or
   COH:<id>, the other launch parameters kept) and page title (LcmNav.item of lcm-display-nav.js); browser Back
   selects the previous ITEM again; a deep link selects its ITEM once the live ledger has arrived (LcmDisplayApply).
@@ -495,6 +497,8 @@
 
     .proposal-id { color: var(--blue); font: 600 12px var(--mono); }
     .proposal-title { font-weight: 600; color: var(--ink); }
+    .proposal-open { cursor: pointer; }
+    .proposal-open:hover { color: var(--blue); text-decoration: underline; }
     .repo-sub { display: block; color: var(--muted); margin-top: 1px; font: 11px var(--mono); }
 
     /* Badges */
@@ -3049,7 +3053,7 @@
           <tr id="row-${p.id}" onclick="selectItemTarget('CRP:${p.id}')" style="cursor: pointer;" title="${esc(evidence)}">
             <td>
               <span class="proposal-id">${esc(displayItemId(crpTag))}</span>
-              <span class="proposal-title">${esc(getProposalDisplayTitle(p))}</span>
+              <span class="proposal-title proposal-open" title="Show CRP" onclick="event.stopPropagation(); showProposalBundle(${p.id})">${esc(getProposalDisplayTitle(p))}</span>
               <span class="repo-sub">${esc(p.origin_repo || "LCM_Inventory")} · <span style="font-weight:600; color:var(--blue);">${esc(p.lcm_version || "Legacy")}</span></span>
             </td>
             <td class="cohort-cell">
@@ -4327,7 +4331,7 @@
             <td><strong style="color: var(--blue);">#${p.id}</strong> <span style="font-size: 10px; color: var(--muted);">${crpTag}</span></td>
             <td><span class="repo-sub" style="margin: 0;">${esc(p.origin_repo || "-")}</span></td>
             <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${esc(p.title)}">
-              <strong>${esc(p.title)}</strong>
+              <strong class="proposal-open" title="Show CRP: ${esc(p.title)}" onclick="showProposalBundle(${p.id})">${esc(p.title)}</strong>
             </td>
             <td><span class="state-badge state-${vis}">${vis.toUpperCase()}</span></td>
             <td style="font-family: var(--mono); font-size: 11px; color: var(--blue); font-weight: 600;">${esc(latestTs)}</td>
