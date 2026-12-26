@@ -1163,6 +1163,10 @@ separate; `DOIT` may automate flow to, but never through, the latter.
 
 `Invoke-ProposalAction.ps1 -Immediately` and `Complete-Review.ps1 -Immediately` (alias `-Force` in both) carry the operator instruction `IMMEDIATELY` (RULE-REV-001): implicit acceptance, no Beyond Compare review. The open-items, documentation and lifecycle checks are never skipped, and completion refuses while an Implementation Plan or Walkthrough is still the scaffold placeholder. `COH-<prime>` completes every member of the open cohort through the items path; a single member of a cohort is only recorded as accepted (`bcr_bypass_authorized`) and completes with the cohort. The Control Hub offers one Force / Immediately item action and shows a recorded `IMMEDIATELY` badge (`bcr_bypass_authorized`, time and user; cohort id from `bcr_scope`) on the item and its cohort card.
 
+## Completion without committable changes (BUG-455)
+
+`tools/Complete-Review.ps1` counts the origin repository of an item as changed only when `Get-LcmCommitPathSet` returns committable paths, as for the governed repositories. Excluded files alone leave a lifecycle-only completion. Test: `tests/ProposalCompletion.Tests.ps1`.
+
 ## Data design display (CRP-411)
 
 `tools/Show-DataDesign.py` (ShowDataDesign, display `data_design`, routes `/data_design`) writes `data/artifacts/SHOW_DATA_DESIGN.html`: one section per subsystem (`<Name>_Inventory` other than `LCM_Inventory` counts to `<Name>`), parameters `?subsystem=<name>` (without it all subsystems) and `?view=tables` or `?view=docs` (without it both).

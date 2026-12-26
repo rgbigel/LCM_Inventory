@@ -245,7 +245,8 @@ $originRepos = @($members | ForEach-Object {
         $origin = if ($member.PSObject.Properties['origin_repo']) { [string]$member.origin_repo } elseif ($member.PSObject.Properties['OriginRepo']) { [string]$member.OriginRepo } else { '' }
         if (-not [string]::IsNullOrWhiteSpace($origin) -and $changed -notcontains $origin) {
             $originPath = Join-Path $WorkspaceRoot $origin
-            if ((Test-Path -LiteralPath (Join-Path $originPath '.git')) -and @(& git -C $originPath status --porcelain 2>$null).Count -gt 0) { $origin }
+            # BUG-455: only committable changes count; excluded files alone leave a lifecycle-only completion
+            if ((Test-Path -LiteralPath (Join-Path $originPath '.git')) -and @((Get-LcmCommitPathSet -RepositoryPath $originPath).Committable).Count -gt 0) { $origin }
         }
     })
 $repositories = @(@($obligationRepos) + @($changed) + @($originRepos) | Where-Object { $_ } | Select-Object -Unique)

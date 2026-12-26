@@ -129,6 +129,15 @@ if ($SkipLifecycleSynchronization) { [pscustomobject]@{ RepositoryName = $Reposi
     Get-TestState 'BUG-001' | Should -Be 'completed'
   }
 
+  It 'completes the lifecycle only when the origin repository has only excluded changes (BUG-455)' {
+    Set-TestStore @((New-TestItem 1 'BUG-001' 'in_review'))
+    $null = New-Item -ItemType Directory -Path (Join-Path $script:workspaceRoot 'LCM_Inventory\logs') -Force
+    Set-Content -LiteralPath (Join-Path $script:workspaceRoot 'LCM_Inventory\logs\x.log') -Value 'x'
+    $null = & $script:tool -Target 'BUG-001' -SubmitScriptPath $script:stub -WorkspaceRoot $script:workspaceRoot 6>$null
+    @(Get-SubmitLines).Count | Should -Be 0
+    Get-TestState 'BUG-001' | Should -Be 'completed'
+  }
+
   It 'completes the lifecycle only when no repository has changes' {
     Set-TestStore @((New-TestItem 1 'BUG-001' 'in_review'))
     $null = & $script:tool -Target 'BUG-001' -SubmitScriptPath $script:stub -WorkspaceRoot $script:workspaceRoot 6>$null
