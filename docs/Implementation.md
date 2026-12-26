@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.38
+Version: 10.8.39
 Status: Authoritative Implementation  
-Date: 2026-12-26 15:25:23
+Date: 2026-12-26 15:28:59
 
 ---
 
@@ -1161,4 +1161,4 @@ separate; `DOIT` may automate flow to, but never through, the latter.
 
 ## IMMEDIATELY and FORCE (CRP-454)
 
-`Invoke-ProposalAction.ps1 -Immediately` and `Complete-Review.ps1 -Immediately` (alias `-Force` in both) carry the operator instruction `IMMEDIATELY` (RULE-REV-001): implicit acceptance, no Beyond Compare review. The open-items, documentation and lifecycle checks are never skipped. `COH-<prime>` completes every member of the open cohort through the items path; a single member of a cohort is only recorded as accepted (`bcr_bypass_authorized`) and completes with the cohort. The Control Hub offers no Force or Immediately action; it shows a recorded `IMMEDIATELY` badge (`bcr_bypass_authorized`, time and user; cohort id from `bcr_scope`) on the item and its cohort card.
+`Invoke-ProposalAction.ps1 -Immediately` and `Complete-Review.ps1 -Immediately` (alias `-Force` in both) carry the operator instruction `IMMEDIATELY` (RULE-REV-001): implicit acceptance, no Beyond Compare review. The open-items, documentation and lifecycle checks are never skipped. `COH-<prime>` completes every member of the open cohort through the items path; a single member of a cohort is only recorded as accepted (`bcr_bypass_authorized`) and completes with the cohort. The Control Hub offers one Force / Immediately item action and shows a recorded `IMMEDIATELY` badge (`bcr_bypass_authorized`, time and user; cohort id from `bcr_scope`) on the item and its cohort card.
