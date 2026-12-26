@@ -4,8 +4,8 @@ Module: docs/LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md
 Purpose: Authoritative architectural memory anchor, governance methodology, and operational principles for the multi-repo LCM platform.  
 Path: LCM_Inventory/docs/LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md  
 Authors: Rolf, LCM_AI Engine  
-Version: 10.8.1
-Date: 2026-12-14
+Version: 10.8.2
+Date: 2026-12-26 14:00:31
 
 ---
 
@@ -121,7 +121,7 @@ When `Invoke-WorkspacePush.ps1` runs, it produces a **coherent, cross-repository
    * Dispatches `git push origin <branch>` sequentially across all modified repositories.
 
 4. **Phase 4: Post-Push Ledger Finalization**:
-   * Transitions completed proposals in `proposals.json` from `completed` to `pushed` with immutable timestamps.
+   * Transitions completed proposals in `proposals.db` from `completed` to `pushed` with immutable timestamps.
    * Appends a structured `PUSH_EXECUTED` event to `logs/cm_activity.log`.
 
 5. **Dry-Run Simulation Guard (`-DryRun` / `-WhatIf`)**:

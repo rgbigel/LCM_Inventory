@@ -20,7 +20,7 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-ToolsExplorer.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
+  Version: 10.8.4
   Date: 2026-12-22 12:44:38
   Implementation Choices (BUG-429): header corrected to the current dispatch (DO daemon, no Invoke-InteractiveDesktop,
   no elevation from the Admin column) and the staged edits.
@@ -299,7 +299,7 @@ if ($NoBrowser) {
   if ($Lifecycle) {
     Write-Host "LIFECYCLE QUICK REFERENCE: Suggested -> In Progress -> Verified -> In Review -> Completed -> Pushed" -ForegroundColor Cyan
     Write-Host "Use BCR <CRP-ID> and COMPLETE <CRP-ID>; repository-only review and completion are blocked." -ForegroundColor Yellow
-    Write-Host "-Immediately is a temporary documented BUG-cohort quality-check deferral; it is not -Force." -ForegroundColor Yellow
+    Write-Host "-Immediately (alias -Force) is implicit acceptance: no review, all mandatory checks still apply." -ForegroundColor Yellow
     Write-Host "Inspect proposal state with: ShowCM -Lifecycle -Id <CRP-ID>" -ForegroundColor Green
     Write-Host ""
   }

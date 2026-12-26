@@ -8,7 +8,7 @@
   Purpose: Protect Control Hub and Standard Display integration invariants.
   Path: tests/ControlHubSafety.Tests.ps1
   Authors: Rolf, Copilot, Claude
-  Version: 10.8.2
+  Version: 10.8.3
   Date: 2026-12-19
   Implementation Choices (CRP-382 S3): the stale checks are rebuilt from the display requirements: the artifact is a
   data-free template (T1: no ledger, documents, logs or receipts baked in); the page reads the ledger and document keys
@@ -133,7 +133,7 @@ Describe 'Control Hub rendered-artifact safety' {
     $template | Should -Not -Match 'DAEMON_URL \+ "/open_editor"'  # CRP-354: editor buttons start Notepad++ through the DO
     $template | Should -Match 'function openInNotepadPlusPlus'
     $template | Should -Match 'displayItemId\(crpTag\)'  # CRP-359 revision 3: <nnn>_<Kind> in the table
-    ([regex]::Matches($template, [regex]::Escape('onclick="showProposalBundle(${p.id})"'))).Count | Should -Be 1  # CRP-354: top entry only
+    ([regex]::Matches($template, [regex]::Escape('onclick="showProposalBundle(${p.id})"'))).Count | Should -Be 2  # CRP-354 top entry, CRP-450 proposal name
     $template | Should -Not -Match 'Open-LcmNotepadPlusPlus\.ps1'  # CRP-354: direct DO calls, no pwsh console window
     $template | Should -Not -Match 'Activate-Window\.ahk'  # CRP-354: daemon /foreground, no AHK
     $template | Should -Match 'DAEMON_URL \+ "/foreground"'

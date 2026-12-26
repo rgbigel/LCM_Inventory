@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Proposals/374_CRP-Language-Direction-And-Recurring-Powe
 Authors: Rolf, Claude  
 Version: 10.7.4  
 Status: Suggested  
-Date: 2026-12-09 21:06:12
+Date: 2026-12-26 13:43:09
 
 ```yaml
 CRP-ID: CRP-374
@@ -73,12 +73,6 @@ At `verified`:
 
 After `verified` only the handover remains (review list and live test run). A content change after that point
 reopens the item to `in_progress`.
-
-## Absorbed From CRP-358 (2026-12-01 18:18:00)
-
-- Open item for this rule change set: RULE-EFF-001 (auto-accepted artifacts) and RULE-LCM-004 (review-exempt
-  `LCM_Inventory` paths) name `docs/Proposals/_blobs/` (ledger item texts, internal representations of
-  proposals.db columns; operator 2026-12-01). The tools apply it already (CRP-358).
 
 ## Observed PowerShell Pitfalls 2026-12-01 (input for T2, from CRP-358)
 

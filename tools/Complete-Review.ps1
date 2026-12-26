@@ -10,7 +10,7 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.17
+    Version: 10.8.18
     Date: 2026-12-22
     Implementation Choices (CRP-434): the origin repository of an item is committed too when it is outside the
     governed list of Get-LcmChangedGovernedRepositories (a subsystem such as SystemConfiguration) and has changes on
@@ -72,6 +72,7 @@ param(
 
     [switch]$MinimalTests,
 
+    [Alias('Immediately')]
     [switch]$Force,
 
     [switch]$Plan,
@@ -99,6 +100,7 @@ if ($Help -or $null -eq $Target -or @($Target).Count -eq 0) {
     Write-Host '  -Details       : Commit message text'
     Write-Host '  -Plan          : Show members and repositories only'
     Write-Host '  -MinimalTests  : Record test_scope minimal'
+    Write-Host '  -Immediately   : Implicit acceptance, no review needed (alias of -Force, RULE-REV-001)'
     Write-Host '  -Help          : Displays this help screen'
     Write-Host '=========================================================================='
     return
@@ -113,6 +115,15 @@ Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmReviewCompletionAtom
 $isProductionSubmit = [System.IO.Path]::GetFullPath($SubmitScriptPath) -eq [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'Submit-ReviewResult.ps1'))
 
 $targets = @($Target | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
+# CRP-454: IMMEDIATELY COH-<prime> accepts every member without a review
+$immediateCohort = ''
+if ($Force -and $targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
+    $immediateCohort = $targets[0]
+    $declared = @((Get-ProposalStore).review_cohorts | Where-Object { $_.id -eq $immediateCohort -and $_.state -eq 'open' })
+    if ($declared.Count -ne 1) { throw "Cohort '$immediateCohort' is not the open review cohort." }
+    $targets = @($declared[0].proposal_ids | ForEach-Object { [string]$_ })
+}
 
 # ----------------------------------------------------------------------------- cohort
 if ($targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
@@ -160,6 +171,21 @@ $notReady = @($members | Where-Object { [string]$_.state -notin $completableStat
 if ($notReady.Count -gt 0) {
     throw ("Not ready for completion (no change made): {0}." -f (@($notReady | ForEach-Object { '{0} is {1}' -f $_.crp_id, $_.state }) -join '; '))
 }
+# CRP-454: IMMEDIATELY on a single member of the open cohort accepts that member only; the cohort completes later
+if ($Force -and -not $immediateCohort -and $members.Count -eq 1) {
+    $cohortStore = Get-ProposalStore
+    $owner = @($cohortStore.review_cohorts | Where-Object { $_.state -eq 'open' -and [int]$members[0].id -in @($_.proposal_ids) -and @($_.proposal_ids).Count -gt 1 })
+    if ($owner.Count -eq 1) {
+        $accepted = @($cohortStore.proposals | Where-Object { $_.id -eq $members[0].id })[0]
+        $accepted | Add-Member -NotePropertyName 'bcr_bypass_authorized' -NotePropertyValue $true -Force
+        $accepted | Add-Member -NotePropertyName 'bcr_bypass_authorized_by' -NotePropertyValue $env:USERNAME -Force
+        $accepted | Add-Member -NotePropertyName 'bcr_bypass_authorized_at' -NotePropertyValue (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') -Force
+        Set-ProposalStore -Store $cohortStore
+        Write-Host ("Accepted {0} without review; it completes with cohort {1} once the other members are reviewed." -f $members[0].crp_id, $owner[0].id) -ForegroundColor Green
+        return
+    }
+}
+
 $open = @($members | Where-Object { [string]$_.state -ne 'completed' })
 $identities = @($members | ForEach-Object { [string]$_.crp_id })
 
@@ -189,11 +215,7 @@ if ($isProductionSubmit) {
         if (1 -eq $LASTEXITCODE) { ($openItemsOut -join ' ') }
     }
     if (@($unpassed).Count -gt 0) {
-        if ($Force) {
-            Write-Warning ('Open items not passed on, continued under -Force: {0}' -f (@($unpassed) -join '; '))
-        } else {
-            throw ('Not ready for completion (no change made): open items not passed on (BUG-393): {0}' -f (@($unpassed) -join '; '))
-        }
+        throw ('Not ready for completion (no change made): open items not passed on (BUG-393): {0}' -f (@($unpassed) -join '; '))
     }
 }
 
@@ -219,11 +241,7 @@ if ($isProductionSubmit -and -not $Plan -and $repositories.Count -gt 0) {
     $docGateOut = @(& (Get-LcmRuntimePath -Key 'python') @docGateArgs 2>&1)
     $docGateOut | ForEach-Object { Write-Host $_ }
     if (1 -eq $LASTEXITCODE) {
-        if ($Force) {
-            Write-Warning 'Main documentation not updated, continued under -Force (BUG-403).'
-        } else {
-            throw 'Not ready for completion (no change made): main documentation not updated (BUG-403, RULE-DOC-011); see [DOC-GATE] lines above.'
-        }
+        throw 'Not ready for completion (no change made): main documentation not updated (BUG-403, RULE-DOC-011); see [DOC-GATE] lines above.'
     }
 }
 
@@ -234,11 +252,7 @@ if ($isProductionSubmit -and -not $Plan -and $repositories.Count -gt 0) {
     $lifecycleExit = $LASTEXITCODE
     $lifecycleOut | ForEach-Object { Write-Host $_ }
     if (0 -ne $lifecycleExit) {
-        if ($Force) {
-            Write-Warning 'Lifecycle rule, tables and code disagree, continued under -Force (CRP-398).'
-        } else {
-            throw 'Not ready for completion (no change made): lifecycle rule, tables and code disagree (CRP-398); see [LIFECYCLE-CHECK] lines above.'
-        }
+        throw 'Not ready for completion (no change made): lifecycle rule, tables and code disagree (CRP-398); see [LIFECYCLE-CHECK] lines above.'
     }
 }
 
@@ -319,6 +333,7 @@ foreach ($m in $open) {
     }
     $null = Move-LcmProposalLifecycleState -Id $m.id -State 'completed' -Details ("Review completed together with {0} ({1})." -f ($identities -join ', '), $(if ($shaText) { $shaText } else { 'no repository change' }))
 }
+if ($immediateCohort) { $null = Set-LcmReviewCohort -Action close -CohortId $immediateCohort }  # CRP-454
 Write-Host ("Completed {0}; commits: {1}." -f ($identities -join ', '), $(if ($shaText) { $shaText } else { 'none' })) -ForegroundColor Green
 if ($isProductionSubmit) {
     # CRP-358: restructuring backups are deleted once the completion checks passed (learned advice 2026-11-18)

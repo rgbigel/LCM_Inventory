@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.19
+Version: 10.8.20
 Status: Authoritative Requirements  
-Date: 2026-12-24 16:45:40
+Date: 2026-12-26 14:44:54
 
 ---
 
@@ -47,7 +47,7 @@ Date: 2026-12-24 16:45:40
 - Receipts must record repository name, target branch, commit hash, commit message, and changed file paths.
 
 ### REQ-WINV-003: Single Source of Truth for Proposals (`RULE-LCM-001`)
-- All change requests, bug fixes, and feature proposals `MUST` be registered in `LCM_Inventory/data/proposals/proposals.json`.
+- All change requests, bug fixes, and feature proposals `MUST` be registered in `LCM_Inventory/data/proposals/proposals.db`.
 - Proposals must contain: unique integer `id`, `title`, `state`, `origin_repo`, `priority`, and formal `plan_path`.
 - **Legacy Backward Compatibility Guard**: When parsing legacy proposals, imported historical records, or external CRPs where `origin_repo` is absent or null, tools and consumers `MUST NOT` throw runtime exceptions or break proposal ingestion. They `MUST` fallback gracefully to `'LCM_Inventory'` (or root repository context) and log a non-fatal warning for metadata backfill.
 
@@ -156,7 +156,7 @@ commit.
   active cohort exists; it targets that cohort. All membership and lifecycle
   changes MUST validate the complete prospective cohort before persistence and
   MUST roll back as a unit on validation or persistence failure.
-- Before Gate 2 continuation, a COH operation MUST automatically synchronize
+- Before AR continuation, a COH operation MUST automatically synchronize
   every declared member to the required gate state. Synchronization is
   fail-closed: an unmet precondition, invalid evidence, unresolved target, or
   member error stops the operation, starts no BCR, and advances no member.
@@ -167,9 +167,9 @@ commit.
   for the resolved cohort scope. Its disposition MUST enumerate and resolve
   every member. Individual CRP BCRs remain individual scopes and MUST NOT be
   represented as cohort acceptance.
-- Gate 1 is the CRP planning/activation halt. Gate 2 is the aligned visual BCR
-  decision. `DOIT` is a flow switch that may cross Gate 1 execution pauses but
-  MUST stop at Gate 2; it is never a Gate 2 bypass. Lifecycle actions,
+- CDR is the CRP planning/activation halt. AR is the aligned visual BCR
+  decision. `DOIT` is a flow switch that may cross CDR execution pauses but
+  MUST stop at AR-BC; it is never an AR bypass. Lifecycle actions,
   including open/close, synchronization, BCR disposition, completion, and
   their audit records, MUST be atomic.
 - The Control Hub MUST expose deterministic row actions appropriate to the

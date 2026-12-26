@@ -330,5 +330,5 @@ $block.Add('* **Protected and kept**: ' + $(if (@($data.protected_kept).Count -g
 $block.Add("* **Manifest**: $Manifest (hash $actual).")
 Add-Content -LiteralPath $rollupPath -Value ($block -join "`r`n") -Encoding UTF8
 
-Write-CleanupLog 'SUMMARY' ("Applied {0}: {1} entries deleted, {2} ledger rows compacted; in-place log appended to {3}. Gate 2: review the deletions with BCR before commit." -f $data.run_id, $deleted.Count, $compacted, $rollupPath)
+Write-CleanupLog 'SUMMARY' ("Applied {0}: {1} entries deleted, {2} ledger rows compacted; in-place log appended to {3}. AR: review the deletions with BCR before commit." -f $data.run_id, $deleted.Count, $compacted, $rollupPath)
 [pscustomobject]@{ RunId = $data.run_id; Deleted = $deleted.Count; Compacted = $compacted; Ledger = $ledgerPath; Log = $rollupPath }

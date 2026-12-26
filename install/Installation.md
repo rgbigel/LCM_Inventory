@@ -4,9 +4,9 @@ Module: install/Installation.md
 Purpose: Authoritative 7-phase operational installation, configuration, health verification, update, and rollback runbook for LCM_Inventory.  
 Path: LCM_Inventory/install/Installation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.4  
+Version: 10.8.5  
 Status: Authoritative Standard  
-Date: 2026-12-20 14:49:32
+Date: 2026-12-26 14:00:31
 
 ---
 
@@ -135,7 +135,7 @@ LCM_Inventory\
 │   ├── tool_catalog.json              # Authoritative catalog of tools and macros
 │   └── config.json                    # Workspace environment baseline settings
 ├── data\                              # Governed persistent evidence and stores
-│   ├── proposals\proposals.json       # Canonical proposal ledger
+│   ├── proposals\proposals.db       # Canonical proposal ledger
 │   ├── inbox_ack\                     # Two-phase inbox acknowledgement records
 │   └── logs\lcm\                      # Audit execution logs
 ├── install\                           # Operational runbooks (RULE-DOC-004)
@@ -295,4 +295,4 @@ If deployment or updates encounter critical regressions:
    ```
 
 4. **Preservation Invariant**:
-   Never purge or wipe `data/proposals/proposals.json` or `data/inbox_ack/` during uninstallation or rollback; these contain permanent governance receipts and lifecycle state.
+   Never purge or wipe `data/proposals/proposals.db` or `data/inbox_ack/` during uninstallation or rollback; these contain permanent governance receipts and lifecycle state.

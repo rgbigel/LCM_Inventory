@@ -4,8 +4,8 @@ Module: LCM_Inventory
 Purpose: Authoritative Configuration Management (CM), multi-repository state tracking, LCM version lifecycle management, commit/push audit logging, and centralized Change Request (CR) management across `Git_Repositories\`.  
 Path: LCM_Inventory/README.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.6  
-Date: 2026-12-14
+Version: 10.8.7  
+Date: 2026-12-26 14:00:31
 
 ---
 
@@ -15,7 +15,7 @@ In compliance with [`DocumentationStandardsPolicy.md`](../LCM_AI/.agents/rules/D
 
 1. **[Architecture Specification](docs/Architecture.md)**: End-user view, system topology diagrams, proposal lifecycle progression, and Beyond Compare review gate architecture.
 2. **[Requirements Specification](docs/Requirements.md)**: Normative technical constraints, prerequisites, CM governance invariants (`RULE-REV-001` - `008`), and display standards compliance.
-3. **[Implementation Specification](docs/Implementation.md)**: Directory layout, `WorkspaceCM.psm1` module cmdlets, tool scripts catalog, and canonical JSON schemas (`proposals.json`, `inventory.json`).
+3. **[Implementation Specification](docs/Implementation.md)**: Directory layout, `WorkspaceCM.psm1` module cmdlets, tool scripts catalog, and canonical JSON schemas (`proposals.db`, `inventory.json`).
 4. **[Consistency Analysis Operations](docs/AnalysisOperations.md)**: Repeat procedure, immutable evidence contents, and retention/cleanup rules for CON analysis runs.
 
 ---

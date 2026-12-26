@@ -3,12 +3,12 @@
     Executes proposal lifecycle actions and configures lifecycle governance settings.
 .DESCRIPTION
     Module: tools/Invoke-ProposalAction.ps1
-    Implementation Choices (CRP-357): accept / complete / proceed hand all Gate 2 targets of one call to
+    Implementation Choices (CRP-357): accept / complete / proceed hand all AR targets of one call to
     Complete-Review.ps1 together (one commit per repository, lifecycle once); cohorts as well.
     Implementation Choices (BUG-341): the bcr action launches exactly one joint BCR for a declared
     cohort (RULE-LCM-002); all other members only record their review metadata (-NoLaunch). Before,
     tight granularity launched one review per member (6 BC windows for COH-331 on 2026-11-16).
-    Implementation Choices (BUG-351): (a) completion (complete, proceed to completed, Gate 2 accept) commits
+    Implementation Choices (BUG-351): (a) completion (complete, proceed to completed, AR accept) commits
     every governed repository with committable changes, because the BCR review covers the whole workspace;
     each non-primary repository is registered and resolved as a cross-repository review obligation, the primary
     repository (origin, else the last changed one) runs last and moves the item to completed. Before, only the
@@ -22,7 +22,7 @@
     repositories as obligations without a lifecycle change (R1).
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Implementation Choices (CRP-359): bundle Specification paths come from Resolve-LcmBundleDocumentPath.
-    Version: 10.8.13
+    Version: 10.8.14
     Date: 2026-12-20
     Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
     Implementation Choices (CRP-406 revision 1): -Preview is defined for bcr only; every other action refuses it before
@@ -48,7 +48,7 @@ param(
     [Parameter(Mandatory = $false, HelpMessage = 'New title when executing action rename or title')]
     [string]$Title = '',
 
-    [Parameter(Mandatory = $false, HelpMessage = 'Explicit Gate-1-accepted proposal ID required for structural App creation')]
+    [Parameter(Mandatory = $false, HelpMessage = 'Explicit CDR-accepted proposal ID required for structural App creation')]
     [ValidateRange(1, [int]::MaxValue)]
     [int]$ProposalId,
 
@@ -155,8 +155,8 @@ if ($Help) {
     Write-Host "  -ProgressState    : Target progress state (undecided, queued, in_progress, completed, pushed, etc.)"
     Write-Host "  -Priority         : Priority level 0-10 (legacy aliases: C=10, H=8, M=5, L=3, D=1)"
     Write-Host "  -Granularity      : Review granularity: coarse or tight"
-    Write-Host "  -Force            : Visual-review confirmation exception only; lifecycle and preflight rules still apply"
-    Write-Host "  -Immediately      : Emergency quality deferral; one CRP target becomes BUG, multi-target cohort requires BUG"
+    Write-Host "  -Immediately      : Operator instruction IMMEDIATELY: implicit acceptance, the BC review may be skipped"
+    Write-Host "  -Force            : Alias of -Immediately; code rules, documentation and ledger checks always apply"
     Write-Host "  -CohortAction     : Cohort action: create, add, remove, hold, reopen, or close"
     Write-Host "  -CohortId         : Declared cohort identifier, COH-<prime proposal ID>"
     Write-Host "  -Preview          : Resolve and report a BCR cohort without launching review"
@@ -258,6 +258,9 @@ function Add-LcmBugMergedFinding {
     return $target
 }
 
+# CRP-454: -Force is an alias of -Immediately (operator instruction IMMEDIATELY, RULE-REV-001)
+if ($Immediately) { $Force = [switch]$true }
+
 # Assert implementation allowed for modifying actions unless -Force is specified
 if ($Action -in @('do', 'proceed', 'advance', 'accept', 'accepted', 'commit', 'complete', 'completed', 'verify') -and -not $Force) {
     Assert-LcmImplementationAllowed
@@ -309,13 +312,6 @@ if ($Action -ne 'list') {
         $logLine = "[$logTimestamp] [ACTION_DISPATCH] $switchSummary User=$env:USERNAME"
         Add-Content -LiteralPath $cmLogFile -Value $logLine -Encoding UTF8
     }
-}
-
-if ($Immediately) {
-    if ([string]::IsNullOrWhiteSpace($TargetExpression)) {
-        throw '-Immediately requires an explicit target. A single CRP target is reclassified as BUG; a multi-proposal cohort must contain a BUG.'
-    }
-    Enable-LcmImmediateBugRecovery -Ids @(Resolve-ProposalIdExpression -Expression $TargetExpression) -Reason $Details
 }
 
 if ($TargetExpression -match '^COH-\d+$' -and $Action -in @('do', 'proceed', 'advance', 'accept', 'accepted', 'verify', 'push', 'hold', 'reopen', 'withdraw')) {
@@ -802,8 +798,8 @@ switch -Regex ($Action) {
             $cur = if ($existing.state) { $existing.state } else { 'suggested' }
             switch ($cur) {
                 'suggested' {
-                    # Gate 1 Acceptance: Accept specification -> start implementation (in_progress)
-                    $g1Details = if ($Details) { $Details } else { "Gate 1 Acceptance: Specification accepted by operator" }
+                    # CDR Acceptance: Accept specification -> start implementation (in_progress)
+                    $g1Details = if ($Details) { $Details } else { "CDR Acceptance: Specification accepted by operator" }
                     Move-LcmProposalLifecycleState -Id $id -State 'in_progress' -Details $g1Details | Out-Null
                 }
                 'held' {
@@ -812,12 +808,12 @@ switch -Regex ($Action) {
                     Move-LcmProposalLifecycleState -Id $id -State $resume -Details $heldDetails | Out-Null
                 }
                 default {
-                    # Gate 2 Acceptance: Accept implementation/review -> complete
+                    # AR Acceptance: Accept implementation/review -> complete
                     if ($cur -in @('verified', 'in_progress')) {
                         if ($cur -eq 'in_progress') {
-                            Move-LcmProposalLifecycleState -Id $id -State 'verified' -Details "Auto-transitioned to verified for Gate 2 acceptance" | Out-Null
+                            Move-LcmProposalLifecycleState -Id $id -State 'verified' -Details "Auto-transitioned to verified for AR acceptance" | Out-Null
                         }
-                        Move-LcmProposalLifecycleState -Id $id -State 'in_review' -Details "Auto-transitioned to in_review for Gate 2 acceptance" | Out-Null
+                        Move-LcmProposalLifecycleState -Id $id -State 'in_review' -Details "Auto-transitioned to in_review for AR acceptance" | Out-Null
                         $store = Get-ProposalStore
                         $existing = $store.proposals | Where-Object { $_.id -eq $id } | Select-Object -First 1
                     }
@@ -841,7 +837,7 @@ switch -Regex ($Action) {
             }
         }
         if ($gate2Identities.Count -gt 0) {
-            $gate2Details = if ($Details) { $Details } else { 'Gate 2 Acceptance: Operator accepted item' }
+            $gate2Details = if ($Details) { $Details } else { 'AR Acceptance: Operator accepted item' }
             Invoke-LcmReviewCompletion -Identity @($gate2Identities) -Details $gate2Details -MinimalTests:$MinimalTests -Force:$Force  # CRP-357: together
             $updated = @(Get-ProposalStore | ForEach-Object { $_.proposals } | Where-Object { $_.id -in $targetIds })
         }

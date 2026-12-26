@@ -6,7 +6,7 @@
 #          batch operations, review granularity ('coarse' | 'tight'), repo review queue inspection,
 #          and persistent ledger storage in LCM_Inventory.
 # Authors: Rolf, Claude, LCM_AI Engine
-# Version: 10.8.18
+# Version: 10.8.19
 # Implementation Choices (CRP-358 step 4): the live ledger is proposals.db. Get-ProposalStore returns the export of the
 #          tables and item texts (lcm_proposal_store.py; export text cached per database write time); Set-ProposalStore
 #          imports into it. Step 5 (2026-12-01): proposals.json no longer exists in the live store; Get-ProposalStorePath
@@ -16,7 +16,7 @@
 #          texts, internal representations of proposals.db columns, exempt from review).
 # Implementation Choices (CRP-355 revision C): Set-ProposalStore refuses a write in which a ledger row would lose a field it
 #          has in the stored version (only the transient status_note may go); archiving marks, never drops.
-# Implementation Choices (operator Gate 2 review 2026-11-19): the Specification header ends every line with the Markdown
+# Implementation Choices (operator AR review 2026-11-19): the Specification header ends every line with the Markdown
 #          line break (two spaces), also 'Version:'.
 # Implementation Choices (BUG-380 B14): New-LCM_Proposal gives a BUG priority 6 unless -Priority is passed.
 # Implementation Choices (BUG-407): a title starting with 'BUG:' (intake syntax, RULE-LCM-015) registers a BUG; the
@@ -36,7 +36,7 @@
 #          mode, always_proceed, bundle kind) from item_kinds and the Specification / Plan / Walkthrough texts from the
 #          document templates (ProposalCatalogData.psm1); no default or template text is held here.
 # Implementation Choices (BUG-364): transitions and actions follow the flat state table of ProposalReviewFlowPolicy
-#          (CRP-261): Gate 2 acceptance walks verified -> in_review step by step (no direct in_progress/verified ->
+#          (CRP-261): AR acceptance walks verified -> in_review step by step (no direct in_progress/verified ->
 #          completed, no in_review -> verified); held resumes or is withdrawn (no supersede); withdrawn and rejected
 #          are terminal (view; rejected keeps create-linked-bug, which creates a new item); completed and pushed
 #          may be reinstated to suggested or in_progress (reinstate / reinstate -Changes).
@@ -1280,53 +1280,6 @@ function Set-LcmProposalBugIdentity {
     return $proposal
 }
 
-function Enable-LcmImmediateBugRecovery {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory = $true)]
-        [int[]]$Ids,
-
-        [Parameter(Mandatory = $true)]
-        [string]$Reason
-    )
-
-    if ([string]::IsNullOrWhiteSpace($Reason)) {
-        throw '-Immediately requires -Details documenting the severity, deadlock, loop, race condition, or inability to self-remedy.'
-    }
-
-    $store = Get-ProposalStore
-    $proposals = @()
-    foreach ($id in $Ids) {
-        $proposal = @($store.proposals | Where-Object { $_.id -eq $id })[0]
-        if ($null -eq $proposal) { throw "Proposal #$Id was not found." }
-        $proposals += $proposal
-    }
-    $triggerBugs = @($proposals | Where-Object {
-        $proposalId = if ($_.PSObject.Properties['crp_id'] -and $_.crp_id) { [string]$_.crp_id } else { [string]$_.cr_id }
-        $proposalId -match '^BUG-\d+$'
-    })
-    if ($triggerBugs.Count -eq 0) {
-        if ($proposals.Count -ne 1) {
-            throw '-Immediately requires an explicit multi-proposal cohort containing at least one BUG proposal.'
-        }
-        $reclassified = Set-LcmProposalBugIdentity -Id $proposals[0].id -Details $Reason
-        $proposals = @($reclassified)
-        $triggerBugs = @($reclassified)
-        $store = Get-ProposalStore
-    }
-    $triggerBugIds = @($triggerBugs | ForEach-Object {
-        if ($_.PSObject.Properties['crp_id'] -and $_.crp_id) { [string]$_.crp_id } else { [string]$_.cr_id }
-    }) -join ', '
-    foreach ($proposal in $proposals) {
-        $proposal | Add-Member -NotePropertyName 'quality_checks_deferred' -NotePropertyValue $true -Force
-        $proposal | Add-Member -NotePropertyName 'immediate_recovery_reason' -NotePropertyValue $Reason -Force
-        $proposal | Add-Member -NotePropertyName 'immediate_recovery_started_at' -NotePropertyValue (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') -Force
-        $proposal | Add-Member -NotePropertyName 'immediate_recovery_trigger_bugs' -NotePropertyValue $triggerBugIds -Force
-    }
-    Set-ProposalStore -Store $store
-    return @($proposals)
-}
-
 function Get-LcmProposalLifecycleAudit {
     [CmdletBinding()]
     param()
@@ -1973,6 +1926,7 @@ function Set-LcmReviewCohort {
             repositories        = $repositories
             created_at          = (Get-Date).ToString('o')
             updated_at          = (Get-Date).ToString('o')
+            closed_at           = $null
         }
         $persistStore = Get-ProposalStore
         if (-not $persistStore.PSObject.Properties['review_cohorts'] -or $null -eq $persistStore.review_cohorts) {
@@ -2867,7 +2821,7 @@ function Assert-LcmProposalImplementationEligibility {
     $eligibleStates = @('in_progress', 'verified', 'in_review')
     $proposalState = [string]$proposal[0].state
     if ($proposalState -notin $eligibleStates) {
-        throw "GOVERNANCE BLOCK: Proposal #$ProposalId is '$proposalState'. Structural implementation requires Gate 1 acceptance and an eligible state: $($eligibleStates -join ', ')."
+        throw "GOVERNANCE BLOCK: Proposal #$ProposalId is '$proposalState'. Structural implementation requires CDR acceptance and an eligible state: $($eligibleStates -join ', ')."
     }
 
     $bundlePath = if ($proposal[0].PSObject.Properties['bundle_dir'] -and $proposal[0].bundle_dir) {
@@ -3295,7 +3249,7 @@ Set-Alias -Name Purge-Bundle -Value Remove-LcmProposalBundle
 Set-Alias -Name Get-Doc -Value Get-LcmProposalDocument
 
 Export-ModuleMember -Function Get-ProposalStorePath, Get-ProposalStore, Set-ProposalStore, Read-LcmProposalDocument, Write-LcmProposalDocument, Test-LcmProposalDocument, `
-    Get-LCM_Proposals, Get-WorkspaceProposals, New-LCM_Proposal, New-WorkspaceProposal, Get-LcmProposalLifecycleActions, Test-LcmProposalLifecycleTransition, Get-LcmProposalReviewObligations, Register-LcmCrossRepositoryReviewObligation, Complete-LcmCrossRepositoryReviewObligation, Move-LcmProposalLifecycleState, Start-LcmProposalReinstatement, Restore-LcmProposalReviewState, Set-LcmProposalBugIdentity, Enable-LcmImmediateBugRecovery, Get-LcmProposalLifecycleAudit, Set-LCM_ProposalState, Set-WorkspaceProposalState, Set-LCM_ProposalProgress, Set-WorkspaceProposalProgress, `
+    Get-LCM_Proposals, Get-WorkspaceProposals, New-LCM_Proposal, New-WorkspaceProposal, Get-LcmProposalLifecycleActions, Test-LcmProposalLifecycleTransition, Get-LcmProposalReviewObligations, Register-LcmCrossRepositoryReviewObligation, Complete-LcmCrossRepositoryReviewObligation, Move-LcmProposalLifecycleState, Start-LcmProposalReinstatement, Restore-LcmProposalReviewState, Set-LcmProposalBugIdentity, Get-LcmProposalLifecycleAudit, Set-LCM_ProposalState, Set-WorkspaceProposalState, Set-LCM_ProposalProgress, Set-WorkspaceProposalProgress, `
     Set-LCM_ProposalPriority, Set-WorkspaceProposalPriority, Save-ProposalPlan, Save-ProposalWalkthrough, `
     Resolve-ProposalIdExpression, Get-LcmReviewCohortResolution, Save-LcmReviewCohortReceipt, Get-LcmReviewCohortCompletionPlan, Complete-LcmReviewCohortAcceptance, Set-LcmReviewCohort, Test-LcmProposalVerificationPrecondition, Sync-LcmCohortGateState, Invoke-LcmCohortLifecycleAction, Set-LcmProposalSupersession, Set-LcmProposalRetirement, Invoke-ProposalBatchAction, New-LcmLifecycleFailureReport, Format-LcmLifecycleFailureReport, New-LcmLifecycleFailureException, `
     Set-ReviewGranularity, Get-ReviewGranularity, Set-LCMMode, Get-LCMMode, Set-TestingMode, Get-TestingMode, `

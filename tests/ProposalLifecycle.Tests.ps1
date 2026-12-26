@@ -96,7 +96,7 @@ Describe 'Proposal lifecycle authority' {
     $implementation | Should -Match '```mermaid'
     $implementation | Should -Match ([regex]::Escape('1 - REVIEW accepted'))
     $implementation | Should -Match ([regex]::Escape('2 - REVIEW opened'))
-    $implementation | Should -Match ([regex]::Escape('May cross Gate 1; never accepts or bypasses Gate 2.'))
+    $implementation | Should -Match ([regex]::Escape('May cross CDR; never accepts or bypasses AR.'))
   }
 
   It 'does not let the DOIT switch bypass 2 - REVIEW' {
@@ -760,78 +760,6 @@ Describe 'Proposal lifecycle authority' {
       $updated.state | Should -Be 'in_progress'
       $updated.identity_history.Count | Should -Be 1
       $updated.identity_history[0].from_identity | Should -Be 'CRP-9005'
-    }
-  }
-
-  It 'reclassifies a single immediate target and defers its quality checks' {
-    InModuleScope ProposalManager {
-      $script:testProposalStore = [PSCustomObject]@{
-        proposals = @(
-          [PSCustomObject]@{
-            id = 9006
-            crp_id = 'CRP-9006'
-            state = 'in_progress'
-            progress_state = 'in_progress'
-            disposition = $null
-          }
-        )
-      }
-      Mock Get-ProposalStore { $script:testProposalStore }
-      Mock Set-ProposalStore {}
-
-      $updated = @(Enable-LcmImmediateBugRecovery -Ids 9006 -Reason 'Deadlock prevents normal recovery.')
-      $updated[0].crp_id | Should -Be 'BUG-9006'
-      $updated[0].quality_checks_deferred | Should -BeTrue
-      $updated[0].immediate_recovery_trigger_bugs | Should -Be 'BUG-9006'
-      $updated[0].state | Should -Be 'in_progress'
-    }
-  }
-
-  It 'defers an explicit BUG cohort without reclassifying other proposals' {
-    InModuleScope ProposalManager {
-      $script:testProposalStore = [PSCustomObject]@{
-        proposals = @(
-          [PSCustomObject]@{
-            id = 9007
-            crp_id = 'BUG-9007'
-            state = 'in_progress'
-            progress_state = 'in_progress'
-            disposition = $null
-          },
-          [PSCustomObject]@{
-            id = 9008
-            crp_id = 'CRP-9008'
-            state = 'in_progress'
-            progress_state = 'in_progress'
-            disposition = $null
-          }
-        )
-      }
-      Mock Get-ProposalStore { $script:testProposalStore }
-      Mock Set-ProposalStore {}
-
-      $updated = @(Enable-LcmImmediateBugRecovery -Ids @(9007, 9008) -Reason 'Race condition requires emergency recovery.')
-      $updated.Count | Should -Be 2
-      $script:testProposalStore.proposals[0].quality_checks_deferred | Should -BeTrue
-      $script:testProposalStore.proposals[1].quality_checks_deferred | Should -BeTrue
-      $script:testProposalStore.proposals[1].crp_id | Should -Be 'CRP-9008'
-      $script:testProposalStore.proposals[1].immediate_recovery_trigger_bugs | Should -Be 'BUG-9007'
-    }
-  }
-
-  It 'rejects an immediate multi-proposal cohort without a BUG' {
-    InModuleScope ProposalManager {
-      $script:testProposalStore = [PSCustomObject]@{
-        proposals = @(
-          [PSCustomObject]@{ id = 9009; crp_id = 'CRP-9009'; state = 'in_progress' },
-          [PSCustomObject]@{ id = 9010; crp_id = 'CRP-9010'; state = 'in_progress' }
-        )
-      }
-      Mock Get-ProposalStore { $script:testProposalStore }
-      Mock Set-ProposalStore {}
-
-      { Enable-LcmImmediateBugRecovery -Ids @(9009, 9010) -Reason 'Loop requires emergency recovery.' } |
-        Should -Throw '*multi-proposal cohort containing at least one BUG*'
     }
   }
 

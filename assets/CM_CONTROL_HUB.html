@@ -1,6 +1,6 @@
 <!--
   Template: CM_CONTROL_HUB.html
-  Version: 10.8.16
+  Version: 10.8.17
   Date: 2026-12-25 16:15:57
   Implementation Choices (CRP-450): a click on a proposal name (work queue and dates table) performs "Show CRP"
   (showProposalBundle); the click does not also select the row. The rest of the row selects the ITEM as before.
@@ -31,7 +31,7 @@
   only after the action has written it (before: the action ran asynchronously and the refresh showed old states).
   Implementation Choices (CRP-359 revision 3): the proposal table shows item IDs as <nnn>_<Kind> (e.g. 365_BUG), like the
   bundle folders; ledger IDs, commands and document names keep CRP-nnn / BUG-nnn.
-  Implementation Choices (CRP-354, operator Gate 2 changes 2026-11-18): the document window's "Edit in Notepad++" button starts
+  Implementation Choices (CRP-354, operator AR changes 2026-11-18): the document window's "Edit in Notepad++" button starts
   Notepad++ through the DO like "Show CRP" (no /open_editor, which opened another VS Code window); both use
   a direct DO call of notepad++.exe, then the daemon's /foreground (waits for the window, passes the Windows
   foreground lock); no PowerShell step, no AHK (operator 2026-11-18); preview kept; "Show CRP" only at the top of
@@ -1221,7 +1221,7 @@
             <option value="show_crp">📂 Show CRP</option>
             <option value="do">Do / Start ITEM</option>
             <option value="advance">⚡ Advance ITEM</option>
-            <option value="accept">✅ Accept ITEM (Gate 1/2)</option>
+            <option value="accept">✅ Accept ITEM (CDR / AR)</option>
             <option value="proceed">Proceed ITEM</option>
             <option value="verify">Verify ITEM</option>
             <option value="bcr">Open Review for ITEM</option>
@@ -1245,7 +1245,7 @@
             <option value="unfinished" selected>Unfinished Business</option>
             <option value="all">All Proposals</option>
             <option value="open">Open Business (All Open Work)</option>
-            <option value="suggested">Suggested (Awaiting Gate 1)</option>
+            <option value="suggested">Suggested (Awaiting CDR)</option>
             <option value="inprogress">In Progress</option>
             <option value="review">Pending Review</option>
             <option value="complete">Ready to Push</option>
@@ -1306,7 +1306,7 @@
         </div>
         <div class="rail-state" id="rail-suggested" onclick="filterByRail('suggested')" title="Proposals in Suggested / 1 - REVIEW state">
           <div class="rail-name">Suggested <span class="rail-count" id="count-suggested">0</span></div>
-          <span class="rail-detail">awaiting Gate 1</span>
+          <span class="rail-detail">awaiting CDR</span>
         </div>
         <div class="rail-state" id="rail-inprogress" onclick="filterByRail('inprogress')" title="Proposals progressing from Scoped up to Committed">
           <div class="rail-name">In Progress <span class="rail-count" id="count-inprogress">0</span></div>
@@ -1484,7 +1484,7 @@
       </div>
       <div class="modal-body">
         <p id="overrideModalDesc" style="margin-top: 0; color: var(--ink);">
-          The selected action is not normally permitted in the item's current state. No operator switch can bypass lifecycle transition, exact-CRP, syntax, readiness, or push-preflight requirements. `-Immediately` is a separate documented emergency quality-deferral path.
+          The selected action is not normally permitted in the item's current state. No operator switch can bypass lifecycle transition, exact-CRP, syntax, readiness, or push-preflight requirements. Force / IMMEDIATELY only replaces the Beyond Compare review.
         </p>
 
         <label class="override-option">
@@ -2333,11 +2333,11 @@
           return;
         }
         if (action === "reopen" && state !== "held") {
-          showErrorModal("Reopen Not Allowed", `Proposal #${target.item.id} is currently in state '${state.toUpperCase()}'.\n\n'Reopen' applies only to proposals that are currently HELD.\n${state === "suggested" ? "• For a SUGGESTED proposal: use 'Do / Start ITEM' or 'Accept ITEM (Gate 1)' to start implementation." : state === "completed" ? "• For a COMPLETED proposal: use 'Reinstate Revision' to reopen." : ""}`);
+          showErrorModal("Reopen Not Allowed", `Proposal #${target.item.id} is currently in state '${state.toUpperCase()}'.\n\n'Reopen' applies only to proposals that are currently HELD.\n${state === "suggested" ? "• For a SUGGESTED proposal: use 'Do / Start ITEM' or 'Accept ITEM (CDR)' to start implementation." : state === "completed" ? "• For a COMPLETED proposal: use 'Reinstate Revision' to reopen." : ""}`);
           return;
         }
         if (action === "complete" && ["suggested", "completed", "pushed"].includes(state)) {
-          showErrorModal("Complete Not Allowed", `Proposal #${target.item.id} cannot be completed from state '${state.toUpperCase()}'.\n\n${state === "completed" ? "This proposal is ALREADY completed." : "Proposals must pass Gate 1 acceptance, implementation, and review before completion."}`);
+          showErrorModal("Complete Not Allowed", `Proposal #${target.item.id} cannot be completed from state '${state.toUpperCase()}'.\n\n${state === "completed" ? "This proposal is ALREADY completed." : "Proposals must pass CDR acceptance, implementation, and review before completion."}`);
           return;
         }
       }
@@ -2346,7 +2346,7 @@
       const effectiveAction = target.kind === "COH" && target.item.synthetic && ["do", "proceed"].includes(action)
         ? "bcr"
         : action;
-      if (["force", "immediately", "retire", "supersede", "reinstate"].includes(action)) { openTargetActionModal(action); return; }
+      if (["force", "retire", "supersede", "reinstate"].includes(action)) { openTargetActionModal(action); return; }
       const obligationSwitch = target.kind === "COH" && target.item.synthetic
         ? ` -ReviewObligationId "${target.item.obligation_id}"`
         : "";
@@ -2384,8 +2384,7 @@
       pendingTargetAction = action;
       const tag = target.item.crp_id || target.item.cr_id || `CRP-${target.item.id}`;
       const descriptions = {
-        force: "-Force remains an exception only to interactive Gate 2 visual-review confirmation. It does not waive lifecycle, syntax, readiness, or push checks.",
-        immediately: "-Immediately is a distinct emergency quality-check deferral. It requires a documented reason and uses the selected CRP only.",
+        force: "Force means IMMEDIATELY: implicit acceptance, the item is completed without a Beyond Compare review. Code rules, documentation and ledger checks still apply.",
         retire: "Retire changes this CRP to withdrawn and records a required retirement reason.",
         supersede: "Supersede records the selected CRP as superseded and stores the relationship on both it and its active successor.",
         reinstate: "Reinstate preserves prior delivery evidence. Leave concrete correction requests empty to return this CRP to Suggested; provide them to resume implementation, verification, and exact-identity BCR."
@@ -2408,15 +2407,14 @@
       const reason = $("targetActionReason").value.trim();
       const successor = $("targetActionSuccessorId").value.trim();
       const changes = $("targetActionChanges").value.trim();
-      if (["immediately", "retire"].includes(action) && !reason) { showErrorModal("Reason Required", `${action.toUpperCase()} requires a documented reason.`); return; }
+      if (["retire"].includes(action) && !reason) { showErrorModal("Reason Required", `${action.toUpperCase()} requires a documented reason.`); return; }
       if (action === "supersede" && (!/^\d+$/.test(successor) || Number(successor) === Number(target.item.id))) { showErrorModal("Successor ID Required", "Supersede requires a distinct numeric successor CRP ID."); return; }
       closeModal("targetActionModal");
       pendingTargetAction = "";
       const id = target.item.id;
       const safeReason = reason.replace(/"/g, "'");
       let command = "";
-      if (action === "force") command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action bcr -TargetExpression "${id}" -Force${safeReason ? ` -Details "${safeReason}"` : ""}`;
-      else if (action === "immediately") command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action proceed -TargetExpression "${id}" -Immediately -Details "${safeReason}"`;
+      if (action === "force") command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action complete -TargetExpression "${id}" -Immediately${safeReason ? ` -Details "${safeReason}"` : ""}`;
       else if (action === "retire") command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action retire -TargetExpression "${id}" -Details "${safeReason}"`;
       else if (action === "reinstate") {
         const safeChanges = changes.replace(/"/g, "'");
@@ -2607,7 +2605,7 @@
                          ["complete", "published", "cancelled", "withdrawn", "superseded", "rejected"].includes(vis);
         if (!isClosed) openCount++;
 
-        // Suggested: intake awaiting Gate 1
+        // Suggested: intake awaiting CDR
         if (status === "suggested" || vis === "open") suggestedCount++;
 
         // In Progress: following scoped up to but excluding committed
@@ -3112,8 +3110,7 @@
                 <button class="show-dropdown-item" onclick="showStateHistory(${p.id})"><span class="btn-icon">📜</span> Show State History</button>
                 <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
                 <div class="show-dropdown-title" style="color:var(--red);">FIX</div>
-                <button class="show-dropdown-item" onclick="openTargetActionModal('force')"><span class="btn-icon">🚨</span> Force (Gate 2 only)</button>
-                <button class="show-dropdown-item" onclick="openTargetActionModal('immediately')"><span class="btn-icon">⚠️</span> Immediately (quality deferral)</button>
+                <button class="show-dropdown-item" onclick="openTargetActionModal('force')"><span class="btn-icon">🚨</span> Force / Immediately (accept without review)</button>
                 <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
                 <div class="show-dropdown-title">Terminal Disposition</div>
                 ${["completed", "pushed"].includes(getLifecycleState(p)) ? `<button class="show-dropdown-item" onclick="openTargetActionModal('reinstate')"><span class="btn-icon">↻</span> Reinstate Revision</button>` : ""}
@@ -3445,7 +3442,7 @@
       }
       if ($("ledForce")) {
         $("ledForce").className = isBypass ? "switch-led switch-led-off" : "switch-led switch-led-idle";
-        $("switchValForce").innerText = isBypass ? "ARMED (Bypass)" : "Gate 2 Active";
+        $("switchValForce").innerText = isBypass ? "ARMED (Bypass)" : "AR Active";
       }
       if ($("ledImmediately")) {
         $("ledImmediately").className = isImmediately ? "switch-led switch-led-active" : "switch-led switch-led-idle";
@@ -3463,9 +3460,9 @@
         } else {
           const badges = [];
           if (isDoit) {
-            badges.push(`<span class="sw-badge sw-badge-active" title="Always Proceed: Continuous flow past Gate 1">⚡ -DOIT Mode Active</span>`);
+            badges.push(`<span class="sw-badge sw-badge-active" title="Always Proceed: Continuous flow past CDR">⚡ -DOIT Mode Active</span>`);
           } else {
-            badges.push(`<span class="sw-badge" title="Gate 1 Planning Ratification Required">🛡️ Gate 1 Ratified</span>`);
+            badges.push(`<span class="sw-badge" title="CDR Planning Ratification Required">🛡️ CDR Ratified</span>`);
           }
 
           if (isMinTests) {
@@ -3477,10 +3474,10 @@
           if (isBypass) {
             badges.push(`<span class="sw-badge sw-badge-danger" title="-Force applies only to interactive visual-review confirmation">🚨 -Force Review Confirmation Exception Active</span>`);
           } else {
-            badges.push(`<span class="sw-badge" title="Visual diff review mandatory before commit">👁️ Gate 2 Diff Review Bound</span>`);
+            badges.push(`<span class="sw-badge" title="Visual diff review mandatory before commit">👁️ AR Diff Review Bound</span>`);
           }
           if (isImmediately) {
-            badges.push(`<span class="sw-badge sw-badge-gov" title="Emergency recovery; quality checks are deferred until BCR handoff">⚠ -Immediately Quality Deferral Active</span>`);
+            badges.push(`<span class="sw-badge sw-badge-gov" title="Quality checks are deferred">⚠ Quality Deferral Active</span>`);
           }
 
           badgesContainer.innerHTML = badges.join("");
@@ -4606,8 +4603,8 @@ TARGETED ACTIONS:
    - Cohort lifecycle requests are validated for every member before any member changes.
 
 3. FIX:
-   - -Force is a Gate 2 visual-review confirmation exception only.
-   - -Immediately is a separate emergency quality-check deferral with its own documented reason.
+   - -Force is an AR visual-review confirmation exception only.
+   - -Immediately (alias -Force) is implicit acceptance: no review, all mandatory checks still apply.
    - Workspace maintenance is separate from ITEM actions.
 
 REST DAEMON BRIDGE:

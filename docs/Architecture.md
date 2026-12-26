@@ -4,9 +4,9 @@ Module: docs/Architecture.md
 Purpose: Authoritative architectural specification for LCM_Inventory, the central Configuration Management (CM), proposal ledger, and review-gating engine of the Lifecycle Model (LCM).  
 Path: LCM_Inventory/docs/Architecture.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.9
+Version: 10.8.10
 Status: Authoritative Architecture  
-Date: 2026-12-22 14:17:08
+Date: 2026-12-26 14:44:54
 
 ---
 
@@ -153,9 +153,9 @@ authoritative state table is in `LCM_AI/.agents/rules/ProposalReviewFlowPolicy.m
 ```mermaid
 stateDiagram-v2
     [*] --> suggested: registered (New-LCM_Proposal)
-    suggested --> in_progress: do / Proceed (Gate 1)
+    suggested --> in_progress: do / Proceed (CDR)
     in_progress --> verified: verify (syntax gates, tests, open items, documentation gate)
-    verified --> in_review: bcr (Gate 2, Macrium BCR)
+    verified --> in_review: bcr (AR, Macrium BCR)
     in_review --> completed: COMPLETE (review accepted, local commit)
     completed --> pushed: PUBLISH (Invoke-LCM_Push.ps1)
     pushed --> in_progress: reinstate -Changes
@@ -170,10 +170,10 @@ stateDiagram-v2
 ```
 
 ### Proposal State Definitions:
-- **`suggested`**: Item registered with title, scope and bundle; nothing changed yet (Gate 1 boundary).
-- **`in_progress`**: Implementation running (`do` = DOIT up to Gate 2, never through it).
+- **`suggested`**: Item registered with title, scope and bundle; nothing changed yet (CDR boundary).
+- **`in_progress`**: Implementation running (`do` = DOIT up to AR-BC, never through it).
 - **`verified`**: Syntax gates and tests passed, every open item passed on, main documentation updated.
-- **`in_review`**: Gate 2 visual review (BCR) open for exactly this item or cohort.
+- **`in_review`**: AR visual review (BCR) open for exactly this item or cohort.
 - **`completed`**: Review accepted; review receipt in `data/reviews/` and local commit (`Complete-Review.ps1`); never pushed.
 - **`pushed`**: Published to the remote repositories by `Invoke-LCM_Push.ps1` (PUBLISH).
 - **`held`**, **`withdrawn`**, **`rejected`**, **`superseded`**: exceptional and terminal states; `held` resumes with `continue`.

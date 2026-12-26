@@ -4,8 +4,8 @@ Module: docs/CM_POLICIES.md
 Purpose: Formal rules, policies, and invariants governing Configuration Management across the multi-repo workspace.
 Path: LCM_Inventory\docs\CM_POLICIES.md
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.1
-Date: 2026-12-14
+Version: 10.8.2
+Date: 2026-12-26 14:00:31
 
 ---
 
@@ -34,7 +34,7 @@ Every directory under `Git_Repositories\` must have an explicit classification:
 
 ## 3. Two-Tier Proposal & Progress State Lifecycle
 
-Every workspace proposal in `LCM_Inventory/data/proposals/proposals.json` operates under an authoritative two-tier lifecycle model:
+Every workspace proposal in `LCM_Inventory/data/proposals/proposals.db` operates under an authoritative two-tier lifecycle model:
 
 ### 3.1 Plan State (Governance Intent)
 * `bug`: Raw intake error / issue feedback below suggested. Can be promoted to `suggested` or `approved`.
@@ -127,14 +127,14 @@ selected cohort. Adding without a selector is allowed only for adding a member
 to the sole active cohort. All membership, open/close, and lifecycle work is
 validate-then-commit atomic and fails without partial changes.
 
-At Gate 2, an open COH automatically synchronizes every member to the required
+At AR, an open COH automatically synchronizes every member to the required
 gate state. The check fails closed on any member's missing or invalid evidence
 or precondition; no member advances and no BCR starts. Equivalent gate state
 means the same required gate with valid evidence, not a state that appears
 similar. After alignment, exactly one BCR covers the COH and records each
-member's disposition. Gate 1 remains the CRP planning halt; Gate 2 is the BCR
-decision. `DOIT` is a flow switch through Gate 1 work only and cannot bypass
-Gate 2. The UI and audit result must disclose the target, member dispositions,
+member's disposition. CDR remains the CRP planning halt; AR is the BCR
+decision. `DOIT` is a flow switch through CDR work only and cannot bypass
+AR. The UI and audit result must disclose the target, member dispositions,
 synchronization outcome, BCR result, and every refusal reason.
 
 ---
@@ -162,7 +162,7 @@ synchronization outcome, BCR result, and every refusal reason.
    * **Gemini Rules Mirroring (`RULE-LCM-013`)**: Consolidates 17 rules to `LCM_AI/docs/LCM_Rules_Gemini_Export.md` and mirrors to `D:\GDrive\LCM`.
    * **Catalog Snapshot**: Recompiles and commits `tool_catalog.json` and command trampolines before push dispatch.
    * **Dry-Run Simulation**: Supports `-DryRun` (`-WhatIf`) to inspect queued commits, affected repositories, and proposal transitions prior to remote execution.
-   * **Post-Push Finalization**: Transitions completed proposals to `pushed` in `data/proposals/proposals.json` and appends `PUSH_EXECUTED` to `logs/cm_activity.log`.
+   * **Post-Push Finalization**: Transitions completed proposals to `pushed` in `data/proposals/proposals.db` and appends `PUSH_EXECUTED` to `logs/cm_activity.log`.
 
 ---
 

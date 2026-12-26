@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.36
+Version: 10.8.37
 Status: Authoritative Implementation  
-Date: 2026-12-26 12:23:00
+Date: 2026-12-26 14:00:15
 
 ---
 
@@ -268,7 +268,7 @@ component, at section level; details stay in each file's header.
 | `modules/FailureAnalysisHtml.psm1` | Builds the daemon-served failure-analysis snapshot page (`AnalyzeFailures` / `ShowFailureAnalysis`). |
 | `modules/LCM_CM.psm1` | Multi-repository state audit: classification, Git inspection, inventory data for `Invoke-LCM_Audit.ps1`. |
 | `modules/LCM_Context.psm1` | Resolves the authoritative LCM workspace context (workspace root, governed repositories). |
-| `modules/LCM_PushEligibility.psm1` | Resolves and validates the completed-proposal push cohort used by `Invoke-LCM_Push.ps1`. `Resolve-LCM_PushPlan -ReviewObligations` gives each completed proposal its `Repositories` (origin plus completed `review_obligations.repository`), widens a narrower `-Repositories` list to those still ahead (`WidenedRepositories`) and exposes `AheadRepositories`; `Invoke-LCM_Push.ps1` moves a proposal to `pushed` only when none of its repositories is still ahead (CRP-406 revision 2) and none holds commits on no remote (a held repository, or one without a remote; BUG-438); a held repository without a remote is reported with its local commit count. CRP-439 (operator 2026-12-22: no held repositories): readiness alone decides for a governed repository (core or classified governed); step 4a repairs a failing gate 1 (`Repair-LCMRules.ps1`) or gate 2 (UTF-8 BOM, `Repair-LcmLineEndings.py --apply --strip-bom` 10.8.7) of a repository without other pending changes, re-checks it and commits the repair as a checkpoint (`LCM_COMMIT_KIND=checkpoint`, `[PUBLISH REPAIR]`, `PUBLISH_REPAIR` in `cm_activity.log`); other failures skip it with the proposed step. A repository that is not governed is not pushed (`Get-LCM_UngovernedPushRepositories`, `-ExcludedRepositories`) and is listed with its onboarding steps (`LCM_PushEligibility.psm1` 10.8.6, `Invoke-LCM_Push.ps1` 10.8.16). `Complete-Review.ps1` records every repository committed with an item as a completed obligation. A repository without a remote but with commits is a push target (`NeedsRemote`); the lockstep preflight (`Test-LCM_PushCohort`) accepts such a core repository (BUG-437, `LCM_PushEligibility.psm1` 10.8.5); step 4b runs `gh repo create <owner>/<name> --private --source <path> --remote origin` (or links an existing GitHub repository) and the first push uses `push -u` (CRP-406 revision 3). A remote without upstream is a push target with `push -u`; `-OverwriteRemote` (only with `-Repositories`, never the LCM core) fetches and pushes `--force-with-lease -u`; the remote step reports "linked" for an existing GitHub repository (CRP-406 revision 4). Step 4a runs `Test-GeneralReadiness.ps1` for every repository to be published (`[PUBLISH CHECK]` lines; failing = `SkipPush`, LCM core into the failed list, no bypass, RULE-LCM-013 item 4); `Test-GeneralReadiness.ps1` (10.8.5) excludes nested repositories (subfolders with their own `.git`) from its file gates. BUG-447 (10.8.6): one listing serves gates 2, 3 and 4; excluded folders (`.git`, `.venv`, `scratch`, `node_modules`, `logs`, `data`), links, hidden items and nested repositories are never entered, so files reached through a link are checked in the repository that owns them and the duration does not grow with `scratch`, `data` or `logs`. |
+| `modules/LCM_PushEligibility.psm1` | Resolves and validates the completed-proposal push cohort used by `Invoke-LCM_Push.ps1`. `Resolve-LCM_PushPlan -ReviewObligations` gives each completed proposal its `Repositories` (origin plus completed `review_obligations.repository`), widens a narrower `-Repositories` list to those still ahead (`WidenedRepositories`) and exposes `AheadRepositories`; `Invoke-LCM_Push.ps1` moves a proposal to `pushed` only when none of its repositories is still ahead (CRP-406 revision 2) and none holds commits on no remote (a held repository, or one without a remote; BUG-438); a held repository without a remote is reported with its local commit count. CRP-439 (operator 2026-12-22: no held repositories): readiness alone decides for a governed repository (core or classified governed); step 4a repairs a failing CDR (`Repair-LCMRules.ps1`) or AR (UTF-8 BOM, `Repair-LcmLineEndings.py --apply --strip-bom` 10.8.7) of a repository without other pending changes, re-checks it and commits the repair as a checkpoint (`LCM_COMMIT_KIND=checkpoint`, `[PUBLISH REPAIR]`, `PUBLISH_REPAIR` in `cm_activity.log`); other failures skip it with the proposed step. A repository that is not governed is not pushed (`Get-LCM_UngovernedPushRepositories`, `-ExcludedRepositories`) and is listed with its onboarding steps (`LCM_PushEligibility.psm1` 10.8.6, `Invoke-LCM_Push.ps1` 10.8.16). `Complete-Review.ps1` records every repository committed with an item as a completed obligation. A repository without a remote but with commits is a push target (`NeedsRemote`); the lockstep preflight (`Test-LCM_PushCohort`) accepts such a core repository (BUG-437, `LCM_PushEligibility.psm1` 10.8.5); step 4b runs `gh repo create <owner>/<name> --private --source <path> --remote origin` (or links an existing GitHub repository) and the first push uses `push -u` (CRP-406 revision 3). A remote without upstream is a push target with `push -u`; `-OverwriteRemote` (only with `-Repositories`, never the LCM core) fetches and pushes `--force-with-lease -u`; the remote step reports "linked" for an existing GitHub repository (CRP-406 revision 4). Step 4a runs `Test-GeneralReadiness.ps1` for every repository to be published (`[PUBLISH CHECK]` lines; failing = `SkipPush`, LCM core into the failed list, no bypass, RULE-LCM-013 item 4); `Test-GeneralReadiness.ps1` (10.8.5) excludes nested repositories (subfolders with their own `.git`) from its file gates. BUG-447 (10.8.6): one listing serves gates 2, 3 and 4; excluded folders (`.git`, `.venv`, `scratch`, `node_modules`, `logs`, `data`), links, hidden items and nested repositories are never entered, so files reached through a link are checked in the repository that owns them and the duration does not grow with `scratch`, `data` or `logs`. |
 | `modules/LcmAhkAtoms.psm1` | AutoHotkey v2 atoms: discovery and execution of registered AHK intents (e.g. the Macrium browse dialog). |
 | `tools/LcmDesktopDaemon.ps1`, `modules/LcmDaemon/` | PowerShell implementation of the desktop daemon. The logon task starts it only when `DoT/do.exe` is missing (`Register-LcmDesktopDaemon.ps1`); `Register-LcmDesktopDaemon.ps1 -Status` / `-Stop` and `Show-LcmDaemon.ps1` still call it. The running daemon is `do.exe` (sections 3.7, 3.13). |
 | `modules/LcmDaemon/Classes/DaemonActionController.ps1` | Routes and executes the REST operations of the PowerShell desktop daemon. |
@@ -416,7 +416,7 @@ Every link of the workspace is a directory symbolic link whose target is relativ
 
 Git sees a symlink as a file: ignore entries for links carry no trailing slash (`.agents`, `.copilot/Rules`, `.venv`); `.githooks` stays in the local `.git/info/exclude` (BUG-395).
 
-BUG reclassification (`Set-LcmProposalBugIdentity`, used by `-Immediately`): `identity_history` is one event object (the ledger column kind); an existing bundle `<nnn>_CRP-<Slug>` becomes `<nnn>_BUG-<Slug>` with its documents `<Prefix> BUG-<nnn>.md` (`Rename-LcmProposalBundleToBug`; identity and folder replaced inside, `bundle_dir`, `docs`, `plan_path`, `walkthrough_path` updated). `New-LCM_Proposal` registers a title starting with `BUG:` (intake syntax, RULE-LCM-015) as BUG; the intake prefix does not enter the bundle slug.
+BUG reclassification (`Set-LcmProposalBugIdentity`): `identity_history` is one event object (the ledger column kind); an existing bundle `<nnn>_CRP-<Slug>` becomes `<nnn>_BUG-<Slug>` with its documents `<Prefix> BUG-<nnn>.md` (`Rename-LcmProposalBundleToBug`; identity and folder replaced inside, `bundle_dir`, `docs`, `plan_path`, `walkthrough_path` updated). `New-LCM_Proposal` registers a title starting with `BUG:` (intake syntax, RULE-LCM-015) as BUG; the intake prefix does not enter the bundle slug.
 ### 3.10 Git-Root-Relative References (CRP-371, RULE-ENV-003)
 
 No file below the git root names the root by its absolute path (drive and root folder); paths outside the root (machine tools, `D:\Tools\...`) stay absolute.
@@ -1018,7 +1018,7 @@ for readability.
 
 | Persisted state | Hub label | External action(s) | Internal transition checks |
 |---|---|---|---|
-| `suggested` | `1 - REVIEW` | `do` / `proceed`, `hold`, `withdraw`, `supersede` | Gate 1 permits only an explicit transition to `in_progress`. |
+| `suggested` | `1 - REVIEW` | `do` / `proceed`, `hold`, `withdraw`, `supersede` | CDR permits only an explicit transition to `in_progress`. |
 | `in_progress` | In Progress | `verify`, `hold`, `reset`, `withdraw`, `supersede` | Verification evidence must exist before `verified`. |
 | `verified` | Verified | `bcr`, `reopen`, `hold`, `supersede` | BCR resolves the exact CRP/COH and records the review identity. |
 | `in_review` | `2 - REVIEW` | `complete`, `commit`, `reject`, `reopen`, `hold` | Completion requires a BCR disposition and no blocking `COH-<parent> — 1 - REVIEW (<repository>)` component. |
@@ -1027,7 +1027,7 @@ for readability.
 | `held`, `withdrawn`, `rejected`, `superseded` | Held / terminal disposition | `held`: `continue` (aliases `reopen`, `resume`), `edit`, `withdraw`; terminal states: `view` (`rejected` also `create-linked-bug`) | The transition matrix rejects every omitted edge. |
 
 In the Work Queue, **Status** owns the review/disposition indicator and its
-color: both Gate 1 and Gate 2 review work display **`REVIEW`** with the review
+color: both CDR and AR review work display **`REVIEW`** with the review
 badge. **Plan State** identifies only the numbered lifecycle gate:
 **`1 - REVIEW`** or **`2 - REVIEW`**. It must not repeat a BCR mechanism,
 “pending” wording, or any review disposition.
@@ -1051,7 +1051,7 @@ the diagram because none changes a state by itself.
 
 | Internal check/switch | Effect | Gate boundary |
 |---|---|---|
-| Workspace `flow_mode = doit` / `always_proceed = true` | Continues eligible planned work automatically. | May cross Gate 1; never accepts or bypasses Gate 2. |
+| Workspace `flow_mode = doit` / `always_proceed = true` | Continues eligible planned work automatically. | May cross CDR; never accepts or bypasses AR. |
 | `MinimalTests` / testing mode | Selects the permitted validation depth and records that scope. | Does not waive verification, BCR, or disposition checks. |
 | `Force` | Limits an authorized visual-review confirmation exception. | Does not waive lifecycle transitions, evidence, or unresolved-obligation checks. |
 | `bcr_disposition` | Records the operator review result. | Required before `in_review → completed`, unless an authorized BCR bypass is recorded. |
@@ -1100,14 +1100,14 @@ close-current/open-selected in one transaction. Failed validation, write, gate
 sync, BCR launch, or disposition recording leaves no partial cohort, member,
 or lifecycle update.
 
-For a COH Gate 2 request, the dispatcher first evaluates every member's
+For a COH AR request, the dispatcher first evaluates every member's
 required gate and evidence. It either records an all-member aligned/no-op
 result or returns the specific failing member without launching BCR. Only an
 aligned cohort can create one BCR session/receipt for the cohort, and that
 receipt contains the exact COH target and a disposition for every member.
 Result UI and the activity/audit record must show target resolution, member
 dispositions, synchronization checks/result, BCR identity/disposition, and
-refusal details. Gate 1 planning actions and Gate 2 BCR actions remain
+refusal details. CDR planning actions and AR BCR actions remain
 separate; `DOIT` may automate flow to, but never through, the latter.
 
 ### Inventory Manifest Schema (`data/inventory.json`)
@@ -1158,3 +1158,7 @@ separate; `DOIT` may automate flow to, but never through, the latter.
 - `Invoke-LCM_GoodNight.ps1` 10.8.5: with `-AiHost` or in Claude Code it runs `set` after Save All; without one the
   record of the last host close stays. A host close records itself with `set`.
 - Host switch: Claude Code skill `switch-host`; other hosts run `set <host>` on operator instruction.
+
+## IMMEDIATELY and FORCE (CRP-454)
+
+`Invoke-ProposalAction.ps1 -Immediately` and `Complete-Review.ps1 -Immediately` (alias `-Force` in both) carry the operator instruction `IMMEDIATELY` (RULE-REV-001): implicit acceptance, no Beyond Compare review. The open-items, documentation and lifecycle checks are never skipped. `COH-<prime>` completes every member of the open cohort through the items path; a single member of a cohort is only recorded as accepted (`bcr_bypass_authorized`) and completes with the cohort. The Control Hub offers one Force / Immediately action.

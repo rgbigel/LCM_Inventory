@@ -4,9 +4,9 @@ Module: docs/DataDesign-Proposals.md
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Proposals ledger.  
 Path: LCM_Inventory/docs/DataDesign-Proposals.md  
 Authors: Rolf, LCM_AI Governance, Claude  
-Version: 10.8.10  
+Version: 10.8.11  
 Status: Authoritative Data Specification  
-Date: 2026-12-14 18:17:27
+Date: 2026-12-26 14:00:15
 
 ---
 
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS proposals (
 - **`crp_id` (UNIQUE)**: Canonical string identifier (`CRP-nnn` or `BUG-nnn`).
 - **`state` (CHECK)**: Enforces valid lifecycle states conforming to `ProposalReviewFlowPolicy.md` (`RULE-LCM-007`).
 - **`lcm_version` (NOT NULL)**: Version tag (e.g. `10.2.3`) enabling partitioning between active series and historical baselines.
-- **`gate1_accepted` (BOOLEAN CHECK)**: Binary flag (0 or 1) enforcing authoritative Gate 1 specification acceptance.
+- **`gate1_accepted` (BOOLEAN CHECK)**: Binary flag (0 or 1) enforcing authoritative CDR specification acceptance.
 
 ---
 

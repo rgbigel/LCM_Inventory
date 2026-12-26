@@ -4,9 +4,9 @@ Module: docs/Implementation of Security in LCM.md
 Purpose: Comprehensive technical specification of the Atomic Elevation Architecture, Security Gateway, privilege boundaries, and access controls in the Lifecycle Model (LCM).  
 Path: LCM_Inventory/docs/Implementation of Security in LCM.md  
 Authors: Rolf, Claude, LCM_AI Engine  
-Version: 10.8.3
+Version: 10.8.4
 Status: Authoritative Implementation Specification  
-Date: 2026-12-21 14:19:55  
+Date: 2026-12-26 14:00:15  
 
 ---
 
@@ -237,7 +237,7 @@ sequenceDiagram
   - The daemon elevates only a command that names an elevated atom (a script file of an admin tool); an `-EncodedCommand` names no atom, so it never runs elevated, and with `-elevated` it is refused with its reason (BUG-421).
   - Where an atom elevates itself (daemon offline, section 3.2), Windows UAC shows the transparent path of the script file rather than an encoded string.
 
-### UC-5: Quality Gate Enforcement at Gate 2 Review
+### UC-5: Quality Gate Enforcement at AR Review
 - **Scenario**: A developer introduces a new elevated script or attempts to make `$ElevatedOperations` mutable.
 - **Behavior**:
   - `Test-GeneralReadiness.ps1` Gate 6 scans the repository.

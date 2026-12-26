@@ -8,7 +8,7 @@
              Absorbs and consolidates Show-CmControlHub and Show-CrpDates into a single canonical tool.
     Path: tools/Show-LcmControl.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.8.7
+    Version: 10.8.8
     Implementation Choices (CRP-382 S3): the Control Hub and Dates artifacts are data-free templates (T1); the pages
     load the ledger and the document index from the daemon (/displays/data/<id>, data service views) and fetch a
     document, the activity log or review receipts on demand (/data/<view>). The render runs only on a format
@@ -178,7 +178,7 @@ if ($Help) {
     Write-Host "LIFECYCLE QUICK REFERENCE:" -ForegroundColor Yellow
     Write-Host "  Suggested -> In Progress -> Verified -> In Review -> Completed -> Pushed"
     Write-Host "  BCR accepts exact CRP/BUG, repository, or declared cohort scope; omitted scope previews a bounded cohort."
-    Write-Host "  -Immediately is a temporary documented BUG-cohort quality-check deferral; it is not -Force."
+    Write-Host "  -Immediately (alias -Force) is implicit acceptance: no review, all mandatory checks still apply."
     Write-Host "  Inspect: ShowCM -Lifecycle -Id <CRP-ID>"
     Write-Host "==========================================================================" -ForegroundColor Cyan
     return
