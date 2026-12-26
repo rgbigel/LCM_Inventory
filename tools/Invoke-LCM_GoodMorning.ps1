@@ -19,8 +19,8 @@
            5. Prints the confirmation the AI must give before working.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.8.10
-  Date: 2026-12-20 15:10:00
+  Version: 10.8.11
+  Date: 2026-12-26 12:20:00
   Implementation Choices (CRP-414): [BROWSER EXTENSION] reports whether the LCM Display Tabs extension is installed and
   active in the default browser (lcm_browser_extension.py status --quiet); a missing or inactive extension is an
   attention item (opening a display then opens a new tab instead of the open one).
@@ -29,7 +29,7 @@
   Implementation Choices (CRP-397): [BASELINE] lists the mounted BCR baselines with their identity (last cm_activity.log
   entry inside the image, read from the drive) and image file when known, and the pin; a pinned baseline that is no
   longer mounted (restart, unmount outside LCM) is reported. Read-only: bcr acts on it.
-  Rule: RULE-CTX-006, RULE-LCM-030 (4)-(6)
+  Rule: RULE-CTX-006, RULE-LCM-030 (4)-(7)
   Implementation Choices (CRP-350): one GoodNight source (section 1 GoodNight Timestamp) for every host;
            host blocks parsed with the full field list by LcmSessionStateAtoms.psm1 and checked against the
            schema vocabulary; DO front-end checked on /health and started via the LCM_DesktopDaemon_<user>
@@ -54,10 +54,14 @@
   Active CRP or BUG identifier to associate with the Beyond Compare window title.
 .PARAMETER WhatIf
   Simulates baseline preparation without executing background tasks.
+.PARAMETER AiHost
+  AI host running the check (claude, copilot, antigravity); Claude Code is detected. Another recorded Resume Host
+  refuses the run (CRP-451).
 .PARAMETER Help
   Displays this parameter documentation and usage syntax.
 .NOTES
-  Exit code 0 = nothing needing attention, 3 = attention items found (the AI must report them).
+  Exit code 0 = nothing needing attention, 3 = attention items found (the AI must report them), 4 = the last
+  GoodNight was in another host; nothing was changed.
   Caveats: may be run by the operator or, on explicit operator instruction, by an AI host (RULE-CTX-006).
            Starting the DO front-end needs no elevation (own logon task).
 #>
@@ -71,6 +75,7 @@ param(
     [switch]$NoBaseline,
     [string]$ReviewScope = '',
     [switch]$WhatIf,
+    [string]$AiHost = '',
     [Alias('h', '?')]
     [switch]$Help
 )
@@ -86,7 +91,8 @@ if ($NoBaseline) {
 }
 
 if ($Help) {
-    Write-Host 'Invoke-LCM_GoodMorning.ps1 [-Auto] [-GapHours <n>] [-Force] [-PrepareBcrBaseline] [-NoBaseline] [-ReviewScope <CRP|BUG>] [-WhatIf] [-h]'
+    Write-Host 'Invoke-LCM_GoodMorning.ps1 [-Auto] [-GapHours <n>] [-Force] [-PrepareBcrBaseline] [-NoBaseline] [-ReviewScope <CRP|BUG>] [-WhatIf] [-AiHost <claude|copilot|antigravity>] [-h]'
+    Write-Host '  An AI host names itself with -AiHost (Claude Code is detected); exit code 4 = the last GoodNight was in another host.'
     Write-Host '  Session-start check; writes only section 1 Status / Resumption Timestamp of ACTIVE_SESSION.md'
     Write-Host '  and starts the DO front-end when it does not answer (not with -WhatIf); exit code 3 when attention items exist.'
     return
@@ -101,6 +107,14 @@ if (Test-Path -LiteralPath $macriumAtomsModule) {
     Import-Module -Name $macriumAtomsModule -Force
 }
 $gitRoot = Get-LcmMachineGitRoot
+# CRP-451 (RULE-LCM-030 (7)): GoodMorning resumes in the host of the last GoodNight. Refused before anything is
+# changed; -Force does not override, only the explicit host switch (lcm_resume_host.py set) does.
+if ($AiHost -or $env:CLAUDECODE) {
+    Import-Module -Name (Join-Path $inventoryRoot 'modules\LcmRuntimeAtoms.psm1')
+    $hostArgs = @('-I', (Join-Path $PSScriptRoot 'lcm_resume_host.py'), 'check') + @($AiHost | Where-Object { $_ }) + @('--root', $gitRoot)
+    & (Get-LcmRuntimePath -Key 'python') @hostArgs
+    if (0 -ne $LASTEXITCODE) { exit $LASTEXITCODE }
+}
 $agentsDir = Join-Path $gitRoot 'LCM_AI\.agents'
 $contextFile = Join-Path $agentsDir 'ACTIVE_CONTEXT.md'
 $learnFile = Join-Path $agentsDir 'LEARNED_ADVICE.md'

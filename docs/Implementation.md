@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.35
+Version: 10.8.36
 Status: Authoritative Implementation  
-Date: 2026-12-25 16:15:57
+Date: 2026-12-26 12:23:00
 
 ---
 
@@ -1146,3 +1146,15 @@ separate; `DOIT` may automate flow to, but never through, the latter.
 |:---|:---|:---|
 | **`Fix-Documentation.ps1`** | Reconciles explicit, repository-qualified CRP/BUG payloads into tripartite documents. | `<CRP/BUG scope>`, `-Apply`, `-OpenReview`, `-Trace` |
 <!-- /FixDocumentation -->
+
+## Resume Host (CRP-451, RULE-LCM-030 (7))
+
+- `tools/lcm_resume_host.py get | check [host] | set [host]` owns section 1 `Resume Host` of `ACTIVE_SESSION.md`
+  (hosts `claude`, `copilot`, `antigravity`; an omitted host is Claude Code when `CLAUDECODE` is set). `check` exits 4
+  when another host is recorded; `set` is both the record and the explicit switch, and warns when the block of the
+  host left behind is still `Active`. Tests: `tests/test_lcm_resume_host.py`.
+- `Invoke-LCM_GoodMorning.ps1` 10.8.11: with `-AiHost` or in Claude Code it runs `check` before any change and exits
+  with its code; `-Force` does not override. A run without a host (operator shell) is not checked.
+- `Invoke-LCM_GoodNight.ps1` 10.8.5: with `-AiHost` or in Claude Code it runs `set` after Save All; without one the
+  record of the last host close stays. A host close records itself with `set`.
+- Host switch: Claude Code skill `switch-host`; other hosts run `set <host>` on operator instruction.

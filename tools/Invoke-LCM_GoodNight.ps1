@@ -11,11 +11,12 @@
            4. Refreshes Control Hub data and AI governance exports (Update-Gemini.ps1, Show-LcmControl.ps1 -NoLaunch).
            5. Checkpoint commit of every Git repository below the git root that has changes (RULE-REV-001 item 7).
            6. Only with -Push: lockstep multi-repository publish (Invoke-LCM_Push.ps1).
+              Step 2 also records the AI host as Resume Host (lcm_resume_host.py, CRP-451).
            7. Logs structured [GOOD_NIGHT] audit receipt to cm_activity.log.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.4
-  Date: 2026-12-24
+  Version: 10.8.5
+  Date: 2026-12-26
   Implementation Choices (CRP-406 revision 1, operator 2026-12-15: a commit is a checkpoint of the state, not a
            review statement): every Git repository below the git root is committed (was a hard-coded list of 11);
            the commits declare LCM_COMMIT_KIND=checkpoint to the hook instead of --no-verify; SupportsShouldProcess
@@ -43,6 +44,9 @@ param(
     [Parameter(Mandatory = $false, HelpMessage = 'Skip Gemini and knowledge base export synchronization')]
     [switch]$SkipGemini,
 
+    [Parameter(Mandatory = $false, HelpMessage = 'AI host running this GoodNight: claude, copilot or antigravity')]
+    [string]$AiHost = '',
+
     [Parameter(Mandatory = $false, HelpMessage = 'Simulate the end-of-day sequence without modifying remotes or files')]
     [switch]$DryRun,
 
@@ -57,7 +61,7 @@ if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt
     throw 'Invoke-LCM_GoodNight.ps1 requires PowerShell 7 (pwsh.exe). Windows PowerShell (powershell.exe) is not supported.'
 }
 
-$scriptVersion = '10.8.4'
+$scriptVersion = '10.8.5'
 $scriptName = 'Invoke-LCM_GoodNight'
 
 if ($Help) {
@@ -70,7 +74,7 @@ if ($Help) {
     Write-Host '  Publishing (push) happens only with -Push.'
     Write-Host ''
     Write-Host 'USAGE:' -ForegroundColor Yellow
-    Write-Host '  pwsh LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1 [[-Reason] <str>] [-Push] [-NoCommit] [-Learn <str[]>] [-Author <name>] [-SkipGemini] [-DryRun] [-h]'
+    Write-Host '  pwsh LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1 [[-Reason] <str>] [-Push] [-NoCommit] [-Learn <str[]>] [-Author <name>] [-SkipGemini] [-AiHost <name>] [-DryRun] [-h]'
     Write-Host '  GoodNight'
     Write-Host '  SaveAll'
     Write-Host ''
@@ -80,6 +84,7 @@ if ($Help) {
     Write-Host '  -NoCommit    : Skip the commit step'
     Write-Host '  -Learn       : New learned-advice candidates for LEARNED_ADVICE.md'
     Write-Host '  -SkipGemini  : Skip Gemini AI export and knowledge base mirror'
+    Write-Host '  -AiHost      : claude, copilot or antigravity; recorded as Resume Host (Claude Code is detected)'
     Write-Host '  -DryRun      : Simulate the sequence without pushing or deleting'
     Write-Host '  -h, -Help, -? : Displays this comprehensive parameter reference'
     Write-Host '==========================================================================' -ForegroundColor Cyan
@@ -145,6 +150,15 @@ if (-not (Test-Path -LiteralPath $saveScript)) { throw "Save-AllSessionMemory.ps
 $saveParams = @{ Learn = $Learn; Author = $Author; Quiescent = $true }
 if ($DryRun) { $saveParams['DryRun'] = $true }
 & $saveScript @saveParams
+
+# CRP-451 (RULE-LCM-030 (7)): record the host of this GoodNight. Without a named or detected host (operator shell)
+# the record of the last host close stays.
+if (($AiHost -or $env:CLAUDECODE) -and -not $DryRun) {
+    Import-Module -Name (Join-Path (Split-Path $toolsDir -Parent) 'modules\LcmRuntimeAtoms.psm1')
+    $hostArgs = @('-I', (Join-Path $toolsDir 'lcm_resume_host.py'), 'set') + @($AiHost | Where-Object { $_ }) + @('--root', $gitRoot)
+    & (Get-LcmRuntimePath -Key 'python') @hostArgs
+    if (0 -ne $LASTEXITCODE) { Write-Warning 'Resume Host was not recorded (see above).' }
+}
 
 # ------------------------------------------------------------------------------
 # 3. Daemon Log Archive
