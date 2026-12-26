@@ -99,19 +99,19 @@ CREATE TABLE ledger_settings (
     value_kind TEXT NOT NULL CHECK (value_kind IN ('null', 'text', 'bool', 'int', 'real')),
     updated_at TEXT NOT NULL
 );
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('$schema', 'https://json-schema.org/draft/2020-12/schema', 'text', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('title', 'LCM Workspace Proposals Ledger', 'text', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('updated_at', '2026-12-26T12:25:03+01:00', 'text', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('review_granularity', 'tight', 'text', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('lcm_mode', 'active', 'text', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('last_proposal_id', '451', 'int', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('testing_mode', 'active', 'text', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('active_context', NULL, 'null', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('flow_mode', 'standard', 'text', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('always_proceed', '0', 'bool', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('minimal_tests', '0', 'bool', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('test_scope', 'full', 'text', '2026-12-26 12:25:03');
-INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('review_obligation_ledger.version', '1', 'int', '2026-12-26 12:25:03');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('$schema', 'https://json-schema.org/draft/2020-12/schema', 'text', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('title', 'LCM Workspace Proposals Ledger', 'text', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('updated_at', '2026-12-26T12:52:15+01:00', 'text', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('review_granularity', 'tight', 'text', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('lcm_mode', 'active', 'text', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('last_proposal_id', '451', 'int', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('testing_mode', 'active', 'text', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('active_context', NULL, 'null', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('flow_mode', 'standard', 'text', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('always_proceed', '0', 'bool', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('minimal_tests', '0', 'bool', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('test_scope', 'full', 'text', '2026-12-26 12:52:16');
+INSERT INTO "ledger_settings" ("key", "value", "value_kind", "updated_at") VALUES ('review_obligation_ledger.version', '1', 'int', '2026-12-26 12:52:16');
 
 -- table: lifecycle_actions
 CREATE TABLE lifecycle_actions (
