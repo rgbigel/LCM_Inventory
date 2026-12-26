@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-26 16:10:35  
+Updated: 2026-12-26 20:49:46  
 
 ---
 
@@ -242,6 +242,7 @@ TestWorkspaceReadiness
 | **lcmresumehost** | [lcm_resume_host.py](file:///LCM_Inventory/tools/lcm_resume_host.py) | Utility | LCM_Inventory | Python | Utility | lcm_resume_host execution tool. | lcmresumehost |
 | **LCMReviewIntake** | [Invoke-LCMReviewIntake.ps1](file:///LCM_Tools/tools/Invoke-LCMReviewIntake.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-LCMReviewIntake execution tool. | LCMReviewIntake |
 | **lcmruledrift** | [lcm_rule_drift.py](file:///LCM_Inventory/tools/lcm_rule_drift.py) | Utility | LCM_Inventory | Python | Utility | lcm_rule_drift execution tool. | lcmruledrift |
+| **lcmschemadescriptions** | [lcm_schema_descriptions.py](file:///LCM_Inventory/tools/lcm_schema_descriptions.py) | Utility | LCM_Inventory | Python | Utility | lcm_schema_descriptions execution tool. | lcmschemadescriptions |
 | **lcmscratchcleanup** | [lcm_scratch_cleanup.py](file:///LCM_Inventory/tools/lcm_scratch_cleanup.py) | Utility | LCM_Inventory | Python | Utility | lcm_scratch_cleanup execution tool. | lcmscratchcleanup |
 | **LcmStageTwoFallback** | [Invoke-LcmStageTwoFallback.ps1](file:///LCM_Inventory/tools/Invoke-LcmStageTwoFallback.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmStageTwoFallback execution tool. | LcmStageTwoFallback |
 | **LCMStructureFixPostcleanup** | [LCM_StructureFix-Post-cleanup.ps1](file:///LCM_Tools/tools/LCM_StructureFix-Post-cleanup.ps1) | Utility | LCM_Tools | PowerShell | Utility | LCM_StructureFix-Post-cleanup execution tool. | LCMStructureFixPostcleanup |

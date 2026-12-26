@@ -21,7 +21,7 @@ Implementation Choices (CRP-410):
   - Reads both databases read-only; writes only data/artifacts/SHOW_HOME.html (atomic replace).
   - Without --no-launch the display opens through Open-LcmStandardDisplay (port 9876, no file fallback).
   - Each subsystem group ends with a "Data design" row (CRP-411): it calls up the display data_design with
-    ?subsystem=<name>. The row is not counted.
+    ?subsystem=<name>. Its home number is <group>-0; it is not counted.
   - The top part (title, filters) stays frozen while the page scrolls, the column headers stick below it
     (operator live test 2026-12-18, RULE-DSP-004); Refresh comes from lcm-display-nav.js like on every display.
 Implementation Choices (CRP-382 S4): live data. The page is written without rows; the revision adapter loads displays
@@ -118,7 +118,7 @@ def build_rows(tools_db, proposals_db):
             continue
         parent = by_id.get(r['parent_display_id']) if r['parent_display_id'] else None
         result.append({
-            'sig': r['significance'], 'id': r['display_id'], 'title': r['title'], 'macro': r['macro'] or '',
+            'sig': r['number'], 'group': r['group_no'], 'id': r['display_id'], 'title': r['title'], 'macro': r['macro'] or '',
             'template': r['template'] or '', 'sub': r['subsystem'],
             'apps': apps.get((r['renderer_path'] or '').lower(), []),
             'route': r['routes'][0] if r['routes'] else None,
@@ -173,6 +173,7 @@ PAGE = """<!DOCTYPE html>
       <h1>LCM Home <span id="count" style="font-size:12px"></span></h1>
       <div class="note">ShowHome &middot; display id <span class="mono">home</span> &middot; routes <span class="mono">/</span>, <span class="mono">/home</span> &middot; root of the display hierarchy &middot; generated __GENERATED__ &middot; Show-Home.py v__VERSION__</div>
     </div>
+    <button class="btn-reset" onclick="window.LcmDisplay ? window.LcmDisplay.refresh() : location.reload()">Refresh</button>
     <button class="btn-reset" onclick="document.body.classList.toggle('light-theme');document.body.classList.toggle('dark-theme')">Theme</button>
   </header>
   <div class="toolbar">
@@ -247,9 +248,10 @@ PAGE = """<!DOCTYPE html>
             '<td>' + (d.apps.length ? d.apps.map(function (a) { return '<span class="app">' + esc(a) + '</span>'; }).join('') : '<span class="note">-</span>') + '</td>' +
             '<td>' + predecessor(d) + '</td><td class="callup">' + callup(d) + '</td></tr>';
         }).join('') +
-        '<tr><td class="sig">-</td><td><div class="title">Data design</div></td>' +
+        '<tr><td class="sig">' + displays.filter(function (d) { return d.sub === s; })[0].group + '-0' + '</td><td><div class="title">Data design</div></td>' +
         '<td class="mono">ShowDataDesign<div class="note">data design documents of ' + esc(s) + '</div></td><td><span class="note">-</span></td>' +
-        '<td>Subsystem group ' + esc(s) + '</td><td class="callup"><a href="/data_design?subsystem=' + encodeURIComponent(s) + '" target="_blank">Open</a></td></tr>' +
+        '<td>Subsystem group ' + esc(s) + '</td><td class="callup"><a href="/data_design?subsystem=' + encodeURIComponent(s) + '&view=tables" target="_blank">Tables</a> ' +
+        '<a href="/data_design?subsystem=' + encodeURIComponent(s) + '&view=docs" target="_blank">Documents</a></td></tr>' +
         '</tbody></table></div></div>';
     }).join('');
     document.getElementById('count').textContent = shown + ' / ' + displays.length + ' displays';

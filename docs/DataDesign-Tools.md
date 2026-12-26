@@ -215,7 +215,9 @@ CREATE TABLE IF NOT EXISTS standard_displays (
     artifact_path TEXT,                  -- git-root relative page the daemon serves
     routes TEXT,                         -- comma-separated; the first one is canonical
     display_aliases TEXT,                -- further display ids (e.g. intents)
-    significance INTEGER NOT NULL UNIQUE,-- order on the home page (0 = home itself)
+    significance INTEGER NOT NULL UNIQUE,-- former home order; since CRP-411 only a tie-breaker
+    group_no INTEGER,                    -- home number, group part (0 = home)
+    position INTEGER,                    -- home number, position in the group (0 = data design)
     parent_display_id TEXT,              -- hierarchy; NULL = top level of its subsystem group
     caller_display_id TEXT,              -- set when outside settings are needed first: call-up opens the caller page
     caller_anchor TEXT,                  -- section of the caller page (failure-analysis: home#snapshots)
@@ -246,6 +248,22 @@ CREATE TABLE IF NOT EXISTS standard_displays (
   is a format change. Check: every format source exists.
 - CRP-419 (2026-12-19): seed row `live_review` (Live Review, `ShowLiveReview`, `tools/Show-LiveReview.py`,
   `/live_review,/livereview`, significance 13, parent `hub`, `data_views` = `live_review`); 14 rows, 0 findings.
+### 2.7 Table: `schema_descriptions` (CRP-411)
+
+Descriptions of tables and columns, copied from the data design documents at every store write; read by the data design display.
+
+```sql
+CREATE TABLE IF NOT EXISTS schema_descriptions (
+    table_name  TEXT NOT NULL,             -- described table
+    column_name TEXT NOT NULL DEFAULT '',  -- empty: the table itself
+    description TEXT NOT NULL,             -- text taken from the document
+    source      TEXT NOT NULL,             -- document the text comes from
+    PRIMARY KEY (table_name, column_name)
+);
+```
+
+The relations of the tool store are declared as foreign keys (`TOOL_FOREIGN_KEYS`, CRP-411); no connection enforces them.
+
 ### 2.5 Entity Relationship Diagram (implemented, CRP-358 / CRP-363)
 
 ```mermaid

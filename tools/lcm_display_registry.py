@@ -65,7 +65,9 @@ CREATE TABLE IF NOT EXISTS standard_displays (
     renderable INTEGER NOT NULL DEFAULT 1 CHECK (renderable IN (0, 1)),
     data_views TEXT,
     archived_at TEXT,
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    group_no INTEGER,
+    position INTEGER
 )
 """
 
@@ -119,6 +121,15 @@ SEED = [
      'hub', None, None, 1, 1),
 ]
 
+# CRP-411: home number <group>-<position> of a display (operator 2026-12-26). A number is assigned once, stays with
+# its display and is not reused. Groups: 0 home, 1 LCM_Inventory, 2 LCM_Supervision, 3 HaSSD06. Position 0 of a group
+# is its data design.
+NUMBERS = {
+    'home': (0, 0), 'data_design': (1, 0), 'tools': (1, 1), 'hub': (1, 2), 'rules': (1, 3), 'tool_intents': (1, 4),
+    'atoms': (1, 5), 'dates': (1, 6), 'strategies': (1, 7), 'inventory': (1, 8), 'readiness': (1, 9),
+    'failure-analysis': (1, 10), 'live_review': (1, 11), 'supervision': (2, 1), 'ha_inventory': (3, 1),
+}
+
 # CRP-382: views of the live displays, written where data_views is NULL (S2: hub, dates; S4: tool and strategy displays).
 DATA_VIEWS = {'hub': 'proposals,documents', 'dates': 'proposals', 'tools': 'tool_catalog', 'tool_intents': 'intents',
               'atoms': 'atoms', 'home': 'home', 'strategies': 'strategies,proposals', 'live_review': 'live_review',
@@ -143,6 +154,10 @@ def ensure_schema(conn):
         conn.execute('ALTER TABLE standard_displays ADD COLUMN data_views TEXT')
         for display_id, views in DATA_VIEWS.items():
             conn.execute('UPDATE standard_displays SET data_views = ? WHERE display_id = ?', (views, display_id))
+    for column in ('group_no', 'position'):  # CRP-411
+        if column not in columns:
+            conn.execute('ALTER TABLE standard_displays ADD COLUMN {0} INTEGER'.format(column))
+    conn.execute('CREATE UNIQUE INDEX IF NOT EXISTS idx_displays_number ON standard_displays(group_no, position)')
 
 
 def ensure_seed(conn, now_iso):
@@ -154,15 +169,20 @@ def ensure_seed(conn, now_iso):
     for display_id, views in DATA_VIEWS.items():  # CRP-382: only where no value is set
         conn.execute('UPDATE standard_displays SET data_views = ? WHERE display_id = ? AND data_views IS NULL',
                      (views, display_id))
+    for display_id, number in NUMBERS.items():  # CRP-411: only where no number is set
+        conn.execute('UPDATE standard_displays SET group_no = ?, position = ? WHERE display_id = ? '
+                     'AND group_no IS NULL', number + (display_id,))
 
 
 def load(conn):
     """Return the active displays as dicts with subsystem and Back URL resolved."""
     subsystems = {_norm(p): s for p, s in conn.execute('SELECT relative_path, subsystem FROM tools')}
     rows = []
-    for values in conn.execute('SELECT {0}, data_views FROM standard_displays WHERE archived_at IS NULL '
-                               'ORDER BY significance'.format(', '.join(COLUMNS))):
-        item = dict(zip(COLUMNS + ('data_views',), values))
+    for values in conn.execute('SELECT {0}, data_views, group_no, position FROM standard_displays '
+                               'WHERE archived_at IS NULL ORDER BY group_no, position, significance'.format(
+                                   ', '.join(COLUMNS))):
+        item = dict(zip(COLUMNS + ('data_views', 'group_no', 'position'), values))
+        item['number'] = None if item['group_no'] is None else '{0}-{1}'.format(item['group_no'], item['position'])
         item['data_views'] = [v.strip() for v in (item['data_views'] or '').split(',') if v.strip()]
         item['template_path'] = template_path(item)
         item['format_paths'] = list(FORMAT_SOURCES.get(item['display_id'], ()))
@@ -214,6 +234,8 @@ def check(rows):
                 break
             seen.add(cur['display_id'])
             cur = by_id.get(cur['parent_display_id'])
+        if r.get('number') is None:
+            findings.append('{0}: no home number'.format(r['display_id']))
         if r['renderable'] and not r['artifact_path']:
             findings.append('{0}: renderable without artifact_path'.format(r['display_id']))
         for rel in r.get('format_paths') or []:
@@ -263,8 +285,8 @@ def main(argv):
     findings = check(rows)
     if argv[:1] == ['list']:
         for r in rows:
-            print('{0:>3} {1:<17} {2:<24} parent={3} back={4}'.format(
-                r['significance'], r['display_id'], r['macro'] or '-', r['parent_display_id'] or '-', r['back_url']))
+            print('{0:>4} {1:<17} {2:<24} parent={3} back={4}'.format(
+                r['number'] or '-', r['display_id'], r['macro'] or '-', r['parent_display_id'] or '-', r['back_url']))
     for f in findings:
         print('[FINDING] ' + f)
     print('[SUMMARY] lcm_display_registry.py displays={0} findings={1}'.format(len(rows), len(findings)))

@@ -469,7 +469,7 @@ No file below the git root names the root by its absolute path (drive and root f
   `check`, `export`); `python lcm_display_registry.py [list]` prints rows and findings (exit 1 on findings).
   `sync_tool_catalog_db.py` creates the table in its schema setup and calls `refresh` on every store write.
 - `tools/Show-Home.py` (`ShowHome`, display id `home`, `data/artifacts/SHOW_HOME.html`): groups by subsystem
-  (anchor = subsystem), rows by significance with title, technical name, App (`app_constituents` of `proposals.db`),
+  (anchor = subsystem), rows by home number (`<group>-<position>`) with title, technical name, App (`app_constituents` of `proposals.db`),
   predecessor and call-up; a display with a caller opens the caller section (retained failure-analysis reports, read
   from `data/artifacts/failure-analysis/<id>/`); hierarchy tree.
 - `assets/lcm-display-nav.js` (common layer of every display page, operator live test 2026-12-18):
@@ -1165,4 +1165,12 @@ separate; `DOIT` may automate flow to, but never through, the latter.
 
 ## Data design display (CRP-411)
 
-`tools/Show-DataDesign.py` (ShowDataDesign, display `data_design`, routes `/data_design`) renders per subsystem the live schema of its databases (`data/**/*.db`, read-only: tables, columns, row counts, as of generation) and its `docs/DataDesign*.md`; parameter `?subsystem=<name>`, without it all subsystems; one section per subsystem (`<Name>_Inventory` other than `LCM_Inventory` counts to `<Name>`), into `data/artifacts/SHOW_DATA_DESIGN.html`. Each ShowHome group links to it with its subsystem. Test: `tests/test_show_data_design.py`.
+`tools/Show-DataDesign.py` (ShowDataDesign, display `data_design`, routes `/data_design`) writes `data/artifacts/SHOW_DATA_DESIGN.html`: one section per subsystem (`<Name>_Inventory` other than `LCM_Inventory` counts to `<Name>`), parameters `?subsystem=<name>` (without it all subsystems) and `?view=tables` or `?view=docs` (without it both).
+
+- **Schema tree:** per database (`data/**/*.db`, read-only, as of generation) the tables drill down along the declared foreign keys: table (row and column count), column definitions (name, type, key, required, references, description), sub-tables. A table with several parents is shown once and then named "see above"; tables without relations are grouped. Row values are not shown.
+- **Relations of tools.db:** `TOOL_FOREIGN_KEYS` in `tools/sync_tool_catalog_db.py`; a table without them is rebuilt once with its rows, indexes and counters (backup in `scratch/db-backups/`). They are not enforced. An archived atom may reference a tool row that no longer exists.
+- **Descriptions:** `tools/lcm_schema_descriptions.py` copies them from `*/docs/DataDesign*.md` into `tools.db` table `schema_descriptions` at every store write; a column without a description in the documents stays empty.
+- **Documents:** the `DataDesign*.md` of the subsystem follow below the tree.
+- **ShowHome numbers:** a display is numbered `<group>-<position>` (columns `group_no`, `position` of `standard_displays`, assigned once from `NUMBERS` in `tools/lcm_display_registry.py`, not reused): home 0-0, LCM_Inventory 1, LCM_Supervision 2, HaSSD06 3. Each group ends with a "Data design" row numbered `<group>-0` with the call-ups "Tables" and "Documents". ShowHome has its own Refresh button. `significance` stays as a column but is no longer shown.
+
+Test: `tests/test_show_data_design.py`.

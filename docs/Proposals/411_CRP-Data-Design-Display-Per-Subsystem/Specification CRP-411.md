@@ -5,7 +5,7 @@ Purpose: Data Design Display Per Subsystem
 Path: LCM_Inventory/docs/Proposals/411_CRP-Data-Design-Display-Per-Subsystem/Specification CRP-411.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: In Review  
 Date: 2026-12-15 17:53:40
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf
 Date: 2026-12-15 17:53:40
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 4
 App-ID: None
 ```
@@ -51,3 +51,10 @@ subsystem's data design documents (`DataDesign*.md` of the subsystem's repositor
 
 - Content: rendered documents only, or also the live schema of the subsystem databases (tables, columns, row counts)? **Answer: the live schema (tables, columns, row counts) too.**
 - One display with a subsystem parameter, or one display per subsystem? **Answer: one display with a subsystem parameter.**
+
+## 4. Reopened 2026-12-26 (operator)
+
+- Drill-down: hierarchical tables to follow (database -> table -> sub-tables -> column definitions); structure only.
+- Missing relations are declared as real foreign keys (tools.db).
+- Column descriptions are copied into a descriptions table for the display.
+- Home numbers are <group>-<position> (home 0-0); "Data design" is <group>-0.

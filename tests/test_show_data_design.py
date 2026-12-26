@@ -42,10 +42,18 @@ class DataDesignDisplay(unittest.TestCase):
             con.close()
             databases = tool.collect_databases(root)
             self.assertEqual(databases['LCM_Supervision'][0][1],
-                             [('t', 1, [('id', 'INTEGER', 'yes', ''), ('name', 'TEXT', '', 'yes')])])
+                             [('t', 1, [('id', 'INTEGER', 'yes', '', ''), ('name', 'TEXT', '', 'yes', '')], [])])
             page = tool.render_page({}, databases)
             self.assertIn('<code>t</code> &middot; 1 rows &middot; 2 columns', page)
             self.assertIn('href="/data_design?subsystem=LCM_Supervision"', page)
+
+    def test_sub_tables_nest_under_their_parent_with_descriptions(self):
+        schema = [('child', 0, [('p_id', 'TEXT', '', '', 'parent.id')], ['parent']),
+                  ('parent', 2, [('id', 'TEXT', 'yes', '', '')], [])]
+        page = tool.schema_html('R/data/x.db', schema, {('child', 'p_id'): 'the parent'})
+        self.assertLess(page.index('<code>parent</code>'), page.index('<code>child</code>'))
+        self.assertIn('<td>parent.id</td><td>the parent</td>', page)
+        self.assertNotIn('without relations', page)
 
 
 if __name__ == '__main__':

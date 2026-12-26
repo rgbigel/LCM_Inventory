@@ -51,6 +51,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: s
 from lcm_db_store import guarded_schema_setup, dump as store_dump, restore as store_restore  # noqa: E402
 from lcm_atom_calls import refresh_atom_calls  # noqa: E402
 import lcm_display_registry  # noqa: E402
+import lcm_schema_descriptions  # noqa: E402
 
 GIT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
@@ -269,6 +270,62 @@ def drop_column_if_present(conn, table, column):
         conn.execute(f"ALTER TABLE {table} DROP COLUMN {column}")
 
 
+# CRP-411: relations of the tool store, declared for readers (data design display); SQLite does not enforce them,
+# no connection of the store sets PRAGMA foreign_keys.
+TOOL_FOREIGN_KEYS = {
+    "tool_aliases": [("tool_id", "tools", "id")],
+    "tool_parameters": [("tool_id", "tools", "id")],
+    "tool_dependencies": [("tool_id", "tools", "id")],
+    "tool_intents": [("atom_id", "atoms", "atom_id")],
+    "intent_parameters": [("intent_id", "tool_intents", "id")],
+    "tool_atom_permissions": [("tool_relative_path", "tools", "relative_path"),
+                              ("intent_key", "tool_intents", "intent_key")],
+    "atoms": [("tool_id", "tools", "id"), ("runtime_key", "runtimes", "runtime_key")],
+    "atom_permissions": [("tool_id", "tools", "id"), ("atom_id", "atoms", "atom_id")],
+    "atom_calls": [("caller_tool_id", "tools", "id"), ("atom_id", "atoms", "atom_id")],
+}
+
+
+def ensure_foreign_keys(conn):
+    """CRP-411: SQLite cannot add a foreign key to a table, so a table without its declared relations is rebuilt
+    with the same columns, rows, indexes and AUTOINCREMENT counter. Views are dropped and recreated around it."""
+    todo = [t for t in TOOL_FOREIGN_KEYS
+            if column_names(conn, t) and not conn.execute(f"PRAGMA foreign_key_list({t})").fetchall()]
+    if not todo:
+        return
+    conn.commit()
+    conn.execute("BEGIN")
+    views = conn.execute("SELECT name, sql FROM sqlite_master WHERE type = 'view'").fetchall()
+    for name, _ in views:
+        conn.execute(f"DROP VIEW {name}")
+    for table in todo:
+        columns = column_names(conn, table)
+        keys = "".join(f"\n, FOREIGN KEY ({c}) REFERENCES {parent} ({key})"
+                       for c, parent, key in TOOL_FOREIGN_KEYS[table] if c in columns)
+        if not keys:
+            continue
+        ddl = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).fetchone()[0]
+        extras = [r[0] for r in conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type IN ('index', 'trigger') AND tbl_name = ? AND sql IS NOT NULL",
+            (table,))]
+        sequence = None
+        if "AUTOINCREMENT" in ddl.upper():
+            sequence = conn.execute("SELECT seq FROM sqlite_sequence WHERE name = ?", (table,)).fetchone()
+        ddl = re.sub(r'^CREATE TABLE\s+"?%s"?' % table, f"CREATE TABLE {table}__new", ddl)
+        conn.execute(ddl.rstrip()[:-1] + keys + ")")
+        conn.execute(f"INSERT INTO {table}__new SELECT * FROM {table}")
+        conn.execute(f"DROP TABLE {table}")
+        conn.execute(f"ALTER TABLE {table}__new RENAME TO {table}")
+        for sql in extras:
+            conn.execute(sql)
+        if sequence:
+            conn.execute("DELETE FROM sqlite_sequence WHERE name = ?", (table,))
+            conn.execute("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)", (table, sequence[0]))
+    for _, sql in views:
+        conn.execute(sql)
+    conn.commit()
+
+
 def ensure_store_schema(conn):
     """CRP-358 / CRP-363: scalar columns and child tables only (no document blobs), atom tables."""
     drop_column_if_present(conn, "tools", "raw_json")
@@ -386,6 +443,8 @@ def ensure_store_schema(conn):
         """
     )
     conn.commit()
+    conn.execute(lcm_schema_descriptions.SCHEMA)  # CRP-411
+    ensure_foreign_keys(conn)  # CRP-411
 
 
 def norm_path(value):
@@ -607,6 +666,7 @@ def rebuild_atoms(conn, now_iso):
         lcm_display_registry.refresh(conn, now_iso, os.path.join(os.path.dirname(os.environ["LCM_TOOLS_DB_PATH"]), "standard_displays.json"))
     else:
         lcm_display_registry.refresh(conn, now_iso)  # CRP-410: registry seed rows and export
+    lcm_schema_descriptions.refresh(conn, GIT_ROOT)  # CRP-411
     return unowned
 
 
