@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-25 17:23:15  
+Updated: 2026-12-26 12:24:25  
 
 ---
 
@@ -238,6 +238,7 @@ TestWorkspaceReadiness
 | **LCMPush** | [Invoke-LCM_Push.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Push.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Push execution tool. | LCMPush |
 | **LcmPushRequalification** | [Invoke-LcmPushRequalification.ps1](file:///LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmPushRequalification execution tool. | LcmPushRequalification |
 | **LcmRepositoryNamingMigrationStaged** | [Invoke-LcmRepositoryNamingMigrationStaged.ps1](file:///LCM_Tools/tools/Invoke-LcmRepositoryNamingMigrationStaged.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-LcmRepositoryNamingMigrationStaged execution tool. | LcmRepositoryNamingMigrationStaged |
+| **lcmresumehost** | [lcm_resume_host.py](file:///LCM_Inventory/tools/lcm_resume_host.py) | Utility | LCM_Inventory | Python | Utility | lcm_resume_host execution tool. | lcmresumehost |
 | **LCMReviewIntake** | [Invoke-LCMReviewIntake.ps1](file:///LCM_Tools/tools/Invoke-LCMReviewIntake.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-LCMReviewIntake execution tool. | LCMReviewIntake |
 | **lcmruledrift** | [lcm_rule_drift.py](file:///LCM_Inventory/tools/lcm_rule_drift.py) | Utility | LCM_Inventory | Python | Utility | lcm_rule_drift execution tool. | lcmruledrift |
 | **lcmscratchcleanup** | [lcm_scratch_cleanup.py](file:///LCM_Inventory/tools/lcm_scratch_cleanup.py) | Utility | LCM_Inventory | Python | Utility | lcm_scratch_cleanup execution tool. | lcmscratchcleanup |

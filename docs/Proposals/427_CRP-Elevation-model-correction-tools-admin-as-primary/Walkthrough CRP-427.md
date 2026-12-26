@@ -32,8 +32,8 @@ callers; refused for a not eligible caller and for an unlisted action. Pester 19
 
 | # | Action | Expected | Result |
 |--:|:--|:--|:--|
-| 1 | non-elevated console: `DiskAssignmentStatus` | an elevated console opens and shows the status | not recorded at acceptance |
-| 2 | `do.cmd "pwsh.exe -File LCM_Inventory\tools\Make-Admin.ps1" -elevated -sync` | `REFUSED`, nothing runs | not recorded at acceptance |
+| 1 | non-elevated console: `DiskAssignmentStatus` | an elevated console opens and shows the status | pass 2026-12-26 (operator) |
+| 2 | `do.cmd "pwsh.exe -File LCM_Inventory\tools\Make-Admin.ps1" -elevated -sync` | `REFUSED`, nothing runs | pass 2026-12-26 (run by Claude): exit 1, refused, nothing run; reason: the command names no elevated atom |
 
 ## Open Items
 
