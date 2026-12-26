@@ -7,8 +7,8 @@ Purpose: ShowHome Standard Display (CRP-410): the master home page of all standa
          need outside settings first open their caller page (failure analysis: the list of retained reports).
 Path: LCM_Inventory/tools/Show-Home.py
 Authors: Rolf, Claude
-Version: 10.8.2
-Date: 2026-12-20
+Version: 10.8.3
+Date: 2026-12-26
 Implementation Choices (CRP-381, operator live test 2026-12-20): Open on the home page opens the display in a new
 tab; the home page stays (before, the display replaced the home tab).
 ShortName: ShowHome
@@ -20,8 +20,8 @@ Implementation Choices (CRP-410):
     target of top-level displays (/home#<subsystem>). The home row itself is not listed.
   - Reads both databases read-only; writes only data/artifacts/SHOW_HOME.html (atomic replace).
   - Without --no-launch the display opens through Open-LcmStandardDisplay (port 9876, no file fallback).
-  - Each subsystem group ends with a placeholder row "Data design" (operator 2026-12-15, Q5 a); CRP-411 defines and
-    builds the data design display per subsystem. The placeholder is not a registered display and is not counted.
+  - Each subsystem group ends with a "Data design" row (CRP-411): it calls up the display data_design with
+    ?subsystem=<name>. The row is not counted.
   - The top part (title, filters) stays frozen while the page scrolls, the column headers stick below it
     (operator live test 2026-12-18, RULE-DSP-004); Refresh comes from lcm-display-nav.js like on every display.
 Implementation Choices (CRP-382 S4): live data. The page is written without rows; the revision adapter loads displays
@@ -46,7 +46,7 @@ TOOLS_DB = os.path.join(INVENTORY_ROOT, 'data', 'tools', 'tools.db')
 PROPOSALS_DB = os.path.join(INVENTORY_ROOT, 'data', 'proposals', 'proposals.db')
 SNAPSHOT_ROOT = os.path.join(INVENTORY_ROOT, 'data', 'artifacts', 'failure-analysis')
 OUT_PATH = os.path.join(INVENTORY_ROOT, 'data', 'artifacts', 'SHOW_HOME.html')
-VERSION = '10.8.2'
+VERSION = '10.8.3'
 
 HELP = """ShowHome (Show-Home.py) v{0} - master home page of the standard displays (CRP-410)
 
@@ -247,9 +247,9 @@ PAGE = """<!DOCTYPE html>
             '<td>' + (d.apps.length ? d.apps.map(function (a) { return '<span class="app">' + esc(a) + '</span>'; }).join('') : '<span class="note">-</span>') + '</td>' +
             '<td>' + predecessor(d) + '</td><td class="callup">' + callup(d) + '</td></tr>';
         }).join('') +
-        '<tr class="placeholder"><td class="sig">-</td><td><div class="title">Data design</div><div class="note">placeholder</div></td>' +
-        '<td class="mono">tbd<div class="note">data design documents of ' + esc(s) + ' (CRP-411)</div></td><td><span class="note">-</span></td>' +
-        '<td>Subsystem group ' + esc(s) + '</td><td><span class="note">planned (CRP-411)</span></td></tr>' +
+        '<tr><td class="sig">-</td><td><div class="title">Data design</div></td>' +
+        '<td class="mono">ShowDataDesign<div class="note">data design documents of ' + esc(s) + '</div></td><td><span class="note">-</span></td>' +
+        '<td>Subsystem group ' + esc(s) + '</td><td class="callup"><a href="/data_design?subsystem=' + encodeURIComponent(s) + '" target="_blank">Open</a></td></tr>' +
         '</tbody></table></div></div>';
     }).join('');
     document.getElementById('count').textContent = shown + ' / ' + displays.length + ' displays';

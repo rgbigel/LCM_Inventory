@@ -202,3 +202,8 @@ Two exported functions back the script: `Disable-LcmGovernance` and
   - Every junction in the mounted image keeps its stored absolute target (`fsutil`: `\??\D:\Git_Repositories\LCM_AI\.agents`); reads through it reach the live `D:` tree (`version.json` read via `F:\Git_Repositories\.agents` gave today's `10.8`, the image's own `F:\Git_Repositories\LCM_AI\.agents\version.json` holds `10.8.4` of 2026-11-20). Explorer's "Location" field shows the folder that holds the junction (`F:\Git_Repositories`), not its target.
   - The mount accepts deleting a junction but refuses creating one ("Access is denied"), also elevated through DO; junctions therefore cannot be re-pointed inside a mounted image. The deleted junction returns only by remounting (the `.mrimgx` file stayed unchanged).
   - Consequence for Q1 B: a sandbox on a Macrium mount cannot redirect its junctions in place; options to be designed here: a writable restore/copy instead of a mount, or a mount whose junction paths are replaced on access by the tools (as BCR does with its rules snapshot, RULE-REV-008).
+
+## Delegated To This Item (restored 2026-12-26 15:50:35, from the former workplan decisions; binding until this item is carried out)
+
+- From CRP-283 (operator 2026-12-01, D-45): "Nov-8 conflict C dropped (CRP-283; subject returns with sandboxing CRP-253)".
+- Operator 2026-12-13 (D-48): "Sandbox (CRP-253, Q1 B): links stay and are redirected by the sandbox tool; finding: a mounted Macrium image keeps the absolute D: link targets and refuses creating links." Since D-49 (2026-12-14) workspace links are relative symlinks (RULE-REV-008 (7)).

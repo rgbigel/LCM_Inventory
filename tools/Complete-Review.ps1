@@ -10,7 +10,7 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.19
+    Version: 10.8.20
     Date: 2026-12-22
     Implementation Choices (CRP-434): the origin repository of an item is committed too when it is outside the
     governed list of Get-LcmChangedGovernedRepositories (a subsystem such as SystemConfiguration) and has changes on
@@ -120,9 +120,24 @@ $targets = @($Target | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Tr
 $immediateCohort = ''
 if ($Force -and $targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
     $immediateCohort = $targets[0]
-    $declared = @((Get-ProposalStore).review_cohorts | Where-Object { $_.id -eq $immediateCohort -and $_.state -eq 'open' })
+    $declared = @((Get-ProposalStore) | Where-Object { $_.PSObject.Properties['review_cohorts'] } | ForEach-Object { $_.review_cohorts } | Where-Object { $_.id -eq $immediateCohort -and $_.state -eq 'open' })
     if ($declared.Count -ne 1) { throw "Cohort '$immediateCohort' is not the open review cohort." }
     $targets = @($declared[0].proposal_ids | ForEach-Object { [string]$_ })
+}
+
+# CRP-454: no completion, also not under IMMEDIATELY, while a Plan or Walkthrough is still the scaffold placeholder
+function Assert-LcmBundleWritten([object[]]$Items) {
+    $unwritten = foreach ($item in $Items) {
+        if (-not $item.PSObject.Properties['bundle_dir'] -or [string]::IsNullOrWhiteSpace([string]$item.bundle_dir)) { continue }
+        $bundle = Join-Path (Join-Path $WorkspaceRoot 'LCM_Inventory') ([string]$item.bundle_dir)
+        if (-not (Test-Path -LiteralPath $bundle)) { continue }
+        foreach ($document in @(Get-ChildItem -LiteralPath $bundle -File -Filter '*.md' | Where-Object { $_.Name -match '^(Implementation[ _]Plan|Walkthrough)' })) {
+            if ([System.IO.File]::ReadAllText($document.FullName) -match '(?m)^Not written yet:') { $document.Name }
+        }
+    }
+    if (@($unwritten).Count -gt 0) {
+        throw ('Not ready for completion (no change made): bundle document(s) not written: {0} (RULE-DOC-011).' -f (@($unwritten) -join ', '))
+    }
 }
 
 # ----------------------------------------------------------------------------- cohort
@@ -137,6 +152,8 @@ if ($targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
         Write-Host "Cohort $cohortId : repositories $(@($cohortPlan.Repositories.Repository) -join ', ')" -ForegroundColor Cyan
         return $cohortPlan
     }
+    $cohortIds = @($cohortPlan.Repositories | ForEach-Object { $_.Members } | ForEach-Object { [int]$_.Id })
+    Assert-LcmBundleWritten @((Get-ProposalStore).proposals | Where-Object { [int]$_.id -in $cohortIds })
     $reviewReceiptPaths = @{}
     foreach ($repositoryPlan in $cohortPlan.Repositories) {
         $members = @($repositoryPlan.Members)
@@ -174,7 +191,7 @@ if ($notReady.Count -gt 0) {
 # CRP-454: IMMEDIATELY on a single member of the open cohort accepts that member only; the cohort completes later
 if ($Force -and -not $immediateCohort -and $members.Count -eq 1) {
     $cohortStore = Get-ProposalStore
-    $owner = @($cohortStore.review_cohorts | Where-Object { $_.state -eq 'open' -and [int]$members[0].id -in @($_.proposal_ids) -and @($_.proposal_ids).Count -gt 1 })
+    $owner = @($cohortStore | Where-Object { $_.PSObject.Properties['review_cohorts'] } | ForEach-Object { $_.review_cohorts } | Where-Object { $_.state -eq 'open' -and [int]$members[0].id -in @($_.proposal_ids) -and @($_.proposal_ids).Count -gt 1 })
     if ($owner.Count -eq 1) {
         $accepted = @($cohortStore.proposals | Where-Object { $_.id -eq $members[0].id })[0]
         $accepted | Add-Member -NotePropertyName 'bcr_bypass_authorized' -NotePropertyValue $true -Force
@@ -188,6 +205,7 @@ if ($Force -and -not $immediateCohort -and $members.Count -eq 1) {
 
 $open = @($members | Where-Object { [string]$_.state -ne 'completed' })
 $identities = @($members | ForEach-Object { [string]$_.crp_id })
+if (-not $Plan) { Assert-LcmBundleWritten $members }
 
 # CRP-386: the acceptance review (AR) needs a complete operator live review for items with a Live Test script
 if ($isProductionSubmit) {

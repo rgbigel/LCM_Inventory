@@ -8,7 +8,7 @@
              plan mode, refusal before any change, remaining repositories of completed items; merged BUG findings.
     Path: LCM_Inventory/tests/ProposalCompletion.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.8.6
+    Version: 10.8.7
     Date: 2026-12-15
     Implementation Choices (CRP-357): the former Invoke-LcmItemReviewCompletion tests became Complete-Review tests.
 #>
@@ -83,6 +83,22 @@ if ($SkipLifecycleSynchronization) { [pscustomobject]@{ RepositoryName = $Reposi
     @($lines | ForEach-Object { ($_ -split '\|')[2] } | Select-Object -Unique) | Should -BeExactly @('True')
     Get-TestState 'BUG-001' | Should -Be 'completed'
     Get-TestState 'CRP-002' | Should -Be 'completed'
+  }
+
+  It 'refuses a placeholder Walkthrough, also under -Immediately, and completes once it is written (CRP-454)' {
+    $item = New-TestItem 1 'BUG-001' 'in_review'
+    $item['bundle_dir'] = 'docs/Proposals/001_BUG-x'
+    Set-TestStore @($item)
+    $bundle = Join-Path $script:workspaceRoot 'LCM_Inventory\docs\Proposals\001_BUG-x'
+    $null = New-Item -ItemType Directory -Path $bundle -Force
+    Set-Content -LiteralPath (Join-Path $bundle 'Walkthrough BUG-001.md') -Value 'Not written yet: the path taken.'
+    { & $script:tool -Target 'BUG-001' -Immediately -SubmitScriptPath $script:stub -WorkspaceRoot $script:workspaceRoot 6>$null } |
+      Should -Throw '*not written*'
+    @(Get-SubmitLines).Count | Should -Be 0
+    Get-TestState 'BUG-001' | Should -Be 'in_review'
+    Set-Content -LiteralPath (Join-Path $bundle 'Walkthrough BUG-001.md') -Value '## Path Taken'
+    $null = & $script:tool -Target 'BUG-001' -Immediately -SubmitScriptPath $script:stub -WorkspaceRoot $script:workspaceRoot 6>$null
+    Get-TestState 'BUG-001' | Should -Be 'completed'
   }
 
   It 'changes nothing with -Plan' {

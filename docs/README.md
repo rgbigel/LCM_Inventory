@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-26 13:05:43  
+Updated: 2026-12-26 16:10:35  
 
 ---
 
@@ -23,6 +23,7 @@ TestWorkspaceReadiness
 
 | Short Name | Source Tool | Role | Group | Type | Category | Description | Command |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CapsOffAtom** | [CapsOff.ahk](file:///LCM_Tools/tools/AHK/CapsOff.ahk) | Atom | LCM_Tools | AutoHotkey | Keyboard | AHK script (resident, started at logon from the Startup folder): forces Caps Lock off via SetCapsLockState AlwaysOff and a 500 ms timer; source LCM_Tools/tools/AHK/CapsOff.ahk. | CapsOffAtom |
 | **ShowHaAuthDialog** | [Show-HaAuthDialog.ps1](file:///HaSSD06/tools/subsystem/Show-HaAuthDialog.ps1) | Auth | HaSSD06 | PowerShell | JIT Authentication | WPF desktop dialog for secure ephemeral credentials with password reveal (RULE-SUB-003). | ShowHaAuthDialog |
 | **ApplyAllCustomizations** | [Apply-AllCustomizations.ps1](file:///SystemConfiguration/Source/Apply-AllCustomizations.ps1) | Customization | SystemConfiguration | PowerShell | System Customization | Executes all @00- to @21- system customization scripts in numerical order. | ApplyAllCustomizations |
 | **AutorunRenderLockScreen** | [@07-Autorun_Entry_for_RenderLockScreen.cmd](file:///SystemConfiguration/Source/@07-Autorun_Entry_for_RenderLockScreen.cmd) | Customization | SystemConfiguration | Batch | Desktop Personalization | Configures autorun startup registry entry for lock screen rendering runner. | AutorunRenderLockScreen |
@@ -317,6 +318,7 @@ TestWorkspaceReadiness
 | **SetUserEnv** | [SetUser_Env.ps1](file:///LCM_Tools/tools/SetUser_Env.ps1) | Utility | LCM_Tools | PowerShell | Utility | SetUser_Env execution tool. | SetUserEnv |
 | **SetWindowsSearchService** | [Set-WindowsSearchService.ps1](file:///SystemConfiguration/Source/Set-WindowsSearchService.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Set-WindowsSearchService execution tool. | SetWindowsSearchService |
 | **ShortPromptPS** | [ShortPromptPS.ps1](file:///LCM_Tools/tools/ShortPromptPS.ps1) | Utility | LCM_Tools | PowerShell | Utility | ShortPromptPS execution tool. | ShortPromptPS |
+| **ShowDataDesign** | [Show-DataDesign.py](file:///LCM_Inventory/tools/Show-DataDesign.py) | Utility | LCM_Inventory | Python | Utility | Show-DataDesign execution tool. | ShowDataDesign |
 | **ShowFailureDiagnostic** | [Show-LcmFailureDiagnostic.ps1](file:///LCM_Inventory/tools/Show-LcmFailureDiagnostic.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-LcmFailureDiagnostic execution tool. | ShowFailureDiagnostic |
 | **ShowHaInventoryApp** | [Show-HaInventoryApp.ps1](file:///HaSSD06_Inventory/tools/Show-HaInventoryApp.ps1) | Utility | HaSSD06 | PowerShell | Utility | Show-HaInventoryApp execution tool. | ShowHaInventoryApp |
 | **ShowLcmActiveLauncher** | [Show-LcmActiveLauncher.ps1](file:///LCM_Inventory/tools/Show-LcmActiveLauncher.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-LcmActiveLauncher execution tool. | ShowLcmActiveLauncher |
