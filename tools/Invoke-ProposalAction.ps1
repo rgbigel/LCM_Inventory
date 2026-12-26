@@ -22,7 +22,7 @@
     repositories as obligations without a lifecycle change (R1).
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Implementation Choices (CRP-359): bundle Specification paths come from Resolve-LcmBundleDocumentPath.
-    Version: 10.8.14
+    Version: 10.8.15
     Date: 2026-12-20
     Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
     Implementation Choices (CRP-406 revision 1): -Preview is defined for bcr only; every other action refuses it before
@@ -710,7 +710,7 @@ switch -Regex ($Action) {
                 Notes = $Details
             }
             if ($IncludeUnreviewed) { $cohortArgs.IncludeUnreviewed = $true }
-            & $script:LcmCompleteReviewPath -Target $targetCohortId -Details $Details  # CRP-357
+            & $script:LcmCompleteReviewPath -Target $targetCohortId -Details $Details -Force:$Force  # CRP-357; CRP-454: IMMEDIATELY reaches the cohort
             break
         }
         $targetIds = @(Resolve-ProposalIdExpression -Expression $TargetExpression)

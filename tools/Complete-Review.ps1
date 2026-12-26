@@ -10,7 +10,7 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.18
+    Version: 10.8.19
     Date: 2026-12-22
     Implementation Choices (CRP-434): the origin repository of an item is committed too when it is outside the
     governed list of Get-LcmChangedGovernedRepositories (a subsystem such as SystemConfiguration) and has changes on
@@ -309,6 +309,12 @@ foreach ($m in $open) {
     $s = Get-ProposalStore
     $p = @($s.proposals | Where-Object { [int]$_.id -eq [int]$m.id })[0]
     $p | Add-Member -NotePropertyName 'bcr_disposition' -NotePropertyValue $Result -Force
+    if ($Force) {  # CRP-454: the instruction IMMEDIATELY is recorded as a fact of the item
+        $p | Add-Member -NotePropertyName 'bcr_bypass_authorized' -NotePropertyValue $true -Force
+        $p | Add-Member -NotePropertyName 'bcr_bypass_authorized_by' -NotePropertyValue $env:USERNAME -Force
+        $p | Add-Member -NotePropertyName 'bcr_bypass_authorized_at' -NotePropertyValue (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') -Force
+        if ($immediateCohort) { $p | Add-Member -NotePropertyName 'bcr_scope' -NotePropertyValue $immediateCohort -Force }
+    }
     $p | Add-Member -NotePropertyName 'bcr_disposition_at' -NotePropertyValue (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') -Force
     $p | Add-Member -NotePropertyName 'bcr_disposition_notes' -NotePropertyValue $message -Force
     if ($MinimalTests) {

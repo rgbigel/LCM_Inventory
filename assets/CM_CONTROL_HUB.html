@@ -1,6 +1,6 @@
 <!--
   Template: CM_CONTROL_HUB.html
-  Version: 10.8.17
+  Version: 10.8.18
   Date: 2026-12-25 16:15:57
   Implementation Choices (CRP-450): a click on a proposal name (work queue and dates table) performs "Show CRP"
   (showProposalBundle); the click does not also select the row. The rest of the row selects the ITEM as before.
@@ -1484,7 +1484,7 @@
       </div>
       <div class="modal-body">
         <p id="overrideModalDesc" style="margin-top: 0; color: var(--ink);">
-          The selected action is not normally permitted in the item's current state. No operator switch can bypass lifecycle transition, exact-CRP, syntax, readiness, or push-preflight requirements. Force / IMMEDIATELY only replaces the Beyond Compare review.
+          The selected action is not normally permitted in the item's current state. No operator switch can bypass lifecycle transition, exact-CRP, syntax, readiness, or push-preflight requirements. IMMEDIATELY only replaces the Beyond Compare review.
         </p>
 
         <label class="override-option">
@@ -2346,7 +2346,7 @@
       const effectiveAction = target.kind === "COH" && target.item.synthetic && ["do", "proceed"].includes(action)
         ? "bcr"
         : action;
-      if (["force", "retire", "supersede", "reinstate"].includes(action)) { openTargetActionModal(action); return; }
+      if (["retire", "supersede", "reinstate"].includes(action)) { openTargetActionModal(action); return; }
       const obligationSwitch = target.kind === "COH" && target.item.synthetic
         ? ` -ReviewObligationId "${target.item.obligation_id}"`
         : "";
@@ -2384,7 +2384,6 @@
       pendingTargetAction = action;
       const tag = target.item.crp_id || target.item.cr_id || `CRP-${target.item.id}`;
       const descriptions = {
-        force: "Force means IMMEDIATELY: implicit acceptance, the item is completed without a Beyond Compare review. Code rules, documentation and ledger checks still apply.",
         retire: "Retire changes this CRP to withdrawn and records a required retirement reason.",
         supersede: "Supersede records the selected CRP as superseded and stores the relationship on both it and its active successor.",
         reinstate: "Reinstate preserves prior delivery evidence. Leave concrete correction requests empty to return this CRP to Suggested; provide them to resume implementation, verification, and exact-identity BCR."
@@ -2396,7 +2395,7 @@
       $("targetActionSuccessorId").value = "";
       $("targetActionChanges").value = "";
       $("targetActionReason").value = "";
-      $("targetActionReasonLabel").innerText = action === "force" ? "Optional review note" : action === "reinstate" ? "Revision note" : "Documented reason";
+      $("targetActionReasonLabel").innerText = action === "reinstate" ? "Revision note" : "Documented reason";
       openModal("targetActionModal");
     }
 
@@ -2414,8 +2413,7 @@
       const id = target.item.id;
       const safeReason = reason.replace(/"/g, "'");
       let command = "";
-      if (action === "force") command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action complete -TargetExpression "${id}" -Immediately${safeReason ? ` -Details "${safeReason}"` : ""}`;
-      else if (action === "retire") command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action retire -TargetExpression "${id}" -Details "${safeReason}"`;
+      if (action === "retire") command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action retire -TargetExpression "${id}" -Details "${safeReason}"`;
       else if (action === "reinstate") {
         const safeChanges = changes.replace(/"/g, "'");
         command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action reinstate -TargetExpression "${id}"${safeChanges ? ` -Changes "${safeChanges}"` : ""}${safeReason ? ` -Details "${safeReason}"` : ""}`;
@@ -2650,7 +2648,7 @@
             const state = String(cohort.state || "open").toUpperCase();
             const memberIds = cohort.proposal_ids || cohort.members || [];
             const headId = Number(cohort.prime_proposal_id || memberIds[0] || 0);
-            return `<div class="cohort-card"><strong>${esc(id)}</strong> <span class="cohort-badge">${esc(state)}</span><br>` +
+            return `<div class="cohort-card"><strong>${esc(id)}</strong> <span class="cohort-badge">${esc(state)}</span>${memberIds.length && memberIds.every(memberId => (proposalsData.proposals || []).some(p => Number(p.id) === Number(memberId) && p.bcr_bypass_authorized)) ? ' <span class="cohort-badge">IMMEDIATELY</span>' : ""}<br>` +
               `Head / prime: #${headId}; ${memberIds.length} member${memberIds.length === 1 ? "" : "s"} including head: ${memberIds.map(memberId => `#${esc(String(memberId))}`).join(", ")}` +
               `<div class="cohort-card-actions"><button type="button" onclick="filterByCohort('${esc(id)}')">Show Members</button></div></div>`;
           }).join("")
@@ -3015,6 +3013,14 @@
       }[activeSort] || "CRP ID highest first";
     }
 
+    // CRP-454: IMMEDIATELY is shown as a recorded fact, never as a switch
+    function immediateFact(p) {
+      if (!p || !p.bcr_bypass_authorized) return "";
+      const cohort = String(p.bcr_scope || "").startsWith("COH-") ? ` · ${p.bcr_scope}` : "";
+      const tooltip = `Accepted without review${p.bcr_bypass_authorized_at ? ` ${p.bcr_bypass_authorized_at}` : ""}${p.bcr_bypass_authorized_by ? ` by ${p.bcr_bypass_authorized_by}` : ""}`;
+      return `<span class="cohort-badge" title="${esc(tooltip)}">IMMEDIATELY${esc(cohort)}</span>`;
+    }
+
     function renderTable() {
       const filtered = getFilteredProposals();
       const sorted = sortProposals(filtered);
@@ -3053,6 +3059,7 @@
               <span class="proposal-id">${esc(displayItemId(crpTag))}</span>
               <span class="proposal-title proposal-open" title="Show CRP" onclick="event.stopPropagation(); showProposalBundle(${p.id})">${esc(getProposalDisplayTitle(p))}</span>
               <span class="repo-sub">${esc(p.origin_repo || "LCM_Inventory")} · <span style="font-weight:600; color:var(--blue);">${esc(p.lcm_version || "Legacy")}</span></span>
+              ${immediateFact(p)}
             </td>
             <td class="cohort-cell">
               ${getProposalWorkQueueCohorts(p.id).length
@@ -3108,9 +3115,6 @@
                 <button class="show-dropdown-item" onclick="showRepoDocs('${esc(p.origin_repo || "")}')"><span class="btn-icon">📁</span> Show Repo Docs</button>
                 <button class="show-dropdown-item" onclick="showReviewReceipt(${p.id})"><span class="btn-icon">🧾</span> Show Review Receipt</button>
                 <button class="show-dropdown-item" onclick="showStateHistory(${p.id})"><span class="btn-icon">📜</span> Show State History</button>
-                <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
-                <div class="show-dropdown-title" style="color:var(--red);">FIX</div>
-                <button class="show-dropdown-item" onclick="openTargetActionModal('force')"><span class="btn-icon">🚨</span> Force / Immediately (accept without review)</button>
                 <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
                 <div class="show-dropdown-title">Terminal Disposition</div>
                 ${["completed", "pushed"].includes(getLifecycleState(p)) ? `<button class="show-dropdown-item" onclick="openTargetActionModal('reinstate')"><span class="btn-icon">↻</span> Reinstate Revision</button>` : ""}
