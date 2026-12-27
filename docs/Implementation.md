@@ -853,7 +853,8 @@ procedure. It reports `elevated-atom-without-tool`, `elevated-atom-without-permi
 **Rule checks (CRP-373, `tools/lcm_rule_checks.py`, name `CheckRules`).** Gate 7 of `Test-GeneralReadiness.ps1` runs the
 mechanical rule checks that are relevant: the rule file or a file the rule applies to changed on disk since the last
 pass (hashes in `data/readiness/rule_checks_state.json`); `CheckElevation` only for a changed rule or permission set.
-A check blocks in a repository once it has passed there, before that it warns. `--all` runs everything, `--table`
+A check blocks in a repository once it has passed there, before that it warns. Line endings are not a check: gate 7
+repairs them silently first (`Repair-LcmLineEndings.py`). `--all` runs everything, `--table`
 writes [RuleChecks.md](RuleChecks.md). The former gate on the `$ElevatedOperations` list is removed.
 `Test-RepoReadiness.ps1` gate 4 runs the Python unit tests next to Pester.
 

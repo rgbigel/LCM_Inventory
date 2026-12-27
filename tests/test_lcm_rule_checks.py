@@ -28,7 +28,7 @@ class RelevanceTests(unittest.TestCase):
         self.rules.mkdir()
         self.repo.mkdir()
         (self.rules / 'r.md').write_text('rule', encoding='utf-8')
-        self.items = [checks.check('lf', ['newline-lf'], 'r.md', ('.py',), checks.lf_only)]
+        self.items = [checks.check('cmd-ascii', ['ascii-default'], 'r.md', ('.py',), checks.cmd_ascii)]
         self.state = {}
 
     def tearDown(self):
@@ -41,9 +41,9 @@ class RelevanceTests(unittest.TestCase):
         (self.repo / 'a.py').write_bytes(b'x = 1\n')
         self.assertEqual(self.run_once()[1], 'PASS')
         self.assertEqual(self.run_once()[1], 'SKIP')
-        (self.repo / 'b.py').write_bytes(b'x = 1\r\n')
+        (self.repo / 'b.py').write_bytes('x = "ä"\n'.encode('utf-8'))
         status, findings = self.run_once()[1:]
-        self.assertEqual((status, findings), ('FAIL', ['b.py has CRLF line endings']))
+        self.assertEqual((status, findings), ('FAIL', ['b.py has non-ASCII characters']))
         self.assertEqual(self.run_once()[1], 'FAIL')
         (self.repo / 'b.py').write_bytes(b'x = 1\n')
         self.assertEqual(self.run_once()[1], 'PASS')
@@ -53,6 +53,11 @@ class RelevanceTests(unittest.TestCase):
         self.run_once()
         (self.rules / 'r.md').write_text('rule 2', encoding='utf-8')
         self.assertEqual(self.run_once()[1], 'PASS')
+
+    def test_line_endings_are_repaired_not_reported(self):
+        (self.repo / 'c.py').write_bytes(b'x = 1\r\n')
+        checks.repair_line_endings(self.repo)
+        self.assertEqual((self.repo / 'c.py').read_bytes(), b'x = 1\n')
 
 
 if __name__ == '__main__':

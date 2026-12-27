@@ -5,7 +5,7 @@ Purpose: Add the missing mechanical rule checks (81 rule entries)
 Path: LCM_Inventory/docs/Proposals/462_CRP-Add-the-missing-mechanical-rule-checks-81-rule-ent/Specification CRP-462.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Verified  
+Status: In Review  
 Date: 2026-12-27 12:25:11
 
 ```yaml
@@ -15,8 +15,8 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 12:25:11
-Status: Verified
-Plan-State: verified
+Status: In Review
+Plan-State: in_review
 Progress-State: verification
 Priority: 4
 App-ID: None
