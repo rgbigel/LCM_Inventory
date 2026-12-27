@@ -868,6 +868,12 @@ documentation gate and rule checks over the governed repositories with uncommitt
 `Move-LcmProposalLifecycleState` (all actions) and before any change in `Complete-Review.ps1`; a Status Control
 preview names missing documents (`not_ready`). `push` keeps its own full checks.
 
+#### Review completion and temporary pages (BUG-469, BUG-470)
+
+`Submit-ReviewResult.ps1` empties the git index before it stages: the reviewed disk state is the only input of a review
+commit. `Show-CmdFolderAnalysis.ps1` writes its page to `LCM_Inventory/scratch/cmd-analysis/`, which the GoodNight
+cleanup of temporary items empties after 7 days.
+
 #### 3.19.5 Elevation Policy (`tools/Export-LcmElevationPolicy.py`)
 
 Reads `tools.db` read-only and writes `data/tools/elevation_policy.json`, the only elevation input of the DO

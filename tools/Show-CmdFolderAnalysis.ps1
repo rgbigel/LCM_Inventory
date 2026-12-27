@@ -59,7 +59,7 @@ if ($Help) {
 
 $workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $cmdDir = $Path
-$scratchDir = Join-Path $workspaceRoot 'tools\scratch'
+$scratchDir = Join-Path $workspaceRoot 'LCM_Inventory\scratch\cmd-analysis'  # temporary; GoodNight removes it after 7 days
 if (-not (Test-Path -LiteralPath $scratchDir)) { New-Item -ItemType Directory -Force -Path $scratchDir | Out-Null }
 $outputHtml = Join-Path $scratchDir 'CMD_ANALYSIS_VIEWER.html'
 

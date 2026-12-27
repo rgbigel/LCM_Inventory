@@ -280,19 +280,11 @@ if ($eolConverted -gt 0) {
     $actionsExecuted.Add("Normalized line endings of $eolConverted file(s) before staging (BUG-365).")
 }
 
+git -C $targetRepoPath reset -q  # the index is no input (CRP-406)
 $commitPathSet = Get-LcmCommitPathSet -RepositoryPath $targetRepoPath
 $committablePaths = @($commitPathSet.Committable)
-# CRP-406: an index leftover on an excluded path is taken back out of the commit (administrative data stays, BUG-395)
-$staleStagedPaths = @($commitPathSet.Stale)
-foreach ($stalePath in $staleStagedPaths) {
-    git -C $targetRepoPath reset -q -- $stalePath 2>$null
-    $actionsExecuted.Add("Removed index leftover '$stalePath' (excluded path) from the commit (CRP-406).")
-}
 if ($committablePaths.Count -eq 0 -and $null -eq $crossRepositoryObligation) {
     throw "The accepted review for '$repoName' has no committable changes on disk."
-}
-if ($existingStagedPaths.Count -gt 0) {
-    $actionsExecuted.Add("Index held $($existingStagedPaths.Count) path(s) before the commit; the disk state decides (CRP-406).")
 }
 foreach ($relativePath in $committablePaths) {
     git -C $targetRepoPath add -A -- $relativePath 2>$null
