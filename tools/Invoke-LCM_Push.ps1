@@ -620,13 +620,12 @@ if ($cohortPushed) {
         Write-Host "`n  -> Appended PUSH_EXECUTED record to cm_activity.log" -ForegroundColor Green
 
         try {
-            # BUG-456: the HKLM write runs in the elevated atom through DO (CRP-343 / CRP-427); success is read back.
+            # BUG-456: the HKLM write runs in the elevated atom through DO (CRP-343 / CRP-427); DO's answer reports failures.
             Import-Module (Join-Path $workspaceRoot 'LCM_Inventory\modules\LcmDoClient.psm1') -Force
             $registryAtom = Join-Path $workspaceRoot 'LCM_Inventory\tools\Set-LcmMachineRegistry.ps1'
             $regCmd = "& pwsh -NoProfile -ExecutionPolicy Bypass -File '$registryAtom' -KeyPath 'HKLM:\SOFTWARE\LCM' -Name 'MRPushTimeStamp' -Value '$pushTimestamp'"
             $res = Invoke-LcmDaemonCommand -Command $regCmd -Sync -Elevated -TimeoutSeconds 30
-            $written = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LCM' -Name 'MRPushTimeStamp' -ErrorAction SilentlyContinue).MRPushTimeStamp
-            if ($written -ne $pushTimestamp) {
+            if ($res.status -in @('REFUSED', 'DENIED', 'ERROR') -or $res.exitCode -ne 0) {
                 throw "DO did not write the value (status $($res.status)): $($res.stderr)"
             }
             Write-Host "  -> Updated host telemetry HKLM:\SOFTWARE\LCM\MRPushTimeStamp: $pushTimestamp" -ForegroundColor Green

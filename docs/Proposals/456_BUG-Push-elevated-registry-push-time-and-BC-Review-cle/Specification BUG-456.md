@@ -5,7 +5,7 @@ Purpose: Push: elevated registry push time and BC_Review cleanup while Beyond Co
 Path: LCM_Inventory/docs/Proposals/456_BUG-Push-elevated-registry-push-time-and-BC-Review-cle/Specification BUG-456.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Verified  
+Status: In Review  
 Date: 2026-12-27 10:08:16
 
 ```yaml
@@ -15,8 +15,8 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 10:08:16
-Status: Verified
-Plan-State: verified
+Status: In Review
+Plan-State: in_review
 Progress-State: verification
 Priority: 2
 App-ID: None
@@ -35,7 +35,7 @@ Review: this Specification and the Walkthrough (live test open).
 ### Target State
 - The post-push cleanup removes all `BC_Review` folders; neither it nor the scratch cleanup skips them because Beyond Compare runs.
 - `review-window.json` and, while a cohort is open, the cohort review folders stay.
-- `Invoke-LCM_Push.ps1` writes the push time through DO with `Set-LcmMachineRegistry.ps1` and reports success only when the value reads back.
+- `Invoke-LCM_Push.ps1` writes the push time through DO with `Set-LcmMachineRegistry.ps1` and warns when DO reports a refusal or an error; no read-back (operator 2026-12-27).
 
 ### Invariants and Exit Criteria
 - `tests/test_lcm_scratch_cleanup.py` passes.
