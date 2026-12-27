@@ -671,12 +671,13 @@ def make_handler(service):
                 self._send(409, {"error": "another lifecycle action is running"})
                 return
             try:
-                text = {k: str(body.get(k) or "") for k in ("target", "action", "revision", "details", "changes", "value")}
+                text = {k: str(body.get(k) or "") for k in ("target", "action", "revision", "details", "changes", "value", "obligation", "override")}
                 service.log.write("INFO", "execute {0} {1}".format(text["action"], text["target"]))
                 try:
                     data = lcm_status_control.execute(text["target"], text["action"], text["revision"],
                                                       details=text["details"], successor=successor,
-                                                      changes=text["changes"], value=text["value"])
+                                                      changes=text["changes"], value=text["value"],
+                                                      obligation=text["obligation"], override=text["override"])
                 except lcm_status_control.ControlError as error:
                     data = {"errors": [{"code": error.code, "identity": text["target"], "message": str(error)}]}
                 self._send(200, {"view": "control_execute", "data": data})

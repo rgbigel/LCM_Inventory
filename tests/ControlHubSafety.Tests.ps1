@@ -8,7 +8,7 @@
   Purpose: Protect Control Hub and Standard Display integration invariants.
   Path: tests/ControlHubSafety.Tests.ps1
   Authors: Rolf, Copilot, Claude
-  Version: 10.8.4
+  Version: 10.8.5
   Date: 2026-12-19
   Implementation Choices (CRP-382 S3): the stale checks are rebuilt from the display requirements: the artifact is a
   data-free template (T1: no ledger, documents, logs or receipts baked in); the page reads the ledger and document keys
@@ -140,8 +140,7 @@ Describe 'Control Hub rendered-artifact safety' {
     $template | Should -Match 'DAEMON_URL \+ "/foreground"'
     $template | Should -Match 'openTargetActionModal\(''reinstate''\)'
     $template | Should -Match 'id="targetActionChanges"'
-    $template | Should -Match '-Action reinstate -TargetExpression'
-    $template | Should -Match '-Changes "\$\{safeChanges\}"'
+    $template | Should -Match 'controlRequest\(id, action, \{ details: reason, changes'
     $template | Should -Match 'requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) => showDropdownById\(id\)\)\)'
     $template | Should -Match 'function formatDaemonSuccess'
     $template | Should -Match 'Review ready: \$\{driveSummary\}\$\{baseSummary\}; \$\{windowSummary\}\.'
@@ -242,7 +241,7 @@ Describe 'Control Hub rendered-artifact safety' {
     $template | Should -Match 'replace\(/\^\\s\*\\\[BUG\\\]\\s\*/i, ""\)'
     $template | Should -Match 'getProposalWorkQueueCohorts\(p\.id\)'
     $template | Should -Match 'getWorkQueueCohorts\(\)\.sort'
-    $template | Should -Match 'ReviewObligationId'
+    $template | Should -Match 'obligation: target\.item\.obligation_id'
     $template | Should -Match 'function getProposalWorkQueueCohorts'
     $template | Should -Match 'proposal-title">\$\{esc\(cohort\.repositories\[0\]\)\}'
     $template | Should -Match 'container\.innerHTML = proposalRows;'

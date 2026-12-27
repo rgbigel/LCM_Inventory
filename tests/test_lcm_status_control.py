@@ -4,7 +4,7 @@ Module: tests/test_lcm_status_control.py
 Purpose: Tests of Status Control (CRP-266): availability with reasons, all-or-nothing cohorts, stale revision, execution, contracts.
 Path: LCM_Inventory/tests/test_lcm_status_control.py
 Authors: Rolf, Claude
-Version: 10.8.2
+Version: 10.8.3
 Date: 2026-12-27
 """
 
@@ -30,16 +30,39 @@ def ledger(*states, disposition=None):
 
 class StatusControlTests(unittest.TestCase):
     def test_cohort_is_all_or_nothing(self):
-        result = control.preview('COH-1', 'bcr', MODEL, ledger('verified', 'in_review'))
+        result = control.preview('COH-1', 'complete', MODEL, ledger('verified', 'in_review'))
         self.assertEqual((result['allowed'], result['changes']), (False, []))
-        self.assertEqual([e['identity'] for e in result['errors']], ['CRP-002'])
+        self.assertEqual([e['identity'] for e in result['errors']], ['CRP-001'])
         result = control.preview('COH-1', 'hold', MODEL, ledger('verified', 'in_review'))
         self.assertEqual([c['to'] for c in result['changes']], ['held', 'held'])
 
-    def test_completion_needs_a_disposition(self):
-        actions = control.state('1', MODEL, ledger('in_review'))['actions']
-        self.assertEqual([a['available'] for a in actions if a['action'] == 'complete'], [False])
-        self.assertTrue(control.preview('1', 'complete', MODEL, ledger('in_review', disposition='Completed'))['allowed'])
+    def test_completion_is_blocked_by_review_obligations_only(self):
+        data = ledger('in_review')
+        self.assertTrue(control.preview('1', 'complete', MODEL, data)['allowed'])
+        data['review_obligation_ledger'] = {'entries': [{'id': 'O1', 'proposal_id': 1, 'status': 'open'}]}
+        self.assertFalse(control.preview('1', 'complete', MODEL, data)['allowed'])
+        self.assertTrue(control.preview('1', 'bcr', MODEL, data, obligation='O1')['allowed'])
+
+    def test_cohort_gate_proceed_list_and_priority(self):
+        model = {'actions': {}, 'transitions': {'suggested': ['in_progress'], 'in_progress': ['verified']}}
+        data = ledger('suggested', 'in_progress')
+        self.assertEqual([c['to'] for c in control.preview('COH-1', 'do', model, data)['changes']], ['in_progress'] * 2)
+        self.assertEqual([c['to'] for c in control.preview('1,2', 'proceed', model, data)['changes']], ['in_progress', 'verified'])
+        self.assertEqual(control.preview('1', 'priority', model, data, value='11')['errors'][0]['code'], 'invalid_value')
+
+    def test_cohort_membership(self):
+        data = ledger('verified', 'verified', 'verified')
+        data['review_cohorts'] = [{'id': 'COH-1', 'state': 'open', 'prime_proposal_id': 1, 'proposal_ids': [1, 2]}]
+        check = lambda target, action: control.preview(target, action, MODEL, data)
+        self.assertEqual(check('3', 'cohort-add')['changes'][0]['to'], '1,2,3')
+        self.assertEqual(check('3', 'cohort-create')['changes'][0]['to'], 'inactive')
+        self.assertFalse(check('1', 'cohort-remove')['allowed'])
+        self.assertEqual(check('COH-1', 'cohort-close')['changes'][0]['to'], 'closed')
+        calls = []
+        revision = check('3', 'cohort-add')['revision']
+        control.execute('3', 'cohort-add', revision, lambda: (MODEL, data), lambda a: (calls.append(a), (0, ''))[1])
+        self.assertEqual(calls, [['-Action', 'cohort', '-CohortAction', 'add', '-CohortId', 'COH-1',
+                                  '-TargetExpression', '3', '-Confirm']])
 
     def test_stale_revision_and_unknown_target(self):
         old = control.state('1', MODEL, ledger('verified'))['revision']

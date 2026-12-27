@@ -21,4 +21,14 @@
 - Target `workspace` (six switches, operating mode) and the FIX actions force and retire in Status Control; the Hub
   switches and FIX dialog send typed requests.
 
-Next: the remaining command strings (multi-item, override, obligation, cohort membership, priority).
+## Step 5: remaining lifecycle and cohort requests (2026-12-27)
+- Item lists, proceed, priority, cohort membership, review obligations and override switches go through Status Control;
+  the Hub builds no command string for them.
+- Corrected from steps 1-3: completion was refused without a recorded review disposition (the scripts record it on
+  completion; only open review obligations block), and a cohort gate refused members already in the gate state.
+- Still command strings (no Status Control actions): maintenance, BCR cohort preview, review temp purge, push, and the
+  legacy bulk commit / delete / defer.
+
+## Verification (2026-12-27, operator: mark CRP-266 verified)
+- Status Control 11, data service 12, Hub safety 11, launch filter 9 tests pass; previews answer through DO.
+- Not tried: a Hub button or a real state change through the controller.

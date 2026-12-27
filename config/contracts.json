@@ -23,6 +23,7 @@
               "kind": {
                 "enum": [
                   "CRP",
+                  "LIST",
                   "COH",
                   "WORKSPACE"
                 ]
@@ -86,7 +87,7 @@
       }
     },
     "control_preview": {
-      "route": "GET /data/control_preview?target=&action=&revision=&value=",
+      "route": "GET /data/control_preview?target=&action=&revision=&value=&obligation=",
       "response": {
         "type": "object",
         "required": [
@@ -108,6 +109,7 @@
               "kind": {
                 "enum": [
                   "CRP",
+                  "LIST",
                   "COH",
                   "WORKSPACE"
                 ]
@@ -220,7 +222,7 @@
       }
     },
     "control_execute": {
-      "route": "POST /control/execute {target, action, revision, value, details, changes, successor} (daemon key); CLI: lcm_status_control.py execute",
+      "route": "POST /control/execute {target, action, revision, value, obligation, override, details, changes, successor} (daemon key); CLI: lcm_status_control.py execute",
       "response": {
         "type": "object",
         "required": [
@@ -243,6 +245,7 @@
               "kind": {
                 "enum": [
                   "CRP",
+                  "LIST",
                   "COH",
                   "WORKSPACE"
                 ]

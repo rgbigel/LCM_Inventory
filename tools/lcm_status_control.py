@@ -5,14 +5,19 @@ Purpose: Status Control (APP-002, CRP-266): which lifecycle actions a target all
          change; execute runs it through Invoke-ProposalAction.ps1. Transitions and actions come from the lifecycle tables of proposals.db (CRP-398).
 Path: LCM_Inventory/tools/lcm_status_control.py
 Authors: Rolf, Claude
-Version: 10.8.3
+Version: 10.8.4
 Date: 2026-12-27
 Implementation Choices (CRP-266 step 1):
   - Targets: one item (CRP-nnn, BUG-nnn or nnn), one cohort (COH-nnn) or 'workspace' (the flow switches; the
     action names the switch, --value the wanted setting; the breaker is left only by reset-breaker).
   - FIX actions of one item: force (IMMEDIATELY, from in_progress to in_review; a member of an open cohort is only
     accepted and keeps its state) and retire (withdraw with a documented reason).
-  - All or nothing: an action is allowed on a cohort only when every member allows it.
+  - All or nothing: an action is allowed on several items only when every one allows it.
+  - Step 5: an item list 'n,m'; proceed (the next step of the state); priority; review cohort membership
+    (cohort-create|add|remove|hold|reopen|close, rules of Set-LcmReviewCohort); a review obligation; the override
+    switches of the lifecycle script. A cohort gate leaves a member that is already there unchanged (rules of
+    Sync-LcmCohortGateState); completion is blocked by unresolved review obligations, not by a missing disposition
+    (Complete-Review.ps1 records it).
   - The revision covers what the decision depends on; a preview with an older revision is refused (stale_revision).
   - The state an action leads to is command semantics (ACTION_TARGET), not lifecycle vocabulary.
   - execute (step 2) requires the revision of the state or preview it rests on, never writes the ledger itself and
@@ -37,7 +42,12 @@ ACTION_TARGET = {'do': 'in_progress', 'verify': 'verified', 'bcr': 'in_review', 
 ACTION_TARGET.update({'push': 'pushed', 'hold': 'held', 'withdraw': 'withdrawn', 'supersede': 'superseded'})
 ACTION_TARGET.update({'reset': 'suggested', 'reinstate': 'suggested', 'reopen': 'in_progress', 'reject': 'rejected'})
 UNCHANGED = ('edit', 'view', 'commit')  # actions that move no item
-COHORT_ACTIONS = ('do', 'verify', 'bcr', 'complete', 'push', 'hold', 'reopen', 'withdraw')
+COHORT_ACTIONS = ('do', 'proceed', 'verify', 'bcr', 'complete', 'push', 'hold', 'reopen', 'withdraw')
+NEXT_STATE = {'suggested': 'in_progress', 'in_progress': 'verified', 'verified': 'in_review', 'in_review': 'completed'}
+MAIN_PATH = ('suggested', 'in_progress', 'verified', 'in_review', 'completed', 'pushed')
+GATES = {'do': 'in_progress', 'proceed': 'in_progress', 'verify': 'verified'}
+MEMBERSHIP = ('create', 'add', 'remove', 'hold', 'reopen', 'close')
+OVERRIDES = {'immediately': '-Immediately', 'minimal-tests': '-MinimalTests'}
 
 
 ACTION_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Invoke-ProposalAction.ps1')
@@ -97,15 +107,17 @@ def resolve(target, ledger):
         if cohort is None:
             raise ControlError('unknown_target', 'no review cohort ' + text)
         return 'COH', text, [items[int(i)] for i in cohort.get('proposal_ids', []) if int(i) in items]
-    match = re.fullmatch(r'(?:CRP-|BUG-)?(\d+)', text)
-    if not match or int(match[1]) not in items:
+    matches = [re.fullmatch(r'(?:CRP-|BUG-)?(\d+)', part.strip()) for part in text.split(',')]
+    if not all(matches) or any(int(m[1]) not in items for m in matches):
         raise ControlError('unknown_target', 'no item or cohort ' + (text or '(empty)'))
-    item = items[int(match[1])]
-    return 'CRP', identity(item), [item]
+    members = [items[i] for i in dict.fromkeys(int(m[1]) for m in matches)]
+    if len(members) == 1:
+        return 'CRP', identity(members[0]), members
+    return 'LIST', ','.join(str(int(p['id'])) for p in members), members
 
 
 def revision_of(members):
-    basis = [[int(p['id']), p.get('state'), p.get('bcr_disposition'), bool(p.get('bcr_bypass_authorized'))] for p in members]
+    basis = [[int(p['id']), p.get('state'), p.get('priority')] for p in members]
     return hashlib.sha256(json.dumps(sorted(basis), default=str).encode('utf-8')).hexdigest()[:16]
 
 
@@ -165,6 +177,90 @@ def workspace_state(ledger):
             'actions': actions}
 
 
+def obligations(ledger, item_id):
+    """Unresolved review obligations of one item."""
+    entries = (ledger.get('review_obligation_ledger') or {}).get('entries') or []
+    return [e for e in entries if int(e.get('proposal_id', 0)) == int(item_id) and e.get('status') != 'completed']
+
+
+def cohort_change(item, action, model):
+    """(to state or None, reason why not) of a gate action on one cohort member; None for other actions."""
+    state = str(item.get('state') or '')
+    if action in GATES:
+        required = GATES[action]
+        if state == required:
+            return state, ''
+        if state in MAIN_PATH and MAIN_PATH.index(state) > MAIN_PATH.index(required):
+            return None, "'{0}' is past the gate state '{1}'".format(state, required)
+        if required not in model['transitions'].get(state, []):
+            return None, "cannot move from '{0}' to '{1}'".format(state, required)
+        return required, ''
+    if action == 'bcr' and state == 'in_review':
+        return state, ''
+    return None
+
+
+def membership_preview(target, action, ledger, expected_revision):
+    """Review cohort membership (rules of Set-LcmReviewCohort); changes name the cohort."""
+    verb = action.split('-', 1)[1]
+    cohorts = ledger.get('review_cohorts') or []
+    opened = [c for c in cohorts if c.get('state') == 'open']
+    text = str(target or '').strip().upper()
+    basis = [[c.get('id'), c.get('state'), c.get('proposal_ids')] for c in cohorts]
+    revision = hashlib.sha256(json.dumps(basis).encode('utf-8')).hexdigest()[:16]
+    result = {'target': {'kind': 'COH', 'identity': text}, 'action': action, 'revision': revision,
+              'allowed': False, 'changes': [], 'errors': []}
+
+    def refuse(code, message):
+        result['errors'].append({'code': code, 'identity': text, 'message': message})
+        return result
+
+    def change(name, before, after):
+        result['allowed'] = True
+        result['target']['identity'] = name
+        result['changes'] = [{'identity': name, 'from': before, 'to': after}]
+        return result
+
+    def listed(ids):
+        return ','.join(str(int(i)) for i in ids)
+
+    if expected_revision and expected_revision != revision:
+        return refuse('stale_revision', 'the target changed; read its state again')
+    if verb not in MEMBERSHIP:
+        return refuse('not_allowed', "'{0}' is not a cohort action".format(action))
+    if len(opened) > 1:
+        return refuse('not_allowed', 'more than one review cohort is open')
+    named = text.startswith('COH-')
+    ids = [] if named or not text else [int(p['id']) for p in resolve(text, ledger)[2]]
+    if verb == 'create':
+        if not ids:
+            return refuse('empty_target', 'name the prime item first')
+        name = 'COH-{0}'.format(ids[0])
+        if any(c.get('id') == name for c in cohorts):
+            return refuse('not_allowed', name + ' exists')
+        return change(name, 'none', 'inactive' if opened else 'open')
+    if verb == 'reopen':
+        idle = [c for c in cohorts if c.get('state') in ('held', 'inactive') and (not named or c.get('id') == text)]
+        if opened or len(idle) != 1:
+            return refuse('not_allowed', 'reopen needs no open cohort and exactly one held or inactive cohort')
+        return change(idle[0]['id'], idle[0]['state'], 'open')
+    if not opened or (named and opened[0].get('id') != text):
+        return refuse('not_allowed', 'the cohort is not the open review cohort')
+    cohort = opened[0]
+    current = [int(i) for i in cohort.get('proposal_ids', [])]
+    if verb in ('close', 'hold'):
+        return change(cohort['id'], 'open', 'closed' if verb == 'close' else 'held')
+    if not ids:
+        return refuse('empty_target', 'name the member items')
+    if verb == 'add':
+        if set(ids) & set(current):
+            return refuse('not_allowed', 'already a member: ' + listed(sorted(set(ids) & set(current))))
+        return change(cohort['id'], listed(current), listed(current + ids))
+    if int(cohort.get('prime_proposal_id') or 0) in ids:
+        return refuse('not_allowed', 'the prime item cannot be removed; close the cohort')
+    return change(cohort['id'], listed(current), listed([i for i in current if i not in ids]))
+
+
 def fix_change(item, action, model, ledger):
     state = str(item.get('state') or '')
     if action == 'retire':
@@ -180,6 +276,11 @@ def fix_change(item, action, model, ledger):
 def member_change(item, action, model):
     """(to state or None, reason why not or '') of one action on one item."""
     state = str(item.get('state') or '')
+    if action == 'proceed':
+        to = (item.get('resume_state') or 'in_progress') if state == 'held' else NEXT_STATE.get(state)
+        if not to or to not in model['transitions'].get(state, []):
+            return None, "nothing to proceed to from '{0}'".format(state)
+        return to, ''
     if action not in model['actions'].get(state, []):
         return None, "'{0}' is not an action of state '{1}'".format(action, state)
     if action in UNCHANGED:
@@ -187,15 +288,15 @@ def member_change(item, action, model):
     to = item.get('resume_state') if action == 'continue' else ACTION_TARGET.get(action)
     if not to or to not in model['transitions'].get(state, []):
         return None, "'{0}' cannot move from '{1}'".format(action, state)
-    if action == 'complete' and not (item.get('bcr_disposition') or item.get('bcr_bypass_authorized')):
-        return None, 'no recorded review disposition and no authorized bypass'
     return to, ''
 
 
-def preview(target, action, model, ledger, expected_revision='', value=''):
+def preview(target, action, model, ledger, expected_revision='', value='', obligation=''):
     """What the action would change; changes nothing."""
     if str(target or '').strip().lower() == 'workspace':
         return workspace_preview(action, value, ledger, expected_revision)
+    if action.startswith('cohort-'):
+        return membership_preview(target, action, ledger, expected_revision)
     kind, name, members = resolve(target, ledger)
     revision = revision_of(members)
     result = {'target': {'kind': kind, 'identity': name}, 'action': action, 'revision': revision,
@@ -203,14 +304,31 @@ def preview(target, action, model, ledger, expected_revision='', value=''):
     if expected_revision and expected_revision != revision:
         result['errors'].append({'code': 'stale_revision', 'identity': name, 'message': 'the target changed; read its state again'})
         return result
-    if kind == 'COH' and action not in COHORT_ACTIONS:  # FIX actions are no cohort actions either
+    if obligation:
+        if action not in ('bcr', 'complete') or not any(
+                e.get('id') == obligation for p in members for e in obligations(ledger, p['id'])):
+            result['errors'].append({'code': 'not_allowed', 'identity': name, 'message': 'no unresolved review obligation ' + obligation})
+        result['allowed'] = not result['errors']
+        return result
+    if action == 'priority':
+        if kind != 'CRP' or value not in [str(n) for n in range(11)]:
+            result['errors'].append({'code': 'invalid_value', 'identity': name, 'message': 'priority takes one item and 0-10'})
+            return result
+        result.update(allowed=True, changes=[{'identity': name, 'from': str(members[0].get('priority')), 'to': value}])
+        return result
+    if kind in ('COH', 'LIST') and action not in COHORT_ACTIONS:  # FIX actions are for one item
         result['errors'].append({'code': 'not_a_cohort_action', 'identity': name, 'message': "'{0}' does not apply to a cohort".format(action)})
         return result
     if not members:
         result['errors'].append({'code': 'empty_target', 'identity': name, 'message': 'the cohort has no members'})
     for item in members:
-        to, reason = (fix_change(item, action, model, ledger) if action in FIX_ACTIONS
-                      else member_change(item, action, model))
+        gate = cohort_change(item, action, model) if kind == 'COH' else None
+        if action in FIX_ACTIONS:
+            to, reason = fix_change(item, action, model, ledger)
+        else:
+            to, reason = gate if gate else member_change(item, action, model)
+        if not reason and to == 'completed' and obligations(ledger, item['id']):
+            to, reason = None, 'unresolved review obligations'
         if reason:
             result['errors'].append({'code': 'not_allowed', 'identity': identity(item), 'message': reason})
         else:
@@ -252,10 +370,10 @@ def run_action(arguments):
     return done.returncode, (done.stdout or '') + (done.stderr or '')
 
 
-def execute(target, action, expected_revision, load=load_model, run=run_action, details='', successor=0, changes='', value=''):
+def execute(target, action, expected_revision, load=load_model, run=run_action, details='', successor=0, changes='', value='', obligation='', override=''):
     """Runs an allowed action and reports what changed; a refused request runs nothing."""
     model, ledger = load()
-    result = preview(target, action, model, ledger, expected_revision, value)
+    result = preview(target, action, model, ledger, expected_revision, value, obligation)
     result['executed'] = False
     name = result['target']['identity']
 
@@ -272,16 +390,37 @@ def execute(target, action, expected_revision, load=load_model, run=run_action, 
         return refuse('successor_required', 'supersede needs one item and its successor')
     if action == 'retire' and result['allowed'] and not details.strip():
         return refuse('reason_required', 'retire needs a documented reason')
+    if override and override not in OVERRIDES:
+        return refuse('invalid_value', 'unknown override ' + override)
     if not result['allowed']:
         return result
     workspace = result['target']['kind'] == 'WORKSPACE'
-    expression = name if workspace or result['target']['kind'] == 'COH' else str(int(name.split('-')[1]))
+    kind = result['target']['kind']
+    membership = action.startswith('cohort-')
+    expression = name if workspace or membership or kind in ('COH', 'LIST') else str(int(name.split('-')[1]))
     arguments = ['-Action', action, '-TargetExpression', expression]
     if workspace:
         arguments = ['-Action', action] + ([SWITCHES[action][2], value] if action in SWITCHES else [])
+    elif membership:
+        verb = action.split('-', 1)[1]
+        arguments = ['-Action', 'cohort', '-CohortAction', verb]
+        if verb != 'create':
+            arguments += ['-CohortId', name]
+        if verb in ('create', 'add', 'remove'):
+            arguments += ['-TargetExpression', ','.join(str(int(p['id'])) for p in resolve(target, ledger)[2])]
+        if verb in ('create', 'add'):
+            arguments += ['-Confirm']
+    elif action == 'priority':
+        arguments += ['-Priority', value]
     elif action == 'force':
         arguments = ['-Action', 'complete', '-TargetExpression', expression, '-Immediately']
-    if details and not workspace:
+    if kind == 'LIST' and action == 'bcr':
+        arguments += ['-Confirm']
+    if obligation and action == 'bcr':
+        arguments += ['-ReviewObligationId', obligation]
+    if override:
+        arguments += [OVERRIDES[override]]
+    if details and not workspace and not membership:
         arguments += ['-Details', details]
     if changes and action == 'reinstate':
         arguments += ['-Changes', changes]
@@ -294,10 +433,15 @@ def execute(target, action, expected_revision, load=load_model, run=run_action, 
     if workspace:
         states = switch_values(after)
         result['revision'] = workspace_revision(states)
+    elif membership:
+        cohort = next((c for c in after.get('review_cohorts') or [] if c.get('id') == name), {})
+        members = ','.join(str(int(i)) for i in cohort.get('proposal_ids', []))
+        states = {name: members if action in ('cohort-add', 'cohort-remove') else cohort.get('state')}
+        result['revision'] = membership_preview(name, action, after, '')['revision']
     else:
         _, _, members = resolve(target, after)
         result['revision'] = revision_of(members)
-        states = {identity(p): p.get('state') for p in members}
+        states = {identity(p): str(p.get('priority')) if action == 'priority' else p.get('state') for p in members}
     differing = [c['identity'] for c in result['changes'] if states.get(c['identity']) != c['to']]
     result['changes'] = [{'identity': c['identity'], 'from': c['from'], 'to': states.get(c['identity'])}
                          for c in result['changes']]
@@ -316,7 +460,7 @@ def request(operation, params):
         if operation == 'state':
             return state(params.get('target'), model, ledger)
         return preview(params.get('target'), params.get('action', ''), model, ledger, params.get('revision', ''),
-                       params.get('value', ''))
+                       params.get('value', ''), params.get('obligation', ''))
     except ControlError as error:
         return {'errors': [{'code': error.code, 'identity': params.get('target', ''), 'message': str(error)}]}
 
@@ -329,18 +473,21 @@ def main(argv):
     parser.add_argument('--revision', default='')
     parser.add_argument('--details', default='')
     parser.add_argument('--value', default='')
+    parser.add_argument('--obligation', default='')
+    parser.add_argument('--override', default='')
     parser.add_argument('--changes', default='')
     parser.add_argument('--successor', type=int, default=0)
     args = parser.parse_args(argv)
     if args.operation == 'execute':
         try:
             result = execute(args.target, args.action, args.revision, details=args.details, successor=args.successor,
-                             changes=args.changes, value=args.value)
+                             changes=args.changes, value=args.value,
+                             obligation=args.obligation, override=args.override)
         except ControlError as error:
             result = {'errors': [{'code': error.code, 'identity': args.target, 'message': str(error)}]}
     else:
         result = request(args.operation, {'target': args.target, 'action': args.action, 'revision': args.revision,
-                                          'value': args.value})
+                                          'value': args.value, 'obligation': args.obligation})
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 3 if result.get('errors') else 0
 

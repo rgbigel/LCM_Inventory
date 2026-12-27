@@ -2347,23 +2347,20 @@
         ? "bcr"
         : action;
       if (["force", "retire", "supersede", "reinstate"].includes(action)) { openTargetActionModal(action); return; }
-      const obligationSwitch = target.kind === "COH" && target.item.synthetic
-        ? ` -ReviewObligationId "${target.item.obligation_id}"`
-        : "";
-      const headId = (target.item && target.item.head_identity) || (target.item && target.item.crp_id) || (target.item && target.item.cr_id) || `CRP-${target.item?.prime_proposal_id || target.item?.id || ""}`;
-      const repoPath = (target.item && target.item.repositories && target.item.repositories[0]) || "LCM_Inventory";
-      const cmd = target.kind === "COH" && target.item.synthetic && action === "complete"
-        ? `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action complete -TargetExpression "${target.item.prime_proposal_id || target.item.id}" -Details "Operator accepted ${target.item.id}"` /* BUG-352: through the multi-repository completion, not Submit-ReviewResult directly */
-        : `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action ${effectiveAction} -TargetExpression "${expression}"${obligationSwitch}`;
       if (target.kind === "COH" && ["do", "proceed", "verify", "bcr", "complete"].includes(action)) {
         const continuation = target.item.synthetic && ["do", "proceed"].includes(action)
           ? `Starting blocking 1 - REVIEW for ${targetLabel} before its parent 2 - REVIEW can complete.`
           : `Cohort gate synchronization is running for ${targetLabel}. The result will list synchronized, already-aligned (no-op), or stopped members; BCR cannot begin if any member stops.`;
         setActionResult(continuation, "");
       }
-      const typed = !obligationSwitch && !target.item.synthetic && CONTROL_ACTIONS.includes(effectiveAction)
-        ? controlRequest(expression, effectiveAction) : null;
-      executeDaemonCommand(typed || cmd, `Applying ${effectiveAction.toUpperCase()} to ${targetLabel}...`, `Target ITEM: ${targetLabel}\n${typed ? `${effectiveAction} ${expression}` : cmd}`);
+      const synthetic = target.kind === "COH" && target.item.synthetic;
+      const request = synthetic
+        ? controlRequest(target.item.prime_proposal_id || target.item.id, effectiveAction,
+          effectiveAction === "complete"
+            ? { obligation: target.item.obligation_id, details: `Operator accepted ${target.item.id}` }
+            : { obligation: target.item.obligation_id })
+        : controlRequest(expression, effectiveAction === "advance" ? "proceed" : effectiveAction);
+      executeDaemonCommand(request, `Applying ${effectiveAction.toUpperCase()} to ${targetLabel}...`, `Target ITEM: ${targetLabel}\n${effectiveAction} ${request.target}`);
     }
 
     function selectTargetAndOpenActions(event, id) {
@@ -2414,18 +2411,8 @@
       closeModal("targetActionModal");
       pendingTargetAction = "";
       const id = target.item.id;
-      const safeReason = reason.replace(/"/g, "'");
-      let command = "";
-      if (action === "force") command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action complete -TargetExpression "${id}" -Immediately${safeReason ? ` -Details "${safeReason}"` : ""}`;
-      else if (action === "retire") command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action retire -TargetExpression "${id}" -Details "${safeReason}"`;
-      else if (action === "reinstate") {
-        const safeChanges = changes.replace(/"/g, "'");
-        command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action reinstate -TargetExpression "${id}"${safeChanges ? ` -Changes "${safeChanges}"` : ""}${safeReason ? ` -Details "${safeReason}"` : ""}`;
-      }
-      else command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action supersede -TargetExpression "${id}" -SuccessorId ${successor}${safeReason ? ` -Details "${safeReason}"` : ""}`;
-      const typed = CONTROL_ACTIONS.includes(action)
-        ? controlRequest(id, action, { details: reason, changes, successor: Number(successor) || 0 }) : null;
-      executeDaemonCommand(typed || command, `Applying ${action.toUpperCase()} to CRP-${id}...`, typed ? `${action} ${id}` : command);
+      executeDaemonCommand(controlRequest(id, action, { details: reason, changes, successor: Number(successor) || 0 }),
+        `Applying ${action.toUpperCase()} to CRP-${id}...`, `${action} ${id}`);
     }
 
     function showCohortMembers() {
@@ -2500,14 +2487,12 @@
       }
       pendingCohortMembershipAction = null;
       closeModal("cohortMembershipModal");
-      const command = action === "create"
-        ? `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action cohort -CohortAction create -TargetExpression "${ids}" -Confirm`
-        : `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action cohort -CohortAction ${action} -CohortId ${cohortId} -TargetExpression "${ids}"${action === "add" ? " -Confirm" : ""}`;
+      const request = controlRequest(ids, `cohort-${action}`);
       const createdCohortId = action === "create" ? `COH-${ids.split(",")[0]}` : "";
       executeDaemonCommand(
-        command,
+        request,
         `${action} cohort membership...`,
-        command,
+        `cohort ${action} ${ids}`,
         createdCohortId ? () => selectCreatedCohortTarget(createdCohortId) : null
       );
     }
@@ -2524,8 +2509,7 @@
         openCohortMembershipModal(action, target.item.id);
         return;
       }
-      const command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action cohort -CohortAction ${action} -CohortId ${target.item.id}`;
-      executeDaemonCommand(command, `${action} cohort membership...`, command);
+      executeDaemonCommand(controlRequest(target.item.id, `cohort-${action}`), `${action} cohort membership...`, `cohort ${action} ${target.item.id}`);
     }
 
     function manageCrpCohort(action, id) {
@@ -2542,8 +2526,7 @@
         setActionResult(`CRP #${id} has no declared cohort. Create one first.`, "error");
         return;
       }
-      const command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action cohort -CohortAction ${action} -CohortId ${cohort.id} -TargetExpression "${id}"${action === "add" ? " -Confirm" : ""}`;
-      executeDaemonCommand(command, `${action} CRP #${id} ${action === "add" ? "to" : "from"} ${cohort.id}...`, command);
+      executeDaemonCommand(controlRequest(id, `cohort-${action}`), `${action} CRP #${id} ${action === "add" ? "to" : "from"} ${cohort.id}...`, `cohort ${action} ${id}`);
     }
 
     function dispatchCohortAction(cohortId, action) {
@@ -2561,8 +2544,7 @@
     function manageCohortState(cohortId, action) {
       if (!validateCurrentCohortTarget(cohortId)) return;
       selectItemTarget(`COH:${cohortId}`);
-      const command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action cohort -CohortAction ${action} -CohortId ${cohortId}`;
-      executeDaemonCommand(command, `${action} ${cohortId}...`, command);
+      executeDaemonCommand(controlRequest(cohortId, `cohort-${action}`), `${action} ${cohortId}...`, `cohort ${action} ${cohortId}`);
     }
 
     function retireTarget() { openTargetActionModal("retire"); }
@@ -2682,9 +2664,7 @@
         return;
       }
       const selected = ids.join(",");
-      const confirm = action === "create" || action === "add" ? " -Confirm" : "";
-      const cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action cohort -CohortAction ${action}${selected ? ` -TargetExpression "${selected}"` : ""}${confirm}`;
-      executeDaemonCommand(cmd, `${action.charAt(0).toUpperCase() + action.slice(1)} review cohort...`, cmd);
+      executeDaemonCommand(controlRequest(selected, `cohort-${action}`), `${action.charAt(0).toUpperCase() + action.slice(1)} review cohort...`, `cohort ${action} ${selected}`);
     }
 
     function filterByRail(status) {
@@ -3226,7 +3206,7 @@
       } catch (err) {
         console.warn("Priority update via REST failed, falling back to execution bridge:", err);
         // CRP-358: the fallback uses the governed lifecycle tool (proposals.db first), never a direct ledger file edit
-        executeDaemonCommand("pwsh -NoProfile -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action priority -TargetExpression " + id + " -Priority " + newPrio);
+        executeDaemonCommand(controlRequest(id, "priority", { value: String(newPrio) }), `Setting priority of #${id}...`, `priority ${id} ${newPrio}`);
       }
     }
 
@@ -3881,9 +3861,8 @@
           return proposal && getLifecycleState(proposal) !== "in_review";
         });
         if (requiresBcr) {
-          const bcrCommand = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action bcr -TargetExpression "${idStr}"${ids.length > 1 ? " -Confirm" : ""}`;
           setActionResult("BCR is required before review-gate continuation. Launching BCR; continue only after its recorded disposition.", "");
-          executeDaemonCommand(ids.length === 1 ? controlRequest(ids[0], "bcr") : bcrCommand, `Running required BCR for #${idStr} before gate continuation...`, bcrCommand);
+          executeDaemonCommand(controlRequest(idStr, "bcr"), `Running required BCR for #${idStr} before gate continuation...`, `bcr ${idStr}`);
           return;
         }
       }
@@ -3907,44 +3886,9 @@
         }
       }
 
-      switch (action) {
-        case "do":
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action do -TargetExpression "${idStr}"${sw}`;
-          break;
-        case "proceed":
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action proceed -TargetExpression "${idStr}"${sw}`;
-          break;
-        case "reopen":
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action reopen -TargetExpression "${idStr}"${sw}`;
-          break;
-        case "bcr":
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action bcr -TargetExpression "${idStr}"${ids.length > 1 ? " -Confirm" : ""}${sw}`;
-          break;
-        case "reviewed": {
-          const p = (proposalsData.proposals || []).find(x => Number(x.id) === Number(ids[0]));
-          const repo = p?.origin_repo || "LCM_Inventory";
-          const crpTag = p?.crp_id || p?.cr_id || ("CRP-" + ids[0]);
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action complete -TargetExpression "${ids[0]}"${sw}`; // BUG-352: multi-repository completion (was Submit-ReviewResult.ps1 for ${repo} / ${crpTag})
-          break;
-        }
-        case "complete":
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action complete -TargetExpression "${idStr}"${sw}`;
-          break;
-        case "commit":
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action commit -TargetExpression "${idStr}"${sw}`;
-          break;
-        case "push":
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-WorkspacePush.ps1${sw}`;
-          break;
-        case "delete":
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action delete -TargetExpression "${idStr}"${sw}`;
-          break;
-        case "defer":
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action defer -TargetExpression "${idStr}"${sw}`;
-          break;
-        default:
-          cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action ${action} -TargetExpression "${idStr}"${sw}`;
-      }
+      // Publishing and the legacy bulk actions are no Status Control actions and keep their command.
+      if (action === "push") cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-WorkspacePush.ps1${sw}`;
+      else if (["commit", "delete", "defer"].includes(action)) cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action ${action} -TargetExpression "${idStr}"${sw}`;
 
       const actionTitles = {
         do: `Starting / Doing #${idStr}...`,
@@ -3961,10 +3905,10 @@
         purge_temp: `Purging Temporary Scratch & Review Artifacts...`
       };
       const title = actionTitles[action] || `Executing ${action.toUpperCase()} on #${idStr}...`;
-      const controlAction = action === "reviewed" ? "complete" : action;
-      const typed = ids.length === 1 && !overrideSwitch && CONTROL_ACTIONS.includes(controlAction)
-        ? controlRequest(ids[0], controlAction) : null;
-      executeDaemonCommand(typed || cmd, title, typed ? `${controlAction} ${ids[0]}` : cmd);
+      const controlAction = action === "reviewed" ? "complete" : action === "advance" ? "proceed" : action;
+      const override = overrideSwitch === "-Force" ? "immediately" : overrideSwitch === "-MinimalTests" ? "minimal-tests" : "";
+      const typed = cmd ? null : controlRequest(idStr, controlAction, { override });
+      executeDaemonCommand(typed || cmd, title, typed ? `${controlAction} ${idStr}` : cmd);
     }
 
     let currentActiveAbortController = null;
@@ -4126,7 +4070,7 @@
     }
 
     // CRP-266: lifecycle actions on one item or cohort are typed requests; Status Control decides and runs them.
-    const CONTROL_ACTIONS = ["do", "verify", "bcr", "complete", "hold", "reopen", "reinstate", "supersede", "force", "retire", "continue"];
+    const CONTROL_ACTIONS = ["do", "verify", "bcr", "complete", "hold", "reopen", "reinstate", "supersede", "force", "retire", "continue", "proceed", "priority"];
 
     function controlRequest(target, action, extras = {}) {
       return { target: String(target), action, ...extras };
@@ -4135,14 +4079,15 @@
     async function sendControlRequest(request, signal) {
       const failed = message => ({ status: "ERROR", exitCode: 1, error: message });
       const reasons = errors => (errors || []).map(e => `${e.identity}: ${e.message}`).join("\n");
-      const query = `target=${encodeURIComponent(request.target)}&action=${encodeURIComponent(request.action)}&value=${encodeURIComponent(request.value || "")}`;
+      const query = `target=${encodeURIComponent(request.target)}&action=${encodeURIComponent(request.action)}&value=${encodeURIComponent(request.value || "")}&obligation=${encodeURIComponent(request.obligation || "")}`;
       const preview = (await (await fetch(`${DAEMON_URL}/data/control_preview?${query}`, { cache: "no-store", signal })).json());
       if (preview.error) return failed(preview.error);
       const plan = preview.data;
       if (!plan.allowed && !(plan.errors && plan.errors.length)) return failed("The action is not allowed.");
       if (!plan.allowed) return failed(reasons(plan.errors));
       const outdated = plan.changes.filter(change => {
-        const shown = (proposalsData.proposals || []).find(p => Number(p.id) === Number(change.identity.split("-")[1]));
+        const item = /^(?:CRP|BUG)-(\d+)$/.exec(change.identity);
+        const shown = item && request.action !== "priority" && (proposalsData.proposals || []).find(p => Number(p.id) === Number(item[1]));
         return shown && getLifecycleState(shown) !== change.from;
       });
       if (outdated.length) return failed(`The page is out of date for ${outdated.map(c => c.identity).join(", ")}. Refresh the Hub; nothing was run.`);
@@ -4306,9 +4251,8 @@
       closeModal("holdModal");
 
       const idStr = pendingHoldTargets.join(",");
-      const cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action hold -TargetExpression "${idStr}" -Details "${reason}"`;
       pendingHoldTargets = [];
-      executeDaemonCommand(/^\d+$/.test(idStr) ? controlRequest(idStr, "hold", { details: reason }) : cmd, `Applying Hold (${reason}) to #${idStr}...`, cmd);
+      executeDaemonCommand(controlRequest(idStr, "hold", { details: reason }), `Applying Hold (${reason}) to #${idStr}...`, `hold ${idStr}`);
     }
 
     // -------------------------------------------------------------------------
