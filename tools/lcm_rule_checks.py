@@ -5,7 +5,7 @@ Purpose: CheckRules - mechanical rule checks of the publish gate, each run only 
          name and check status of every rule entry come from the rule files (CRP-463).
 Path: LCM_Inventory/tools/lcm_rule_checks.py
 Authors: Rolf, Claude
-Version: 10.8.3
+Version: 10.8.4
 Date: 2026-12-27
 Implementation Choices (CRP-462): every rule entry has a check, is covered elsewhere, or states why it has none.
 Implementation Choices (CRP-373, operator 2026-12-27):
@@ -203,6 +203,101 @@ CHECKS = [
     check('self-elevation', ['RULE-ELEV-002'], 'ElevationPolicy.md', PS, self_elevation,
           lambda rel: rel.lower().startswith(('src/', 'source/'))),
 ]
+# CRP-464: checks on records and layout. source(repo) -> {name: content}; run(that) -> findings; relevant when the rule
+# file or that content changed.
+def bundle_folders(repo: Path) -> dict:
+    base = repo / 'docs' / 'Proposals'
+    folders = [f for f in base.iterdir() if f.is_dir() and f.name != '_blobs'] if base.is_dir() else []
+    return {f.name: b'\n'.join([p.name.encode() + p.read_bytes() for p in sorted(f.glob('Specification*.md'))]) for f in folders}
+
+
+def bundle_layout(items: dict) -> list[str]:
+    found = []
+    for name, spec in sorted(items.items()):
+        if not re.match(r'\d{3,}_(CRP|BUG)-', name):
+            found.append(name + ': folder is not <nnn>_<CRP|BUG>-<Slug>')
+        elif not spec:
+            found.append(name + ': no Specification document')
+    return found
+
+
+def bug_frontmatter(items: dict) -> list[str]:
+    found = []
+    for name, spec in sorted(items.items()):
+        if '_BUG-' in name and spec:
+            text = spec.decode('utf-8', errors='replace')
+            missing = [k for k in ('Bug-ID', 'Scope', 'Version', 'Affected-Repos', 'Severity', 'Status', 'Root-Cause')
+                       if not re.search(r'(?m)^' + k + ':', text)]
+            if missing:
+                found.append('{0}: frontmatter lacks {1}'.format(name, ', '.join(missing)))
+    return found
+
+
+def macro_scripts(repo: Path) -> dict:
+    table = repo / '.agents' / 'rules' / 'macro-definitions.md'
+    if repo.name != 'LCM_AI' or not table.is_file():
+        return {}
+    paths = sorted(set(re.findall(r'LCM_\w+/[\w./-]+\.(?:ps1|py|cmd)', table.read_text(encoding='utf-8'))))
+    return {path: b'1' if (repo.parent / path).is_file() else b'0' for path in paths}
+
+
+def missing_scripts(items: dict) -> list[str]:
+    return ['macro-definitions.md names a missing script: ' + path for path, found in sorted(items.items()) if found == b'0']
+
+
+def analysis_runs(repo: Path) -> dict:
+    base = repo / 'data' / 'analysis' / 'history'
+    return {p.name: b'' for p in base.rglob('CON-*') if p.is_file()} if base.is_dir() else {}
+
+
+def run_numbers(items: dict) -> list[str]:
+    return [name + ': analysis run without -Rnnn' for name in sorted(items) if not re.search(r'-R\d{3}', name)]
+
+
+def review_receipts(repo: Path) -> dict:
+    base = repo / 'data' / 'reviews'
+    return {p.name: p.read_bytes() for p in base.glob('review_*.json')} if base.is_dir() else {}
+
+
+def receipt_fields(items: dict) -> list[str]:
+    found = []
+    for name, content in sorted(items.items()):
+        try:
+            record = json.loads(content.decode('utf-8-sig'))
+        except ValueError:
+            found.append(name + ': not readable')
+            continue
+        missing = [k for k in ('Timestamp', 'Reviewer', 'CommitSha', 'ReviewResult', 'Message') if k not in record]
+        if missing:
+            found.append('{0}: lacks {1}'.format(name, ', '.join(missing)))
+    return found
+
+
+def dot_folders(repo: Path) -> dict:
+    master = repo.parent / 'LCM_AI'
+    if repo.name == 'LCM_AI' or not master.is_dir():
+        return {}
+    names = [f.name for f in master.iterdir() if f.is_dir() and f.name.startswith('.') and f.name not in ('.git', '.github')]
+    return {n: b'link' if os.path.islink(repo / n) or os.path.isjunction(repo / n) else b'folder'
+            for n in names if (repo / n).is_dir()}
+
+
+def dot_links(items: dict) -> list[str]:
+    return [name + ' is a copy, not a link to LCM_AI' for name, kind in sorted(items.items()) if kind != b'link']
+
+
+def record_check(name, rule_file, source, function):
+    return {'name': name, 'rule_file': rule_file, 'source': source, 'run': function}
+
+
+RECORD_CHECKS = [
+    record_check('bundle-layout', 'ProposalReviewFlowPolicy.md', bundle_folders, bundle_layout),
+    record_check('bug-frontmatter', 'ProposalReviewFlowPolicy.md', bundle_folders, bug_frontmatter),
+    record_check('macro-scripts', 'ProposalReviewFlowPolicy.md', macro_scripts, missing_scripts),
+    record_check('analysis-runs', 'AnalysisGovernancePolicy.md', analysis_runs, run_numbers),
+    record_check('review-receipts', 'ReviewCommitGovernancePolicy.md', review_receipts, receipt_fields),
+    record_check('dot-folder-links', 'ReviewCommitGovernancePolicy.md', dot_folders, dot_links),
+]
 ELEVATION = {'name': 'CheckElevation', 'rules': ['RULE-ELEV-001', 'RULE-ELEV-007'],
              'rule_file': 'ElevationPolicy.md', 'repository': 'LCM_Inventory'}
 
@@ -237,7 +332,7 @@ def run_elevation() -> list[str]:
 
 
 def run_checks(repo: Path, state: dict, everything: bool = False, checks=None, rules: Path = RULES,
-               elevation: bool = True) -> list[tuple[dict, str, list[str]]]:
+               elevation: bool = True, records: bool = True) -> list[tuple[dict, str, list[str]]]:
     """[(check, 'SKIP' | 'PASS' | 'FAIL', findings)]; updates state for passing checks."""
     checks = CHECKS if checks is None else checks
     stored = state.setdefault(repo.name, {})
@@ -262,6 +357,19 @@ def run_checks(repo: Path, state: dict, everything: bool = False, checks=None, r
         findings = [f for rel in pending for f in item['run'](rel, contents[rel].decode('utf-8-sig', errors='replace'))]
         if not findings:
             stored[item['name']] = {'rule': rule_hash, 'files': hashes}
+        results.append((item, 'FAIL' if findings else 'PASS', findings))
+    for item in RECORD_CHECKS if records else []:
+        content = item['source'](repo)
+        if not content:
+            continue
+        fingerprint = digest(rule_digest(rules / item['rule_file']).encode()
+                             + b''.join(k.encode() + b'\0' + v for k, v in sorted(content.items())))
+        if not everything and stored.get(item['name'], {}).get('rule') == fingerprint:
+            results.append((item, 'SKIP', []))
+            continue
+        findings = item['run'](content)
+        if not findings:
+            stored[item['name']] = {'rule': fingerprint}
         results.append((item, 'FAIL' if findings else 'PASS', findings))
     if elevation and repo.name == ELEVATION['repository']:
         fingerprint = elevation_fingerprint(rules, INVENTORY)

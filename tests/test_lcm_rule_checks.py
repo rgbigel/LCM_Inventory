@@ -35,7 +35,7 @@ class RelevanceTests(unittest.TestCase):
         shutil.rmtree(self.root, ignore_errors=True)
 
     def run_once(self):
-        return checks.run_checks(self.repo, self.state, False, self.items, self.rules, elevation=False)[0]
+        return checks.run_checks(self.repo, self.state, False, self.items, self.rules, elevation=False, records=False)[0]
 
     def test_runs_only_on_change_and_stores_only_passes(self):
         (self.repo / 'a.py').write_bytes(b'x = 1\n')
@@ -66,8 +66,16 @@ class RuleTagTests(unittest.TestCase):
         self.assertEqual([e['id'] for e in entries if not e['status']], [])
         ids = [e['id'] for e in entries]
         self.assertEqual(sorted({i for i in ids if ids.count(i) > 1}), [])
-        known = {item['name'] for item in checks.CHECKS} | {checks.ELEVATION['name']}
+        known = {item['name'] for item in checks.CHECKS + checks.RECORD_CHECKS} | {checks.ELEVATION['name']}
         self.assertEqual([e['id'] for e in entries if e['status'].startswith('check: ') and e['status'][7:] not in known], [])
+
+class RecordCheckTests(unittest.TestCase):
+    def test_bundle_and_receipt_findings(self):
+        items = {'001_CRP-A': b'x', 'loose': b'x', '002_BUG-B': b''}
+        self.assertEqual(checks.bundle_layout(items), ['002_BUG-B: no Specification document',
+                                                       'loose: folder is not <nnn>_<CRP|BUG>-<Slug>'])
+        self.assertEqual(checks.receipt_fields({'r.json': b'{"Timestamp": 1, "Reviewer": 1, "CommitSha": 1, "Message": 1}'}),
+                         ['r.json: lacks ReviewResult'])
 
 
 if __name__ == '__main__':
