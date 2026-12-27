@@ -5,7 +5,7 @@ Purpose: Post-checkout hydration overwrites newer SQLite databases
 Path: LCM_Inventory/docs/Proposals/460_BUG-Post-checkout-hydration-overwrites-newer-SQLite-da/Specification BUG-460.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: In Progress  
+Status: In Review  
 Date: 2026-12-27 11:43:33
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 11:43:33
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 2
 App-ID: None
 ```
@@ -30,12 +30,11 @@ Incident 2026-12-27: a git checkout of two data files ran lcm_hydrate (.githooks
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+A git operation never overwrites a database that holds more than the previous projection.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+A database equal to the projection is left alone; a different one is rebuilt only when the operator chooses so.
+Without a terminal it is kept and the choices are printed. Tests run in temporary folders and a throwaway repository only.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+Merging database changes with a pulled projection; the manual restore command stays as it is.

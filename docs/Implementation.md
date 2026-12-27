@@ -852,6 +852,14 @@ step 5 adds item lists (`n,m`), proceed, priority, cohort membership (`cohort-<v
 override switches. Command strings remain for maintenance, BCR preview, purge, push and the legacy bulk commit, delete
 and defer.
 
+#### Stores after a git operation (BUG-460)
+
+The `.sql` projections of `proposals.db` and `tools.db` are tracked in git, written at push and only read at rebuild.
+When a pull, merge or branch switch changed one, the shared git hook (`LCM_AI/.githooks`, `lcm_hydrate`) runs
+`tools/lcm_db_store.py --action after-git`: equal content needs nothing; on a difference the operator chooses rebuild
+(with a backup), show or keep on a terminal; without one the database is kept and the choices are printed. A file-only
+checkout runs no check. A kept difference is overwritten from the database at the next export.
+
 #### 3.19.5 Elevation Policy (`tools/Export-LcmElevationPolicy.py`)
 
 Reads `tools.db` read-only and writes `data/tools/elevation_policy.json`, the only elevation input of the DO

@@ -7,7 +7,7 @@ Purpose: Generic store engine of the LCM SQLite stores: publish projection (dump
          between table rows and their text files.
 Path: LCM_Inventory/tools/lcm_db_store.py
 Authors: Rolf, Claude
-Version: 10.8.4
+Version: 10.8.5
 Status: Production Engine
 Date: 2026-12-12 18:39:57
 Implementation Choices (CRP-358, operator 2026-12-01 option A): one tool for every store replaces the hand-written
@@ -23,6 +23,9 @@ rebuild at pull) stay and are reported. Before, every COMPLETE deleted every bac
 item that was not completed (CRP-358 dumps deleted by the BUG-395 completion, restored from the baseline).
 Implementation Choices (BUG-401 revision, 2026-12-12): the [PURGE] report line moved into the purge branch; it ran
 after every action and ended dump/check runs (pre-push SQL projection) with UnboundLocalError.
+Implementation Choices (BUG-460): after a git operation changed a projection, `after-git` compares the database with
+that file (the local metadata stamp aside). Equal: nothing to do. Different: the operator chooses (rebuild, keep, show
+the differences); without a terminal the database is kept and the choices are printed. Nothing is overwritten unasked.
 Caveats: the schema dry run of guarded_schema_setup copies the schema only (no rows); a setup step whose schema
 effect depends on row content would not be detected (none exists today).
 """
@@ -255,6 +258,70 @@ def restore(store, silent=False, metadata=None, db_path=None, sql_path=None):
     return count
 
 
+def content_lines(lines):
+    """Projection lines without the local metadata stamp, which differs on every machine and rebuild."""
+    return [line for line in lines if not line.startswith('INSERT INTO "_lcm_db_metadata"')]
+
+
+def differences(store, db_path=None, sql_path=None):
+    """(lines only in the database, lines only in the projection file)."""
+    conn = sqlite3.connect(db_path or STORES[store]["db"])
+    try:
+        current = content_lines("\n".join(projection_lines(conn, f"LCM {store} store")).splitlines())
+    finally:
+        conn.close()
+    with open(sql_path or STORES[store]["sql"], "r", encoding="utf-8") as handle:
+        wanted = content_lines(handle.read().splitlines())
+    have, want = set(current), set(wanted)
+    return [line for line in current if line not in want], [line for line in wanted if line not in have]
+
+
+def after_git(store, ask=None, db_path=None, sql_path=None, silent=False):
+    """Database against the projection git just changed. ask: function returning the operator's answer, None without
+    a terminal. Returns 'same', 'rebuilt' or 'kept'."""
+    db = db_path or STORES[store]["db"]
+
+    def rebuild():
+        restore(store, silent=silent, db_path=db_path, sql_path=sql_path,
+                metadata={"workspace_root": WORKSPACE_ROOT, "workspace_role": "LIVE"})
+        return "rebuilt"
+
+    if not os.path.exists(db) or os.path.getsize(db) == 0:
+        return rebuild()
+    only_db, only_sql = differences(store, db_path, sql_path)
+    if not only_db and not only_sql:
+        return "same"
+    print(f"[WARNING] {store}.db differs from {store}.sql: {len(only_db)} line(s) only in the database, "
+          f"{len(only_sql)} only in the file.", file=sys.stderr)
+    command = f"python -I tools/lcm_db_store.py --action restore --store {store}"
+    consequence = (f"Keeping: {store}.sql stays as it is for now, but the next export (push) overwrites it with the "
+                   "database; its content then remains only in git history.")
+    print(consequence, file=sys.stderr)
+    while ask:
+        answer = ask("[R]ebuild the database from the file (a backup is written), [S]how the differences, "
+                     "[K]eep the database (default): ").strip().lower()
+        if answer == "r":
+            return rebuild()
+        if answer != "s":
+            return "kept"
+        for title, lines in (("only in the database", only_db), ("only in the file", only_sql)):
+            print(f"--- {title}", file=sys.stderr)
+            for line in lines[:20]:
+                print("  " + line[:200], file=sys.stderr)
+    print(f"[KEPT] {store}.db is unchanged. Your choices: rebuild it from the file ({command}; a backup is written), "
+          "or keep it (nothing to do).", file=sys.stderr)
+    return "kept"
+
+
+def terminal_answer(prompt):
+    """One answer from the terminal; empty (keep) when none can be read."""
+    print(prompt, end="", file=sys.stderr, flush=True)
+    try:
+        return sys.stdin.readline()
+    except (OSError, KeyboardInterrupt):
+        return ""
+
+
 # --------------------------------------------------------------------------- consistency
 
 def read_frontmatter(path):
@@ -324,10 +391,11 @@ def check(store, silent=False):
 
 def main():
     parser = argparse.ArgumentParser(description="LCM SQLite store engine (CRP-358): dump, restore, check, backups")
-    parser.add_argument("--action", required=True, choices=["dump", "restore", "check", "backup", "list", "purge"])
+    parser.add_argument("--action", required=True, choices=["dump", "restore", "check", "backup", "list", "purge", "after-git"])
     parser.add_argument("--store", choices=sorted(STORES) + ["all"], default="all")
     parser.add_argument("--label", default="manual", help="backup: label of the backup file")
     parser.add_argument("--items", default="", help="purge: comma-separated item IDs whose backups are deleted (CRP-358)")
+    parser.add_argument("--ask", action="store_true", help="after-git: ask on the terminal what to do")
     parser.add_argument("--silent", action="store_true")
     args = parser.parse_args()
     stores = sorted(STORES) if args.store == "all" else [args.store]
@@ -340,6 +408,9 @@ def main():
             restore(s, silent=args.silent, metadata={"workspace_root": WORKSPACE_ROOT, "workspace_role": "LIVE"})
             if check(s, silent=args.silent):
                 sys.exit(1)
+    elif args.action == "after-git":
+        for s in stores:
+            after_git(s, ask=terminal_answer if args.ask else None, silent=args.silent)
     elif args.action == "check":
         bad = [s for s in stores if check(s, silent=args.silent)]
         sys.exit(1 if bad else 0)
