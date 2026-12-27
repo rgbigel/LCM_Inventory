@@ -1,9 +1,145 @@
 {
-  "generated_at": "2026-12-27 12:41:29",
+  "generated_at": "2026-12-27 18:44:25",
   "generator": "LCM_Inventory/tools/Export-LcmElevationPolicy.py",
   "source": "LCM_Inventory/data/tools/tools.db",
   "rule": "CRP-427: elevated only for an atom in the list of a tool with admin 1 and an admin user; without a caller tool the atom lists itself",
   "elevated_atoms": [
+    {
+      "script": "General_Tools/tools/@Repair_Diagnose-OneDriveSync.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "@repair_diagnose-onedrivesync",
+        "lcmtools@repairdiagnoseonedrivesync"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/@Repair_Test-OneDriveSync.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "@repair_test-onedrivesync",
+        "lcmtools@repairtestonedrivesync"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/asus-debloater.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "asus-debloater",
+        "asusdebloater"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/CleanWindowsUpdates.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "cleanwindowsupdates"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/Disable.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "disable"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/DiskAssignmentStatus.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "diskassignmentstatus"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/Enable.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "enable"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/GoAdm.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "goadm"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/Install-GoEnvironment.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "install-goenvironment",
+        "installgoenvironment"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/InstallAutoDT_BG_Info.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "installautodt_bg_info",
+        "installautodtbginfo"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/KillLogitechUpdateFull.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "killlogitechupdatefull",
+        "lcmtoolskilllogitechupdatefull"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/RenameTestFolders.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "renametestfolders"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/Set-MachineWideExecutionPolicy.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "set-machinewideexecutionpolicy",
+        "setmachinewideexecutionpolicy"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/Toggle Windows Search on off.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "toggle windows search on off"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/Uninstall.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "uninstall"
+      ],
+      "parameters": ""
+    },
+    {
+      "script": "General_Tools/tools/UninstallAutoDT_BG_Info.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "uninstallautodt_bg_info",
+        "uninstallautodtbginfo"
+      ],
+      "parameters": ""
+    },
     {
       "script": "LCM_Inventory/tools/AuthorizeMasterUser.ps1",
       "executable": "pwsh.exe",
@@ -63,31 +199,12 @@
       "parameters": ""
     },
     {
-      "script": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "interactivedesktop",
-        "invoke-interactivedesktop",
-        "invokeinteractivedesktop"
-      ],
-      "parameters": ""
-    },
-    {
       "script": "LCM_Inventory/tools/Invoke-MacriumMountWorker.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "invoke-macriummountworker",
         "invokemacriummountworker",
         "macriummountworker"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Inventory/tools/LcmDesktopDaemon.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "lcmdaemon",
-        "lcmdesktopdaemon"
       ],
       "parameters": ""
     },
@@ -153,142 +270,6 @@
       "intent_keys": [
         "start-macriumdailybackup",
         "startmacriumdailybackup"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/@Repair_Diagnose-OneDriveSync.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "@repair_diagnose-onedrivesync",
-        "lcmtools@repairdiagnoseonedrivesync"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/@Repair_Test-OneDriveSync.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "@repair_test-onedrivesync",
-        "lcmtools@repairtestonedrivesync"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/asus-debloater.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "asus-debloater",
-        "asusdebloater"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/CleanWindowsUpdates.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "cleanwindowsupdates"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/Disable.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "disable"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/DiskAssignmentStatus.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "diskassignmentstatus"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/Enable.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "enable"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/GoAdm.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "goadm"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/Install-GoEnvironment.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "install-goenvironment",
-        "installgoenvironment"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/InstallAutoDT_BG_Info.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "installautodt_bg_info",
-        "installautodtbginfo"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/KillLogitechUpdateFull.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "killlogitechupdatefull",
-        "lcmtoolskilllogitechupdatefull"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/RenameTestFolders.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "renametestfolders"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/Set-MachineWideExecutionPolicy.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "set-machinewideexecutionpolicy",
-        "setmachinewideexecutionpolicy"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/Toggle Windows Search on off.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "toggle windows search on off"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/Uninstall.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "uninstall"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Tools/tools/UninstallAutoDT_BG_Info.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "uninstallautodt_bg_info",
-        "uninstallautodtbginfo"
       ],
       "parameters": ""
     },
@@ -660,6 +641,82 @@
     }
   ],
   "tools": {
+    "General_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": 1,
+    "General_Tools\\tools\\@Repair_Test-OneDriveSync.ps1": 1,
+    "General_Tools\\tools\\AHK\\CapsOff.ahk": 0,
+    "General_Tools\\tools\\Activate.ps1": 0,
+    "General_Tools\\tools\\Activate_py.ps1": 0,
+    "General_Tools\\tools\\Add2Path.ps1": 0,
+    "General_Tools\\tools\\AdminShell.ps1": 1,
+    "General_Tools\\tools\\AllowSecureWinaeroTweaker.ps1": 0,
+    "General_Tools\\tools\\BackgroundApply.ps1": 0,
+    "General_Tools\\tools\\Bad Copy-JunctionsOnly.ps1": 0,
+    "General_Tools\\tools\\BootIdentity.ps1": 0,
+    "General_Tools\\tools\\CleanWindowsUpdates.ps1": 1,
+    "General_Tools\\tools\\Cleanup.ps1": 0,
+    "General_Tools\\tools\\Create-ContextSnapshot.ps1": 0,
+    "General_Tools\\tools\\Create-LCM-CRP.ps1": 0,
+    "General_Tools\\tools\\Create_DesktopBGInfo.ps1": 0,
+    "General_Tools\\tools\\DesktopSubFoldersLauncher.ps1": 0,
+    "General_Tools\\tools\\Disable.ps1": 1,
+    "General_Tools\\tools\\DiskAssignmentStatus.ps1": 1,
+    "General_Tools\\tools\\DiskState.ps1": 0,
+    "General_Tools\\tools\\EFIChecker.ps1": 0,
+    "General_Tools\\tools\\Enable.ps1": 1,
+    "General_Tools\\tools\\Export-AntigravityReasoningTranscript.ps1": 0,
+    "General_Tools\\tools\\Export-CopilotReasoningTranscript.ps1": 0,
+    "General_Tools\\tools\\Export-CopilotSessionHandoff.ps1": 0,
+    "General_Tools\\tools\\Export-OneNoteSectionToMarkdown.ps1": 0,
+    "General_Tools\\tools\\FolderTimeUpdate.ps1": 0,
+    "General_Tools\\tools\\Get-DevicePath-from-DeviceName.ps1": 0,
+    "General_Tools\\tools\\Get-RecoveryVolume.ps1": 0,
+    "General_Tools\\tools\\GetPartialFileContent.ps1": 0,
+    "General_Tools\\tools\\GetTailFileContent.ps1": 0,
+    "General_Tools\\tools\\Get_SamurizeInfo.ps1": 0,
+    "General_Tools\\tools\\Git_Restore_HubToLocal_All.ps1": 0,
+    "General_Tools\\tools\\GoAdm.ps1": 1,
+    "General_Tools\\tools\\Install-GoEnvironment.ps1": 1,
+    "General_Tools\\tools\\InstallAutoDT_BG_Info.ps1": 1,
+    "General_Tools\\tools\\Invoke-CopilotReasoningAnalysis.ps1": 0,
+    "General_Tools\\tools\\Invoke-LCMReviewIntake.ps1": 0,
+    "General_Tools\\tools\\Invoke-LcmRepositoryNamingMigrationStaged.ps1": 0,
+    "General_Tools\\tools\\Invoke-ReasoningAnalysisAuto.ps1": 0,
+    "General_Tools\\tools\\KillLogitechUpdateFull.ps1": 1,
+    "General_Tools\\tools\\LCM_StructureFix-Post-cleanup.ps1": 0,
+    "General_Tools\\tools\\LcmJunctionFixer.ps1": 0,
+    "General_Tools\\tools\\List-Device-Name-and-Path.ps1": 0,
+    "General_Tools\\tools\\Migrate-Workspace_CO .ps1": 0,
+    "General_Tools\\tools\\OneNoteCOM_DiagnosticHierarchyProbe.ps1": 0,
+    "General_Tools\\tools\\OneNoteHierarchyDiscovery.ps1": 0,
+    "General_Tools\\tools\\PostCompute.ps1": 0,
+    "General_Tools\\tools\\PostWrite.ps1": 0,
+    "General_Tools\\tools\\PreCompute.ps1": 0,
+    "General_Tools\\tools\\ProfileModify.ps1": 0,
+    "General_Tools\\tools\\ProfileRecoveryToolkit.ps1": 0,
+    "General_Tools\\tools\\RelocateJunctions.ps1": 0,
+    "General_Tools\\tools\\RenameTestFolders.ps1": 1,
+    "General_Tools\\tools\\ReplaceByJunction.ps1": 0,
+    "General_Tools\\tools\\RunShell.ps1": 0,
+    "General_Tools\\tools\\SafeCopy.ps1": 0,
+    "General_Tools\\tools\\SafelyRepairUserProfile.ps1": 0,
+    "General_Tools\\tools\\Set-MachineWideExecutionPolicy.ps1": 1,
+    "General_Tools\\tools\\SetUser_Env.ps1": 0,
+    "General_Tools\\tools\\Set_PS_Env_Machine.ps1": 0,
+    "General_Tools\\tools\\ShortPromptPS.ps1": 0,
+    "General_Tools\\tools\\ShowPathPS.ps1": 0,
+    "General_Tools\\tools\\Split-OneNoteExportDocxForGemini.ps1": 0,
+    "General_Tools\\tools\\Split-TextFile.ps1": 0,
+    "General_Tools\\tools\\Sync-LCMResearchSnapshot.ps1": 0,
+    "General_Tools\\tools\\Test-FileReadIntegrity.ps1": 0,
+    "General_Tools\\tools\\Test-PowerShellHklmState.ps1": 0,
+    "General_Tools\\tools\\Test-RepoReadiness.ps1": 0,
+    "General_Tools\\tools\\Toggle Windows Search on off.ps1": 1,
+    "General_Tools\\tools\\Uninstall.ps1": 1,
+    "General_Tools\\tools\\UninstallAutoDT_BG_Info.ps1": 1,
+    "General_Tools\\tools\\Verifyer.ps1": 0,
+    "General_Tools\\tools\\asus-debloater.ps1": 1,
+    "General_Tools\\tools\\deactivate.ps1": 0,
+    "General_Tools\\tools\\search certificate stores for private key container Guids.ps1": 0,
     "HaSSD06\\analyze_lcm_components.py": 0,
     "HaSSD06\\build_matrix.py": 0,
     "HaSSD06\\check_specific.py": 0,
@@ -728,7 +785,6 @@
     "LCM_Inventory\\tools\\Invoke-CompactBCompareReview.ps1": 0,
     "LCM_Inventory\\tools\\Invoke-ElevatedTest.ps1": 1,
     "LCM_Inventory\\tools\\Invoke-FailureModeAnalysis.ps1": 0,
-    "LCM_Inventory\\tools\\Invoke-InteractiveDesktop.ps1": 1,
     "LCM_Inventory\\tools\\Invoke-LCM_Audit.ps1": 0,
     "LCM_Inventory\\tools\\Invoke-LCM_GoodMorning.ps1": 1,
     "LCM_Inventory\\tools\\Invoke-LCM_GoodNight.ps1": 0,
@@ -750,11 +806,9 @@
     "LCM_Inventory\\tools\\Invoke-MacriumBcrReview.ps1": 1,
     "LCM_Inventory\\tools\\Invoke-MacriumDailyBcrBaseline.ps1": 1,
     "LCM_Inventory\\tools\\Invoke-MacriumMountWorker.ps1": 1,
-    "LCM_Inventory\\tools\\Invoke-PrivilegedTool.ps1": 0,
     "LCM_Inventory\\tools\\Invoke-ProposalAction.ps1": 1,
     "LCM_Inventory\\tools\\Invoke-RealRepoDryRun.ps1": 0,
     "LCM_Inventory\\tools\\Invoke-ReasoningAnalysis.ps1": 0,
-    "LCM_Inventory\\tools\\LcmDesktopDaemon.ps1": 1,
     "LCM_Inventory\\tools\\Link-LcmLearnedAdvice.ps1": 0,
     "LCM_Inventory\\tools\\LoadAtoms.ps1": 0,
     "LCM_Inventory\\tools\\LoadFixes.ps1": 0,
@@ -854,11 +908,13 @@
     "LCM_Inventory\\tools\\lcm_live_review.py": 0,
     "LCM_Inventory\\tools\\lcm_open_items.py": 0,
     "LCM_Inventory\\tools\\lcm_proposal_store.py": 0,
+    "LCM_Inventory\\tools\\lcm_readiness.py": 0,
     "LCM_Inventory\\tools\\lcm_resume_host.py": 0,
     "LCM_Inventory\\tools\\lcm_rule_checks.py": 0,
     "LCM_Inventory\\tools\\lcm_rule_drift.py": 0,
     "LCM_Inventory\\tools\\lcm_schema_descriptions.py": 0,
     "LCM_Inventory\\tools\\lcm_scratch_cleanup.py": 0,
+    "LCM_Inventory\\tools\\lcm_status_control.py": 0,
     "LCM_Inventory\\tools\\sync_proposals_db.py": 0,
     "LCM_Inventory\\tools\\sync_tool_catalog_db.py": 0,
     "LCM_Supervision\\tools\\Invoke-SupervisionRunner.ps1": 0,
@@ -866,82 +922,6 @@
     "LCM_Supervision\\tools\\Show-Supervision.ps1": 0,
     "LCM_Supervision\\tools\\Test-RepoReadiness.ps1": 0,
     "LCM_Supervision_Inventory\\tools\\lcm_supervision_store.py": 0,
-    "LCM_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": 1,
-    "LCM_Tools\\tools\\@Repair_Test-OneDriveSync.ps1": 1,
-    "LCM_Tools\\tools\\AHK\\CapsOff.ahk": 0,
-    "LCM_Tools\\tools\\Activate.ps1": 0,
-    "LCM_Tools\\tools\\Activate_py.ps1": 0,
-    "LCM_Tools\\tools\\Add2Path.ps1": 0,
-    "LCM_Tools\\tools\\AdminShell.ps1": 1,
-    "LCM_Tools\\tools\\AllowSecureWinaeroTweaker.ps1": 0,
-    "LCM_Tools\\tools\\BackgroundApply.ps1": 0,
-    "LCM_Tools\\tools\\Bad Copy-JunctionsOnly.ps1": 0,
-    "LCM_Tools\\tools\\BootIdentity.ps1": 0,
-    "LCM_Tools\\tools\\CleanWindowsUpdates.ps1": 1,
-    "LCM_Tools\\tools\\Cleanup.ps1": 0,
-    "LCM_Tools\\tools\\Create-ContextSnapshot.ps1": 0,
-    "LCM_Tools\\tools\\Create-LCM-CRP.ps1": 0,
-    "LCM_Tools\\tools\\Create_DesktopBGInfo.ps1": 0,
-    "LCM_Tools\\tools\\DesktopSubFoldersLauncher.ps1": 0,
-    "LCM_Tools\\tools\\Disable.ps1": 1,
-    "LCM_Tools\\tools\\DiskAssignmentStatus.ps1": 1,
-    "LCM_Tools\\tools\\DiskState.ps1": 0,
-    "LCM_Tools\\tools\\EFIChecker.ps1": 0,
-    "LCM_Tools\\tools\\Enable.ps1": 1,
-    "LCM_Tools\\tools\\Export-AntigravityReasoningTranscript.ps1": 0,
-    "LCM_Tools\\tools\\Export-CopilotReasoningTranscript.ps1": 0,
-    "LCM_Tools\\tools\\Export-CopilotSessionHandoff.ps1": 0,
-    "LCM_Tools\\tools\\Export-OneNoteSectionToMarkdown.ps1": 0,
-    "LCM_Tools\\tools\\FolderTimeUpdate.ps1": 0,
-    "LCM_Tools\\tools\\Get-DevicePath-from-DeviceName.ps1": 0,
-    "LCM_Tools\\tools\\Get-RecoveryVolume.ps1": 0,
-    "LCM_Tools\\tools\\GetPartialFileContent.ps1": 0,
-    "LCM_Tools\\tools\\GetTailFileContent.ps1": 0,
-    "LCM_Tools\\tools\\Get_SamurizeInfo.ps1": 0,
-    "LCM_Tools\\tools\\Git_Restore_HubToLocal_All.ps1": 0,
-    "LCM_Tools\\tools\\GoAdm.ps1": 1,
-    "LCM_Tools\\tools\\Install-GoEnvironment.ps1": 1,
-    "LCM_Tools\\tools\\InstallAutoDT_BG_Info.ps1": 1,
-    "LCM_Tools\\tools\\Invoke-CopilotReasoningAnalysis.ps1": 0,
-    "LCM_Tools\\tools\\Invoke-LCMReviewIntake.ps1": 0,
-    "LCM_Tools\\tools\\Invoke-LcmRepositoryNamingMigrationStaged.ps1": 0,
-    "LCM_Tools\\tools\\Invoke-ReasoningAnalysisAuto.ps1": 0,
-    "LCM_Tools\\tools\\KillLogitechUpdateFull.ps1": 1,
-    "LCM_Tools\\tools\\LCM_StructureFix-Post-cleanup.ps1": 0,
-    "LCM_Tools\\tools\\LcmJunctionFixer.ps1": 0,
-    "LCM_Tools\\tools\\List-Device-Name-and-Path.ps1": 0,
-    "LCM_Tools\\tools\\Migrate-Workspace_CO .ps1": 0,
-    "LCM_Tools\\tools\\OneNoteCOM_DiagnosticHierarchyProbe.ps1": 0,
-    "LCM_Tools\\tools\\OneNoteHierarchyDiscovery.ps1": 0,
-    "LCM_Tools\\tools\\PostCompute.ps1": 0,
-    "LCM_Tools\\tools\\PostWrite.ps1": 0,
-    "LCM_Tools\\tools\\PreCompute.ps1": 0,
-    "LCM_Tools\\tools\\ProfileModify.ps1": 0,
-    "LCM_Tools\\tools\\ProfileRecoveryToolkit.ps1": 0,
-    "LCM_Tools\\tools\\RelocateJunctions.ps1": 0,
-    "LCM_Tools\\tools\\RenameTestFolders.ps1": 1,
-    "LCM_Tools\\tools\\ReplaceByJunction.ps1": 0,
-    "LCM_Tools\\tools\\RunShell.ps1": 0,
-    "LCM_Tools\\tools\\SafeCopy.ps1": 0,
-    "LCM_Tools\\tools\\SafelyRepairUserProfile.ps1": 0,
-    "LCM_Tools\\tools\\Set-MachineWideExecutionPolicy.ps1": 1,
-    "LCM_Tools\\tools\\SetUser_Env.ps1": 0,
-    "LCM_Tools\\tools\\Set_PS_Env_Machine.ps1": 0,
-    "LCM_Tools\\tools\\ShortPromptPS.ps1": 0,
-    "LCM_Tools\\tools\\ShowPathPS.ps1": 0,
-    "LCM_Tools\\tools\\Split-OneNoteExportDocxForGemini.ps1": 0,
-    "LCM_Tools\\tools\\Split-TextFile.ps1": 0,
-    "LCM_Tools\\tools\\Sync-LCMResearchSnapshot.ps1": 0,
-    "LCM_Tools\\tools\\Test-FileReadIntegrity.ps1": 0,
-    "LCM_Tools\\tools\\Test-PowerShellHklmState.ps1": 0,
-    "LCM_Tools\\tools\\Test-RepoReadiness.ps1": 0,
-    "LCM_Tools\\tools\\Toggle Windows Search on off.ps1": 1,
-    "LCM_Tools\\tools\\Uninstall.ps1": 1,
-    "LCM_Tools\\tools\\UninstallAutoDT_BG_Info.ps1": 1,
-    "LCM_Tools\\tools\\Verifyer.ps1": 0,
-    "LCM_Tools\\tools\\asus-debloater.ps1": 1,
-    "LCM_Tools\\tools\\deactivate.ps1": 0,
-    "LCM_Tools\\tools\\search certificate stores for private key container Guids.ps1": 0,
     "SystemConfiguration\\Source\\@00-RegKeyDefaultTypeSet.cmd": 1,
     "SystemConfiguration\\Source\\@00-Set_System_Font_Verdana-MedionPC.reg": 1,
     "SystemConfiguration\\Source\\@00-Set_System_Font_Verdana.reg": 1,
@@ -1024,6 +1004,59 @@
     "SystemConfiguration\\Source\\search certificate stores for private key container Guids.ps1": 0
   },
   "allowed_atoms": {
+    "General_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": [
+      "@repair_diagnose-onedrivesync"
+    ],
+    "General_Tools\\tools\\@Repair_Test-OneDriveSync.ps1": [
+      "@repair_test-onedrivesync"
+    ],
+    "General_Tools\\tools\\AdminShell.ps1": [
+      "disable",
+      "enable",
+      "uninstall"
+    ],
+    "General_Tools\\tools\\CleanWindowsUpdates.ps1": [
+      "cleanwindowsupdates"
+    ],
+    "General_Tools\\tools\\Disable.ps1": [
+      "disable"
+    ],
+    "General_Tools\\tools\\DiskAssignmentStatus.ps1": [
+      "diskassignmentstatus"
+    ],
+    "General_Tools\\tools\\Enable.ps1": [
+      "enable"
+    ],
+    "General_Tools\\tools\\GoAdm.ps1": [
+      "goadm"
+    ],
+    "General_Tools\\tools\\Install-GoEnvironment.ps1": [
+      "install-goenvironment"
+    ],
+    "General_Tools\\tools\\InstallAutoDT_BG_Info.ps1": [
+      "installautodt_bg_info"
+    ],
+    "General_Tools\\tools\\KillLogitechUpdateFull.ps1": [
+      "killlogitechupdatefull"
+    ],
+    "General_Tools\\tools\\RenameTestFolders.ps1": [
+      "renametestfolders"
+    ],
+    "General_Tools\\tools\\Set-MachineWideExecutionPolicy.ps1": [
+      "set-machinewideexecutionpolicy"
+    ],
+    "General_Tools\\tools\\Toggle Windows Search on off.ps1": [
+      "toggle windows search on off"
+    ],
+    "General_Tools\\tools\\Uninstall.ps1": [
+      "uninstall"
+    ],
+    "General_Tools\\tools\\UninstallAutoDT_BG_Info.ps1": [
+      "uninstallautodt_bg_info"
+    ],
+    "General_Tools\\tools\\asus-debloater.ps1": [
+      "asus-debloater"
+    ],
     "LCM_Inventory\\tools\\AuthorizeMasterUser.ps1": [
       "authorizemasteruser"
     ],
@@ -1046,10 +1079,6 @@
     ],
     "LCM_Inventory\\tools\\Invoke-ElevatedTest.ps1": [
       "invoke-elevatedtest"
-    ],
-    "LCM_Inventory\\tools\\Invoke-InteractiveDesktop.ps1": [
-      "invoke-interactivedesktop",
-      "lcmdesktopdaemon"
     ],
     "LCM_Inventory\\tools\\Invoke-LCM_GoodMorning.ps1": [
       "invoke-macriummountworker",
@@ -1076,15 +1105,11 @@
       "invoke-macriummountworker",
       "set-lcmmachineregistry"
     ],
-    "LCM_Inventory\\tools\\LcmDesktopDaemon.ps1": [
-      "lcmdesktopdaemon"
-    ],
     "LCM_Inventory\\tools\\Mount-MacriumLatestBaseline.ps1": [
       "invoke-macriummountworker",
       "set-lcmmachineregistry"
     ],
     "LCM_Inventory\\tools\\Register-LcmDesktopDaemon.ps1": [
-      "lcmdesktopdaemon",
       "register-lcmdesktopdaemon"
     ],
     "LCM_Inventory\\tools\\Repair-VolumeAcl.ps1": [
@@ -1100,7 +1125,6 @@
       "set-lcmmachineregistry"
     ],
     "LCM_Inventory\\tools\\Show-CmdFolderAnalysis.ps1": [
-      "invoke-interactivedesktop",
       "show-cmdfolderanalysis"
     ],
     "LCM_Inventory\\tools\\Start-MacriumDailyBackup.ps1": [
@@ -1110,59 +1134,6 @@
     ],
     "LCM_Inventory\\tools\\automation\\Mount-MacriumBrowseDialog.ahk": [
       "mount-macriumbrowsedialog"
-    ],
-    "LCM_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": [
-      "@repair_diagnose-onedrivesync"
-    ],
-    "LCM_Tools\\tools\\@Repair_Test-OneDriveSync.ps1": [
-      "@repair_test-onedrivesync"
-    ],
-    "LCM_Tools\\tools\\AdminShell.ps1": [
-      "disable",
-      "enable",
-      "uninstall"
-    ],
-    "LCM_Tools\\tools\\CleanWindowsUpdates.ps1": [
-      "cleanwindowsupdates"
-    ],
-    "LCM_Tools\\tools\\Disable.ps1": [
-      "disable"
-    ],
-    "LCM_Tools\\tools\\DiskAssignmentStatus.ps1": [
-      "diskassignmentstatus"
-    ],
-    "LCM_Tools\\tools\\Enable.ps1": [
-      "enable"
-    ],
-    "LCM_Tools\\tools\\GoAdm.ps1": [
-      "goadm"
-    ],
-    "LCM_Tools\\tools\\Install-GoEnvironment.ps1": [
-      "install-goenvironment"
-    ],
-    "LCM_Tools\\tools\\InstallAutoDT_BG_Info.ps1": [
-      "installautodt_bg_info"
-    ],
-    "LCM_Tools\\tools\\KillLogitechUpdateFull.ps1": [
-      "killlogitechupdatefull"
-    ],
-    "LCM_Tools\\tools\\RenameTestFolders.ps1": [
-      "renametestfolders"
-    ],
-    "LCM_Tools\\tools\\Set-MachineWideExecutionPolicy.ps1": [
-      "set-machinewideexecutionpolicy"
-    ],
-    "LCM_Tools\\tools\\Toggle Windows Search on off.ps1": [
-      "toggle windows search on off"
-    ],
-    "LCM_Tools\\tools\\Uninstall.ps1": [
-      "uninstall"
-    ],
-    "LCM_Tools\\tools\\UninstallAutoDT_BG_Info.ps1": [
-      "uninstallautodt_bg_info"
-    ],
-    "LCM_Tools\\tools\\asus-debloater.ps1": [
-      "asus-debloater"
     ],
     "SystemConfiguration\\Source\\@00-RegKeyDefaultTypeSet.cmd": [
       "@00-regkeydefaulttypeset"
@@ -1281,7 +1252,6 @@
       "test-onedrivesync"
     ],
     "SystemConfiguration\\Source\\ToggleSecure.ps1": [
-      "invoke-interactivedesktop",
       "togglesecure"
     ],
     "SystemConfiguration\\Source\\Unlock-ForcedUSO.cmd": [
