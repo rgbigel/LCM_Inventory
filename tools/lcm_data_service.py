@@ -7,9 +7,11 @@ Purpose: Resident read-only data service of the standard displays (CRP-382 decis
          DO daemon only (its client key); the daemon starts it, restarts it and stops it.
 Path: LCM_Inventory/tools/lcm_data_service.py
 Authors: Rolf, Claude
-Version: 10.8.3
+Version: 10.8.4
 Status: Production Engine
 Date: 2026-12-20
+Implementation Choices (CRP-266 step 1): views control_state and control_preview answer from Status Control
+  (lcm_status_control.py), read-only.
 Implementation Choices (CRP-416): view supervision (tasks and runs of the supervision inventory, read-only through
   LCM_Supervision_Inventory/tools/lcm_supervision_store.py read_payload; source data/supervision.db), the live data of
   the Supervision Hub; the store module counts as imported code (a change ends the service).
@@ -65,10 +67,11 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: sibling helpers also under -I
 import lcm_proposal_store  # noqa: E402
+import lcm_status_control  # noqa: E402
 import sync_proposals_db  # noqa: E402
 import sync_tool_catalog_db  # noqa: E402
 
-VERSION = "10.8.3"
+VERSION = "10.8.4"
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 INVENTORY_ROOT = os.path.dirname(TOOLS_DIR)
 GIT_ROOT = os.path.dirname(INVENTORY_ROOT)
@@ -90,7 +93,7 @@ WATCH_INTERVAL = 20.0
 WATCH_FAILURES = 3
 # Code whose change ends the service (the daemon starts the new code).
 WATCHED_CODE = (os.path.abspath(__file__),) + tuple(os.path.join(TOOLS_DIR, name) for name in (
-    "lcm_proposal_store.py", "lcm_db_store.py", "sync_tool_catalog_db.py", "sync_proposals_db.py",
+    "lcm_proposal_store.py", "lcm_status_control.py", "lcm_lifecycle_tables.py", "lcm_db_store.py", "sync_tool_catalog_db.py", "sync_proposals_db.py",
     "lcm_display_registry.py", "Show-Atoms.py", "Show-Home.py")) + (
     os.path.join(SUPERVISION_TOOLS, "lcm_supervision_store.py"),)
 # Repository documents of the proposal displays (same set the Control Hub renderer gathered before CRP-382).
@@ -116,6 +119,8 @@ VIEWS = {
     "home": ("home", "tools.db, proposals.db, failure-analysis reports", "rows and reports of the home page"),
     "live_review": ("live_review", "proposals.db", "latest live review run per item with its steps"),
     "supervision": ("supervision", "supervision.db", "supervision tasks with their derived state and the run history"),
+    "control_state": ("control", "proposals.db", "lifecycle state and actions of a target (?target=), CRP-266"),
+    "control_preview": ("control", "proposals.db", "what an action would change (?target=&action=&revision=), CRP-266"),
 }
 # Views a display payload may combine (single-document views need arguments and are queried on demand).
 PAYLOAD_VIEWS = ("proposals", "documents", "user_tools", "developer_tools", "tool_intents_summary", "atoms",
@@ -641,6 +646,8 @@ def make_handler(service):
                     self._send(404, {"error": "document not in the index: " + key})
                     return
                 data = {"key": key, "content": content}
+            elif kind == "control":  # CRP-266: typed, read-only
+                data = lcm_status_control.request(name.split("_", 1)[1], {k: v[0] for k, v in query.items()})
             elif kind == "activity_log":
                 data = store.activity_log()
             else:  # review_receipts

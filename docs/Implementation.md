@@ -837,6 +837,13 @@ action adds the elevation branch: `net session` first; when it fails (not elevat
 `do.cmd -elevated -noexit -command "<launch of the tool> %*"` and exits with its code (details 3.7). Two trampolines
 are hand-written gateways: `do.cmd` and `run.cmd` (`Invoke-LcmAction.ps1`).
 
+#### Status Control and typed lifecycle views (CRP-266 step 1)
+
+`tools/lcm_status_control.py` answers, read-only, which lifecycle actions a target (item or cohort) allows, why not,
+and what an action would change (all or nothing for a cohort; an older expected revision is refused). The data service
+serves it as the views `control_state` and `control_preview` (`GET /data/<view>?target=...` through the DO daemon);
+contracts: `data/catalog/contracts.json`.
+
 #### 3.19.5 Elevation Policy (`tools/Export-LcmElevationPolicy.py`)
 
 Reads `tools.db` read-only and writes `data/tools/elevation_policy.json`, the only elevation input of the DO

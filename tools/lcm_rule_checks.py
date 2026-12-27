@@ -226,7 +226,8 @@ def bug_frontmatter(items: dict) -> list[str]:
     for name, spec in sorted(items.items()):
         if '_BUG-' in name and spec:
             text = spec.decode('utf-8', errors='replace')
-            missing = [k for k in ('Bug-ID', 'Scope', 'Version', 'Affected-Repos', 'Severity', 'Status', 'Root-Cause')
+            missing = [k for k in ('CRP-ID', 'Title', 'Scope', 'Baseline-Version', 'Author', 'Date', 'Status', 'Plan-State',
+                                 'Progress-State', 'Priority', 'App-ID')
                        if not re.search(r'(?m)^' + k + ':', text)]
             if missing:
                 found.append('{0}: frontmatter lacks {1}'.format(name, ', '.join(missing)))
