@@ -478,7 +478,27 @@ Describe 'Proposal lifecycle authority' {
       $cohort = Set-LcmReviewCohort -Action create -ProposalIds 9110
 
       $cohort.id | Should -Be 'COH-9110'
-      $cohort.state | Should -Be 'inactive'
+      $cohort.state | Should -Be 'paused'  # BUG-471
+    }
+  }
+
+  It 'opens the oldest paused cohort when the open one is closed, never a held one (BUG-471)' {
+    InModuleScope ProposalManager {
+      $script:testProposalStore = [PSCustomObject]@{
+        proposals = @()
+        review_cohorts = @(
+          [PSCustomObject]@{ id = 'COH-9114'; state = 'open'; prime_proposal_id = 9114; proposal_ids = @(9114); created_at = '1'; updated_at = '1' },
+          [PSCustomObject]@{ id = 'COH-9115'; state = 'held'; prime_proposal_id = 9115; proposal_ids = @(9115); created_at = '2'; updated_at = '2' },
+          [PSCustomObject]@{ id = 'COH-9117'; state = 'paused'; prime_proposal_id = 9117; proposal_ids = @(9117); created_at = '4'; updated_at = '4' },
+          [PSCustomObject]@{ id = 'COH-9116'; state = 'paused'; prime_proposal_id = 9116; proposal_ids = @(9116); created_at = '3'; updated_at = '3' }
+        )
+      }
+      Mock Get-ProposalStore { $script:testProposalStore }
+      Mock Set-ProposalStore {}
+
+      $null = Set-LcmReviewCohort -Action close
+
+      ($script:testProposalStore.review_cohorts | ForEach-Object state) -join ',' | Should -Be 'closed,held,paused,open'
     }
   }
 

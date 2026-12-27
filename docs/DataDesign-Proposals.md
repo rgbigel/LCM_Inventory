@@ -75,7 +75,7 @@ Maintains atomic multi-proposal and cross-repository synchronization groups (`RU
 ```sql
 CREATE TABLE IF NOT EXISTS review_cohorts (
     id TEXT PRIMARY KEY, -- e.g. 'COH-321'
-    state TEXT NOT NULL CHECK(state IN ('open', 'closed')),
+    state TEXT NOT NULL CHECK(state IN ('open', 'paused', 'held', 'closed')),
     prime_proposal_id INTEGER NOT NULL REFERENCES proposals(id),
     proposal_ids_json TEXT NOT NULL,
     repositories_json TEXT NOT NULL,

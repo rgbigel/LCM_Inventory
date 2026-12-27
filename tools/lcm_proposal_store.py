@@ -159,7 +159,7 @@ CREATE TABLE IF NOT EXISTS ledger_settings (
 CREATE TABLE IF NOT EXISTS review_cohorts (
     cohort_id         TEXT PRIMARY KEY,
     prime_proposal_id INTEGER NOT NULL REFERENCES proposals(id),
-    state             TEXT NOT NULL CHECK (state IN ('open', 'held', 'closed')),
+    state             TEXT NOT NULL CHECK (state IN ('open', 'paused', 'held', 'closed')),
     created_at        TEXT NOT NULL,
     updated_at        TEXT NOT NULL,
     closed_at         TEXT
@@ -305,6 +305,14 @@ def setup_schema(conn):
     row = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'proposal_values'").fetchone()
     if row is not None and "immediate_recovery_trigger_bugs" not in row[0]:
         conn.execute("DROP TABLE proposal_values")
+    # BUG-471: review_cohorts gains the state 'paused'; the CHECK constraint needs a table rebuild that keeps the rows
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'review_cohorts'").fetchone()
+    if row is not None and "'paused'" not in row[0]:
+        create = row[0].replace('review_cohorts', 'review_cohorts_new', 1).replace("'open', ", "'open', 'paused', ", 1)
+        conn.execute(create)
+        conn.execute("INSERT INTO review_cohorts_new SELECT * FROM review_cohorts")
+        conn.execute("DROP TABLE review_cohorts")
+        conn.execute("ALTER TABLE review_cohorts_new RENAME TO review_cohorts")
     conn.executescript(SCHEMA)
 
 

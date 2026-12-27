@@ -152,6 +152,9 @@ commit.
   cohort exists is permitted. Opening an inactive cohort MUST atomically close
   the existing active cohort before opening the selected one and MUST refuse if
   it would leave two active cohorts.
+  A cohort created while another is open is `paused`; when the open cohort is completed, closed or held, the oldest paused cohort opens by itself (BUG-471). `held` is the operator's own decision and is never opened automatically.
+
+  Current behaviour, under review (BUG-471): reopening is refused while a cohort is open, it does not close that one.
 - Adding a member without a cohort selector is permitted only when exactly one
   active cohort exists; it targets that cohort. All membership and lifecycle
   changes MUST validate the complete prospective cohort before persistence and
@@ -213,13 +216,14 @@ commit.
   and overrides anything LCM remembered about that drive.
 - The review baseline MUST be the one the operator chose and MUST stay as chosen: a pin set with `bcr -Drive <X:>`
   (a mounted baseline) or `bcr -Image <file|yyyy-MM-dd>` holds the identity for every BCR, GoodMorning and mount step
-  until `bcr -Unpin`, on whichever drive that baseline is mounted. When the pinned baseline is no longer mounted
+  until `bcr -UseDrive <X:>`, on whichever drive that baseline is mounted. When the pinned baseline is no longer mounted
   (restart, unmount), BCR MUST mount its image again if the image is known, otherwise clear the pin and tell the
   operator.
 - Without a pin the baseline MUST be the newest completed image found on disk (by backup date); when it is not from
   the current day the operator MUST be told its date and file name (no silent use of an older image).
 - Several baselines MAY be mounted at once on the candidate drives F: .. I:. A new image MUST go to a free candidate
-  drive; tools MUST NOT dismount or remount a baseline (only the operator dismounts, `RULE-REV-013`). When no
+  drive; tools MUST NOT dismount or remount a baseline (only the operator dismounts, `RULE-REV-013`), except that
+  `bcr -UseDrive <X:>`, the operator's instruction, unmounts an older baseline on that drive (CRP-461). When no
   candidate drive is free, BCR MUST stop and list the mounted baselines. The only drive check is that its volume
   label equals that of D:.
 - What LCM knows (pin, the baselines mounted now with their image file when known) MUST be kept in one file at the
@@ -229,8 +233,8 @@ commit.
 ```mermaid
 flowchart TD
     A(["bcr / GoodMorning / Start-MacriumDailyBackup -Mount"]) --> L["Read every baseline drive F: .. I:<br/>(label of D:): identity = last cm_activity.log entry<br/>(also baselines mounted outside LCM)"]
-    L --> U{"bcr -Unpin?"}
-    U -- "yes" --> U1["Clear the pin"] --> C
+    L --> U{"bcr -UseDrive X:?"}
+    U -- "yes" --> U1["Clear the pin; newest backup file on X:"] --> C
     U -- "no" --> C{"bcr -Drive X: ?"}
     C -- "yes" --> C1{"Baseline with identity on X:?"}
     C1 -- "no" --> S1["Stop: list the mounted baselines"]
@@ -320,7 +324,8 @@ Elevation (CRP-427, RULE-ELEV-001):
 
 ### REQ-WINV-017: Completion Gates (CRP-386, BUG-393, BUG-403)
 
-- Before `COMPLETE` commits anything, it MUST refuse (no change made; `-Force` continues with a warning) when:
+- Before `COMPLETE` commits anything, it MUST refuse (no change made; only an incomplete live review continues under `-Force` with a warning) when:
+  - a forward transition of an item is not ready: documents, documentation or rule checks (BUG-467);
   - an item with a live-test script has an incomplete operator live review (CRP-386);
   - an item's bundle names an open item that is not passed on to a live item or marked DONE / DROPPED (BUG-393);
     the lifecycle also refuses `verified` for such an item;

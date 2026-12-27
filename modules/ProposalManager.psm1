@@ -1888,11 +1888,24 @@ function Complete-LcmReviewCohortAcceptance {
         member_ids = $memberIds
         note = $Details
     }) -Force
+    Open-LcmPausedCohort -Store $store
     Set-ProposalStore -Store $store
     if ($updated.Count -gt 0) {
         Update-LcmControlHubAfterCompletion -ProposalId @($updated | ForEach-Object { [int]$_.id })
     }
     return @($updated)
+}
+
+function Open-LcmPausedCohort {
+    # BUG-471: a cohort paused because another one was open opens by itself when no cohort is open any more (oldest
+    # first). A held cohort is the operator's own decision and is never opened here.
+    param([Parameter(Mandatory = $true)][psobject]$Store)
+    if (@($Store.review_cohorts | Where-Object { $_.state -eq 'open' }).Count -gt 0) { return }
+    $next = @($Store.review_cohorts | Where-Object { $_.state -eq 'paused' } | Sort-Object { [string]$_.created_at }) | Select-Object -First 1
+    if ($null -eq $next) { return }
+    $next.state = 'open'
+    $next.updated_at = (Get-Date).ToString('o')
+    Write-Host "Review cohort $($next.id) was paused and is now open."
 }
 
 function Set-LcmReviewCohort {
@@ -1954,7 +1967,7 @@ function Set-LcmReviewCohort {
         if ($persistOpenCohorts.Count -gt 1) {
             throw 'The proposal ledger contains more than one open review cohort. Resolve the ledger conflict before creating another cohort.'
         }
-        $cohort.state = if ($persistOpenCohorts.Count -eq 0) { 'open' } else { 'inactive' }
+        $cohort.state = if ($persistOpenCohorts.Count -eq 0) { 'open' } else { 'paused' }  # BUG-471: waits until no cohort is open
         $persistStore.review_cohorts = @($persistStore.review_cohorts) + $cohort
         Set-ProposalStore -Store $persistStore
         return $cohort
@@ -1964,7 +1977,7 @@ function Set-LcmReviewCohort {
         if ($openCohorts.Count -ne 0) {
             throw "Open review cohort '$($openCohorts[0].id)' already exists. Close or hold it before reopening another cohort."
         }
-        $inactiveCohorts = @($store.review_cohorts | Where-Object { $_.state -in @('held', 'inactive') })
+        $inactiveCohorts = @($store.review_cohorts | Where-Object { $_.state -in @('held', 'paused') })
         $reopenCandidates = if ([string]::IsNullOrWhiteSpace($CohortId)) {
             $inactiveCohorts
         } else {
@@ -1983,16 +1996,14 @@ function Set-LcmReviewCohort {
             throw "Open review cohort '$($persistOpenCohorts[0].id)' already exists. Close or hold it before reopening another cohort."
         }
         $persistCandidates = @($persistStore.review_cohorts | Where-Object {
-            $_.id -eq $reopenCandidate.id -and $_.state -in @('held', 'inactive')
+            $_.id -eq $reopenCandidate.id -and $_.state -in @('held', 'paused')
         })
         if ($persistCandidates.Count -ne 1) {
             throw "Inactive review cohort '$($reopenCandidate.id)' is no longer available to open."
         }
         $cohort = $persistCandidates[0]
         $cohort.state = 'open'
-        $reopenedAt = (Get-Date).ToString('o')
-        $cohort | Add-Member -NotePropertyName 'reopened_at' -NotePropertyValue $reopenedAt -Force
-        $cohort.updated_at = $reopenedAt
+        $cohort.updated_at = (Get-Date).ToString('o')
         Set-ProposalStore -Store $persistStore
         return $cohort
     }
@@ -2010,15 +2021,15 @@ function Set-LcmReviewCohort {
         $closedAt = (Get-Date).ToString('o')
         $cohort | Add-Member -NotePropertyName 'closed_at' -NotePropertyValue $closedAt -Force
         $cohort.updated_at = $closedAt
+        Open-LcmPausedCohort -Store $store
         Set-ProposalStore -Store $store
         return $cohort
     }
 
     if ($Action -eq 'hold') {
         $cohort.state = 'held'
-        $heldAt = (Get-Date).ToString('o')
-        $cohort | Add-Member -NotePropertyName 'held_at' -NotePropertyValue $heldAt -Force
-        $cohort.updated_at = $heldAt
+        $cohort.updated_at = (Get-Date).ToString('o')
+        Open-LcmPausedCohort -Store $store
         Set-ProposalStore -Store $store
         return $cohort
     }

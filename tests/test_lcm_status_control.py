@@ -55,9 +55,12 @@ class StatusControlTests(unittest.TestCase):
         data['review_cohorts'] = [{'id': 'COH-1', 'state': 'open', 'prime_proposal_id': 1, 'proposal_ids': [1, 2]}]
         check = lambda target, action: control.preview(target, action, MODEL, data)
         self.assertEqual(check('3', 'cohort-add')['changes'][0]['to'], '1,2,3')
-        self.assertEqual(check('3', 'cohort-create')['changes'][0]['to'], 'inactive')
+        self.assertEqual(check('3', 'cohort-create')['changes'][0]['to'], 'paused')
         self.assertFalse(check('1', 'cohort-remove')['allowed'])
         self.assertEqual(check('COH-1', 'cohort-close')['changes'][0]['to'], 'closed')
+        data['review_cohorts'].append({'id': 'COH-3', 'state': 'paused', 'proposal_ids': [3], 'created_at': '1'})
+        self.assertEqual(check('COH-1', 'cohort-hold')['changes'][1], {'identity': 'COH-3', 'from': 'paused', 'to': 'open'})
+        data['review_cohorts'].pop()
         calls = []
         revision = check('3', 'cohort-add')['revision']
         control.execute('3', 'cohort-add', revision, lambda: (MODEL, data), lambda a: (calls.append(a), (0, ''))[1])

@@ -239,18 +239,22 @@ def membership_preview(target, action, ledger, expected_revision):
         name = 'COH-{0}'.format(ids[0])
         if any(c.get('id') == name for c in cohorts):
             return refuse('not_allowed', name + ' exists')
-        return change(name, 'none', 'inactive' if opened else 'open')
+        return change(name, 'none', 'paused' if opened else 'open')
     if verb == 'reopen':
-        idle = [c for c in cohorts if c.get('state') in ('held', 'inactive') and (not named or c.get('id') == text)]
+        idle = [c for c in cohorts if c.get('state') in ('held', 'paused') and (not named or c.get('id') == text)]
         if opened or len(idle) != 1:
-            return refuse('not_allowed', 'reopen needs no open cohort and exactly one held or inactive cohort')
+            return refuse('not_allowed', 'reopen needs no open cohort and exactly one held or paused cohort')
         return change(idle[0]['id'], idle[0]['state'], 'open')
     if not opened or (named and opened[0].get('id') != text):
         return refuse('not_allowed', 'the cohort is not the open review cohort')
     cohort = opened[0]
     current = [int(i) for i in cohort.get('proposal_ids', [])]
     if verb in ('close', 'hold'):
-        return change(cohort['id'], 'open', 'closed' if verb == 'close' else 'held')
+        change(cohort['id'], 'open', 'closed' if verb == 'close' else 'held')
+        waiting = sorted((c for c in cohorts if c.get('state') == 'paused'), key=lambda c: str(c.get('created_at') or ''))
+        if waiting:  # BUG-471: the oldest paused cohort opens by itself
+            result['changes'].append({'identity': waiting[0]['id'], 'from': 'paused', 'to': 'open'})
+        return result
     if not ids:
         return refuse('empty_target', 'name the member items')
     if verb == 'add':
@@ -437,7 +441,9 @@ def execute(target, action, expected_revision, load=load_model, run=run_action, 
     elif membership:
         cohort = next((c for c in after.get('review_cohorts') or [] if c.get('id') == name), {})
         members = ','.join(str(int(i)) for i in cohort.get('proposal_ids', []))
-        states = {name: members if action in ('cohort-add', 'cohort-remove') else cohort.get('state')}
+        states = {c.get('id'): c.get('state') for c in after.get('review_cohorts') or []}
+        if action in ('cohort-add', 'cohort-remove'):
+            states[name] = members
         result['revision'] = membership_preview(name, action, after, '')['revision']
     else:
         _, _, members = resolve(target, after)

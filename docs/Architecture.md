@@ -229,6 +229,10 @@ or inactive/closed. At most one active/open COH may exist at a time; closed
 cohorts remain historical, immutable coordination evidence and are never
 silently reactivated.
 
+A cohort created while another is open is `paused`; when the open cohort is completed, closed or held, the oldest paused cohort opens by itself (BUG-471). `held` is the operator's own decision and is never opened automatically.
+
+Current behaviour, under review (BUG-471): reopening is refused while a cohort is open, it does not close that one.
+
 An inactive COH may be created while another COH is active. Opening it first
 closes the currently active cohort, then opens the selected inactive cohort as
 one lifecycle operation; opening cannot produce a second active cohort. When

@@ -60,6 +60,7 @@ exports the proposal cmdlets. The main ones:
 | **`Get-ProposalStore`**, **`Set-ProposalStore`**, `Get-ProposalStorePath` | Read and write the ledger document of `proposals.db`. | |
 | **`New-LCM_Proposal`** (alias `New-WorkspaceProposal`) | Registers an item at `suggested` with the next id and scaffolds its bundle; a title starting with `BUG:` registers a BUG (DOIT). | `-Title <string>`, `-OriginRepo`, `-Details`, `-Author`, `-Priority <int>` |
 | **`Move-LcmProposalLifecycleState`**, `Test-LcmProposalLifecycleTransition`, `Get-LcmProposalLifecycleActions` | Lifecycle transitions of the flat state table (Architecture section 2); `verified` is refused while an open item of the bundle is not passed on (BUG-393). | |
+| **`Assert-LcmReadiness`** | Refuses a forward transition of an item that is not ready (BUG-467); called by `Move-LcmProposalLifecycleState` and `Complete-Review.ps1`. | `-Proposal`, `-ToState` |
 | **`Start-LcmProposalReinstatement`** | Reinstates a completed or pushed item (`suggested`, or `in_progress` with changes). | |
 | **`Register-LcmCrossRepositoryReviewObligation`**, `Complete-LcmCrossRepositoryReviewObligation`, `Get-LcmProposalReviewObligations` | Repositories of an item for completion and push (BUG-351). | |
 | **`Set-LcmReviewCohort`**, `Get-LcmReviewCohortResolution`, `Complete-LcmReviewCohortAcceptance` | Review cohorts (`COH-<prime>`). | |
@@ -95,11 +96,13 @@ All tools in `tools/` conform to `RULE-PS-008` (Headers), `RULE-PS-009` (Logging
 ### 3.1 Control Hub Safe-Action Contract
 
 `Show-LcmControl.ps1` renders the Control Hub template `assets/CM_CONTROL_HUB.html` without data; the page loads the
-ledger, documents, the activity log and review receipts through the DO daemon (section 3.13). Its actions target
-exactly one item or cohort and follow the item's lifecycle state (RULE-LCM-026): Do, Open Review (BCR), Complete,
-Reinstate Revision, Hold, and the BCR of a cohort. Each action runs `tools/Invoke-ProposalAction.ps1 -Action <action>
--TargetExpression <id>` through the daemon, so the page never writes `proposals.db` or Git itself; the developer template
-(not rendered by `Show-LcmControl.ps1`) sends no command. Show CRP opens the bundle documents.
+ledger, documents, the activity log and review receipts through the DO daemon (section 3.13). Lifecycle, cohort, FIX,
+priority and workspace switch actions are typed requests to Status Control (`controlRequest` in the page; CRP-266,
+section "Status Control"): the page reads a preview, then posts `/control/execute`, and Status Control runs
+`tools/Invoke-ProposalAction.ps1`; the page never writes `proposals.db` or Git itself. Command strings to `/api/action`
+remain for maintenance, the BCR cohort preview, the review temp purge, push and the legacy bulk commit, delete and
+defer. The developer template (not rendered by `Show-LcmControl.ps1`) sends nothing. Show CRP opens the bundle
+documents.
 
 The inspector also makes missing historical plan or walkthrough paths explicit; it
 does not invent cached document content when an old ledger reference no longer exists.
@@ -120,11 +123,10 @@ failure instead of silently allowing an unreviewed change. The required sequence
 is: launch BCompare, obtain operator acceptance, run
 `Submit-ReviewResult.ps1`, then let that command create the commit and receipt.
 
-The commit content is the disk state (CRP-406): `Submit-ReviewResult.ps1` takes the commit paths from
-`Get-LcmCommitPathSet` (`modules/LcmReviewCompletionAtoms.psm1`) - every changed, new and deleted path on disk
-plus anything already in the Git index, minus the BCR exclusion rule - and stages them itself. Index leftovers
-of a failed attempt neither block a rerun nor leak excluded paths (an excluded, non-administrative leftover is
-taken back out). The index is never a state of its own; `-StagedOnly` (BUG-399) is retired.
+The commit content is the disk state (CRP-406): `Submit-ReviewResult.ps1` empties the Git index (BUG-470), takes the
+commit paths from `Get-LcmCommitPathSet` (`modules/LcmReviewCompletionAtoms.psm1`) - every changed, new and deleted
+path on disk minus the BCR exclusion rule (which skips everything under `data/`, `logs/` and `scratch/`) - and stages
+them itself. `-StagedOnly` (BUG-399) is retired.
 
 **Checkpoint commits (CRP-406 revision 1, `RULE-REV-001` item 7).** A commit is a checkpoint of the disk state, not a
 review statement. `Invoke-LCM_GoodNight.ps1` (step 5 and the final session snapshot) and the pre-push ledger
@@ -174,11 +176,13 @@ Now the baseline is chosen as follows (Requirements REQ-WINV-015):
   `Images` (image file -> identity) limited to the baselines mounted now and the pinned one (`Limit-CatalogToCurrent`):
   current situation only, no history. It never decides what is mounted. First run: seeded from the HKLM telemetry
   `MRMdrive` / `MRMImagePath`; the per-boot registry store of the first CRP-397 draft is removed.
+- `-UseDrive <X:>` (CRP-461, replaced `-Unpin`) clears the pin and reviews the newest backup file on that drive; an
+  older baseline on it is unmounted through DO (`Dismount-MacriumCurrentBaseline.ps1`), the only unmount BCR does.
 - `Invoke-MacriumMountWorker.ps1` (elevated atom) never detaches: occupied candidate letters are kept and excluded
   from the result search; Reflect mounts on its first free letter; no free candidate letter = failure naming the
   occupied drives. After a mount the caller reads the new drive's identity and records image -> identity; a second
   drive with the same identity is reported (mounted outside LCM).
-- `Invoke-MacriumBcrReview.ps1` passes `-Drive`, `-Image`, `-Unpin`, `-ListBaselines`; the item is optional, a bare
+- `Invoke-MacriumBcrReview.ps1` passes `-Drive`, `-Image`, `-UseDrive`, `-ListBaselines`; the item is optional, a bare
   number resolves to its `CRP-`/`BUG-nnn` identity; only a `verified` item is moved to `in_review`; the review
   metadata records `BaselineIdentity`.
 - `Mount-MacriumLatestBaseline.ps1` without `-ImagePath` (used by `Start-MacriumDailyBackup.ps1 -Mount`) calls the
@@ -190,12 +194,12 @@ Now the baseline is chosen as follows (Requirements REQ-WINV-015):
 
 ```mermaid
 flowchart TD
-    A(["Invoke-MacriumBcrReview.ps1<br/>-CRP | -Drive | -Image | -Unpin | -ListBaselines"]) --> B["Invoke-MacriumDailyBcrBaseline.ps1"]
+    A(["Invoke-MacriumBcrReview.ps1<br/>-CRP | -Drive | -Image | -UseDrive | -ListBaselines"]) --> B["Invoke-MacriumDailyBcrBaseline.ps1"]
     B --> L["ExpectedVolumeLabel = Get-LcmReferenceVolumeLabel D<br/>catalog = Read-LcmBaselineCatalog<br/>mounted = Get-LcmMountedBaselines (identity per drive)"]
     L --> SD{"catalog Images empty?"}
     SD -- "yes" --> SD1["seed from HKLM MRMdrive / MRMImagePath"] --> UP
-    SD -- "no" --> UP{"-Unpin?"}
-    UP -- "yes" --> UP1["catalog.Pin = null"] --> LS
+    SD -- "no" --> UP{"-UseDrive X:?"}
+    UP -- "yes" --> UP1["catalog.Pin = null; unmount an older baseline on X:;<br/>mount the newest backup file there"] --> LS
     UP -- "no" --> LS{"-ListBaselines?"}
     LS -- "yes" --> LS1["Format-BaselineList; save; return"]
     LS -- "no" --> DR{"-Drive?"}
@@ -381,7 +385,9 @@ Program resolution (`src/do/daemon.go`, BUG-409): a command whose first word res
 ### 3.8 Completion Gates (`tools/Complete-Review.ps1`)
 
 Order before any commit (Requirements REQ-WINV-017); each gate refuses with "Not ready for completion (no change
-made)", `-Force` continues with a warning:
+made)". Before the gates below, the bundle documents must be written (CRP-454) and every member must pass the readiness
+check of forward transitions (BUG-467). Only an incomplete live review continues under `-Force` with a warning; every
+other gate also applies to IMMEDIATELY:
 
 1. Live review (CRP-386): `tools/lcm_live_review.py check <ID>` for every open member.
 2. Open items passed on (BUG-393): `tools/lcm_open_items.py check <ID>`; `Move-LcmProposalLifecycleState`
@@ -954,6 +960,27 @@ the request once (BUG-433), so an open page keeps working without a reload.
 - `tools/Show-ToolIndex.ps1` 10.8.0 delegates to `Show-Tools.ps1`, which no longer exists (current behaviour, under
   review (CRP-428)).
 
+### 3.20 Further Lifecycle, Review And Baseline Units (CRP-423)
+
+| Unit | Role | Called by |
+|:---|:---|:---|
+| `modules/CompactBCompareReview.psm1`, `tools/Invoke-CompactBCompareReview.ps1` | Review projection of manifest-selected files into scratch `Baseline` / `Working` roots; `-Launch` opens Beyond Compare read-only through DO. | operator |
+| `modules/LcmPushRequalification.psm1`, `tools/Invoke-LcmPushRequalification.ps1` | Stepwise requalification before PUBLISH (RULE-DEC-005): resets relief switches, checks syntax and encoding, runs the quality gates, completes minimal-test items, records a receipt. | `Invoke-LCM_Push.ps1`, operator |
+| `tools/Complete-ReviewCohort.ps1` | Forwarding shim to `Complete-Review.ps1` (CRP-357). | launchers |
+| `tools/Invoke-BcrDispatcher.ps1` | BCR cohort scope defaulting and confirmation; delegates to `Invoke-ProposalAction.ps1`. | no code caller found |
+| `tools/Get-OpenProposals.ps1` | Open items in chronological order. | no code caller found |
+| `tools/Get-ReposUnderReview.ps1` | Repositories under review with changed file counts and review status. | operator, named by `ProposalManager.psm1` |
+| `tools/Update-Proposal.ps1` | Writes the disposition of an LCM_AI proposal record. | `Test-LCM_Readiness.ps1` |
+| `tools/Sync-LcmProposalsDb.ps1` | Sync, dump, hydrate and query of `proposals.db` (CRP-322; ledger writes are now `lcm_proposal_store.py`). Current behaviour, under review. | `Invoke-LcmMajorCleanup.ps1` |
+| `tools/Publish-LCM_ProposalBundles.ps1` | Commits, and optionally pushes, only `docs/Proposals` content of the governed repositories. | no code caller found |
+| `tools/Invoke-LearnedAdviceReview.ps1` | Lists, accepts, rejects and promotes the candidates of `LEARNED_ADVICE.md`. | operator |
+| `tools/Create-LCM_Baseline.ps1` | Configuration baseline snapshot of all workspace repositories. | operator |
+| `tools/Test-MacriumCurrentBaseline.ps1` | Plausibility check of the mounted BCR baseline. | no code caller found |
+| `tools/Dismount-MacriumCurrentBaseline.ps1` | Detaches the current BCR baseline (F: to I:). | `Invoke-MacriumDailyBcrBaseline.ps1` |
+| `tools/Test-LCM_Readiness.ps1` | LCM_AI self-readiness checks before testing on real repositories. | no code caller found |
+| `tools/Test-RealRepoProposalCleanup.ps1` | Reports proposal files in a target repository that are void because they are implemented. | `Test-LCM_Readiness.ps1` |
+| `tools/Invoke-LcmGiantReview.ps1` | Retired stub of the former review launcher. | none |
+
 ## 4. Data Models & JSON Schemas
 
 ### Proposal Ledger Schema (retired document shape)
@@ -1075,7 +1102,7 @@ for readability.
 | `suggested` | `1 - REVIEW` | `do` / `proceed`, `hold`, `withdraw`, `supersede` | CDR permits only an explicit transition to `in_progress`. |
 | `in_progress` | In Progress | `verify`, `hold`, `reset`, `withdraw`, `supersede` | Verification evidence must exist before `verified`. |
 | `verified` | Verified | `bcr`, `reopen`, `hold`, `supersede` | BCR resolves the exact CRP/COH and records the review identity. |
-| `in_review` | `2 - REVIEW` | `complete`, `commit`, `reject`, `reopen`, `hold` | Completion requires a BCR disposition and no blocking `COH-<parent> — 1 - REVIEW (<repository>)` component. |
+| `in_review` | `2 - REVIEW` | `complete`, `commit`, `reject`, `reopen`, `hold` | Completion requires no blocking `COH-<parent> — 1 - REVIEW (<repository>)` component; the disposition is recorded by the completion itself. |
 | `completed` | Completed | `push`, `hold`, `reinstate` | Commit/review gate evidence remains authoritative before publication. |
 | `pushed` | Published | `view`, `reinstate` | Terminal publication state; no forward transition exists. |
 | `held`, `withdrawn`, `rejected`, `superseded` | Held / terminal disposition | `held`: `continue` (aliases `reopen`, `resume`), `edit`, `withdraw`; terminal states: `view` (`rejected` also `create-linked-bug`) | The transition matrix rejects every omitted edge. |
@@ -1107,8 +1134,8 @@ the diagram because none changes a state by itself.
 |---|---|---|
 | Workspace `flow_mode = doit` / `always_proceed = true` | Continues eligible planned work automatically. | May cross CDR; never accepts or bypasses AR. |
 | `MinimalTests` / testing mode | Selects the permitted validation depth and records that scope. | Does not waive verification, BCR, or disposition checks. |
-| `Force` | Limits an authorized visual-review confirmation exception. | Does not waive lifecycle transitions, evidence, or unresolved-obligation checks. |
-| `bcr_disposition` | Records the operator review result. | Required before `in_review → completed`, unless an authorized BCR bypass is recorded. |
+| `Force` / IMMEDIATELY | Implicit acceptance: completion without a Beyond Compare review (CRP-454). | Does not waive readiness, documentation, evidence or obligation checks. |
+| `bcr_disposition` | Records the operator review result. | Recorded on `in_review → completed` when the completion is an operator acceptance; a bypass is recorded as such. |
 | Cross-repository obligation ledger | Tracks review required in another repository. | Blocks `in_review → completed` until every obligation is completed. |
 
 ShowCM renders all switches as individual colored **Workspace** buttons beside
@@ -1126,14 +1153,16 @@ neither a CRP nor a COH owns a switch.
    reopen behavior.
 4. Define how `ShowCM` renders repository/cohort/complete forms when a request
    intentionally has no single CRP identity.
-5. Reconcile the ledger's `last_proposal_id: 262` with the absence of a
-   discoverable `BUG-262` bundle/material in the inspected proposal locations
-   before implementing any BUG-262-specific behavior.
 
 ### 4.2 Cohort Control-Hub Contract (CRP-259)
 
-The following is the implementation contract for the cohort controls; it does
-not claim that the current read-only Hub has mutation capability. A cohort
+The following is the implementation contract for the cohort controls; the Hub changes cohorts through typed
+Status Control requests (CRP-266).
+
+A cohort created while another is open is `paused`; when the open cohort is completed, closed or held, the oldest paused cohort opens by itself (BUG-471). `held` is the operator's own decision and is never opened automatically.
+
+Current behaviour, under review (BUG-471): reopening is refused while a cohort is open, it does not close that one.
+ A cohort
 record must persist an Item target of kind `COH`, `coh_id` in the form
 `COH-<prime>`, exactly one `head_id`, zero or more additional `member_ids`, an
 `open`/`closed` status, and append-only lifecycle, synchronization, BCR, and
