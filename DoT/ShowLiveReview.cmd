@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: Guided operator live review: steps of an ite
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\Show-LiveReview.py" %*
 endlocal
+exit /b %errorlevel%

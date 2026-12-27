@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: run_audit execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\run_audit.py" %*
 endlocal
+exit /b %errorlevel%

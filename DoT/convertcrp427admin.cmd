@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: convert_crp427_admin execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\convert_crp427_admin.py" %*
 endlocal
+exit /b %errorlevel%

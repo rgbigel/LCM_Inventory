@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: compare_tuya_integrations execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\compare_tuya_integrations.py" %*
 endlocal
+exit /b %errorlevel%

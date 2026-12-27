@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: analyze_lcm_components execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\analyze_lcm_components.py" %*
 endlocal
+exit /b %errorlevel%

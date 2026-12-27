@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: Atoms of the tool store: elevation, owning t
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\Show-Atoms.py" %*
 endlocal
+exit /b %errorlevel%

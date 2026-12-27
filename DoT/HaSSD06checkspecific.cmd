@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: check_specific execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\check_specific.py" %*
 endlocal
+exit /b %errorlevel%

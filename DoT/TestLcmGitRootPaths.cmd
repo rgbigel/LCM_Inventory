@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: Test-LcmGitRootPaths execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\Test-LcmGitRootPaths.py" %*
 endlocal
+exit /b %errorlevel%

@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: list_all_updates execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\list_all_updates.py" %*
 endlocal
+exit /b %errorlevel%

@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: lcm_browser_extension execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\lcm_browser_extension.py" %*
 endlocal
+exit /b %errorlevel%

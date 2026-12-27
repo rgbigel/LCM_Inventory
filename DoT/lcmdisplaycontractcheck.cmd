@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: lcm_display_contract_check execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\lcm_display_contract_check.py" %*
 endlocal
+exit /b %errorlevel%

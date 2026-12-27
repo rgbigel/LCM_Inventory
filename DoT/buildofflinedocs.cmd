@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: build_offline_docs execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\build_offline_docs.py" %*
 endlocal
+exit /b %errorlevel%

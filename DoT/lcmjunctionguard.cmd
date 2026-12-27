@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: lcm_junction_guard execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\lcm_junction_guard.py" %*
 endlocal
+exit /b %errorlevel%

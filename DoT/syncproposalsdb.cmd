@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: sync_proposals_db execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\sync_proposals_db.py" %*
 endlocal
+exit /b %errorlevel%

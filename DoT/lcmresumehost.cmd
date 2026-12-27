@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: lcm_resume_host execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\lcm_resume_host.py" %*
 endlocal
+exit /b %errorlevel%

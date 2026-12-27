@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: Master home page of all standard displays by
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\Show-Home.py" %*
 endlocal
+exit /b %errorlevel%

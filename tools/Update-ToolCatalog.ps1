@@ -1336,7 +1336,7 @@ try {
       } elseif ($sn -eq 'run') {
         "@echo off`r`nrem ==============================================================================`r`nrem  LCM UNIVERSAL COMMAND GATEWAY (run do / run progress / run action)`r`nrem ==============================================================================`r`nsetlocal`r`npwsh.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0..\tools\Invoke-LcmAction.ps1`" %*`r`nexit /b %ERRORLEVEL%`r`n"
       } elseif ($t.Type -eq 'Python') {
-        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}setlocal`r`n`"$script:LcmPythonExe`" `"$targetRef`" %*`r`nendlocal`r`n${elevationTail}"
+        "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}setlocal`r`n`"$script:LcmPythonExe`" `"$targetRef`" %*`r`nendlocal`r`nexit /b %errorlevel%`r`n${elevationTail}"
       } elseif ($t.Type -eq 'Batch') {
         "@echo off`r`n$generatedLauncherMarker`r`n${elevationCheck}${commentBanner}call `"$targetRef`" %*`r`n${elevationTail}"
       } elseif ($t.Type -eq 'Executable') {

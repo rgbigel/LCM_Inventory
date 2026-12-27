@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: mcp_ha_readonly execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\mcp_ha_readonly.py" %*
 endlocal
+exit /b %errorlevel%

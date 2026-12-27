@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: search_sys_sensors execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\search_sys_sensors.py" %*
 endlocal
+exit /b %errorlevel%

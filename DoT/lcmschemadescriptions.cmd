@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: lcm_schema_descriptions execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\lcm_schema_descriptions.py" %*
 endlocal
+exit /b %errorlevel%

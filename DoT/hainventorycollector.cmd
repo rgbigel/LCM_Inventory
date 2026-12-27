@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: ha_inventory_collector execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\ha_inventory_collector.py" %*
 endlocal
+exit /b %errorlevel%

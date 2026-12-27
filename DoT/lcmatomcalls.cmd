@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: Call scan of the tool store: fills atom_call
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\lcm_atom_calls.py" %*
 endlocal
+exit /b %errorlevel%

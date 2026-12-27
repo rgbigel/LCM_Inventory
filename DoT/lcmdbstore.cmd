@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: lcm_db_store execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\lcm_db_store.py" %*
 endlocal
+exit /b %errorlevel%

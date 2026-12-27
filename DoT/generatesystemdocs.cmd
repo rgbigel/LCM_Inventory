@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: generate_system_docs execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\generate_system_docs.py" %*
 endlocal
+exit /b %errorlevel%

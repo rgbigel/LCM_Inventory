@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: deep_tuya_scan execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\deep_tuya_scan.py" %*
 endlocal
+exit /b %errorlevel%

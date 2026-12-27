@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: extract_ha_update_crps execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\extract_ha_update_crps.py" %*
 endlocal
+exit /b %errorlevel%

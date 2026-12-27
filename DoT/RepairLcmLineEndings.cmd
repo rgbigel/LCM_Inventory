@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: Repair-LcmLineEndings execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\Repair-LcmLineEndings.py" %*
 endlocal
+exit /b %errorlevel%

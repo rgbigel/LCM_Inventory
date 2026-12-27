@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: Set-LcmWindowZone execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\Set-LcmWindowZone.py" %*
 endlocal
+exit /b %errorlevel%

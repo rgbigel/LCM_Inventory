@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: inspect_ha_logs execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\inspect_ha_logs.py" %*
 endlocal
+exit /b %errorlevel%

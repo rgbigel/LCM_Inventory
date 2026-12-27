@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: invoke_ha_backup execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\tools\invoke_ha_backup.py" %*
 endlocal
+exit /b %errorlevel%

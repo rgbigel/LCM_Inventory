@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: Export-LcmElevationPolicy execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\Export-LcmElevationPolicy.py" %*
 endlocal
+exit /b %errorlevel%

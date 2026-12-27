@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: extract_ha_central_registry execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06_Inventory\tools\extract_ha_central_registry.py" %*
 endlocal
+exit /b %errorlevel%

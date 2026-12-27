@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: lcm_doc_check execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\lcm_doc_check.py" %*
 endlocal
+exit /b %errorlevel%

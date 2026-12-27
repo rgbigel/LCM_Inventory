@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: build_matrix execution tool.
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\HaSSD06\build_matrix.py" %*
 endlocal
+exit /b %errorlevel%

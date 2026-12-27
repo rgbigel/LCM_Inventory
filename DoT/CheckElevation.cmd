@@ -4,3 +4,4 @@ echo # [LCM Launcher] %~nx0 - Goal: Elevation check on request: tool sources aga
 setlocal
 "D:\Tools\Python314\python.exe" "%~dp0..\..\LCM_Inventory\tools\Test-LcmElevationConsistency.py" %*
 endlocal
+exit /b %errorlevel%
