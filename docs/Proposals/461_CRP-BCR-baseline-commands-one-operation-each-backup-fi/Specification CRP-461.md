@@ -5,7 +5,7 @@ Purpose: BCR baseline commands: one operation each, backup file date, stale unpi
 Path: LCM_Inventory/docs/Proposals/461_CRP-BCR-baseline-commands-one-operation-each-backup-fi/Specification CRP-461.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-27 12:13:46
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 12:13:46
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 2
 App-ID: None
 ```
@@ -25,17 +25,20 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Operator 2026-12-27: (1) The baseline date comes only from the Macrium backup file; never mix it with the last log entry inside the image (changes RULE-REV-012 baseline identity). (2) A stale baseline that is unpinned is ELIGIBLE for unmount; the next bcr mounts the latest baseline in its place (changes "tools never dismount", RULE-REV-012; the change check of RULE-REV-013 stays to be decided). (3) Commands that each do exactly one operation: unpin (no mount, no window), unmount <drive>, refresh <drive>. Observed: bcr -Unpin cleared an empty pin, then mounted the newest image on G: and opened a window while F: stayed mounted.
-- Review: this Specification only (Plan and Walkthrough not written yet).
+Operator 2026-12-27. `bcr -Unpin` mounted the newest image elsewhere and left the stale drive mounted. `-Unpin` is
+replaced by `-UseDrive <X:>`; no further commands are needed. Review: this Specification.
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+- `bcr` has no `-Unpin`.
+- `bcr -UseDrive F:` clears the pin, and reviews the newest Macrium backup file on F:; an older baseline mounted there
+  is unmounted first.
+- The date of a baseline comes only from the Macrium backup file, never from a log inside the image.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+- RULE-REV-013 applies before an unmount: changes or review markers on the drive need the operator's yes.
+- RULE-REV-012 is changed with it (baseline identity; unmount by `-UseDrive`).
+- Macrium assigns the first free letter: when F: cannot be obtained, `bcr` stops and says why.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+Separate unpin, unmount or refresh commands.

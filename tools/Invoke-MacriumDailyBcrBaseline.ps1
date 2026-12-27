@@ -25,7 +25,12 @@
   a remount of a newer image on the same drive - refreshes its _LCM tab through the registered AHK tab atom
   instead of launching; a new window is launched only when no reusable window or no _LCM tab exists. Windows
   started before CRP-346 are adopted when exactly one window shows the _LCM tab.
-  Version: 10.8.17
+  Version: 10.8.18
+  Implementation Choices (CRP-461, operator 2026-12-27): -Unpin is replaced by -UseDrive <X:> (clear the pin, review
+  the newest backup file on that drive, unmounting an older baseline there after the RULE-REV-013 check). Every date
+  shown or recorded for a baseline is the backup file's time; the log entry inside the image stays only the key that
+  recognises a mounted image.
+  .DEPENDENCIES: Dismount-MacriumCurrentBaseline.ps1 (elevated, through DO) for -UseDrive.
   Implementation Choices (CRP-398 T1): the open states for the review scope (main path up to in_review) come from the
   lifecycle tables (Get-LcmLifecycleStates), no state list literal.
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
@@ -88,8 +93,9 @@
   Uses and pins the baseline mounted on this drive (e.g. G:), CRP-397.
 .PARAMETER Image
   Uses and pins this image (full path, file name in the backup directory, or backup date yyyy-MM-dd); mounts it on a free drive when needed.
-.PARAMETER Unpin
-  Clears the operator pin before selecting the baseline.
+.PARAMETER UseDrive
+  Reviews the newest backup file on this drive (e.g. F:): clears the pin and unmounts an older baseline there first
+  (RULE-REV-013 applies). CRP-461; replaces -Unpin.
 .PARAMETER ListBaselines
   Lists the mounted baselines (drive, image, pin) and exits.
 .PARAMETER NoLaunchReview
@@ -139,7 +145,7 @@ param(
 
   [string]$Image = '',
 
-  [switch]$Unpin,
+  [string]$UseDrive = '',
 
   [switch]$ListBaselines,
 
@@ -750,13 +756,13 @@ if ($Help) {
   Write-Host "  validates candidate drive labels, tracks host registry telemetry, and opens _LCM."
   Write-Host ""
   Write-Host "USAGE:" -ForegroundColor Yellow
-  Write-Host "  pwsh tools/Invoke-MacriumDailyBcrBaseline.ps1 [-Drive <X:> | -Image <path|file|yyyy-MM-dd>] [-Unpin] [-ListBaselines] [-CandidateDrives <list>] [-NewBaseline] [-ForceNewBackup] [-StartBackupIfMissing] [-ReviewScope <CRP|BUG>] [-NoLaunchReview] [-h]"
+  Write-Host "  pwsh tools/Invoke-MacriumDailyBcrBaseline.ps1 [-Drive <X:> | -Image <path|file|yyyy-MM-dd>] [-UseDrive <X:>] [-ListBaselines] [-CandidateDrives <list>] [-NewBaseline] [-ForceNewBackup] [-StartBackupIfMissing] [-ReviewScope <CRP|BUG>] [-NoLaunchReview] [-h]"
   Write-Host ""
   Write-Host "PARAMETERS:" -ForegroundColor Yellow
   Write-Host "  -CandidateDrives <list>   : List/delimited string of drive letters to check (Default: F;G;H;I)."
   Write-Host "  -Drive <X:>               : Uses and pins the baseline mounted on this drive (until -Unpin)."
   Write-Host "  -Image <path|file|date>   : Uses and pins this image; mounts it on a free drive when needed."
-  Write-Host "  -Unpin                    : Clears the pin; then the newest image is used."
+  Write-Host "  -UseDrive <X:>            : Clears the pin and reviews the newest backup file on this drive (unmounts an older baseline)."
   Write-Host "  -ListBaselines            : Lists mounted baselines (drive, image, pin) and exits."
   Write-Host "  -NewBaseline              : Mounts the selected image again even if mounted; nothing is dismounted."
   Write-Host "  -ForceNewBackup           : Forces starting a new Macrium backup even if one exists today."
@@ -842,13 +848,22 @@ function Find-CatalogIdentityByImage {
   return [string]$entry.Identity
 }
 
+function Get-BaselineDateText {
+  # CRP-461: a baseline's date is the backup file's time, never a log entry inside the image
+  param([string]$ImagePath)
+  if (-not [string]::IsNullOrWhiteSpace($ImagePath) -and (Test-Path -LiteralPath $ImagePath -PathType Leaf)) {
+    return 'backup ' + (Get-Item -LiteralPath $ImagePath).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')
+  }
+  return 'backup date unknown'
+}
+
 function Format-BaselineList {
   $lines = [System.Collections.Generic.List[string]]::new()
   foreach ($m in @(Get-LcmMountedBaselines -Drives $normalizedDrives -ExpectedVolumeLabel $ExpectedVolumeLabel)) {
     $known = Find-CatalogImageByIdentity -Identity $m.Identity
     $file = if ($null -ne $known) { [string]$known.ImageFileName } else { 'image unknown' }
     $mark = if ($null -ne $catalog.Pin -and [string]$catalog.Pin.Identity -eq $m.Identity) { ' [PINNED]' } else { '' }
-    $state = if ([string]::IsNullOrWhiteSpace($m.Identity)) { 'identity unreadable' } else { "state $($m.Identity)" }
+    $state = Get-BaselineDateText -ImagePath $(if ($null -ne $known) { [string]$known.ImagePath } else { '' })
     $lines.Add(('  {0} {1}, {2}{3}' -f $m.Drive, $state, $file, $mark))
   }
   if ($lines.Count -eq 0) {
@@ -881,16 +896,20 @@ if (Test-Path -LiteralPath 'HKCU:\Software\LCM\BcrBaselines') {
   Remove-Item -LiteralPath 'HKCU:\Software\LCM\BcrBaselines' -Recurse -Force
 }
 
-if ($Unpin) {
+$useLetter = ''
+if (-not [string]::IsNullOrWhiteSpace($UseDrive)) {
+  if (-not [string]::IsNullOrWhiteSpace($Drive) -or -not [string]::IsNullOrWhiteSpace($Image)) { throw '-UseDrive cannot be combined with -Drive or -Image.' }
+  $useLetter = $UseDrive.TrimEnd(':').ToUpperInvariant()
+  if ($useLetter -notin $normalizedDrives) { throw "-UseDrive ${useLetter}: is not a candidate drive ($($normalizedDrives -join ', '))." }
   $catalog.Pin = $null
-  Write-BaselineLog -Level INFO -Message 'Baseline pin cleared by the operator (-Unpin).'
+  Write-BaselineLog -Level INFO -Message "Baseline pin cleared by the operator (-UseDrive ${useLetter}:)."
 }
 
 if ($ListBaselines) {
   Write-Host "`n[BASELINES] Mounted BCR baselines (label '$ExpectedVolumeLabel'):" -ForegroundColor Cyan
   Write-Host (Format-BaselineList)
   if ($null -ne $catalog.Pin -and -not (@($mounted | Where-Object { $_.Identity -eq [string]$catalog.Pin.Identity }).Count)) {
-    Write-Host "  Pin: state $($catalog.Pin.Identity) (not mounted)" -ForegroundColor Yellow
+    Write-Host "  Pin: $(Get-BaselineDateText -ImagePath ([string]$catalog.Pin.ImagePath)) (not mounted)" -ForegroundColor Yellow
   }
   $catalog.Mounts = @($mounted | ForEach-Object {
     $m = $_
@@ -906,10 +925,7 @@ if ($ListBaselines) {
   })
   Limit-CatalogToCurrent -Live $mounted
   Save-LcmBaselineCatalog -Catalog $catalog -Path $catalogPath
-  return [pscustomobject]@{
-    MountedBaselines = $mounted
-    PinnedIdentity = if ($null -ne $catalog.Pin) { [string]$catalog.Pin.Identity } else { '' }
-  }
+  return
 }
 
 $target = $null
@@ -923,7 +939,7 @@ if (-not [string]::IsNullOrWhiteSpace($Drive)) {
   }
   $known = Find-CatalogImageByIdentity -Identity $target.Identity
   $catalog.Pin = [pscustomobject]@{ Identity = $target.Identity; ImagePath = if ($null -ne $known) { [string]$known.ImagePath } else { '' }; PinnedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') }
-  Write-BaselineLog -Level INFO -Message "Baseline pinned by the operator: state $($target.Identity) on $($target.Drive)."
+  Write-BaselineLog -Level INFO -Message "Baseline pinned by the operator on $($target.Drive) ($(Get-BaselineDateText -ImagePath ([string]$catalog.Pin.ImagePath)))."
 } elseif (-not [string]::IsNullOrWhiteSpace($Image)) {
   $selectedImage = Resolve-BaselineImage -Selector $Image
   $knownIdentity = Find-CatalogIdentityByImage -Path $selectedImage.ImagePath
@@ -935,17 +951,17 @@ if (-not [string]::IsNullOrWhiteSpace($Drive)) {
   $pinIdentity = [string]$catalog.Pin.Identity
   $target = @($mounted | Where-Object { $_.Identity -eq $pinIdentity }) | Select-Object -First 1
   if ($null -ne $target) {
-    Write-BaselineLog -Level INFO -Message "Using the pinned baseline: state $pinIdentity on $($target.Drive)."
+    Write-BaselineLog -Level INFO -Message "Using the pinned baseline on $($target.Drive)."
   } else {
     # Operator Q2 A: a pinned baseline that is no longer mounted is mounted again when its image is known
     $pinImage = if (-not [string]::IsNullOrWhiteSpace([string]$catalog.Pin.ImagePath) -and (Test-Path -LiteralPath ([string]$catalog.Pin.ImagePath) -PathType Leaf)) { [string]$catalog.Pin.ImagePath } else { $k = Find-CatalogImageByIdentity -Identity $pinIdentity; if ($null -ne $k) { [string]$k.ImagePath } else { '' } }
     if (-not [string]::IsNullOrWhiteSpace($pinImage)) {
-      Write-Host "`n[NOTICE] The pinned baseline (state $pinIdentity) is no longer mounted; mounting its image again: $(Split-Path $pinImage -Leaf)`n" -ForegroundColor Yellow
-      Write-BaselineLog -Level WARN -Message "Pinned baseline state $pinIdentity not mounted; mounting '$pinImage' again."
+      Write-Host "`n[NOTICE] The pinned baseline is no longer mounted; mounting its image again: $(Split-Path $pinImage -Leaf)`n" -ForegroundColor Yellow
+      Write-BaselineLog -Level WARN -Message "Pinned baseline not mounted; mounting '$pinImage' again."
       $selectedImage = Get-BaselineImageInfo -Path $pinImage
     } else {
-      Write-Host "`n[NOTICE] The pinned baseline (state $pinIdentity) is no longer mounted and its image is unknown; the pin was cleared.`n" -ForegroundColor Yellow
-      Write-BaselineLog -Level WARN -Message "Pin state $pinIdentity cleared: not mounted, image unknown."
+      Write-Host "`n[NOTICE] The pinned baseline is no longer mounted and its image is unknown; the pin was cleared.`n" -ForegroundColor Yellow
+      Write-BaselineLog -Level WARN -Message 'Pin cleared: not mounted, image unknown.'
       $catalog.Pin = $null
     }
   }
@@ -976,11 +992,51 @@ if ($null -eq $target -and $null -eq $selectedImage) {
   }
 }
 
+$mountDrives = $normalizedDrives
+if ($useLetter) {
+  # CRP-461: the newest backup file is reviewed on the named drive
+  $wanted = $useLetter + ':'
+  $mountDrives = @($useLetter)
+  $newestIdentity = Find-CatalogIdentityByImage -Path $selectedImage.ImagePath
+  $target = @($mounted | Where-Object { $_.Drive -eq $wanted -and $newestIdentity -and $_.Identity -eq $newestIdentity }) | Select-Object -First 1
+  if ($null -eq $target -and @($mounted | Where-Object { $_.Drive -eq $wanted }).Count) {
+    # RULE-REV-013: changes and review markers on the drive need the operator's yes
+    $check = Test-LcmBaselineModifications -CandidateDrives @($useLetter) -ExpectedVolumeLabel $ExpectedVolumeLabel
+    $discard = ''
+    if ($check.HasModifications) {
+      if (-not [Environment]::UserInteractive) { throw "[RULE-REV-013] $wanted holds $($check.TotalModifiedFiles) modified file(s); unmount it yourself or run bcr in an interactive console." }
+      $choices = [System.Management.Automation.Host.ChoiceDescription[]]@('&Yes', '&No')
+      if ($host.UI.PromptForChoice('RULE-REV-013', "$wanted holds $($check.TotalModifiedFiles) modified file(s) (review markers). Discard them and unmount?", $choices, 1) -ne 0) { return }
+      $discard = ' -Force'
+    }
+    if ($WhatIfPreference) {
+      Write-BaselineLog -Level INFO -Message "WhatIf: would unmount $wanted."
+    } else {
+      Import-Module -Name (Join-Path $inventoryRoot 'modules\LcmDoClient.psm1') -Force
+      $dismountTool = Join-Path $PSScriptRoot 'Dismount-MacriumCurrentBaseline.ps1'
+      $dismount = "& pwsh -NoProfile -ExecutionPolicy Bypass -File '$dismountTool' -DriveLetter $useLetter -ExpectedVolumeLabel '$ExpectedVolumeLabel' -ConfirmDetach$discard"
+      Write-BaselineLog -Level INFO -Message "Unmounting the older baseline on $wanted (-UseDrive)."
+      try {
+        $null = Invoke-LcmDaemonCommand -Command $dismount -Sync -Elevated -TimeoutSeconds $MountTimeoutSeconds
+      } catch [System.Net.Http.HttpRequestException], [System.Threading.Tasks.TaskCanceledException] {
+        Write-BaselineLog -Level WARN -Message "No answer from the unmount call ($($_.Exception.Message)); checking the drive."
+      }
+      if ($null -ne (Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$wanted'" -ErrorAction SilentlyContinue)) {
+        throw "$wanted could not be unmounted."
+      }
+      $mounted = @($mounted | Where-Object { $_.Drive -ne $wanted })
+    }
+  }
+}
+
 $reviewIdentity = Resolve-BaselineReviewScope
 $mountedNow = $false
 $mountEvidence = $null
 if ($null -eq $target) {
-  $freeLetters = @($normalizedDrives | Where-Object { $null -eq (Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$_`:'" -ErrorAction SilentlyContinue) })
+  $freeLetters = @($mountDrives | Where-Object { $null -eq (Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$_`:'" -ErrorAction SilentlyContinue) })
+  if ($useLetter -and $freeLetters.Count -eq 0 -and -not $WhatIfPreference) {
+    throw "Drive ${useLetter}: is in use by something that is not a BCR baseline."
+  }
   if ($freeLetters.Count -eq 0) {
     throw ("All candidate drives ({0}) are in use; BCR does not dismount baselines (operator 2026-12-12). Mounted baselines:`n{1}`nDismount one you no longer need, then retry." -f (($normalizedDrives | ForEach-Object { "$_`:" }) -join ', '), (Format-BaselineList))
   }
@@ -1004,7 +1060,7 @@ if ($null -eq $target) {
     # (non-admin tool -> admin tool -> elevated atom). This tool and Beyond Compare stay non-elevated.
     $mountTool = Join-Path $PSScriptRoot 'Mount-MacriumLatestBaseline.ps1'
     Write-BaselineLog -Level INFO -Message "Mounting '$($selectedImage.ImagePath)' through $mountTool (elevated atom Invoke-MacriumMountWorker.ps1)."
-    & $pwshPath -NoProfile -ExecutionPolicy Bypass -File $mountTool -ConfirmMount -ImagePath $selectedImage.ImagePath -CandidateDrives ($normalizedDrives -join ';') -ExpectedVolumeLabel $ExpectedVolumeLabel -MountTimeoutSeconds $MountTimeoutSeconds -ReceiptPath $receiptPath | Out-Host  # BUG-402: child console output must not become this tool's return value
+    & $pwshPath -NoProfile -ExecutionPolicy Bypass -File $mountTool -ConfirmMount -ImagePath $selectedImage.ImagePath -CandidateDrives ($mountDrives -join ';') -ExpectedVolumeLabel $ExpectedVolumeLabel -MountTimeoutSeconds $MountTimeoutSeconds -ReceiptPath $receiptPath | Out-Host  # BUG-402: child console output must not become this tool's return value
     $mountExit = $LASTEXITCODE
     if (-not (Test-Path -LiteralPath $receiptPath)) {
       throw "The Macrium mount atom exited with code $mountExit without a receipt."
@@ -1027,7 +1083,7 @@ if ($null -eq $target) {
     Add-LcmBaselineImage -Catalog $catalog -ImagePath $selectedImage.ImagePath -Identity $newIdentity
     $twin = @($mounted | Where-Object { $_.Identity -eq $newIdentity }) | Select-Object -First 1
     if ($null -ne $twin) {
-      Write-Host "`n[NOTICE] The same baseline (state $newIdentity) is also mounted on $($twin.Drive), mounted outside LCM; its image is now known.`n" -ForegroundColor Yellow
+      Write-Host "`n[NOTICE] The same baseline is also mounted on $($twin.Drive), mounted outside LCM; its image is now known.`n" -ForegroundColor Yellow
     }
   }
   $target = [pscustomobject]@{
@@ -1038,11 +1094,11 @@ if ($null -eq $target) {
   }
   $mountedNow = $true
   $mountEvidence = $receipt.MountEvidence
-  Write-BaselineLog -Level INFO -Message "Mounted '$($selectedImage.ImagePath)' at $newDrive (state $newIdentity); other baselines kept mounted."
+  Write-BaselineLog -Level INFO -Message "Mounted '$($selectedImage.ImagePath)' at $newDrive ($(Get-BaselineDateText -ImagePath $selectedImage.ImagePath)); other baselines kept mounted."
 }
 if ($pinAfterMount -and -not [string]::IsNullOrWhiteSpace($target.Identity)) {
   $catalog.Pin = [pscustomobject]@{ Identity = $target.Identity; ImagePath = [string]$selectedImage.ImagePath; PinnedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') }
-  Write-BaselineLog -Level INFO -Message "Baseline pinned by the operator: state $($target.Identity) ('$($selectedImage.ImagePath)')."
+  Write-BaselineLog -Level INFO -Message "Baseline pinned by the operator: '$($selectedImage.ImagePath)'."
 }
 
 $knownImage = Find-CatalogImageByIdentity -Identity $target.Identity
@@ -1069,19 +1125,17 @@ Save-LcmBaselineCatalog -Catalog $catalog -Path $catalogPath
 
 $verb = if ($mountedNow) { 'Mounted' } else { 'Using mounted' }
 $pinText = if ($isPinned) { ' [PINNED]' } else { '' }
-Write-Host "`n[BASELINE] $verb Macrium baseline ($($target.Drive))${pinText}: state $($target.Identity), $targetImageFile" -ForegroundColor Green
+Write-Host "`n[BASELINE] $verb Macrium baseline ($($target.Drive))${pinText}: $(Get-BaselineDateText -ImagePath $targetImagePath), $targetImageFile" -ForegroundColor Green
 if (-not [string]::IsNullOrWhiteSpace($targetImagePath)) {
   Write-Host "           Full Path: $targetImagePath`n" -ForegroundColor Green
 }
 
-# Notice when the live repositories were pushed after the baseline state in use (registry telemetry MRPushTimeStamp)
-$stateTime = [datetime]::MinValue
-$hasState = [datetime]::TryParseExact([string]$target.Identity, 'yyyy-MM-dd HH:mm:ss', [cultureinfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::None, [ref]$stateTime)
+# Notice when the live repositories were pushed after the backup in use (registry telemetry MRPushTimeStamp)
 $mrPushTimestampStr = Get-LcmRegistryValue -KeyPath $LcmRootRegistryKey -Name 'MRPushTimeStamp'
 $pushDate = [datetime]::MinValue
-if ($hasState -and -not [string]::IsNullOrWhiteSpace([string]$mrPushTimestampStr) -and [datetime]::TryParse([string]$mrPushTimestampStr, [ref]$pushDate) -and $pushDate -gt $stateTime) {
-  Write-Host "`n[NOTICE] Live repositories were pushed at $mrPushTimestampStr, after the baseline state in use ($($target.Identity)). Use bcr -Unpin or -Image to change the baseline.`n" -ForegroundColor Yellow
-  Write-BaselineLog -Level INFO -Message "Pushed state ($mrPushTimestampStr) is newer than the baseline state in use ($($target.Identity))."
+if ($targetImagePath -and (Test-Path -LiteralPath $targetImagePath) -and [datetime]::TryParse([string]$mrPushTimestampStr, [ref]$pushDate) -and $pushDate -gt (Get-Item -LiteralPath $targetImagePath).LastWriteTime) {
+  Write-Host "`n[NOTICE] Live repositories were pushed at $mrPushTimestampStr, after the backup in use ($(Get-BaselineDateText -ImagePath $targetImagePath)).`n" -ForegroundColor Yellow
+  Write-BaselineLog -Level INFO -Message "Pushed state ($mrPushTimestampStr) is newer than the backup in use."
 }
 
 $profileContract = $null
@@ -1116,12 +1170,12 @@ if ($mountedNow) {
 Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMdrive' -Value $target.Drive
 Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMImagePath' -Value $targetImagePath
 Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'actMImageLeaf' -Value $targetImageFile
-if (-not [string]::IsNullOrWhiteSpace($target.Identity)) {
-  Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'ActMTimeStamp' -Value $target.Identity
+if ($null -ne $imageInfo -and $null -ne $imageInfo.CompletionTime) {
+  Set-LcmRegistryValue -KeyPath $MacriumRegistryKey -Name 'ActMTimeStamp' -Value ($imageInfo.CompletionTime.ToString('yyyy-MM-dd HH:mm:ss'))
 }
 
 $windowDisposition = if ($reusedReviewWindow) { 'reused the existing _LCM review window' } elseif ($launchedReviewWindow) { 'opened one _LCM review window' } else { 'did not launch a review window' }
-Write-BaselineLog -Level INFO -Message "Baseline $($target.Drive) (state $($target.Identity), $targetImageFile, pinned=$isPinned) for '$reviewIdentity'; $windowDisposition."
+Write-BaselineLog -Level INFO -Message "Baseline $($target.Drive) ($(Get-BaselineDateText -ImagePath $targetImagePath), $targetImageFile, pinned=$isPinned) for '$reviewIdentity'; $windowDisposition."
 
 [pscustomobject]@{
   ImagePath = $targetImagePath

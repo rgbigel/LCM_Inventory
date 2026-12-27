@@ -14,7 +14,7 @@
     Implementation Choices (CRP-397): BCR runs at any time, with or without an item; the ID is only the window
     title (a bare number is accepted like CRP-/BUG-nnn); the refusal of items outside verified/in_review is removed
     (operator 2026-12-10); the ledger moves verified -> in_review only when a verified item is reviewed. -Drive,
-    -Image, -Unpin and -ListBaselines select or pin the baseline (Invoke-MacriumDailyBcrBaseline.ps1).
+    -Image, -UseDrive (CRP-461, replaced -Unpin) and -ListBaselines select the baseline (Invoke-MacriumDailyBcrBaseline.ps1).
 .PARAMETER CRP
     Optional identifier of the CRP or BUG under review (CRP-309, BUG-402 or a bare number); only the window title.
 .PARAMETER RepositoryName
@@ -73,7 +73,7 @@ param(
   [string]$Image = '',
 
   [Parameter(Mandatory = $false)]
-  [switch]$Unpin,
+  [string]$UseDrive = '',
 
   [Parameter(Mandatory = $false)]
   [switch]$ListBaselines,
@@ -96,13 +96,13 @@ if ($Help) {
   Write-Host " INVOKE MACRIUM BCR REVIEW (Invoke-MacriumBcrReview)" -ForegroundColor Cyan
   Write-Host "==========================================================================" -ForegroundColor Cyan
   Write-Host "Usage: pwsh tools/Invoke-MacriumBcrReview.ps1 [-CRP <CRP-ID|BUG-ID|nnn>]" -ForegroundColor Yellow
-  Write-Host "            [-Drive <X:> | -Image <path|file|yyyy-MM-dd>] [-Unpin] [-ListBaselines]" -ForegroundColor Yellow
+  Write-Host "            [-Drive <X:> | -Image <path|file|yyyy-MM-dd>] [-UseDrive <X:>] [-ListBaselines]" -ForegroundColor Yellow
   Write-Host "            [-RepositoryName <Repo>] [-BaseCommit <Commit>] [-NewBaseline]" -ForegroundColor Yellow
   Write-Host "            [-CandidateDrives <Drives>] [-MountTimeoutSeconds <Sec>]" -ForegroundColor Yellow
   Write-Host "            [-LifecycleManaged] [-NoLaunch] [-Help]" -ForegroundColor Yellow
   Write-Host "       MacriumBcrReview.cmd -CRP <CRP-ID|BUG-ID>" -ForegroundColor Yellow
   Write-Host "Uses the pinned or newest Macrium baseline (mounted on a free F:-I: drive when needed) and opens only the _LCM BCR profile."
-  Write-Host "Examples: bcr | bcr 402 | bcr -Drive G: | bcr -Image 2026-12-09 | bcr -Unpin | bcr -ListBaselines"
+  Write-Host "Examples: bcr | bcr 402 | bcr -Drive G: | bcr -Image 2026-12-09 | bcr -UseDrive F: | bcr -ListBaselines"
   return
 }
 
@@ -148,7 +148,7 @@ $baselineArgs = @{
   NewBaseline = $NewBaseline
   Drive = $Drive
   Image = $Image
-  Unpin = $Unpin
+  UseDrive = $UseDrive
   ListBaselines = $ListBaselines
   CandidateDrives = $CandidateDrives
   MountTimeoutSeconds = $MountTimeoutSeconds

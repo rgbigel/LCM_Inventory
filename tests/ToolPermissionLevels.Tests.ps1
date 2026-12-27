@@ -76,7 +76,7 @@ c.commit()
     $catalog = @(Get-LcmToolStoreDocument -Store catalog)
     $daily = @($catalog | Where-Object Name -eq 'Invoke-MacriumDailyBcrBaseline.ps1')[0]
     $daily.Admin | Should -Be 1
-    @($daily.AllowedAtoms) | Should -Be @('invoke-macriummountworker', 'set-lcmmachineregistry')
+    @($daily.AllowedAtoms | Sort-Object) | Should -Be @('dismount-macriumcurrentbaseline', 'invoke-macriummountworker', 'set-lcmmachineregistry')  # CRP-461
     @(@($catalog | Where-Object Name -eq 'Mount-MacriumLatestBaseline.ps1')[0].AllowedAtoms | Sort-Object) | Should -Be @('invoke-macriummountworker', 'set-lcmmachineregistry')
     @($catalog | Where-Object { "$($_.Admin)" -notin '0', '1' }).Count | Should -Be 0
   }

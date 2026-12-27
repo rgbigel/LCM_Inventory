@@ -857,6 +857,11 @@ A check blocks in a repository once it has passed there, before that it warns. `
 writes [RuleChecks.md](RuleChecks.md). The former gate on the `$ElevatedOperations` list is removed.
 `Test-RepoReadiness.ps1` gate 4 runs the Python unit tests next to Pester.
 
+Every rule entry has a check, is covered elsewhere or states why it has none (CRP-462, `docs/RuleChecks.md`).
+**BCR baseline selection (CRP-461).** `bcr -UseDrive <X:>` (replaces `-Unpin`) clears the pin and reviews the newest
+backup file on that drive, unmounting an older baseline there through DO after the RULE-REV-013 question. Baseline
+dates are the backup file's time.
+
 `Invoke-LcmDaemonCommand` (`modules/LcmDoClient.psm1`) throws when the daemon answers `REFUSED` or `DENIED`.
 
 The catalog build runs the export at its end (3.19.2, BUG-429); with `LCM_TOOLS_DB_PATH` set it reads that store

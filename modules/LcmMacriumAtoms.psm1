@@ -715,7 +715,7 @@ function Read-LcmBaselineCatalog {
     [string]$Path = $script:LcmBaselineCatalogPath
   )
   $catalog = [pscustomobject]@{
-    _comment = 'BCR baseline catalog (CRP-397). Identity = last cm_activity.log entry inside a baseline image. Current situation only, no history: Pin = the baseline chosen by the operator (bcr -Drive / -Image) until bcr -Unpin; Mounts = baselines mounted at the last BCR run; Images = image file -> identity for those mounted baselines and the pinned one. Written by tools/Invoke-MacriumDailyBcrBaseline.ps1; the drives decide, this file only remembers.'
+    _comment = 'BCR baseline catalog (CRP-397). Identity = last cm_activity.log entry inside a baseline image, only the key that recognises a mounted image, never its date (CRP-461). Current situation only, no history: Pin = the baseline chosen by the operator (bcr -Drive / -Image) until bcr -UseDrive; Mounts = baselines mounted at the last BCR run; Images = image file -> identity for those mounted baselines and the pinned one. Written by tools/Invoke-MacriumDailyBcrBaseline.ps1; the drives decide, this file only remembers.'
     Images = @()
     Pin = $null
     Mounts = @()

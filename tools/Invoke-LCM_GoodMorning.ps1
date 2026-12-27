@@ -331,10 +331,11 @@ if (Get-Command -Name Get-LcmMountedBaselines -ErrorAction SilentlyContinue) {
             $known = @($bcrCatalog.Images | Where-Object { [string]$_.Identity -eq $m.Identity }) | Select-Object -First 1
             $file = if ($null -ne $known) { [string]$known.ImageFileName } else { 'image unknown' }
             $pinMark = if ($null -ne $bcrCatalog.Pin -and [string]$bcrCatalog.Pin.Identity -eq $m.Identity) { ' [PINNED]' } else { '' }
-            Write-Host ("  BCR baseline           : {0} state {1}, {2}{3}" -f $m.Drive, $m.Identity, $file, $pinMark) -ForegroundColor Green
+            $backupDate = if ($known.Count -gt 0 -and $null -ne $known[0] -and (Test-Path -LiteralPath ([string]$known[0].ImagePath))) { 'backup ' + (Get-Item -LiteralPath ([string]$known[0].ImagePath)).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss') } else { 'backup date unknown' }  # CRP-461
+      Write-Host ("  BCR baseline           : {0} {1}, {2}{3}" -f $m.Drive, $backupDate, $file, $pinMark) -ForegroundColor Green
         }
         if ($null -ne $bcrCatalog.Pin -and -not (@($bcrMounted | Where-Object { $_.Identity -eq [string]$bcrCatalog.Pin.Identity }).Count)) {
-            Write-Host ("  BCR pin                : state {0} not mounted (restart or unmount); the next bcr mounts its image again if known" -f $bcrCatalog.Pin.Identity) -ForegroundColor DarkYellow
+            Write-Host "  BCR pin                : not mounted (restart or unmount); the next bcr mounts its image again if known" -ForegroundColor DarkYellow
         }
     } catch {
         Write-Host ("  BCR baselines          : not readable ({0})" -f $_.Exception.Message) -ForegroundColor DarkYellow
