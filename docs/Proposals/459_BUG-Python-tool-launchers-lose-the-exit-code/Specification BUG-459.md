@@ -5,7 +5,7 @@ Purpose: Python tool launchers lose the exit code
 Path: LCM_Inventory/docs/Proposals/459_BUG-Python-tool-launchers-lose-the-exit-code/Specification BUG-459.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: In Review  
+Status: Completed  
 Date: 2026-12-27 11:21:45
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 11:21:45
-Status: In Review
-Plan-State: in_review
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 2
 App-ID: None
 ```
