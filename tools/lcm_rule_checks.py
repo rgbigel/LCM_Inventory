@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 Module: tools/lcm_rule_checks.py
-Purpose: CheckRules - mechanical rule checks of the publish gate, each run only when it is relevant (CRP-373), and the
-         rule-to-check table (docs/RuleChecks.md).
+Purpose: CheckRules - mechanical rule checks of the publish gate, each run only when it is relevant (CRP-373); number,
+         name and check status of every rule entry come from the rule files (CRP-463).
 Path: LCM_Inventory/tools/lcm_rule_checks.py
 Authors: Rolf, Claude
-Version: 10.8.2
+Version: 10.8.3
 Date: 2026-12-27
 Implementation Choices (CRP-462): every rule entry has a check, is covered elsewhere, or states why it has none.
 Implementation Choices (CRP-373, operator 2026-12-27):
@@ -19,7 +19,6 @@ Implementation Choices (CRP-373, operator 2026-12-27):
 Usage:
   lcm_rule_checks.py [--repo PATH] [--all] [-h]   run the relevant checks of one repository (--all: every check, every
                                                   file); exit 0 = no blocking finding, 3 = blocking findings
-  lcm_rule_checks.py --table                      write docs/RuleChecks.md
 """
 
 import argparse
@@ -226,7 +225,7 @@ def repository_files(repo: Path):
 def elevation_fingerprint(rules: Path, inventory: Path) -> str:
     policy = json.loads((inventory / 'data' / 'tools' / 'elevation_policy.json').read_text(encoding='utf-8'))
     policy.pop('generated_at', None)
-    return digest((rules / ELEVATION['rule_file']).read_bytes() + json.dumps(policy, sort_keys=True).encode('utf-8'))
+    return digest(rule_digest(rules / ELEVATION['rule_file']).encode() + json.dumps(policy, sort_keys=True).encode('utf-8'))
 
 
 def run_elevation() -> list[str]:
@@ -245,7 +244,7 @@ def run_checks(repo: Path, state: dict, everything: bool = False, checks=None, r
     files = list(repository_files(repo))
     contents, results = {}, []
     for item in checks:
-        rule_hash = digest((rules / item['rule_file']).read_bytes())
+        rule_hash = rule_digest(rules / item['rule_file'])
         previous = stored.get(item['name'], {})
         same_rule = previous.get('rule') == rule_hash
         hashes, pending = {}, []
@@ -276,87 +275,32 @@ def run_checks(repo: Path, state: dict, everything: bool = False, checks=None, r
     return results
 
 
-# Table: rules that are covered elsewhere or need judgement. A rule in none of these and in no check is "no check yet".
-EXISTING = {
-    'utf8-without-bom': 'publish gate 2', 'RULE-PS-021': 'publish gate 3 (PowerShell parser)',
-    'mandatory-pre-handoff-syntax-gate': 'publish gates 3 and 4 (PowerShell, Python)',
-    'RULE-DOC-001': 'Test-RepoReadiness gate 2 (LCM_Inventory)', 'RULE-DOC-011': 'completion documentation gate (lcm_doc_check.py)',
-    'RULE-SUB-008': 'publish gate 7', 'RULE-LCM-034': 'publish gate 7', 'RULE-AUTH-004': 'lcm_rule_drift.py (GoodMorning)',
-    'RULE-ELEV-006': 'run time: DO daemon', 'RULE-ELEV-003': 'run time: DO daemon; AGENTS.md audit',
-    'RULE-REV-001': 'run time: commit hook and completion', 'RULE-REV-007': 'version gate at commit',
-    'RULE-REV-011': 'run time: ADMINMODE at commit', 'RULE-LCM-007': 'run time: lifecycle tables (lcm_lifecycle_tables.py)',
-    'RULE-LCM-013': 'run time: Invoke-LCM_Push.ps1', 'RULE-PY-010': 'run time: registered interpreter',
-}
-EXISTING.update({
-    'newline-lf': 'repaired silently by publish gate 7 (Repair-LcmLineEndings.py)',
-    'mandatory-ast-syntax-gate': 'publish gate 3 (PowerShell parser)', 'RULE-ENV-003': 'Test-RepoReadiness gate 3 (absolute paths)',
-    'RULE-DOC-005': 'version gate at commit', 'single-commit-version-increment-invariant': 'version gate at commit',
-})
-# Entries without a mechanical check, with the reason.
-NOT_CHECKED = {
-    'not mechanizable (meaning, language or design)': ['errorlevel-handling', 'constant-string-apostrophes', 'english-default-language',
-        'RULE-LANG-001', 'RULE-LANG-004', 'RULE-LANG-005', 'RULE-DOC-003.1', 'RULE-DOC-007', 'RULE-PS-001', 'RULE-PS-006',
-        'RULE-PS-011', 'RULE-PS-014', 'RULE-PS-016', 'RULE-PS-017', 'RULE-PS-018', 'inline-single-quotes', 'RULE-PY-007',
-        'RULE-PY-008', 'RULE-ELEV-005', 'RULE-SUB-004', 'RULE-SUB-005', 'RULE-SUB-006'],
-    'not checked: display standard, verified by looking at the display': ['RULE-DSP-{0:03d}'.format(n) for n in range(1, 18)],
-    'not checked: needs the history of a change': ['tool-and-log-timestamp-precision',
-        'universal-header-modification-timestamp-invariant', 'RULE-DOC-006'],
-    'not checked: needs repository classification or runtime state': ['RULE-DOC-012', 'RULE-DOC-013', 'RULE-ELEV-004',
-        'RULE-SUB-001', 'RULE-SUB-002', 'RULE-PS-007', 'RULE-PS-009', 'RULE-PS-020'],
-    'not checked: optional ("should") rule': ['schema-declaration'],
-    'partly covered: see the check of the specific rule file': ['ascii-default'],
-}
-JUDGEMENT_PREFIXES = ('RULE-ANA-', 'RULE-GOAL-', 'RULE-CTX-', 'RULE-DEC-', 'RULE-LCM-', 'RULE-EFF-', 'RULE-REV-')
-JUDGEMENT = {
-    'question-response-invariant', 'boundary-ambiguity-alternatives-invariant', 'determinism', 'no-assumptions',
-    'zero-assumption-testing', 'no-verbosity-and-zero-padding', 'explicit-reasoning', 'structure', 'timestamp-header-rule',
-    'comment-preservation', 'deterministic-output', 'RULE-DOC-002', 'RULE-DOC-008', 'RULE-DOC-009', 'RULE-AUTH-001',
-    'RULE-AUTH-002', 'RULE-AUTH-003', 'RULE-LANG-002', 'RULE-SUB-003', 'RULE-SUB-007',
-}
+# The rule files are the source of each entry's number and check status (CRP-463):
+#   - **RULE-X-001** (name) [check: <name> | enforced: <where> | judgement | unchecked: <why>] text
+ENTRY = re.compile(r'(?m)^\s*-\s+\*\*(RULE-[A-Z]+-[\d.]+)\*\*(?:\s+\(([^)]*)\))?(?:\s+\[([^\]]*)\])?\s*(.*)$')
 
 
-def rule_ids(rules: Path = RULES) -> list[tuple[str, str]]:
-    found = []
-    for path in sorted(rules.glob('*.md')):
-        for match in re.finditer(r'(?m)^\s*-\s+\*\*([A-Za-z][\w.-]*)\*\*', path.read_text(encoding='utf-8')):
-            found.append((path.name, match.group(1)))
-    return found
+def rule_entries(rules: Path = RULES) -> list[dict]:
+    return [{'file': path.name, 'id': m[1], 'name': m[2] or '', 'status': m[3] or '', 'text': m[4]}
+            for path in sorted(rules.glob('*.md')) for m in ENTRY.finditer(path.read_text(encoding='utf-8-sig'))]
 
 
-def coverage(rule: str, rule_file: str = '') -> str:
-    for item in CHECKS + [ELEVATION]:
-        if rule in item['rules'] and (rule != 'ascii-default' or item['rule_file'] == rule_file):
-            return 'check `{0}`'.format(item['name'])
-    if rule in EXISTING:
-        return EXISTING[rule]
-    if rule in JUDGEMENT or rule.startswith(JUDGEMENT_PREFIXES):
-        return 'not mechanizable (judgement or process)'
-    for reason, rules in NOT_CHECKED.items():
-        if rule in rules:
-            return reason
-    return 'no check yet'
+def rules_of(name: str, rules: Path = RULES) -> list[str]:
+    return [e['id'] for e in rule_entries(rules) if e['status'] == 'check: ' + name]
 
 
-def table() -> str:
-    rows = [(rule_file, rule, coverage(rule, rule_file)) for rule_file, rule in rule_ids()]
-    open_count = sum(1 for r in rows if r[2] == 'no check yet')
-    out = ['# Rule-to-Check Table', '', 'Module: docs/RuleChecks.md  ', 'Purpose: every canonical rule ID with its mechanical check (CRP-373); generated by `tools/lcm_rule_checks.py --table`.  ',
-           'Path: LCM_Inventory/docs/RuleChecks.md  ', 'Authors: Rolf, Claude  ', 'Version: 10.8.2  ', 'Status: Generated  ', 'Date: 2026-12-27', '',
-           '{0} rule entries; {1} without a check yet.'.format(len(rows), open_count), '', '| Rule file | Rule | Check |', '|---|---|---|']
-    out += ['| {0} | {1} | {2} |'.format(f[:-3], r, c) for f, r, c in rows]
-    return '\n'.join(out) + '\n'
+def rule_digest(path: Path) -> str:
+    """Hash of a rule file without its status tags and header version lines: editing only those reruns nothing."""
+    text = path.read_text(encoding='utf-8-sig').replace('\r\n', '\n')
+    text = re.sub(r'(?m)^(Version|Content-Since|Date):.*\n', '', text)
+    return digest(re.sub(r' \[(check|enforced|unchecked):[^\]]*\]| \[judgement\]', '', text).encode('utf-8'))
 
 
 def main(argv) -> int:
     parser = argparse.ArgumentParser(description='CheckRules: relevance-checked rule checks of the publish gate.')
     parser.add_argument('--repo', default='.', help='repository root (default: current folder)')
     parser.add_argument('--all', action='store_true', help='run every check on every file')
-    parser.add_argument('--table', action='store_true', help='write docs/RuleChecks.md')
     args = parser.parse_args(argv)
-    if args.table:
-        (INVENTORY / 'docs' / 'RuleChecks.md').write_text(table(), encoding='utf-8', newline='\n')
-        print('Wrote docs/RuleChecks.md')
-        return 0
     repo = Path(args.repo).resolve()
     state = json.loads(STATE.read_text(encoding='utf-8')) if STATE.is_file() else {}
     blocked = 0
@@ -368,7 +312,7 @@ def main(argv) -> int:
         if status == 'FAIL' and item['name'] not in state[repo.name]:
             status = 'WARN'
         blocked += status == 'FAIL'
-        print('  [{0}] {1} ({2}){3}'.format(status, item['name'], ', '.join(item['rules']),
+        print('  [{0}] {1} ({2}){3}'.format(status, item['name'], ', '.join(rules_of(item['name'])),
                                            ': {0} finding(s)'.format(len(findings)) if findings else ''))
         for finding in findings[:5]:
             print('      ' + finding)

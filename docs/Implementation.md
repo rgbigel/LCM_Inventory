@@ -854,11 +854,12 @@ procedure. It reports `elevated-atom-without-tool`, `elevated-atom-without-permi
 mechanical rule checks that are relevant: the rule file or a file the rule applies to changed on disk since the last
 pass (hashes in `data/readiness/rule_checks_state.json`); `CheckElevation` only for a changed rule or permission set.
 A check blocks in a repository once it has passed there, before that it warns. Line endings are not a check: gate 7
-repairs them silently first (`Repair-LcmLineEndings.py`). `--all` runs everything, `--table`
-writes [RuleChecks.md](RuleChecks.md). The former gate on the `$ElevatedOperations` list is removed.
+repairs them silently first (`Repair-LcmLineEndings.py`). `--all` runs everything. The former gate on the `$ElevatedOperations` list is removed.
 `Test-RepoReadiness.ps1` gate 4 runs the Python unit tests next to Pester.
 
-Every rule entry has a check, is covered elsewhere or states why it has none (CRP-462, `docs/RuleChecks.md`).
+Number, name and check status of every rule entry are part of the rule files (CRP-463):
+`**RULE-X-001** (name) [check: <name> | enforced: <where> | judgement | unchecked: <why>]`. `lcm_rule_checks.py` reads them;
+editing only a tag reruns nothing. `ShowRules` lists one row per rule with a filterable Check column.
 **BCR baseline selection (CRP-461).** `bcr -UseDrive <X:>` (replaces `-Unpin`) clears the pin and reviews the newest
 backup file on that drive, unmounting an older baseline there through DO after the RULE-REV-013 question. Baseline
 dates are the backup file's time.

@@ -11,8 +11,10 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-Rules.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.7
+  Version: 10.8.8
   Date: 2026-12-20
+  Implementation Choices (CRP-463): one row per rule entry with a filterable Check column (replaces
+  docs/RuleChecks.md).
   Implementation Choices (CRP-390): the theme is the shared lcm_theme choice (light by default, RULE-DSP-002), no own
   key lcm_rules_theme; the header Theme control is the common one of lcm-display-nav.js.
   Implementation Choices (CRP-381 T3): the read view of a rule file is an item view (?Rule=<file>, Domain / Filter
@@ -201,20 +203,36 @@ if (Test-Path -LiteralPath $rulesHubDir) {
       if ($rawContent -match 'description:\s*(?<desc>[^\r\n]+)') { $Matches['desc'].Trim() } else { 'Authoritative LCM Rule Policy' }
     }
 
-    $ruleEntries.Add([PSCustomObject]@{
-      Name         = $fn
-      Title        = [System.IO.Path]::GetFileNameWithoutExtension($fn)
-      Identifiers  = $extractedIds
-      Domain       = $extractedDomain
-      Scope        = $extractedScope
-      Invariant    = $extractedInv
-      Path         = $rf.FullName
-      RelativePath = ".agents/rules/$fn"
-      Lines        = $lineCount
-      SizeKb       = $sizeKb
-      Content      = $rawContent
-      Category     = 'Canonical Rule Policy'
-    })
+    # CRP-463: one row per rule entry (number, name, status tag from the rule file); a file without entries keeps one
+    # row. Only the first row of a file carries the file text (the reader opens it by file name).
+    $entries = @([regex]::Matches($rawContent, '(?m)^\s*-\s+\*\*(RULE-[A-Z]+-[\d.]+)\*\*(?:\s+\(([^)]*)\))?(?:\s+\[([^\]]*)\])?[ \t]*([^\r\n]*)'))
+    $rows = if ($entries.Count) {
+      @($entries | ForEach-Object {
+          @{ Id = $_.Groups[1].Value; Check = $_.Groups[3].Value
+            Text = $(if ($_.Groups[2].Value) { '{0}: {1}' -f $_.Groups[2].Value, $_.Groups[4].Value } else { $_.Groups[4].Value }) }
+        })
+    } else {
+      @(@{ Id = $extractedIds; Check = ''; Text = $extractedInv })
+    }
+    $first = $true
+    foreach ($row in $rows) {
+      $ruleEntries.Add([PSCustomObject]@{
+        Name         = $fn
+        Title        = [System.IO.Path]::GetFileNameWithoutExtension($fn)
+        Identifiers  = $row.Id
+        Domain       = $extractedDomain
+        Scope        = $extractedScope
+        Invariant    = $row.Text
+        Check        = $row.Check
+        Path         = $rf.FullName
+        RelativePath = ".agents/rules/$fn"
+        Lines        = $lineCount
+        SizeKb       = $sizeKb
+        Content      = $(if ($first) { $rawContent } else { '' })
+        Category     = 'Canonical Rule Policy'
+      })
+      $first = $false
+    }
   }
 }
 
@@ -233,6 +251,7 @@ foreach ($gf in $governanceFiles) {
       Name         = $gf.Name
       Title        = $gf.Name
       Identifiers  = $gf.Ids
+      Check        = ''
       Domain       = $gf.Domain
       Scope        = $gf.Scope
       Invariant    = $gf.Inv
@@ -1221,6 +1240,7 @@ $htmlTemplate = @'
           <th onclick="sortTable('Domain')" style="min-width: 150px;">Domain <span id="sort-Domain"></span></th>
           <th onclick="sortTable('Scope')" style="min-width: 130px;">Scope <span id="sort-Scope"></span></th>
           <th>Core Invariant / Normative Requirement</th>
+          <th onclick="sortTable('Check')" style="min-width: 150px;">Check <span id="sort-Check"></span></th>
           <th onclick="sortTable('SizeKb')" style="width: 80px; text-align: right;">Size <span id="sort-SizeKb"></span></th>
           <th class="actions-cell" style="width: 150px;">Actions</th>
         </tr>
@@ -1247,6 +1267,15 @@ $htmlTemplate = @'
             </select>
           </th>
           <th></th>
+          <th>
+            <select class="col-filter-select" id="filter-check" onchange="applyFilters()">
+              <option value="All">All Checks</option>
+              <option value="check">own check</option>
+              <option value="enforced">enforced elsewhere</option>
+              <option value="judgement">judgement</option>
+              <option value="unchecked">unchecked</option>
+            </select>
+          </th>
           <th></th>
           <th class="actions-cell"></th>
         </tr>
@@ -1259,7 +1288,7 @@ $htmlTemplate = @'
 
   <!-- Pinned Footer Dock -->
   <footer>
-    <div id="statusCount">Showing 19 of 19 rules</div>
+    <div id="statusCount">Showing rules</div>
     <div class="daemon-indicator" id="daemonStatus">
       <div class="dot-green" id="daemonDot"></div>
       <span id="daemonText">REST Daemon Port 9876 Online</span>
@@ -1428,6 +1457,7 @@ $htmlTemplate = @'
       const selId = document.getElementById('filter-id')?.value || 'All';
       const selDomain = document.getElementById('filter-domain')?.value || 'All';
       const selScope = document.getElementById('filter-scope')?.value || 'All';
+      const selCheck = document.getElementById('filter-check')?.value || 'All';
 
       const tokens = search ? search.split(/\s+/).filter(t => t.length > 0) : [];
 
@@ -1436,10 +1466,11 @@ $htmlTemplate = @'
         if (selId !== 'All' && r.Identifiers !== selId) return false;
         if (selDomain !== 'All' && r.Domain !== selDomain) return false;
         if (selScope !== 'All' && r.Scope !== selScope) return false;
+        if (selCheck !== 'All' && !String(r.Check || '').startsWith(selCheck)) return false;
 
         if (tokens.length === 0) return true;
 
-        const hay = [r.Name, r.Identifiers, r.Domain, r.Scope, r.Invariant, r.Content].filter(Boolean).join(' ').toLowerCase();
+        const hay = [r.Name, r.Identifiers, r.Domain, r.Scope, r.Invariant, r.Check].filter(Boolean).join(' ').toLowerCase();
 
         for (let t of tokens) {
           if (t.startsWith('!')) {
@@ -1461,6 +1492,7 @@ $htmlTemplate = @'
       document.getElementById('filter-id').value = 'All';
       document.getElementById('filter-domain').value = 'All';
       document.getElementById('filter-scope').value = 'All';
+      document.getElementById('filter-check').value = 'All';
       applyFilters();
     }
 
@@ -1471,7 +1503,7 @@ $htmlTemplate = @'
         currentSortField = field;
         currentSortAsc = true;
       }
-      ['Name', 'Identifiers', 'Domain', 'Scope', 'SizeKb'].forEach(f => {
+      ['Name', 'Identifiers', 'Domain', 'Scope', 'Check', 'SizeKb'].forEach(f => {
         const el = document.getElementById('sort-' + f);
         if (el) el.innerText = (f === field) ? (currentSortAsc ? '▲' : '▼') : '';
       });
@@ -1511,6 +1543,7 @@ $htmlTemplate = @'
           <td><span class="domain-tag">${safeDomain}</span></td>
           <td><span class="scope-text">${safeScope}</span></td>
           <td><div class="invariant-text">${safeInv}</div></td>
+          <td><span class="scope-text">${escapeHtml(r.Check || '')}</span></td>
           <td style="font-family: var(--font-mono); font-size: 11px; text-align: right; color: var(--text-secondary);">${r.SizeKb} KB</td>
           <td class="actions-cell">
             <button class="btn-action primary" onclick="openRuleModalByName('${safeName}')" title="View Full Document">👁️ Read</button>
@@ -1794,7 +1827,7 @@ $htmlTemplate = @'
           if (s) parts.push('Search: "' + s + '"');
           if (d && d !== 'All') parts.push('Domain: ' + d);
           if (r && r !== 'All') parts.push('Rule: ' + r);
-          return parts.length ? parts.join(' • ') : 'All 19 Canonical Rules';
+          return parts.length ? parts.join(' • ') : 'All Canonical Rules';
         }
       });
     }

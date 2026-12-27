@@ -60,5 +60,15 @@ class RelevanceTests(unittest.TestCase):
         self.assertEqual((self.repo / 'c.py').read_bytes(), b'x = 1\n')
 
 
+class RuleTagTests(unittest.TestCase):
+    def test_every_entry_is_numbered_once_and_tagged(self):
+        entries = checks.rule_entries()
+        self.assertEqual([e['id'] for e in entries if not e['status']], [])
+        ids = [e['id'] for e in entries]
+        self.assertEqual(sorted({i for i in ids if ids.count(i) > 1}), [])
+        known = {item['name'] for item in checks.CHECKS} | {checks.ELEVATION['name']}
+        self.assertEqual([e['id'] for e in entries if e['status'].startswith('check: ') and e['status'][7:] not in known], [])
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -5,7 +5,7 @@ Purpose: Post-checkout hydration overwrites newer SQLite databases
 Path: LCM_Inventory/docs/Proposals/460_BUG-Post-checkout-hydration-overwrites-newer-SQLite-da/Specification BUG-460.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: In Progress  
 Date: 2026-12-27 11:43:33
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 11:43:33
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Progress
+Plan-State: in_progress
+Progress-State: in_progress
 Priority: 2
 App-ID: None
 ```
