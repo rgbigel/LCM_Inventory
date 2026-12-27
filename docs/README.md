@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-27 18:24:24  
+Updated: 2026-12-27 18:44:25  
 
 ---
 
@@ -120,6 +120,7 @@ TestWorkspaceReadiness
 | **Bad CopyJunctionsOnly** | [Bad Copy-JunctionsOnly.ps1](file:///General_Tools/tools/Bad Copy-JunctionsOnly.ps1) | Utility | General_Tools | PowerShell | Utility | Bad Copy-JunctionsOnly execution tool. | Bad CopyJunctionsOnly |
 | **BatchOcr** | [Invoke-BatchOcr.ps1](file:///SystemConfiguration/Source/Invoke-BatchOcr.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Invoke-BatchOcr execution tool. | BatchOcr |
 | **BcrDispatcher** | [Invoke-BcrDispatcher.ps1](file:///LCM_Inventory/tools/Invoke-BcrDispatcher.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-BcrDispatcher execution tool. | BcrDispatcher |
+| **BootIdentity** | [BootIdentity.ps1](file:///General_Tools/tools/BootIdentity.ps1) | Utility | General_Tools | PowerShell | Utility | BootIdentity execution tool. | BootIdentity |
 | **builddo** | [build_do.py](file:///LCM_Inventory/tools/build_do.py) | Utility | LCM_Inventory | Python | Utility | build_do execution tool. | builddo |
 | **BuildMacriumScheduleTemplate** | [Build-MacriumScheduleTemplate.ps1](file:///SystemConfiguration/Source/Build-MacriumScheduleTemplate.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Build-MacriumScheduleTemplate execution tool. | BuildMacriumScheduleTemplate |
 | **buildmatrix** | [build_matrix.py](file:///HaSSD06/build_matrix.py) | Utility | HaSSD06 | Python | Utility | build_matrix execution tool. | buildmatrix |

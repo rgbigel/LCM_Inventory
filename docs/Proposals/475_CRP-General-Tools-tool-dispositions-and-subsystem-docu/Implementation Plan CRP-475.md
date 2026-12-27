@@ -2,4 +2,6 @@
 
 Date: 2026-12-27 18:38:06
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+- Refresh Tool_Disposition.md against the files on disk.
+- Apply the operator dispositions (open).
+- No subsystem inventory, dashboard or installation document (operator 2026-12-27).

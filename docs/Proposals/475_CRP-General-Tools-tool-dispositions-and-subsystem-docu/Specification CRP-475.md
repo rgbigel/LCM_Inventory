@@ -5,7 +5,7 @@ Purpose: General_Tools tool dispositions and subsystem documents
 Path: LCM_Inventory/docs/Proposals/475_CRP-General-Tools-tool-dispositions-and-subsystem-docu/Specification CRP-475.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: Withdrawn  
 Date: 2026-12-27 18:38:06
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 18:38:06
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: Withdrawn
+Plan-State: withdrawn
+Progress-State: deferred
 Priority: 5
 App-ID: None
 ```
