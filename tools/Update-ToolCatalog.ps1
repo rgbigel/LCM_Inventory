@@ -612,6 +612,10 @@ $metadataOverrides = @{
   }
   "Mount-MacriumLatestBaseline.ps1" = @{
   }
+  "Test-LcmElevationConsistency.py" = @{
+    ShortName   = "CheckElevation"
+    Description = "Elevation check on request: tool sources against the elevation permissions of tools.db (BUG-457)."
+  }
   "Invoke-MacriumBcrReview.ps1" = @{
     ShortName   = "BCR"
     Aliases     = @("MacriumBcrReview")

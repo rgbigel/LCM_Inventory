@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-27 10:12:20  
+Updated: 2026-12-27 10:51:55  
 
 ---
 
@@ -127,6 +127,7 @@ TestWorkspaceReadiness
 | **buildmatrix** | [build_matrix.py](file:///HaSSD06/build_matrix.py) | Utility | HaSSD06 | Python | Utility | build_matrix execution tool. | buildmatrix |
 | **buildofflinedocs** | [build_offline_docs.py](file:///LCM_Inventory/tools/build_offline_docs.py) | Utility | LCM_Inventory | Python | Utility | build_offline_docs execution tool. | buildofflinedocs |
 | **CallerIntentReconciliation** | [Invoke-CallerIntentReconciliation.ps1](file:///LCM_Inventory/tools/Invoke-CallerIntentReconciliation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-CallerIntentReconciliation execution tool. | CallerIntentReconciliation |
+| **CheckElevation** | [Test-LcmElevationConsistency.py](file:///LCM_Inventory/tools/Test-LcmElevationConsistency.py) | Utility | LCM_Inventory | Python | Utility | Elevation check on request: tool sources against the elevation permissions of tools.db (BUG-457). | CheckElevation |
 | **Cleanup** | [Cleanup.ps1](file:///LCM_Tools/tools/Cleanup.ps1) | Utility | LCM_Tools | PowerShell | Utility | Cleanup execution tool. | Cleanup |
 | **CleanWindowsUpdates** | [CleanWindowsUpdates.ps1](file:///LCM_Tools/tools/CleanWindowsUpdates.ps1) | Utility | LCM_Tools | PowerShell | Utility | CleanWindowsUpdates execution tool. | CleanWindowsUpdates |
 | **ClearBCReviewTemp** | [Clear-BCReviewTemp.ps1](file:///LCM_Inventory/tools/Clear-BCReviewTemp.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Clear-BCReviewTemp execution tool. | ClearBCReviewTemp |

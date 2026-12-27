@@ -102,7 +102,7 @@ try {
   Write-Host ('[INFO] DO daemon: {0} (exit {1}); {2}' -f $resp.status, $resp.exitCode, $resp.elevationDecision)
   $dispatched = Test-Path -LiteralPath $ReceiptPath
 } catch {
-  Write-Host ('[WARN] DO daemon dispatch unavailable ({0}); falling back to a visible UAC prompt.' -f $_.Exception.Message)
+  Write-Host ('[WARN] DO daemon dispatch failed ({0}); falling back to a visible UAC prompt.' -f $_.Exception.Message)
 }
 
 if (-not $dispatched) {

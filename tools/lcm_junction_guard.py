@@ -214,7 +214,6 @@ def cmd_hook(root: Path, hook: str) -> int:
         print(' LCM LINK GUARD ALARM ({0}, BUG-395)'.format(hook), file=sys.stderr)
         for line in lines:
             print('  ' + line, file=sys.stderr)
-        print(' Stop and tell the operator before any further git command.', file=sys.stderr)
         print(bar, file=sys.stderr)
     return 0
 

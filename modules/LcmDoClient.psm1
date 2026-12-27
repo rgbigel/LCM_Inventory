@@ -108,7 +108,12 @@ function Invoke-LcmDaemonCommand {
     TimeoutSec  = $TimeoutSeconds + 10
     ErrorAction = 'Stop'
   }
-  Invoke-RestMethod @params
+  $response = Invoke-RestMethod @params
+  # BUG-457: the daemon answers a refusal as data (HTTP 200); raise it so no caller can overlook it.
+  if ($response.status -in @('REFUSED', 'DENIED')) {
+    throw ('DO {0}: {1}' -f $response.status, $response.stderr)
+  }
+  $response
 }
 
 Export-ModuleMember -Function Get-LcmDaemonPort, Test-LcmDaemonListener, Get-LcmDaemonHeaders, Invoke-LcmDaemonCommand

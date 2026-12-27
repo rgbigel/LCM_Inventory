@@ -1,23 +1,21 @@
 """
 Module: tools/Export-LcmElevationPolicy.py
-Purpose: Reads LCM_Inventory/data/tools/tools.db read-only and (1) exports the atom-level
-         elevation policy the DO daemon enforces (data/tools/elevation_policy.json),
-         (2) checks the CRP-343 consistency invariant and reports violations.
+Purpose: Reads LCM_Inventory/data/tools/tools.db read-only and exports the atom-level elevation policy the DO
+         daemon enforces (data/tools/elevation_policy.json). The consistency check of the sources is a separate
+         tool, run on request only: tools/Test-LcmElevationConsistency.py (CheckElevation, BUG-457).
 Path: LCM_Inventory/tools/Export-LcmElevationPolicy.py
 Authors: Rolf, Claude
-Version: 10.8.5
-Date: 2026-12-25
+Version: 10.8.6
+Date: 2026-12-27
 Rule: RULE-ELEV-001, RULE-ELEV-003, RULE-ELEV-006 (CRP-343)
 Implementation Choices (CRP-343):
   - tool_intents.elevated is the one elevation flag of an atom (atoms.elevated mirrors it). An intent is joined to
     its owning tool by script path (tool_intents.script == tools.relative_path, separators normalized).
   - The daemon has no SQLite driver (Go, no dependencies), so it reads this generated JSON;
     the JSON is a mechanical artifact (RULE-EFF-001 class) regenerated from tools.db.
-  - Only real invocation lines count as calls (&, -File, do.exe/do.cmd, Start-Process, Join-Path building the
-    path); comment lines, Write-Host text, markup and property assignments of a string literal are mentions.
 Implementation Choices (CRP-427): tools.admin is yes (1, eligible for elevation) or no (0); it never elevates by
   itself. Table tool_atom_permissions lists the elevated actions of every tool. A call of an elevated atom is legal
-  only when the calling tool is yes and lists it; an elevated atom no eligible tool lists is a violation.
+  only when the calling tool is yes and lists it.
 Caveats: the database is opened with mode=ro; this tool never writes tools.db.
 """
 
@@ -25,20 +23,14 @@ import argparse
 import datetime
 import json
 import os
-import re
 import sqlite3
 import sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 
 GIT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-CALL_MARKERS = re.compile(r'(^|\s)&\s|-file\s|\bdo(\.exe|\.cmd)?\s|start-process|join-path', re.IGNORECASE)
-DATA_LITERAL = re.compile(r'^[a-z_][a-z0-9_]*\s*=\s*[\x27"]')  # Name = '...': catalog data, not a call
-MARKUP_LINE = re.compile(r'^<[a-z!/]')  # <button onclick=...>: HTML markup, not a call
-SOURCE_EXT = ('.ps1', '.psm1', '.cmd', '.bat', '.py')
 DB_PATH = os.path.join(GIT_ROOT, 'LCM_Inventory', 'data', 'tools', 'tools.db')
 OUT_PATH = os.path.join(GIT_ROOT, 'LCM_Inventory', 'data', 'tools', 'elevation_policy.json')
-SOURCE_EXT = ('.ps1', '.psm1', '.cmd', '.bat', '.py')
 
 
 def norm(path):
@@ -77,59 +69,14 @@ def load(db_path):
     return atoms, tools
 
 
-def check(atoms, tools):
-    """Return the list of consistency violations."""
-    violations = []
-    permitted = {key for t in tools.values() if t['admin'] == 1 for key in t['allowed_atoms']}
-    for k, atom in sorted(atoms.items()):
-        if k not in tools:
-            violations.append({'kind': 'elevated-atom-without-tool', 'atom': atom['script'] or atom['executable'],
-                               'detail': 'no tools row for the elevated atom'})
-        elif not permitted & set(atom['intent_keys_lower']):
-            violations.append({'kind': 'elevated-atom-without-permission', 'atom': atom['script'],
-                               'detail': 'no eligible tool lists this elevated atom'})
-    leaves = {os.path.basename(k): atom['script'] for k, atom in atoms.items() if k}
-    keys_by_leaf = {os.path.basename(k): set(a['intent_keys_lower']) for k, a in atoms.items() if k}
-    for k, tool in sorted(tools.items()):
-        if not k.endswith(SOURCE_EXT):
-            continue
-        path = os.path.join(GIT_ROOT, tool['relative_path'].replace('\\', os.sep))
-        try:
-            with open(path, encoding='utf-8', errors='replace') as fh:
-                lines = fh.read().lower().splitlines()
-        except OSError:
-            continue
-        own = os.path.basename(k)
-        for leaf, script in sorted(leaves.items()):
-            if leaf == own:
-                continue
-            for no, line in enumerate(lines, 1):
-                s = line.strip()
-                if (leaf in s and not s.startswith(('#', 'rem ', '::', '//', 'write-host ')) and not DATA_LITERAL.match(s) and not MARKUP_LINE.match(s)
-                        and CALL_MARKERS.search(s)):
-                    if tool['admin'] == 1 and keys_by_leaf.get(leaf, set()) & set(tool['allowed_atoms']):
-                        break
-                    kind = 'eligible-tool-invokes-unlisted-atom' if tool['admin'] == 1 else 'non-eligible-tool-invokes-elevated-atom'
-                    violations.append({'kind': kind, 'tool': tool['relative_path'], 'atom': script,
-                                       'detail': 'admin {0}; line {1}: {2}'.format(tool['admin'], no, s[:160])})
-                    break
-    return violations
-
-
 def main(argv):
-    parser = argparse.ArgumentParser(description='Export the DO elevation policy from tools.db and check consistency (CRP-343).')
-    parser.add_argument('--check', action='store_true', help='report only; exit 3 when violations exist; write nothing')
+    parser = argparse.ArgumentParser(description='Export the DO elevation policy from tools.db (CRP-343).')
     parser.add_argument('--db', default=DB_PATH, help='tools.db path (read-only)')
     parser.add_argument('--out', default=OUT_PATH, help='policy JSON output path')
     args = parser.parse_args(argv)
 
     atoms, tools = load(args.db)
-    violations = check(atoms, tools)
-    print('Elevated atoms: {0}; tools: {1}; consistency violations: {2}'.format(len(atoms), len(tools), len(violations)))
-    for v in violations:
-        print('  [{0}] {1} -> {2}'.format(v['kind'], v.get('tool', '-'), v['atom']))
-    if args.check:
-        return 3 if violations else 0
+    print('Elevated atoms: {0}; tools: {1}'.format(len(atoms), len(tools)))
 
     policy = {
         'generated_at': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
@@ -143,7 +90,6 @@ def main(argv):
         ],
         'tools': {t['relative_path']: t['admin'] for t in sorted(tools.values(), key=lambda v: v['relative_path'])},
         'allowed_atoms': {t['relative_path']: sorted(t['allowed_atoms']) for t in sorted(tools.values(), key=lambda v: v['relative_path']) if t['allowed_atoms']},
-        'violations': violations,
     }
     tmp = args.out + '.tmp'
     with open(tmp, 'w', encoding='utf-8', newline='\n') as fh:

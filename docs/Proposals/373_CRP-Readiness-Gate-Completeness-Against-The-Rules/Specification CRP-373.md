@@ -52,18 +52,21 @@ T2 Missing mechanical checks are added; the Python unit tests (tests/test_*.py, 
 
 - Test isolation (tests writing into live stores) belongs to BUG-375; CRP-373 only references it and stays the rule-to-check completeness work.
 
-## Carried-In Open Items
+## Carried-In Items, Settled 2026-12-27
 
-- From BUG-421 (2026-12-21): elevation catalog consistency is not checked by any readiness gate.
-  1. `TestExternalTools.cmd`: admin level 3 in the catalog, but `Test-ExternalTools.ps1` has no elevated intent, so
-     its elevated dispatch is refused. Catalog decision needed: lower the level or mark the intent elevated.
-  2. `Export-LcmElevationPolicy.py` reports catalog violations (`non-admin-tool-invokes-elevated-atom`:
-     `Show-Actions.ps1`, `Show-LastLog.ps1` -> `Invoke-InteractiveDesktop.ps1`; `Show-LcmDaemon.ps1` ->
-     `LcmDesktopDaemon.ps1`). Candidate: `Export-LcmElevationPolicy.py --check` (exit 3 on violations) as a readiness
-     check (RULE-ELEV-003).
+- `TestExternalTools` catalog level (BUG-421): settled. Tool `admin` 0 and intents not elevated agree.
+- Elevation catalog check as a readiness gate (BUG-421): settled, no. The check is `CheckElevation`, run on request or
+  after a change of the elevation rules, never by a runtime procedure (operator, BUG-457, RULE-ELEV-001).
+- Mount worker AHK helper finding (CRP-427): fixed in BUG-457.
+- Retirement of `Invoke-InteractiveDesktop.ps1` and `LcmDesktopDaemon.ps1` (replaced by `do.exe`, CRP-320): moved to
+  CRP-458.
 
-## Carried From CRP-427 (2026-12-25)
+## Operator Decisions (2026-12-27)
 
-- 11 findings of `Export-LcmElevationPolicy.py --check`: 7 callers of the retired `Invoke-InteractiveDesktop.ps1`, 3 of
-  the old daemon scripts (`LcmDesktopDaemon.ps1`, `Register-LcmDesktopDaemon.ps1`), 1 of the mount worker's AHK helper.
-- Retirement of `LcmDesktopDaemon.ps1` and `Invoke-InteractiveDesktop.ps1`.
+- Gate 6 of `Test-GeneralReadiness.ps1` (the `$ElevatedOperations` list check) is removed.
+- Added rule checks run at a publish gate, each protected by a relevance check. Relevance (operator 2026-12-27):
+  - Default: a check runs at publish when its rule file, or a file the rule applies to, changed on disk since its last
+    passing run (no Git state, RULE-REV-015); a failed run stores nothing.
+  - Exception: where a rule is already enforced at run time (elevation, by the DO daemon), only the rule file and its
+    settings make the check relevant.
+  - Every check can also be run on request.

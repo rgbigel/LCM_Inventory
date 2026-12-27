@@ -10,8 +10,8 @@
            no review window, no registry write) runs here.
   Path: LCM_Inventory/tools/Invoke-MacriumMountWorker.ps1
   Authors: Rolf, Claude
-  Version: 10.8.6
-  Date: 2026-12-12
+  Version: 10.8.7
+  Date: 2026-12-27
   Rule: RULE-ELEV-001, RULE-ELEV-007, RULE-PS-025
   Implementation Choices (CRP-343): extracted unchanged from Invoke-MacriumDailyBcrBaseline.ps1
            (Invoke-ElevatedBaselineWorker, -ElevatedWorker mode) so elevation is confined to this
@@ -24,6 +24,8 @@
            candidate drive that already holds a baseline is kept (never detached, only the operator dismounts).
            The image goes to a free candidate letter (Reflect assigns the first free letter); when no candidate
            letter is free the worker stops and names the occupied drives.
+.DEPENDENCIES
+  - Mount-MacriumBrowseDialog.ahk (elevated AHK atom, intent mount-macriumbrowsedialog; runs as child of this process)
 .PARAMETER ImagePath
   Full path of the completed .mrimgx image to mount.
 .PARAMETER CandidateDrives
@@ -56,6 +58,7 @@ $ErrorActionPreference = 'Stop'
 if ($Help) {
   Write-Host 'Invoke-MacriumMountWorker.ps1 -ImagePath <mrimgx> [-CandidateDrives F;G;H;I] [-ExpectedVolumeLabel <label>] [-MountTimeoutSeconds <n>] [-ReceiptPath <json>] [-h]'
   Write-Host '  Elevated atom (CRP-343): mounts one Macrium image as the BCR baseline; called by Mount-MacriumLatestBaseline.ps1.'
+  Write-Host '  ADMIN DEPENDENCIES: Mount-MacriumBrowseDialog.ahk (intent mount-macriumbrowsedialog).'
   return
 }
 

@@ -844,10 +844,13 @@ daemon (it has no SQLite driver; it reloads the file when its time stamp changes
 
 - `elevated_atoms`: every script with an intent `elevated = 1`, its intent keys and a required parameter switch.
 - `tools`: admin (1 / 0) of every tool; `allowed_atoms`: the permission list of every tool that has one.
-- `violations` (consistency check, `--check` exits 3): `elevated-atom-without-tool`, `elevated-atom-without-permission`,
-  `non-eligible-tool-invokes-elevated-atom` and `eligible-tool-invokes-unlisted-atom` (a source line that names an
-  elevated atom with a call marker `&`, `-File`, `do`, `Start-Process`, `Join-Path`; comments, `Write-Host` text,
-  string-literal assignments and HTML markup excluded).
+
+The consistency check of the sources is a separate tool, `tools/Test-LcmElevationConsistency.py` (name
+`CheckElevation`, BUG-457): run on operator request or after a change of the elevation rules, never by a runtime
+procedure. It reports `elevated atom without tool`, `elevated atom no eligible tool lists`, `non-eligible tool calls
+elevated atom` and `eligible tool calls unlisted atom` (exit 3). A call is a line with `&`, `-File`, `do` or
+`Start-Process` naming the atom, a `Join-Path` variable that is run, or an AHK `-Intent` of the atom.
+`Invoke-LcmDaemonCommand` (`modules/LcmDoClient.psm1`) throws when the daemon answers `REFUSED` or `DENIED`.
 
 The catalog build runs the export at its end (3.19.2, BUG-429); with `LCM_TOOLS_DB_PATH` set it reads that store
 and writes the policy next to it. `tools/convert_crp427_admin.py` (dry run without `--apply`) converted the former
