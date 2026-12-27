@@ -5,7 +5,7 @@ Purpose: Home hub display names open their display
 Path: LCM_Inventory/docs/Proposals/468_CRP-Home-hub-display-names-open-their-display/Specification CRP-468.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: In Review  
+Status: Completed  
 Date: 2026-12-27 17:03:07
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 17:03:07
-Status: In Review
-Plan-State: in_review
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 4
 App-ID: None
 ```
