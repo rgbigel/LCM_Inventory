@@ -61,7 +61,7 @@ c.execute("insert into tool_atom_permissions values ('T\\Controlled.ps1', 'atom'
 c.commit()
 "@
     $py | python -
-    $code = "import importlib.util,json; s=importlib.util.spec_from_file_location('p', r'$($script:root)\tools\Export-LcmElevationPolicy.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.GIT_ROOT=r'$ws'; a,t=m.load(r'$db'); print(json.dumps(sorted((v['kind'], v.get('tool',''), v['atom']) for v in m.check(a,t))))"
+    $code = "import importlib.util,json; s=importlib.util.spec_from_file_location('p', r'$($script:root)\tools\Export-LcmElevationPolicy.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); c=importlib.util.spec_from_file_location('c', r'$($script:root)\tools\Test-LcmElevationConsistency.py'); x=importlib.util.module_from_spec(c); c.loader.exec_module(x); x.export.GIT_ROOT=r'$ws'; a,t=m.load(r'$db'); print(json.dumps(sorted((v['kind'], v.get('tool',''), v['atom']) for v in x.check(a,t))))"
     Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
     $kinds = (& (Get-LcmRuntimePath -Key 'python') -c $code) | ConvertFrom-Json
     $flat = @($kinds | ForEach-Object { $_ -join '|' })

@@ -7,6 +7,9 @@ BeforeAll {
     $scriptRoot = Join-Path $workspaceRoot 'LCM_Inventory\tools'
     $absorbScript = Join-Path $scriptRoot 'Absorb-LcmContextRemark.ps1'
     $linkScript = Join-Path $scriptRoot 'Link-LcmLearnedAdvice.ps1'
+    # CRP-373: a fixture remark; the live context loses its remarks when they are settled
+    $contextFixture = Join-Path $TestDrive 'ACTIVE_CONTEXT.md'
+    Set-Content -LiteralPath $contextFixture -Value "## Operator Remarks`n`n- Every subsystem uses an identical viewer.`n"
 }
 
 Describe 'Absorb-LcmContextRemark (RULE-LCM-031)' {
@@ -16,13 +19,13 @@ Describe 'Absorb-LcmContextRemark (RULE-LCM-031)' {
     }
 
     It 'Executes DryRun against active context remark without modifying files' {
-        $result = & pwsh -NoProfile -File $absorbScript -Id 312 -TextMatch "identical viewer" -DryRun 2>&1 | Out-String
+        $result = & pwsh -NoProfile -File $absorbScript -Id 312 -TextMatch "identical viewer" -ContextPath $contextFixture -DryRun 2>&1 | Out-String
         $result | Should -Match '\[DRY-RUN\]'
         $result | Should -Match 'No files were modified'
     }
 
     It 'Executes CheckOnly mode for contradiction analysis' {
-        $result = & pwsh -NoProfile -File $absorbScript -Id 312 -TextMatch "identical viewer" -CheckOnly 2>&1 | Out-String
+        $result = & pwsh -NoProfile -File $absorbScript -Id 312 -TextMatch "identical viewer" -ContextPath $contextFixture -CheckOnly 2>&1 | Out-String
         $result | Should -Match 'Contradiction pre-check passed'
     }
 }

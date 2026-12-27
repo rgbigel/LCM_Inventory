@@ -357,7 +357,7 @@ function Update-LCM_Inventory {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine("| Metric | Count | Description |")
     [void]$sb.AppendLine("| :--- | :---: | :--- |")
-    [void]$sb.AppendLine("| **Total Directories Audited** | **$totalCount** | All child directories under ``$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\` |")
+    [void]$sb.AppendLine("| **Total Directories Audited** | **$totalCount** | All child directories of the workspace root |")
     [void]$sb.AppendLine("| **Active Design Workshop** | **1** | `LCM_AI` (v$globalLCM) |")
     [void]$sb.AppendLine("| **CM Repository** | **1** | `LCM_Inventory` |")
     [void]$sb.AppendLine("| **LCM Governed / Candidates** | **$govCandCount** | Actively governed under LCM |")

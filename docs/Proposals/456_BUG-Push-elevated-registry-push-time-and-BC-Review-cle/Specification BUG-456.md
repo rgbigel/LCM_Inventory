@@ -5,7 +5,7 @@ Purpose: Push: elevated registry push time and BC_Review cleanup while Beyond Co
 Path: LCM_Inventory/docs/Proposals/456_BUG-Push-elevated-registry-push-time-and-BC-Review-cle/Specification BUG-456.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-27 10:08:16
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 10:08:16
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 2
 App-ID: None
 ```

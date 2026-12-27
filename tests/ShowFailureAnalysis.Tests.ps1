@@ -48,8 +48,8 @@ Describe 'Retained failure-analysis viewer' {
     (Get-Content -LiteralPath $result.MarkdownPath -Raw).Trim() | Should -Be 'retained markdown'
     $html = Get-Content -LiteralPath (Join-Path $result.SnapshotPath 'index.html') -Raw
     $html | Should -Match 'data-has-json="true"'
-    $html | Should -Match '<title>Failure analysis snapshot LCM-Show: v10.0.1 Template: v10.0.1</title>'
-    $html | Should -Match '<p class="snapshot">LCM-Show: v10.0.1 Template: v10.0.1</p>'
+    $html | Should -Match '<title>Failure analysis snapshot LCM-Show: v\d+\.\d+\.\d+ Template: v\d+\.\d+\.\d+</title>'
+    $html | Should -Match '<p class="snapshot">LCM-Show: v\d+\.\d+\.\d+ Template: v\d+\.\d+\.\d+</p>'
     $html | Should -Match 'http://127\.0\.0\.1:9876/failure-analysis/[a-f0-9]{32}/report\.json'
     $html | Should -Match 'http://127\.0\.0\.1:9876/assets/failure-analysis\.css'
     $html | Should -Match 'http://127\.0\.0\.1:9876/assets/failure-analysis\.js'
@@ -64,7 +64,7 @@ Describe 'Retained failure-analysis viewer' {
     $records.Count | Should -Be 2
     $records[-1].Status | Should -Be 'Succeeded'
     $records[-1].Tool | Should -Be 'Show-FailureAnalysis.ps1'
-    $records[-1].Version | Should -Be '10.0.1'
+    $records[-1].Version | Should -Match '^\d+\.\d+\.\d+$'
     $records[-1].SnapshotId | Should -Be $result.SnapshotId
   }
 

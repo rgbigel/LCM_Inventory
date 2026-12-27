@@ -36,6 +36,7 @@ param(
 
   [switch]$DryRun,
   [switch]$CheckOnly,
+  [string]$ContextPath = '',
   [Alias('h', '?')]
   [switch]$Help
 )
@@ -52,13 +53,14 @@ if ($Help) {
   Write-Host "  checks for semantic contradiction, and removes the source entry (unclutter)."
   Write-Host ""
   Write-Host "USAGE:" -ForegroundColor Yellow
-  Write-Host "  pwsh LCM_Inventory/tools/Absorb-LcmContextRemark.ps1 -Id <CRP-ID> -TextMatch <pattern> [-DryRun] [-CheckOnly] [-h]"
+  Write-Host "  pwsh LCM_Inventory/tools/Absorb-LcmContextRemark.ps1 -Id <CRP-ID> -TextMatch <pattern> [-DryRun] [-CheckOnly] [-ContextPath <file>] [-h]"
   Write-Host ""
   Write-Host "PARAMETERS:" -ForegroundColor Yellow
   Write-Host "  -Id <string>        : Target proposal ID (e.g. 267 or 'CRP-267')."
   Write-Host "  -TextMatch <string> : Substring or regex pattern matching the remark to absorb."
   Write-Host "  -DryRun             : Preview changes without modifying files."
   Write-Host "  -CheckOnly          : Validate contradiction status only."
+  Write-Host "  -ContextPath <file> : Context file to read (default: .agents\ACTIVE_CONTEXT.md)."
   Write-Host "==========================================================================" -ForegroundColor Cyan
   return
 }
@@ -67,7 +69,7 @@ if ($Help) {
 # 1. Resolve Workspace Paths & Proposal
 # ------------------------------------------------------------------------------
 $workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
-$contextFile = Join-Path $workspaceRoot '.agents\ACTIVE_CONTEXT.md'
+$contextFile = if ($ContextPath) { $ContextPath } else { Join-Path $workspaceRoot '.agents\ACTIVE_CONTEXT.md' }
 if (-not (Test-Path -LiteralPath $contextFile)) {
   throw "ACTIVE_CONTEXT.md was not found at expected path: $contextFile"
 }

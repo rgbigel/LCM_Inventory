@@ -69,9 +69,9 @@ def check(atoms, tools):
     permitted = {key for t in tools.values() if t['admin'] == 1 for key in t['allowed_atoms']}
     for k, atom in sorted(atoms.items()):
         if k not in tools:
-            violations.append(('elevated atom without tool', '-', atom['script'] or atom['executable'], 0))
+            violations.append({'kind': 'elevated-atom-without-tool', 'atom': atom['script'] or atom['executable'], 'line': 0})
         elif not permitted & set(atom['intent_keys_lower']):
-            violations.append(('elevated atom no eligible tool lists', '-', atom['script'], 0))
+            violations.append({'kind': 'elevated-atom-without-permission', 'atom': atom['script'], 'line': 0})
     for k, tool in sorted(tools.items()):
         if not k.endswith(SOURCE_EXT):
             continue
@@ -87,8 +87,8 @@ def check(atoms, tools):
             number = called_at(lines, os.path.basename(atom_key), atom['intent_keys_lower'])
             if not number or (tool['admin'] == 1 and set(atom['intent_keys_lower']) & set(tool['allowed_atoms'])):
                 continue
-            kind = 'eligible tool calls unlisted atom' if tool['admin'] == 1 else 'non-eligible tool calls elevated atom'
-            violations.append((kind, tool['relative_path'], atom['script'], number))
+            kind = 'eligible-tool-invokes-unlisted-atom' if tool['admin'] == 1 else 'non-eligible-tool-invokes-elevated-atom'
+            violations.append({'kind': kind, 'tool': tool['relative_path'], 'atom': atom['script'], 'line': number})
     return violations
 
 
@@ -99,8 +99,8 @@ def main(argv):
     atoms, tools = export.load(args.db)
     violations = check(atoms, tools)
     print('CheckElevation: {0} elevated atom(s), {1} tool(s), {2} violation(s)'.format(len(atoms), len(tools), len(violations)))
-    for kind, tool, atom, number in violations:
-        print('  [{0}] {1}{2} -> {3}'.format(kind, tool, ':{0}'.format(number) if number else '', atom))
+    for v in violations:
+        print('  [{0}] {1}{2} -> {3}'.format(v['kind'], v.get('tool', '-'), ':{0}'.format(v['line']) if v['line'] else '', v['atom']))
     return 3 if violations else 0
 
 

@@ -847,9 +847,16 @@ daemon (it has no SQLite driver; it reloads the file when its time stamp changes
 
 The consistency check of the sources is a separate tool, `tools/Test-LcmElevationConsistency.py` (name
 `CheckElevation`, BUG-457): run on operator request or after a change of the elevation rules, never by a runtime
-procedure. It reports `elevated atom without tool`, `elevated atom no eligible tool lists`, `non-eligible tool calls
-elevated atom` and `eligible tool calls unlisted atom` (exit 3). A call is a line with `&`, `-File`, `do` or
+procedure. It reports `elevated-atom-without-tool`, `elevated-atom-without-permission`,
+`non-eligible-tool-invokes-elevated-atom` and `eligible-tool-invokes-unlisted-atom` (exit 3). A call is a line with `&`, `-File`, `do` or
 `Start-Process` naming the atom, a `Join-Path` variable that is run, or an AHK `-Intent` of the atom.
+**Rule checks (CRP-373, `tools/lcm_rule_checks.py`, name `CheckRules`).** Gate 7 of `Test-GeneralReadiness.ps1` runs the
+mechanical rule checks that are relevant: the rule file or a file the rule applies to changed on disk since the last
+pass (hashes in `data/readiness/rule_checks_state.json`); `CheckElevation` only for a changed rule or permission set.
+A check blocks in a repository once it has passed there, before that it warns. `--all` runs everything, `--table`
+writes [RuleChecks.md](RuleChecks.md). The former gate on the `$ElevatedOperations` list is removed.
+`Test-RepoReadiness.ps1` gate 4 runs the Python unit tests next to Pester.
+
 `Invoke-LcmDaemonCommand` (`modules/LcmDoClient.psm1`) throws when the daemon answers `REFUSED` or `DENIED`.
 
 The catalog build runs the export at its end (3.19.2, BUG-429); with `LCM_TOOLS_DB_PATH` set it reads that store

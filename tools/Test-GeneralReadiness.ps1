@@ -8,8 +8,11 @@
   reparse points, source file encoding, AST parser syntax, and secrets isolation.
   Path: LCM_Inventory/tools/Test-GeneralReadiness.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.6
-  Date: 2026-12-24
+  Version: 10.8.7
+  Date: 2026-12-27
+  Implementation Choices (CRP-373, operator 2026-12-27): the gate on the $ElevatedOperations list is removed (no rule
+  requires the list, the DO daemon enforces elevation); gate 7 runs the rule checks that are relevant for the changes
+  (tools/lcm_rule_checks.py).
   Implementation Choices (CRP-406 revision 4): nested repositories (subfolders with their own .git) are excluded from the
   file gates; the git root is checked only for its own files (it scanned every child repository before).
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
@@ -219,59 +222,8 @@ if (-not (Test-Path -LiteralPath $gitignorePath)) {
   }
 }
 
-# Gate 6: Elevated Operations & Immutability Governance (RULE-ELEV-007)
-Write-Host "`n[Gate 6/7] Validating Elevated Operations & Immutability Governance (RULE-ELEV-007)..." -ForegroundColor Yellow
-$elevatedCheckFailures = [System.Collections.Generic.List[string]]::new()
-$catalogModulePath = Join-Path (Split-Path $repoPath -Parent) 'LCM_Inventory\modules\LcmToolCatalog.psm1'  # CRP-358
-$catalogMap = @{}
-if (Test-Path -LiteralPath $catalogModulePath) {
-  try {
-    Import-Module -Name $catalogModulePath
-    $rawCat = @(Get-LcmToolStoreDocument -Store catalog)
-    $items = if ($rawCat.tools) { $rawCat.tools } else { @($rawCat) }
-    foreach ($item in $items) {
-      if ($item.Name) { $catalogMap[$item.Name] = $item }
-    }
-  } catch {}
-}
-
-foreach ($psf in $psFiles) {
-  if ($psf.Name -eq 'Test-GeneralReadiness.ps1') { continue }
-  $content = [System.IO.File]::ReadAllText($psf.FullName, [System.Text.Encoding]::UTF8)
-  if ($content -match '\$ElevatedOperations|New-Variable\s+-Name\s+ElevatedOperations') {
-    $leaf = $psf.Name
-    # 1. Verify New-Variable with ReadOnly or Constant
-    if ($content -notmatch '(?s)New-Variable\s+-Name\s+ElevatedOperations\s+.*?-Option\s+(?:ReadOnly|Constant)') {
-      $elevatedCheckFailures.Add("$leaf declares ElevatedOperations without immutable -Option ReadOnly/Constant.")
-    }
-    # 2. Verify comment-based help .NOTES has Elevated Operations:
-    if ($content -notmatch '(?i)Elevated\s+Operations:') {
-      $elevatedCheckFailures.Add("$leaf does not document 'Elevated Operations:' in comment-based help (.NOTES).")
-    }
-    # 3. Verify anti-poisoning (no GUI tools like BCompare)
-    if ($content -match '(?i)ElevatedOperations.*BCompare') {
-      $elevatedCheckFailures.Add("$leaf attempts to declare GUI tool BCompare as elevated, violating RULE-ELEV-007.")
-    }
-    # 4. If catalog entry exists, verify catalog parity
-    if ($catalogMap.ContainsKey($leaf)) {
-      $catEntry = $catalogMap[$leaf]
-      if (-not ($catEntry.PSObject.Properties['ElevatedOperations']) -or $null -eq $catEntry.ElevatedOperations) {
-        $elevatedCheckFailures.Add("$leaf defines ElevatedOperations in code, but the tool catalog (tools.db) lacks matching 'ElevatedOperations'.")
-      }
-    }
-  }
-}
-
-if ($elevatedCheckFailures.Count -gt 0) {
-  $gateFailures.Add("Gate 6: Elevated operations governance check failed for $($elevatedCheckFailures.Count) issue(s).")
-  Write-Host "  FAILED: $($elevatedCheckFailures.Count) elevated operations governance issue(s) found." -ForegroundColor Red
-  foreach ($f in ($elevatedCheckFailures | Select-Object -First 5)) { Write-Host "    - $f" -ForegroundColor DarkYellow }
-} else {
-  Write-Host "  Passed: Elevated operations immutability and catalog parity verified (RULE-ELEV-007)." -ForegroundColor Green
-}
-
-# Gate 7: Validating LCM Inventory Exclusivity & Non-Duplication (RULE-SUB-008, RULE-LCM-034)
-Write-Host "`n[Gate 7/7] Validating LCM Inventory Exclusivity (Proposals, DoT, scratch)..." -ForegroundColor Yellow
+# Gate 6: Validating LCM Inventory Exclusivity & Non-Duplication (RULE-SUB-008, RULE-LCM-034)
+Write-Host "`n[Gate 6/7] Validating LCM Inventory Exclusivity (Proposals, DoT, scratch)..." -ForegroundColor Yellow
 if ($repoName -like 'LCM_*' -and $repoName -ne 'LCM_Inventory') {
   $exclusivityFailures = [System.Collections.Generic.List[string]]::new()
   $prohibitedDirs = @('docs\Proposals', 'Proposals', 'DoT', 'scratch')
@@ -282,7 +234,7 @@ if ($repoName -like 'LCM_*' -and $repoName -ne 'LCM_Inventory') {
     }
   }
   if ($exclusivityFailures.Count -gt 0) {
-    $gateFailures.Add("Gate 7: LCM Inventory Exclusivity check failed for $($exclusivityFailures.Count) prohibited path(s).")
+    $gateFailures.Add("Gate 6: LCM Inventory Exclusivity check failed for $($exclusivityFailures.Count) prohibited path(s).")
     Write-Host "  FAILED: Prohibited directory found in governed LCM_* repository." -ForegroundColor Red
     foreach ($ef in $exclusivityFailures) { Write-Host "    - $ef" -ForegroundColor DarkYellow }
   } else {
@@ -290,6 +242,14 @@ if ($repoName -like 'LCM_*' -and $repoName -ne 'LCM_Inventory') {
   }
 } else {
   Write-Host "  Passed: LCM Inventory exclusivity check satisfied." -ForegroundColor Green
+}
+
+# Gate 7: relevance-checked rule checks (CRP-373); replaces the former elevation list gate
+Write-Host "`n[Gate 7/7] Rule checks (only where relevant)..." -ForegroundColor Yellow
+$ruleChecks = Join-Path $PSScriptRoot 'lcm_rule_checks.py'
+& (Get-LcmRuntimePath -Key 'python') -I $ruleChecks --repo $repoPath
+if ($LASTEXITCODE -ne 0) {
+  $gateFailures.Add("Gate 7: rule checks reported blocking findings (CheckRules, exit $LASTEXITCODE).")
 }
 
 Write-Host "`n=================================================================" -ForegroundColor Cyan

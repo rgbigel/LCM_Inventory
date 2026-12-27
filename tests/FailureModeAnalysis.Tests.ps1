@@ -128,7 +128,7 @@ Describe 'Session failure mode analysis' {
     $selection = Select-FailureEvidence -Events $events -From 'again'
     $text = New-FailureMarkdown -Selection $selection -Findings @() -HostName Offline -SessionId fixture -Source fixture -Lifecycle @('valid') -Actions @('none') -Limitations @('limited') -GeneratedAt ([DateTimeOffset]'2026-10-21T19:20:30+02:00')
     $text | Should -Match 'Generator: Invoke-FailureModeAnalysis.ps1'
-    $text | Should -Match 'Version: 10.0.1'
+    $text | Should -Match ('Version: ' + [regex]::Escape([string](Get-FailureAnalysisProducer).Version))
     $text | Should -Match '## Summary'
     $text | Should -Match '2026-10-21 19:20:30 \+02:00'
     $text | Should -Match 'Anchor: Literal user input: again'
@@ -153,7 +153,7 @@ Describe 'Session failure mode analysis' {
     $roundTrip.ExecutionFlow[0].Arguments.command | Should -Be $toolArguments.command
     $roundTrip.Events[0].Text | Should -Be "inspect CRP-304`nsecond line"
     $roundTrip.Producer | Should -Be 'Invoke-FailureModeAnalysis.ps1'
-    $roundTrip.ProducerVersion | Should -Be '10.0.1'
+    $roundTrip.ProducerVersion | Should -Be (Get-FailureAnalysisProducer).Version
   }
 
   It 'writes a Markdown and JSON sibling pair without a BOM or evidence loss' {

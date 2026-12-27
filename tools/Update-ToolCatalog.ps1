@@ -213,7 +213,7 @@ $metadataOverrides = @{
     NoExit         = $false
     Category       = "Keyboard"
     Description    = "AHK script (resident, started at logon from the Startup folder): forces Caps Lock off via SetCapsLockState AlwaysOff and a 500 ms timer; source LCM_Tools/tools/AHK/CapsOff.ahk."
-    Example        = "Start-Process AutoHotkey64.exe 'D:\Git_Repositories\LCM_Tools\tools\AHK\CapsOff.ahk'"
+    Example        = "Start-Process AutoHotkey64.exe 'LCM_Tools\tools\AHK\CapsOff.ahk'"
   }
   "Mount-MacriumBrowseDialog.ahk" = @{
     ShortName      = "MacriumBrowseDialogAtom"
@@ -611,6 +611,10 @@ $metadataOverrides = @{
   "AdminShell.ps1" = @{
   }
   "Mount-MacriumLatestBaseline.ps1" = @{
+  }
+  "lcm_rule_checks.py" = @{
+    ShortName   = "CheckRules"
+    Description = "Rule checks of the publish gate on request (--all), rule-to-check table (--table) (CRP-373)."
   }
   "Test-LcmElevationConsistency.py" = @{
     ShortName   = "CheckElevation"

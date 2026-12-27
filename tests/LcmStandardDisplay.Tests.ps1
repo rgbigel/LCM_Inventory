@@ -31,7 +31,7 @@ AfterAll {
 Describe 'Standard Display HTTP opener' {
   BeforeEach {
     Mock Invoke-WebRequest -ModuleName LcmStandardDisplayFixture {
-      [pscustomobject]@{ StatusCode = 200; Headers = @{ 'Content-Type' = 'text/html; charset=utf-8' } }
+      [pscustomobject]@{ StatusCode = 200; Headers = @{ 'Content-Type' = 'text/html; charset=utf-8' }; Content = '' }
     }
     Mock Invoke-RestMethod -ModuleName LcmStandardDisplayFixture {
       param($Uri)

@@ -2,7 +2,7 @@
 # TrampolineBanner.Tests.ps1 - Tests for CRP-316 Trampoline Identification Banner
 # ==============================================================================
 BeforeAll {
-  $cmdDir = Join-Path $PSScriptRoot '..\Cmd'
+  $cmdDir = Join-Path $PSScriptRoot '..\DoT'
 }
 
 Describe 'CRP-316: Trampoline Window Caller Context and Goal Identification Banner' {

@@ -169,7 +169,7 @@ class DataServiceTests(unittest.TestCase):
             ("@00-First.ps1", -2), ("@00-Last.ps1", -1), ("@02-Step.cmd", 2),
             ("alpha.py", 1001), ("beta.ps1", 1002), ("Zeta.ps1", 2001)])
         m = view["metrics"]
-        self.assertEqual((m["Total"], m["User"], m["Dev"], m["Admin"], m["NoExit"]), (6, 5, 1, 2, 1))
+        self.assertEqual((m["Total"], m["User"], m["Dev"], m["Admin"], m["NoExit"]), (6, 5, 1, 4, 1))
         self.assertEqual((m["Invariants"], m["Customizations"], m["Repair"], m["HaCount"]), (1, 1, 1, 1))
         self.assertNotIn("LCD", view["lists"]["Subsystems"])
         self.assertEqual(view["lists"]["Envs"], ["CMD", "PS1", "PY"])

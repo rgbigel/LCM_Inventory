@@ -55,7 +55,7 @@ if ($Help) {
   Write-Host '  1 Universal general LCM readiness (Test-GeneralReadiness.ps1)'
   Write-Host '  2 Tripartite documentation (Architecture, Requirements, Implementation)'
   Write-Host '  3 CM engine structure (rules link, catalog, intents, inventory, tools.db, proposals.db, do.exe)'
-  Write-Host '  4 Unit tests (tests/*.Tests.ps1; skipped with -MinimalTests)'
+  Write-Host '  4 Unit tests (tests/*.Tests.ps1 and tests/test_*.py; skipped with -MinimalTests)'
   Write-Host 'USAGE:'
   Write-Host '  pwsh LCM_Inventory/tools/Test-RepoReadiness.ps1 [-MinimalTests] [-h]'
   Write-Host '=========================================================================='
@@ -178,6 +178,13 @@ if ($MinimalTests) {
       $failedNames = @($res.FailedNames) | Select-Object -First 10
       throw ([string]$res.Failed + ' of ' + [string]$res.Total + ' failed: ' + ($failedNames -join ' | '))
     }
+    # CRP-373: the Python unit tests run next to Pester, in their own process
+    Import-Module -Name (Join-Path $repoRoot 'modules\LcmRuntimeAtoms.psm1')
+    Push-Location -LiteralPath $repoRoot
+    try {
+      $pyReport = @(& (Get-LcmRuntimePath -Key 'python') -m unittest discover -s tests -p 'test_*.py' 2>&1)
+      if ($LASTEXITCODE -ne 0) { throw ('Python unit tests failed: ' + (($pyReport | Select-Object -Last 3) -join ' ')) }
+    } finally { Pop-Location }
     Add-GateResult -Id 4 -Name 'Unit Tests' -Status 'PASSED' -Details ([string]$res.Passed + ' passed in ' + [string]$res.Files + ' files') -Timer $t
   } catch {
     Add-GateResult -Id 4 -Name 'Unit Tests' -Status 'FAILED' -Details 'Unit tests failed' -Timer $t -FailureReason $_.Exception.Message
