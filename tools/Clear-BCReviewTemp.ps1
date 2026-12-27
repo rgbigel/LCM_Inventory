@@ -7,8 +7,10 @@
              Safely preserves and unlinks Approach A directory links (ACTIVE_BASELINE and ACTIVE_LIVE) per RULE-PS-018.
     Path: tools/Clear-BCReviewTemp.ps1
     Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
-    Version: 10.8.2
-    Date: 2026-12-14
+    Version: 10.8.3
+    Date: 2026-12-27
+    Implementation Choices (BUG-456, operator 2026-12-27): review folders are removed also while Beyond Compare runs;
+             cohort folders stay while a cohort is open.
     Implementation Choices (BUG-407): directory symlinks are treated like links (never listed as review folders,
              unlinked before a tree is deleted), since workspace links are relative symlinks.
 #>
@@ -159,13 +161,19 @@ elseif ($hasOlderThan) {
 
 $activeBaselineJunction = Join-Path $scratchReviewDir "ACTIVE_BASELINE"
 $activeLiveJunction = Join-Path $scratchReviewDir "ACTIVE_LIVE"
-$bcRunning = @(Get-CimInstance Win32_Process -Filter "Name = 'BCompare.exe'" -ErrorAction SilentlyContinue).Count -gt 0
+
+# BUG-456: a running Beyond Compare does not use these folders. Cohort receipts stay while a cohort is open
+# (completion needs them).
+if (@($toDelete | Where-Object { $_.Name -match '^(BCR-Cohort|COH)-' }).Count -gt 0) {
+    $probe = 'import sys; sys.path.insert(0, sys.argv[1]); import lcm_scratch_cleanup as c; from pathlib import Path; print(int(c.open_cohort(Path(sys.argv[2]))))'
+    $cohortOpen = & python -I -c $probe $PSScriptRoot $workspaceRoot 2>$null
+    if ("$cohortOpen" -ne '0') {
+        Write-Host "Keeping cohort review folders (a cohort is open, or the ledger could not be read)." -ForegroundColor Yellow
+        $toDelete = @($toDelete | Where-Object { $_.Name -notmatch '^(BCR-Cohort|COH)-' })
+    }
+}
 
 if ($toDelete.Count -gt 0) {
-    if ($bcRunning) {
-        Write-Warning "Beyond Compare is active. No review directories or staging manifests were removed; close the review before cleanup."
-        $toDelete = @()
-    }
     $deletedCount = 0
     foreach ($target in $toDelete) {
         try {

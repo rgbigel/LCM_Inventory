@@ -5,15 +5,16 @@ Purpose: Removes temporary items of LCM_Inventory/scratch (temp session folders,
          older than the age limit and have no remaining user, together with what only they reference.
 Path: LCM_Inventory/tools/lcm_scratch_cleanup.py
 Authors: Rolf, Claude
-Version: 10.8.0
+Version: 10.8.1
 Status: Production Engine
-Date: 2026-12-24
+Date: 2026-12-27
 Implementation Choices (CRP-448, operator 2026-12-24):
   - Unit of removal: a direct child of scratch; in BC_Review one review folder; in claude one session folder
     (claude/<project>/<session>) or loose file. Age = newest file time inside the unit (never a folder's modification
     time, which is operator-owned); an empty folder counts by its creation time.
-  - Always kept: claude/bundled-skills; all BC_Review folders while Beyond Compare runs; every cohort review folder
-    (BC_Review/BCR-Cohort-*, COH-*) while any cohort is open (their names carry no item number).
+  - Always kept: claude/bundled-skills; BC_Review/review-window.json (record of the open review window); every cohort
+    review folder (BC_Review/BCR-Cohort-*, COH-*) while any cohort is open (their names carry no item number). A running
+    Beyond Compare keeps nothing (BUG-456, operator 2026-12-27).
   - Never removed, whatever the age: what an unfinished proposal refers to (ledger row, bundle documents, item texts)
     or what is named after it; unfinished is every state except pushed, rejected, withdrawn and superseded.
   - Temporary by definition (operator 2026-12-24): a backup copy (db-backups, db-dumps) is removed once a push
@@ -43,7 +44,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-KEEP = ('claude/bundled-skills',)
+KEEP = ('claude/bundled-skills', 'BC_Review/review-window.json')
 BACKUP_FOLDERS = ('db-backups', 'db-dumps')
 NO_LINK_SCAN = ('.git', 'node_modules', '.venv')
 FINISHED = ('pushed', 'rejected', 'withdrawn', 'superseded')
@@ -124,12 +125,7 @@ def scheduled_task_text() -> str:
     return os.path.normcase(result.stdout.decode('mbcs', errors='replace')) if result.returncode == 0 else ''
 
 
-def process_running(image: str) -> bool:
-    result = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq ' + image, '/NH'], capture_output=True)
-    return image.lower() in result.stdout.decode('mbcs', errors='replace').lower()
-
-
-def plan(root: Path, days: float, tasks: str, review_open: bool,
+def plan(root: Path, days: float, tasks: str,
          items: list[tuple[str, str]], pushed: set[str] = frozenset(),
          pushed_at: float = 0.0, cohort_open: bool = False) -> tuple[list[Path], list[tuple[Path, str]]]:
     """(units to remove, [(old unit kept, reason)])."""
@@ -156,8 +152,6 @@ def plan(root: Path, days: float, tasks: str, review_open: bool,
             kept.append((unit, 'always kept'))
         elif cohort_open and rel.startswith(('BC_Review/BCR-Cohort-', 'BC_Review/COH-')):
             kept.append((unit, 'a cohort is open'))
-        elif review_open and rel.startswith('BC_Review/'):
-            kept.append((unit, 'Beyond Compare is running'))
         elif keys[unit] + os.sep in tasks or keys[unit] + '"' in tasks or keys[unit] + '<' in tasks:
             kept.append((unit, 'used by a scheduled task'))
         else:
@@ -322,7 +316,7 @@ def main() -> int:
     if not tasks:
         print('[ERROR] scheduled tasks cannot be read; nothing removed')
         return 1
-    remove, kept = plan(root, args.days, tasks, process_running('BCompare.exe'), open_item_texts(root),
+    remove, kept = plan(root, args.days, tasks, open_item_texts(root),
                         pushed_items(root), last_push_time(root), open_cohort(root))
     lines = ['{0} (age limit {1:g} days): {2} item(s)'.format('Removing' if args.apply else 'Would remove', args.days,
                                                              len(remove))]
@@ -339,7 +333,7 @@ def main() -> int:
         total += size
         lines.append('  {0}: {1}'.format(state, unit.relative_to(scratch).as_posix()))
     lines += ['  kept: {0} ({1})'.format(u.relative_to(scratch).as_posix(), why) for u, why in kept]
-    lines.append('[SUMMARY] lcm_scratch_cleanup 10.8.0: {0} item(s), {1:.1f} MB, {2} failed'.format(
+    lines.append('[SUMMARY] lcm_scratch_cleanup 10.8.1: {0} item(s), {1:.1f} MB, {2} failed'.format(
         len(remove), total / 1048576, failed))
     if args.apply:
         lines += ['  git worktree entry dropped: ' + e for e in drop_worktree_entries(root, gone)]

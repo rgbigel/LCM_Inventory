@@ -5,7 +5,7 @@ Purpose: Register LCM_Tools CapsOff.ahk in the tool catalog store
 Path: LCM_Inventory/docs/Proposals/442_CRP-Register-LCM-Tools-CapsOff-ahk-in-the-tool-catalog/Specification CRP-442.md  
 Authors: Rolf  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-24 13:46:56
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf
 Date: 2026-12-24 13:46:56
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```

@@ -329,7 +329,7 @@ session folder or loose file of `claude`; age = newest file time inside (folder 
 Never removed: what an unfinished proposal refers to (ledger row, bundle documents in any repository, item texts:
 path below `scratch`, file name of a loose file) or what is named after it; unfinished = every state except pushed,
 rejected, withdrawn, superseded. Temporary copies do not wait for the age limit: `db-backups` / `db-dumps` entries go once a push happened after them
-(`PUSH_EXECUTED` in `cm_activity.log`), a unit named after a pushed proposal at once. Also kept: `claude/bundled-skills`, `BC_Review` while Beyond Compare runs, cohort review folders while any cohort is open, units named by a scheduled task or
+(`PUSH_EXECUTED` in `cm_activity.log`), a unit named after a pushed proposal at once. Also kept: `claude/bundled-skills`, `BC_Review/review-window.json`, cohort review folders while any cohort is open, units named by a scheduled task or
 targeted by a link that stays. A unit that only removed units link to is removed with them; links are removed, never
 followed; nothing outside `scratch` is removed; a git worktree entry is dropped only when its folder lay inside a removed item
 (no general prune). Administration data (ledger, tool catalog, inventory, review receipts, logs, SQL projections) is
@@ -411,7 +411,7 @@ Every link of the workspace is a directory symbolic link whose target is relativ
 | `tools/Test-LCMRuleHealth.ps1` | Resolves relative link targets; states `Link Valid`, `Link Invalid Target`, `Missing Link`. |
 | `tools/Test-LcmDeterministicGate.ps1` | Checks `<repo>\.agents` as link to `LCM_AI\.agents` (link: warning). |
 | `tools/Test-Guardrail.ps1` (`-Scan`) | An ignored path that is itself a link counts as reached through a link (git lists a symlink as one ignored file). |
-| `tools/Clear-BCReviewTemp.ps1` | Treats symlinks like junctions (never review folders, unlinked before a tree is deleted). |
+| `tools/Clear-BCReviewTemp.ps1` | Treats symlinks like junctions (never review folders, unlinked before a tree is deleted). Removes folders also while Beyond Compare runs; cohort folders stay while a cohort is open. The push runs it with `-All` and writes `HKLM\SOFTWARE\LCM\MRPushTimeStamp` through DO with `Set-LcmMachineRegistry.ps1` (BUG-456). |
 | LCM_Tools link utilities (`ReplaceByJunction.ps1`, `RelocateJunctions.ps1`, `Copy-JunctionsOnly.psm1`, `LcmJunctionFixer.ps1`, migration scripts) | Create symlinks (`ConvertTo-LcmLinkTarget`: relative on the same drive, absolute across drives); `Resolve-LcmLinkTarget` resolves relative targets; checks accept both kinds. |
 
 Git sees a symlink as a file: ignore entries for links carry no trailing slash (`.agents`, `.copilot/Rules`, `.venv`); `.githooks` stays in the local `.git/info/exclude` (BUG-395).

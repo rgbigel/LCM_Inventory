@@ -5,7 +5,7 @@ Purpose: Completion fails when the origin repository has only excluded changes
 Path: LCM_Inventory/docs/Proposals/455_BUG-Completion-fails-when-the-origin-repository-has-on/Specification BUG-455.md  
 Authors: Rolf  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-26 21:14:01
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf
 Date: 2026-12-26 21:14:01
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 6
 App-ID: None
 ```

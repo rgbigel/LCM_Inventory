@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26 20:49:46",
+  "generated_at": "2026-12-27 10:10:00",
   "generator": "LCM_Inventory/tools/Export-LcmElevationPolicy.py",
   "source": "LCM_Inventory/data/tools/tools.db",
   "rule": "CRP-427: elevated only for an atom in the list of a tool with admin 1 and an admin user; without a caller tool the atom lists itself",
@@ -733,7 +733,7 @@
     "LCM_Inventory\\tools\\Invoke-LCM_GoodMorning.ps1": 1,
     "LCM_Inventory\\tools\\Invoke-LCM_GoodNight.ps1": 0,
     "LCM_Inventory\\tools\\Invoke-LCM_Maintenance.ps1": 0,
-    "LCM_Inventory\\tools\\Invoke-LCM_Push.ps1": 0,
+    "LCM_Inventory\\tools\\Invoke-LCM_Push.ps1": 1,
     "LCM_Inventory\\tools\\Invoke-LcmAction.ps1": 0,
     "LCM_Inventory\\tools\\Invoke-LcmDecisionGate.ps1": 0,
     "LCM_Inventory\\tools\\Invoke-LcmDisplayRender.ps1": 0,
@@ -1051,6 +1051,9 @@
     ],
     "LCM_Inventory\\tools\\Invoke-LCM_GoodMorning.ps1": [
       "invoke-macriummountworker",
+      "set-lcmmachineregistry"
+    ],
+    "LCM_Inventory\\tools\\Invoke-LCM_Push.ps1": [
       "set-lcmmachineregistry"
     ],
     "LCM_Inventory\\tools\\Invoke-MacriumBcrReview.ps1": [

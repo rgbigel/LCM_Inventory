@@ -13,8 +13,11 @@
     Implementation Choices (BUG-348): -DryRun skips every mutating pre-push step (Update-Gemini export commit,
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
-    Version: 10.8.16
-    Date: 2026-12-22
+    Version: 10.8.17
+    Date: 2026-12-27
+    Implementation Choices (BUG-456, operator 2026-12-27): MRPushTimeStamp is written through DO by the elevated atom
+    Set-LcmMachineRegistry.ps1; the post-push cleanup removes all BC_Review folders (Clear-BCReviewTemp -All), also
+    while Beyond Compare runs.
     Implementation Choices (CRP-439, operator 2026-12-22): no held repositories; a governed repository is published when
     it passes readiness (step 4a); a failing gate with a known deterministic repair (gate 1 rules link: Repair-LCMRules.ps1,
     gate 2 UTF-8 BOM: Repair-LcmLineEndings.py --strip-bom) is repaired, re-checked and committed as a checkpoint
@@ -51,6 +54,8 @@
     to the active LCM version is held back and reported, never pushed. A non-governed repository is pushed as backup
     and never fails by LCM rules (an 'LCM Standard Pre-Push Hook' found there is not run); its failed push is reported
     without blocking the governed cohort or the pushed transition.
+.DEPENDENCIES
+  - Set-LcmMachineRegistry.ps1 (elevated, through DO; writes the push time)
 #>
 
 [CmdletBinding()]
@@ -117,6 +122,9 @@ if ($Help) {
     Write-Host "                     only repositories outside the LCM core, operator decision per case)"
     Write-Host "  -DryRun          : Simulate push without modifying remotes"
     Write-Host "  -Help (-h, -?)   : Displays this help screen"
+    Write-Host ""
+    Write-Host "ADMIN DEPENDENCIES:" -ForegroundColor Yellow
+    Write-Host "  Set-LcmMachineRegistry.ps1 (elevated through DO) writes HKLM:\SOFTWARE\LCM\MRPushTimeStamp."
     Write-Host "==========================================================================" -ForegroundColor Cyan
     return
 }
@@ -612,11 +620,15 @@ if ($cohortPushed) {
         Write-Host "`n  -> Appended PUSH_EXECUTED record to cm_activity.log" -ForegroundColor Green
 
         try {
-            $lcmRegKey = 'HKLM:\SOFTWARE\LCM'
-            if (-not (Test-Path -LiteralPath $lcmRegKey)) {
-                New-Item -Path $lcmRegKey -Force | Out-Null
+            # BUG-456: the HKLM write runs in the elevated atom through DO (CRP-343 / CRP-427); success is read back.
+            Import-Module (Join-Path $workspaceRoot 'LCM_Inventory\modules\LcmDoClient.psm1') -Force
+            $registryAtom = Join-Path $workspaceRoot 'LCM_Inventory\tools\Set-LcmMachineRegistry.ps1'
+            $regCmd = "& pwsh -NoProfile -ExecutionPolicy Bypass -File '$registryAtom' -KeyPath 'HKLM:\SOFTWARE\LCM' -Name 'MRPushTimeStamp' -Value '$pushTimestamp'"
+            $res = Invoke-LcmDaemonCommand -Command $regCmd -Sync -Elevated -TimeoutSeconds 30
+            $written = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LCM' -Name 'MRPushTimeStamp' -ErrorAction SilentlyContinue).MRPushTimeStamp
+            if ($written -ne $pushTimestamp) {
+                throw "DO did not write the value (status $($res.status)): $($res.stderr)"
             }
-            Set-ItemProperty -Path $lcmRegKey -Name 'MRPushTimeStamp' -Value $pushTimestamp -Force | Out-Null
             Write-Host "  -> Updated host telemetry HKLM:\SOFTWARE\LCM\MRPushTimeStamp: $pushTimestamp" -ForegroundColor Green
         } catch {
             Write-Warning "Could not update registry MRPushTimeStamp: $($_.Exception.Message)"
@@ -676,10 +688,10 @@ if ($cohortPushed) {
 $clearBcrScript = Join-Path $workspaceRoot "LCM_Inventory\tools\Clear-BCReviewTemp.ps1"
 if ($cohortPushed -and (Test-Path -LiteralPath $clearBcrScript)) {
     if ($DryRun) {
-        Write-Host "`n  -> [DRY RUN] Would execute automated Beyond Compare review scratch cleanup (Clear-BCReviewTemp -Purge)" -ForegroundColor Yellow
+        Write-Host "`n  -> [DRY RUN] Would execute automated Beyond Compare review scratch cleanup (Clear-BCReviewTemp -All)" -ForegroundColor Yellow
     } else {
         Write-Host "`n[Post-Push Pipeline] Executing automated Beyond Compare review scratch cleanup..." -ForegroundColor Yellow
-        & pwsh -File $clearBcrScript -Purge -NoExplorer
+        & pwsh -File $clearBcrScript -All -NoExplorer
     }
 }
 

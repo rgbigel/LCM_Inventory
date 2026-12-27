@@ -5,8 +5,8 @@ Purpose: Tests of the scratch cleanup (CRP-448): age limit, kept items, users (s
          only referenced by removed ones, links removed without following, references of unfinished proposals.
 Path: LCM_Inventory/tests/test_lcm_scratch_cleanup.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-24
+Version: 10.8.1
+Date: 2026-12-27
 """
 
 import os
@@ -51,15 +51,14 @@ class ScratchCleanupTests(unittest.TestCase):
         self.file('claude/proj/old-session/out.txt')
         self.file('claude/proj/new-session/out.txt', old=False)
         self.file('BC_Review/BCR-1/x.json')
-        remove, _ = cleanup.plan(self.root, 7, '', True, [])
-        self.assertEqual(self.names(remove), ['claude/proj/old-session', 'old.py'])
-        remove, _ = cleanup.plan(self.root, 7, '', False, [])
-        self.assertIn('BC_Review/BCR-1', self.names(remove))
+        self.file('BC_Review/review-window.json')
+        remove, _ = cleanup.plan(self.root, 7, '', [])
+        self.assertEqual(self.names(remove), ['BC_Review/BCR-1', 'claude/proj/old-session', 'old.py'])
 
     def test_scheduled_task_keeps_its_file(self):
         used = self.file('tool/run.py')
         tasks = os.path.normcase('<Arguments>' + str(used) + ' 240</Arguments><Command>' + str(used) + '</Command>')
-        remove, kept = cleanup.plan(self.root, 7, tasks, False, [])
+        remove, kept = cleanup.plan(self.root, 7, tasks, [])
         self.assertEqual(remove, [])
         self.assertEqual(kept[0][1], 'used by a scheduled task')
 
@@ -72,7 +71,7 @@ class ScratchCleanupTests(unittest.TestCase):
             os.symlink(outside / 'keep.txt', self.scratch / 'session' / 'to-outside')
         except OSError:
             self.skipTest('links cannot be created here')
-        remove, _ = cleanup.plan(self.root, 7, '', False, [])
+        remove, _ = cleanup.plan(self.root, 7, '', [])
         self.assertEqual(self.names(remove), ['session', 'shared'])
         for unit in remove:
             cleanup.delete(unit)
@@ -85,7 +84,7 @@ class ScratchCleanupTests(unittest.TestCase):
             os.symlink(target, self.scratch / 'young' / 'to-shared', target_is_directory=True)
         except OSError:
             self.skipTest('links cannot be created here')
-        remove, kept = cleanup.plan(self.root, 7, '', False, [])
+        remove, kept = cleanup.plan(self.root, 7, '', [])
         self.assertEqual(remove, [])
         self.assertEqual(kept[0][1], 'a remaining link points into it')
 
@@ -96,7 +95,7 @@ class ScratchCleanupTests(unittest.TestCase):
         self.file('poster-old/a.svg')
         self.file('free.py')
         items = [('CRP-358', 'held text'), ('CRP-500', 'uses complete_324.py and lcm_inventory/scratch/poster/a.svg')]
-        remove, kept = cleanup.plan(self.root, 7, '', False, items)
+        remove, kept = cleanup.plan(self.root, 7, '', items)
         self.assertEqual(self.names(remove), ['free.py', 'poster-old'])
         self.assertEqual(sorted(why for _, why in kept),
                          ['referred to by unfinished CRP-358', 'referred to by unfinished CRP-500',
@@ -108,9 +107,9 @@ class ScratchCleanupTests(unittest.TestCase):
         self.file('CRP-358/copy.db', old=False)
         self.file('CRP-500/copy.db', old=False)
         items = [('CRP-500', 'restore from scratch/db-dumps/kept-for-open.sql')]
-        remove, _ = cleanup.plan(self.root, 7, '', False, items, {'358'}, time.time() + 60)
+        remove, _ = cleanup.plan(self.root, 7, '', items, {'358'}, time.time() + 60)
         self.assertEqual(self.names(remove), ['CRP-358', 'db-backups/before.sql'])
-        remove, _ = cleanup.plan(self.root, 7, '', False, items, set(), 0.0)
+        remove, _ = cleanup.plan(self.root, 7, '', items, set(), 0.0)
         self.assertEqual(remove, [])
 
     def test_only_worktree_entries_of_removed_items_are_dropped(self):
@@ -125,10 +124,10 @@ class ScratchCleanupTests(unittest.TestCase):
     def test_cohort_folders_stay_while_a_cohort_is_open(self):
         self.file('BC_Review/BCR-Cohort-0a1b/x.json')
         self.file('BC_Review/COH-331/x.json')
-        remove, kept = cleanup.plan(self.root, 7, '', False, [], cohort_open=True)
+        remove, kept = cleanup.plan(self.root, 7, '', [], cohort_open=True)
         self.assertEqual(remove, [])
         self.assertEqual({why for _, why in kept}, {'a cohort is open'})
-        remove, _ = cleanup.plan(self.root, 7, '', False, [], cohort_open=False)
+        remove, _ = cleanup.plan(self.root, 7, '', [], cohort_open=False)
         self.assertEqual(self.names(remove), ['BC_Review/BCR-Cohort-0a1b', 'BC_Review/COH-331'])
 
 
