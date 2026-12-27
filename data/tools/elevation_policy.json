@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27 10:10:00",
+  "generated_at": "2026-12-27 12:41:29",
   "generator": "LCM_Inventory/tools/Export-LcmElevationPolicy.py",
   "source": "LCM_Inventory/data/tools/tools.db",
   "rule": "CRP-427: elevated only for an atom in the list of a tool with admin 1 and an admin user; without a caller tool the atom lists itself",
@@ -823,6 +823,7 @@
     "LCM_Inventory\\tools\\Test-LCM_Drift.ps1": 0,
     "LCM_Inventory\\tools\\Test-LCM_Readiness.ps1": 0,
     "LCM_Inventory\\tools\\Test-LcmDeterministicGate.ps1": 0,
+    "LCM_Inventory\\tools\\Test-LcmElevationConsistency.py": 0,
     "LCM_Inventory\\tools\\Test-LcmExternalToolDocumentation.ps1": 0,
     "LCM_Inventory\\tools\\Test-LcmGitRootPaths.py": 0,
     "LCM_Inventory\\tools\\Test-LcmStrategyConsistency.ps1": 0,
@@ -854,6 +855,7 @@
     "LCM_Inventory\\tools\\lcm_open_items.py": 0,
     "LCM_Inventory\\tools\\lcm_proposal_store.py": 0,
     "LCM_Inventory\\tools\\lcm_resume_host.py": 0,
+    "LCM_Inventory\\tools\\lcm_rule_checks.py": 0,
     "LCM_Inventory\\tools\\lcm_rule_drift.py": 0,
     "LCM_Inventory\\tools\\lcm_schema_descriptions.py": 0,
     "LCM_Inventory\\tools\\lcm_scratch_cleanup.py": 0,
@@ -1057,15 +1059,18 @@
       "set-lcmmachineregistry"
     ],
     "LCM_Inventory\\tools\\Invoke-MacriumBcrReview.ps1": [
+      "dismount-macriumcurrentbaseline",
       "invoke-macriummountworker",
       "set-lcmmachineregistry"
     ],
     "LCM_Inventory\\tools\\Invoke-MacriumDailyBcrBaseline.ps1": [
+      "dismount-macriumcurrentbaseline",
       "invoke-macriummountworker",
       "set-lcmmachineregistry"
     ],
     "LCM_Inventory\\tools\\Invoke-MacriumMountWorker.ps1": [
-      "invoke-macriummountworker"
+      "invoke-macriummountworker",
+      "mount-macriumbrowsedialog"
     ],
     "LCM_Inventory\\tools\\Invoke-ProposalAction.ps1": [
       "invoke-macriummountworker",
@@ -1288,73 +1293,5 @@
     "SystemConfiguration\\Source\\asus-debloater.ps1": [
       "systemconfigurationasusdebloater"
     ]
-  },
-  "violations": [
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "HaSSD06_Inventory\\tools\\Build-HaInventoryViewer.ps1",
-      "atom": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "detail": "admin 0; line 86: $dispatcher = join-path $workspaceroot 'lcm_inventory\\tools\\invoke-interactivedesktop.ps1'"
-    },
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "HaSSD06_Inventory\\tools\\Show-HaInventoryApp.ps1",
-      "atom": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "detail": "admin 0; line 3903: $dispatcher = join-path $workspaceroot 'lcm_inventory\\tools\\invoke-interactivedesktop.ps1'"
-    },
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "LCM_Inventory\\tools\\Invoke-CompactBCompareReview.ps1",
-      "atom": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "detail": "admin 0; line 54: (join-path $psscriptroot 'invoke-interactivedesktop.ps1'),"
-    },
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "LCM_Inventory\\tools\\Invoke-LcmAction.ps1",
-      "atom": "LCM_Inventory/tools/LcmDesktopDaemon.ps1",
-      "detail": "admin 0; line 91: $regscript = join-path $workspaceroot 'lcm_inventory\\tools\\register-lcmdesktopdaemon.ps1'"
-    },
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "LCM_Inventory\\tools\\Invoke-LcmAction.ps1",
-      "atom": "LCM_Inventory/tools/Register-LcmDesktopDaemon.ps1",
-      "detail": "admin 0; line 91: $regscript = join-path $workspaceroot 'lcm_inventory\\tools\\register-lcmdesktopdaemon.ps1'"
-    },
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "LCM_Inventory\\tools\\Invoke-LcmProtocol.ps1",
-      "atom": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "detail": "admin 0; line 136: $dispatcher = join-path $toolsdir 'invoke-interactivedesktop.ps1'"
-    },
-    {
-      "kind": "eligible-tool-invokes-unlisted-atom",
-      "tool": "LCM_Inventory\\tools\\Invoke-MacriumMountWorker.ps1",
-      "atom": "LCM_Inventory/tools/automation/Mount-MacriumBrowseDialog.ahk",
-      "detail": "admin 1; line 164: $ahkautomationscript = join-path $inventoryroot 'tools\\automation\\mount-macriumbrowsedialog.ahk'"
-    },
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "LCM_Inventory\\tools\\Invoke-PrivilegedTool.ps1",
-      "atom": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "detail": "admin 0; line 340: $desktopdispatcher = join-path $workspaceroot \"lcm_inventory\\tools\\invoke-interactivedesktop.ps1\""
-    },
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "LCM_Inventory\\tools\\Show-Actions.ps1",
-      "atom": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "detail": "admin 0; line 150: $dispatcher = join-path $toolsdir \"invoke-interactivedesktop.ps1\""
-    },
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "LCM_Inventory\\tools\\Show-LastLog.ps1",
-      "atom": "LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1",
-      "detail": "admin 0; line 117: $interactivedesktopscript = join-path $toolsdir 'invoke-interactivedesktop.ps1'"
-    },
-    {
-      "kind": "non-eligible-tool-invokes-elevated-atom",
-      "tool": "LCM_Inventory\\tools\\Show-LcmDaemon.ps1",
-      "atom": "LCM_Inventory/tools/LcmDesktopDaemon.ps1",
-      "detail": "admin 0; line 103: $daemonscript = join-path $toolsdir 'lcmdesktopdaemon.ps1'"
-    }
-  ]
+  }
 }

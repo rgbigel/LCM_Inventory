@@ -1606,7 +1606,7 @@ try {
   }
   [void]$sb.AppendLine('')
 
-  [System.IO.File]::WriteAllText($readmePath, $sb.ToString(), $utf8NoBom)
+  [System.IO.File]::WriteAllText($readmePath, $sb.ToString().Replace("`r`n", "`n"), $utf8NoBom)  # newline-lf
 
   Write-ToolLog -Message "Tool catalog synchronized successfully: $($sortedTools.Count) tools ($($userTools.Count) User, $($devTools.Count) Developer)." -Level ACTION
   Write-ToolLog -Message "  Manifest : $catalogStoreLabel" -Level INFO
