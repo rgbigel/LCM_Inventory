@@ -52,7 +52,7 @@ Date: 2026-12-26 14:44:54
 - **Legacy Backward Compatibility Guard**: When parsing legacy proposals, imported historical records, or external CRPs where `origin_repo` is absent or null, tools and consumers `MUST NOT` throw runtime exceptions or break proposal ingestion. They `MUST` fallback gracefully to `'LCM_Inventory'` (or root repository context) and log a non-fatal warning for metadata backfill.
 
 ### REQ-WINV-004: Workspace Audit & Drift Detection (`RULE-EFF-001`)
-- `Invoke-WorkspaceAudit.ps1` `MUST` inspect all LCM-governed repositories under `Git_Repositories`, assessing:
+- `Invoke-LCM_Audit.ps1` `MUST` inspect all LCM-governed repositories under `Git_Repositories`, assessing:
   - Git repository validity and current branch.
   - Working tree dirty state (clean vs uncommitted changes).
   - Tracking status (ahead/behind remote origin).
@@ -60,7 +60,7 @@ Date: 2026-12-26 14:44:54
   - Rule link health: `<repo>\.agents` is a relative directory symlink to `LCM_AI\.agents` (RULE-REV-008 item 7).
 
 ### REQ-WINV-005: Lockstep Multi-Repository Push (`RULE-LCM-013`)
-- `Invoke-WorkspacePush.ps1` `MUST` conduct pre-push validation (Gemini rules export and tool catalog synchronization).
+- `Invoke-LCM_Push.ps1` `MUST` conduct pre-push validation (Gemini rules export and tool catalog synchronization).
 - It `MUST` iterate across all ahead repositories, execute `git push origin <branch>`, log structured audit records to `logs/cm_activity.log`, and transition completed proposals to `pushed`. A completed proposal `MUST NOT` become `pushed` while one of its repositories (origin plus completed review obligations) still holds local commits; a `-Repositories` list narrower than those repositories `MUST` widen to them (lockstep; repositories held until LCM convergence excepted; CRP-406 revision 2). A repository with commits but without a remote `MUST` get a private GitHub remote (owner of the `LCM_Inventory` remote) created by the push, whose first push sets the upstream; held repositories excepted (operator 2026-12-15, CRP-406 revision 3). A remote without upstream `MUST` get it with the push. `-OverwriteRemote` `MUST` replace a remote history only for explicitly named repositories outside the LCM core (operator decision per case) and `MUST` refuse the LCM core (CRP-406 revision 4). Publish is not push: every `PUBLISH` `MUST` pass the general readiness check (`Test-GeneralReadiness.ps1`, own files only) for each repository before its remote is created or pushed; a failing repository `MUST NOT` be published (RULE-LCM-013 item 4).
 - **Directional Lockstep Invariant (`LCM_Shared` <-> `LCM_Inventory`)**: Any code, atom, or documentation change in `LCM_Shared` updates its repository version and commit hash, which `MUST` be reflected in `LCM_Inventory` (`inventory.json`). Therefore, pushing `LCM_Shared` without simultaneously pushing `LCM_Inventory` is prohibited. Conversely, pushing `LCM_Inventory` in isolation is valid for routine inventory data, audit receipts, and telemetry commits, *unless* an inventory tool change or contract update modifies/inspects `LCM_Shared`, which again couples both in lockstep.
 
@@ -331,6 +331,16 @@ Elevation (CRP-427, RULE-ELEV-001):
     the lifecycle also refuses `verified` for such an item;
   - a repository's functional code changed without a change of its main documentation beyond header stamps, and no
     bundle of the items states `Documentation impact: none (<reason>)` (BUG-403, RULE-DOC-011 (5)).
+
+### REQ-WINV-021: Lifecycle Actions And Readiness (CRP-266, BUG-467)
+
+- Eligibility of a lifecycle, cohort, FIX, priority or workspace switch action MUST come from one status module; a
+  request MUST carry the state revision it rests on, and a refused or outdated request MUST change nothing.
+- The Control Hub MUST send typed requests for these actions and assemble no command string. Current behaviour, under
+  review: maintenance, review temp purge, the BCR cohort preview, push and the legacy bulk commit, delete and defer are
+  still command strings; bulk push names a script that does not exist (BUG-472).
+- Every forward transition MUST require the rule checks and the documentation check, and from `verified` on the
+  written bundle documents.
 
 ### REQ-WINV-018: Live Display Data Service (CRP-382)
 

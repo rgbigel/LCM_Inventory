@@ -126,7 +126,7 @@ graph TB
     DO_D --> DATA_S
     DATA_S --> PROP_DB
     DATA_S --> TOOLS_DB
-    DO_D -- "Invoke-ProposalAction.ps1" --> PM_MOD
+    DATA_S -- "Status Control: Invoke-ProposalAction.ps1" --> PM_MOD
     BC_GATE --> PM_MOD
     READINESS_UI --> REV_RECEIPTS
 
@@ -259,21 +259,24 @@ Per `RULE-REV-001` - `008` ([`ReviewCommitGovernancePolicy.md`](../../LCM_AI/.ag
 sequenceDiagram
     autonumber
     actor Operator as Operator
-    participant Agent as Antigravity AI
+    participant Agent as AI host
     participant BCR as Invoke-MacriumBcrReview.ps1
     participant BC5 as Beyond Compare 5 _LCM profile
-    participant Receipt as data/reviews/*.json
-    participant Git as Git Multi-Repo Engine
+    participant Done as Complete-Review.ps1
+    participant Git as Git repositories
 
-    Agent->>BCR: Invoke-MacriumBcrReview -CRP <CRP> -RepositoryName <Repo>
-    BCR->>BCR: Prepare or reuse the writable Macrium baseline
-    BCR->>BC5: Open the _LCM profile against the live Git root
-    Operator->>BC5: Inspect diffs, accept/reject files, close BC5
-    BCR->>Receipt: Generate cryptographic review receipt (SHA256)
-    BCR->>Git: Commit accepted changes with standard semantic message
-    BCR->>Agent: Return success and review receipt path
-
+    Agent->>BCR: bcr <item>
+    BCR->>BCR: Prepare or reuse the Macrium baseline
+    BCR->>BC5: Open baseline against the live roots
+    Operator->>BC5: Inspect the differences
+    Operator->>Agent: accept
+    Agent->>Done: Complete-Review <items>
+    Done->>Done: Readiness, documentation and lifecycle checks
+    Done->>Git: One commit per changed repository (disk state), receipt in data/reviews
+    Done-->>Agent: Commits and receipts
 ```
+
+The review window changes nothing; the commit is made only at completion, after the operator's acceptance.
 
 ---
 

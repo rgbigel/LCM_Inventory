@@ -24,46 +24,95 @@ The **LCM Proposals Database** (`proposals.db`) serves as the high-speed relatio
 ### 2.1 Table: `proposals`
 Stores all lifecycle attributes, metadata, dates, and state transitions for each proposal.
 
-```sql
-CREATE TABLE IF NOT EXISTS proposals (
+Columns of the live table (78; check constraints as in the DDL of `tools/sync_proposals_db.py` and
+`tools/lcm_proposal_store.py`, which are authoritative). Lists, dates, history and prose live in the child tables of
+section 2.4:
+
+```text
     id INTEGER PRIMARY KEY,
-    crp_id TEXT NOT NULL UNIQUE,
-    timestamp TEXT NOT NULL,
+    crp_id TEXT NOT NULL,
+    lcm_version TEXT NOT NULL,
+    state TEXT NOT NULL,
+    progress_state TEXT,
+    priority INTEGER,
+    origin_repo TEXT,
     title TEXT NOT NULL,
-    origin_repo TEXT NOT NULL,
-    cr_id TEXT,
-    app_id TEXT,
-    primary_app TEXT,
-    affected_apps_json TEXT,
-    state TEXT NOT NULL CHECK(state IN ('suggested', 'in_progress', 'verified', 'in_review', 'completed', 'pushed', 'held', 'withdrawn', 'rejected', 'superseded')),
-    bundle_id TEXT NOT NULL,
-    bundle_dir TEXT NOT NULL,
-    docs_json TEXT NOT NULL,
-    commit_sha TEXT,
-    github_url TEXT,
-    author TEXT NOT NULL,
     details TEXT,
+    author TEXT,
+    created_at TEXT,
+    pushed_at TEXT,
+    bundle_dir TEXT,
+    disposition TEXT,
+    flow_mode TEXT,
+    is_active INTEGER,
+    is_historical INTEGER,
+    raw_json TEXT NOT NULL,
+    bundle_id TEXT,
+    cr_id TEXT,
     plan_path TEXT,
     walkthrough_path TEXT,
-    priority INTEGER NOT NULL DEFAULT 8,
-    gate1_accepted INTEGER NOT NULL DEFAULT 0 CHECK(gate1_accepted IN (0, 1)),
+    commit_sha TEXT,
+    github_url TEXT,
+    app_id TEXT,
+    primary_app TEXT,
+    archive_run TEXT,
+    bcr_disposition TEXT,
+    bcr_scope TEXT,
+    type TEXT,
+    tier TEXT,
+    test_scope TEXT,
+    resume_state TEXT,
+    bug_id TEXT,
+    bundle_path TEXT,
+    specification_path TEXT,
+    plan_state TEXT,
+    supersedes TEXT,
+    superseded_by TEXT,
+    severity TEXT,
+    successor_crp TEXT,
+    original_crp_id TEXT,
+    review_receipt TEXT,
+    cohort_gate_last_outcome TEXT,
+    cohort_gate_last_gate TEXT,
+    bcr_resolution_receipt TEXT,
+    bcr_review_receipt TEXT,
+    bcr_bypass_authorized_by TEXT,
+    description TEXT,
+    hold_reason TEXT,
+    completed_at TEXT,
+    archived_at TEXT,
+    bcr_disposition_at TEXT,
+    bcr_initiated_at TEXT,
+    superseded_at TEXT,
+    supersedes_at TEXT,
     gate1_accepted_at TEXT,
-    dates_json TEXT NOT NULL,
-    state_history_json TEXT NOT NULL,
-    flow_mode TEXT NOT NULL DEFAULT 'standard',
-    always_proceed INTEGER NOT NULL DEFAULT 0 CHECK(always_proceed IN (0, 1)),
-    lcm_version TEXT NOT NULL,
-    progress_state TEXT NOT NULL,
-    disposition TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
+    bcr_bypass_authorized_at TEXT,
+    bug_reclassified_at TEXT,
+    origin_major INTEGER,
+    superseded_by_id INTEGER,
+    supersedes_id INTEGER,
+    reinstatement_revision INTEGER,
+    max_regression_depth INTEGER,
+    always_proceed INTEGER,
+    regression_needed INTEGER,
+    gate1_accepted INTEGER,
+    minimal_tests INTEGER,
+    bcr_bypass_authorized INTEGER,
+    immediate_recovery_started_at TEXT,
+    immediate_recovery_ended_at TEXT,
+    retired_at TEXT,
+    final_result TEXT,
+    status_note TEXT,
+    parent_crp_id INTEGER,
+    regression_depth INTEGER,
+    negative_priority INTEGER,
+    quality_checks_deferred INTEGER
 ```
 
 #### Constraints & Data Integrity:
 - **`id` (PRIMARY KEY)**: Strict sequential integer proposal identifier (`RULE-LCM-012`).
 - **`crp_id` (UNIQUE)**: Canonical string identifier (`CRP-nnn` or `BUG-nnn`).
-- **`state` (CHECK)**: Enforces valid lifecycle states conforming to `ProposalReviewFlowPolicy.md` (`RULE-LCM-007`).
+- **`state`**: a lifecycle state of `ProposalReviewFlowPolicy.md` (`RULE-LCM-007`), enforced by the lifecycle module.
 - **`lcm_version` (NOT NULL)**: Version tag (e.g. `10.2.3`) enabling partitioning between active series and historical baselines.
 - **`gate1_accepted` (BOOLEAN CHECK)**: Binary flag (0 or 1) enforcing authoritative CDR specification acceptance.
 
@@ -73,17 +122,20 @@ CREATE TABLE IF NOT EXISTS proposals (
 Maintains atomic multi-proposal and cross-repository synchronization groups (`RULE-LCM-009`).
 
 ```sql
-CREATE TABLE IF NOT EXISTS review_cohorts (
-    id TEXT PRIMARY KEY, -- e.g. 'COH-321'
-    state TEXT NOT NULL CHECK(state IN ('open', 'paused', 'held', 'closed')),
+CREATE TABLE "review_cohorts" (
+    cohort_id         TEXT PRIMARY KEY,
     prime_proposal_id INTEGER NOT NULL REFERENCES proposals(id),
-    proposal_ids_json TEXT NOT NULL,
-    repositories_json TEXT NOT NULL,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
-    closed_at TEXT
+    state             TEXT NOT NULL CHECK (state IN ('open', 'paused', 'held', 'closed')),
+    created_at        TEXT NOT NULL,
+    updated_at        TEXT NOT NULL,
+    closed_at         TEXT
 );
+CREATE UNIQUE INDEX idx_one_open_cohort ON review_cohorts(state) WHERE state = 'open';
 ```
+
+At most one cohort is `open`. A cohort created while another is open is `paused` and opens by itself when the open
+one is completed, closed or held (BUG-471); `held` is the operator's decision. Members, repositories, gate history
+and audit are child tables (section 2.4).
 
 ---
 
@@ -96,7 +148,8 @@ CREATE TABLE IF NOT EXISTS strategy_crps (strategy_id TEXT, crp_id TEXT, goal_ro
 ```
 
 - The tables are the only strategy store; `data/proposals/strategies.json` is retired and deleted.
-- The strategies tables are part of the publish projection `proposals.sql` (written at push); `--action hydrate` rebuilds them after a pull (git hooks `post-checkout` / `post-merge`). `strategies.sql` is retired (CRP-358 proposals step, 2026-12-01).
+- The strategies tables are part of the publish projection `proposals.sql` (written at push); after a pull the git hooks `post-checkout` / `post-merge` compare the store with the projection
+  (`lcm_db_store.py --action after-git`, BUG-460: nothing is rebuilt unasked). `strategies.sql` is retired (CRP-358 proposals step, 2026-12-01).
 - Readers: `Show-Strategies.ps1` (`--action export-strategies`, read-only), `Test-LcmStrategyConsistency.ps1` (`--action check-strategies`).
 
 ### 2.4 Ledger Without Blobs (CRP-358 proposals step; the only ledger since 2026-12-01, proposals.json deleted)
@@ -515,47 +568,33 @@ keep their own catalog. Status 2026-12-14: `app_contracts` is defined, no contra
 
 ## 3. Indexing Strategy
 
-Targeted B-Tree indexes ensure sub-millisecond filtering and zero table-scan penalties across all UI views:
+Indexes of the live store:
 
 ```sql
-CREATE INDEX IF NOT EXISTS idx_proposals_state ON proposals(state);
-CREATE INDEX IF NOT EXISTS idx_proposals_version ON proposals(lcm_version);
-CREATE INDEX IF NOT EXISTS idx_proposals_origin_repo ON proposals(origin_repo);
-CREATE INDEX IF NOT EXISTS idx_proposals_progress_state ON proposals(progress_state);
-CREATE INDEX IF NOT EXISTS idx_cohorts_state ON review_cohorts(state);
+CREATE INDEX idx_live_review_runs_crp ON live_review_runs(crp_id);
+CREATE UNIQUE INDEX idx_one_open_cohort ON review_cohorts(state) WHERE state = 'open';
+CREATE INDEX idx_proposals_is_active ON proposals(is_active);
+CREATE INDEX idx_proposals_is_historical ON proposals(is_historical);
+CREATE INDEX idx_proposals_lcm_version ON proposals(lcm_version);
+CREATE INDEX idx_proposals_origin_repo ON proposals(origin_repo);
+CREATE INDEX idx_proposals_priority ON proposals(priority);
+CREATE INDEX idx_proposals_state ON proposals(state);
+CREATE INDEX idx_review_obligations_item ON review_obligations(proposal_id, repository);
+CREATE INDEX idx_strategy_crps_crp_id ON strategy_crps(crp_id);
+CREATE INDEX idx_strategy_crps_strategy_id ON strategy_crps(strategy_id);
 ```
 
 ---
 
-## 4. Views & Virtual Queries
+## 4. Views
 
-### 4.1 View: `v_active_proposals`
-Filters proposals belonging to the active LCM series (`10.2.x`), hiding historical versions (`10.0.x`, `10.1.x`, legacy) to optimize Control Hub rendering.
+The store has no views; the former `v_active_proposals` and `v_version_summary` are not present.
 
-```sql
-CREATE VIEW IF NOT EXISTS v_active_proposals AS
-SELECT 
-    id, crp_id, title, origin_repo, state, priority, 
-    gate1_accepted, lcm_version, progress_state, updated_at
-FROM proposals
-WHERE lcm_version LIKE '10.2.%'
-ORDER BY id DESC;
-```
+### 4.3 Live review tables
 
-### 4.2 View: `v_version_summary`
-Summarizes proposal counts partitioned by LCM version series.
-
-```sql
-CREATE VIEW IF NOT EXISTS v_version_summary AS
-SELECT 
-    lcm_version,
-    COUNT(*) AS total_proposals,
-    SUM(CASE WHEN state = 'completed' THEN 1 ELSE 0 END) AS completed_count,
-    SUM(CASE WHEN state IN ('suggested', 'in_progress', 'verified', 'in_review') THEN 1 ELSE 0 END) AS active_count
-FROM proposals
-GROUP BY lcm_version
-ORDER BY lcm_version DESC;
-```
+`live_review_runs` (one run per item: `run_id`, `crp_id`, start, finish, state `open` / `passed` / `failed` /
+`dispositioned` / `superseded`) and `live_review_steps` (step, expected result, Gate 0 clause, result, disposition,
+note) hold the operator live reviews (`tools/lcm_live_review.py`, CRP-386).
 
 ---
 
@@ -564,6 +603,8 @@ ORDER BY lcm_version DESC;
 | Tool | Path | Responsibility |
 | :--- | :--- | :--- |
 | **`sync_proposals_db.py`** | [`tools/sync_proposals_db.py`](../tools/sync_proposals_db.py) | High-speed synchronization between `proposals.json`, `proposals.db`, and `proposals.sql`. |
+| **`lcm_status_control.py`** | `tools/lcm_status_control.py` | Typed state, preview and execution of lifecycle, cohort, workspace switch and priority actions for the Control Hub (CRP-266); it never writes the ledger itself. |
+| **`lcm_readiness.py`** | `tools/lcm_readiness.py` | Readiness of an item for a forward transition (BUG-467). |
 | **`lcm_proposal_store.py`** | `tools/lcm_proposal_store.py` | Blob-free ledger: import of the document into columns, child tables and text files; export; round-trip verify (CRP-358). |
 | **`lcm_db_store.py`** | `tools/lcm_db_store.py` | Generic store engine of proposals.db and tools.db: publish projection (dump at push), rebuild (restore at pull), restructuring backups, row/text-file check (CRP-358; absorbed `lcm_db_backup.py`). |
 | **`lcm_lifecycle_tables.py`** | `tools/lcm_lifecycle_tables.py` | Lifecycle tables generated from the rule table; export for `LcmLifecycleData.psm1`; consistency check at COMPLETE (CRP-398, section 2.5.1). |

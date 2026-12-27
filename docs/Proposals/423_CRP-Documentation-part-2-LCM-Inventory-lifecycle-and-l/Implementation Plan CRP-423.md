@@ -2,4 +2,4 @@
 
 Date: 2026-12-22 12:01:40
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+- Implementation, Requirements, Architecture, DataDesign-Proposals corrected as listed in the inventory; no code change.
