@@ -12,7 +12,7 @@ Date: 2026-12-22 14:01:26
 
 Status (CRP-422 Part 1, 2026-12-22): corrected to the live database (`sqlite_master` of `data/tools/tools.db`);
 evidence `data/analysis/CRP-422/Part1-Inventory-R001.md`. Behaviour of the writers and readers: Implementation 3.19.
-Places marked "current behaviour, under review (CRP-<nnn>)" describe the data as it is; the correction is planned there.
+Places marked "⚠ **REVIEW** current behaviour, under review (CRP-<nnn>)" describe the data as it is; the correction is planned there.
 
 ## 1. Executive Summary & Purpose
 
@@ -67,14 +67,14 @@ The whole table is replaced at every catalog build (`write_tools` deletes and re
 - **`subsystem` (TEXT NOT NULL)**: Enforces assignment to authoritative Subsystem, eliminating arbitrary folder grouping.
 - **`category` (TEXT NOT NULL)**: Restricts categories to condensed functional domains; eliminates legacy non-categories (`Utility`, `Role`).
   Status 2026-12-22: free text, 44 values; 280 of 350 tools carry `Utility`, the default of the catalog build for a
-  tool without metadata: current behaviour, under review (CRP-428).
+  tool without metadata: ⚠ **REVIEW** current behaviour, under review (CRP-428).
 - **`audience` (TEXT NOT NULL)**: Strictly partitioned into `User`, `Maintenance`, or `Internal`.
   Status 2026-12-22: the values are `User` (59 tools) and `Developer` (291); `Maintenance` and `Internal` do not
   occur. The Tool Explorer derives its `Internal` selection from several columns (Implementation 3.19.7): current
   behaviour, under review (CRP-428).
 - **`admin` (BOOLEAN CHECK)**: Declares whether execution requires Administrator UAC elevation (`RULE-ELEV-001`).
   Status 2026-12-22: an integer level without CHECK (CRP-343): 0 TBD (18 tools), 1 granted (243), 2 controlled (3),
-  3 admin (86); effects in Implementation 3.19.1; the levels are stated in no rule: current behaviour, under review
+  3 admin (86); effects in Implementation 3.19.1; the levels are stated in no rule: ⚠ **REVIEW** current behaviour, under review
   (CRP-427).
 - **`role`, `domain` (TEXT)**: free text from the catalog metadata; `role` = `Internal` for 3 tools (CRP-428).
 - **`intent_elevated` (INTEGER, NULL / 0 / 1)**: declared elevation for new intents of the tool (CRP-345); one of three
@@ -82,7 +82,7 @@ The whole table is replaced at every catalog build (`write_tools` deletes and re
 - **`no_exit` (INTEGER 0 / 1)**: metadata only; trampolines never use `-NoExit` (BUG-388).
 - **Sources of the values**: the catalog build merges the stored row, a dictionary inside `Update-ToolCatalog.ps1`,
   `config/tool_catalog_overrides.json` (Tool Explorer edits, BUG-429) and heuristics; later sources win
-  (Implementation 3.19.2; current behaviour, under review (CRP-427, CRP-428)).
+  (Implementation 3.19.2; ⚠ **REVIEW** current behaviour, under review (CRP-427, CRP-428)).
 
 ### 2.1.1 Table: `tool_intents`
 
@@ -110,7 +110,7 @@ CREATE TABLE tool_intents (
 ```
 
 State 2026-12-22: 721 intents (audience copies: User 137, Developer 584). `category`, `audience` and `role` repeat the
-tool values: current behaviour, under review (CRP-428).
+tool values: ⚠ **REVIEW** current behaviour, under review (CRP-428).
 
 ### 2.1.2 Table: `_lcm_tools_db_metadata`
 
@@ -456,7 +456,7 @@ Section 2.4 (one row per atom with owning tool, level word, intent keys, permitt
 | :--- | :--- | :--- |
 | **`Update-ToolCatalog.ps1`** | [`tools/Update-ToolCatalog.ps1`](../tools/Update-ToolCatalog.ps1) | Primary AST scanner discovering scripts, extracting parameters, and generating `DoT/` trampolines. |
 | **`sync_tool_catalog_db.py`** | `tools/sync_tool_catalog_db.py` | The only writer and reader of the tool store (CRP-358): `export` / `import` (`--store catalog\|intents`), `record-call`, `sync` (schema, atoms), `verify` (integrity), `dump` (`tools.sql`, at push only), `restore` (`tools.sql` -> `tools.db`, at pull), `migrate` (one-time JSON reconciliation from `--json-dir`, done 2026-11-20). `LCM_TOOLS_DB_PATH` redirects it to an isolated copy for tests. PowerShell callers use `Get-LcmToolStoreDocument` / `Save-LcmToolStoreDocument` (`modules/LcmToolCatalog.psm1`). |
-| **`lcm_db_backup.py`** | `tools/lcm_db_backup.py` | Restructuring backups (CRP-358): full SQL backup to `scratch/db-backups/` before any schema change or rebuild; `--purge` (run by `COMPLETE`), `--list`, `--backup`. Not a publish projection. Status 2026-12-22: absorbed into `tools/lcm_db_store.py` on 2026-12-01 (`--action purge` run by `COMPLETE`). |
+| **`lcm_db_store.py`** | `tools/lcm_db_store.py` | Restructuring backups and rebuilds of the stores (absorbed `lcm_db_backup.py`, CRP-358). |
 | **`Sync-LcmToolCatalogDb.ps1`** | `tools/Sync-LcmToolCatalogDb.ps1` | PowerShell quality gate and CI/CD wrapper for the tool catalog database. Status 2026-12-22: PowerShell front end of the engine actions (Implementation 3.19.3). |
 | **`Show-ToolIntents.ps1`** | [`tools/Show-ToolIntents.ps1`](../tools/Show-ToolIntents.ps1) | CLI entrypoint querying `tools.db` directly to render text tables or launch `ToolExplorer.html`. Status 2026-12-22: reads the intents document through the engine (`Get-LcmToolStoreDocument -Store intents`), not the database directly. |
 | **`Test-LcmToolCatalogDb.Tests.ps1`** | `tests/Test-LcmToolCatalogDb.Tests.ps1` | Pester test suite verifying schema constraints, dual-state sync, and view definitions. Status 2026-12-22: the file does not exist; store tests today: `tests/ToolPermissionLevels.Tests.ps1`, `tests/ToolIntentMetrics.Tests.ps1`. |

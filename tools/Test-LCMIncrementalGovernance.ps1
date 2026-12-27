@@ -147,18 +147,6 @@ function Test-PowerShellFileGovernance {
   $violations = [System.Collections.Generic.List[PSCustomObject]]::new()
   $rawContent = Get-Content -LiteralPath $FilePath -Raw -Encoding UTF8
 
-  # Preload sibling class definitions if auditing an OOP module class file per RULE-PS-021
-  if ($FilePath -like '*\modules\*\Classes\*' -or $FilePath -like '*/modules/*/Classes/*') {
-    $classDir = [System.IO.Path]::GetDirectoryName($FilePath)
-    $siblingClasses = @('DaemonDto.ps1', 'DaemonEnvironment.ps1', 'LcmTokenVault.ps1', 'LcmSecurityGateway.ps1', 'DaemonActionController.ps1')
-    foreach ($sc in $siblingClasses) {
-      $scPath = Join-Path $classDir $sc
-      if (Test-Path -LiteralPath $scPath) {
-        try { . $scPath } catch {}
-      }
-    }
-  }
-
   $errors = $null
   $tokens = $null
   $ast = [System.Management.Automation.Language.Parser]::ParseInput($rawContent, [ref]$tokens, [ref]$errors)

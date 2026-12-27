@@ -2,4 +2,5 @@
 
 Date: 2026-12-22 13:44:24
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+- Remove modules/LcmDaemon and the tests of its classes and the preload of them in two check tools.
+- Rename src/do/legacy_routes(_test).go to page_routes(_test).go. The scripts themselves were removed by CRP-458.

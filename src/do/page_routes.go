@@ -1,6 +1,6 @@
 /*
 ================================================================================
-FILE NAME      : legacy_routes.go
+FILE NAME      : page_routes.go
 PACKAGE        : main
 DESCRIPTION    : Routes the pages still call from the legacy PowerShell daemon (BUG-348 item 1, CRP-358):
                  /set_priority, /query_all_short_names, /print, /abort, /sync_json (BUG-429), served through

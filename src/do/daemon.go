@@ -29,7 +29,7 @@ CHANGE LOG:
                       export answers 500 instead of an empty ledger.
 2026-12-24 - 10.2.22: CRP-430 GET /status reports the one version constant (version.go), no literal.
 2026-12-22 - 10.2.21: BUG-433 the key shim of daemon pages renews its key after a daemon restart (auth.go).
-2026-12-22 - 10.2.20: BUG-429 POST /sync_json and /sync_overrides store the Tool Explorer edits (legacy_routes.go);
+2026-12-22 - 10.2.20: BUG-429 POST /sync_json and /sync_overrides store the Tool Explorer edits (page_routes.go);
                       the Tool Explorer routes the daemon does not implement answer 501 instead of the status reply.
 2026-12-21 - 10.2.19: BUG-421 /execute refuses a request with -elevated whose elevation verdict is non-elevated
                       (status REFUSED, exit code 1, logged) instead of running it non-elevated. An elevated
@@ -60,7 +60,7 @@ CHANGE LOG:
                       command line raw (cmdShellCommandLine): escaping the command as one argument turned its
                       quotes into \" (notepad++ "<file>" reached Notepad++ as "<file>\", a folder).
 2026-12-09 - 10.2.11: CRP-358 closing part (BUG-348 item 1): /set_priority, /query_all_short_names, /print
-                      and /abort served (legacy_routes.go); synchronous executions register their process so
+                      and /abort served (page_routes.go); synchronous executions register their process so
                       /abort can end them (own-token path here, explorer-token path in elevation.go).
 2026-11-19 - 10.2.8: CRP-361 /execute logs path, caller and decision like the client's local path
                      (one format); execute helpers take ownToken (the daemon passes its elevation decision);

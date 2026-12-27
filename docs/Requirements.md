@@ -72,7 +72,7 @@ Date: 2026-12-26 14:44:54
 
 ## 3. UI/UX Display Standards Compliance
 
-All interactive viewers in `LCM_Inventory` (such as `Show-CmControlHub.ps1`, `Show-WorkspaceInventoryApp.ps1`, `Show-WorkspaceReadiness.ps1`) `MUST` conform to [`DisplayStandardsPolicy.md`](../../LCM_AI/.agents/rules/DisplayStandardsPolicy.md):
+All interactive viewers in `LCM_Inventory` (such as `Show-LcmControl.ps1`, `Show-LCM_InventoryApp.ps1`, `Show-LCM_Readiness.ps1`) `MUST` conform to [`DisplayStandardsPolicy.md`](../../LCM_AI/.agents/rules/DisplayStandardsPolicy.md):
 1. **Canonical Token Architecture**: Must inherit styles from `StandardTableDisplay.css` (Glassmorphic dark mode, hsl custom properties).
 2. **Double-Row Sticky Table Headers**: Row 1 for column titles and multi-column sorting; Row 2 for live filter inputs.
 3. **Action Logging Drawer**: Must provide collapsible floating audit drawer capturing all desktop dispatches with timestamps and exit codes.
@@ -87,6 +87,8 @@ All interactive viewers in `LCM_Inventory` (such as `Show-CmControlHub.ps1`, `Sh
 
 ## 4. Constituent Module Inspection & Contract Governance Tools [Draft Concept]
 
+⚠ **REVIEW** Current behaviour, under review (CRP-473): `ShowContracts`, `ShowInterfaces` and `ShowModules` are not implemented; `ShowAtoms` is `tools/Show-Atoms.py`.
+
 > [!NOTE]
 > **Draft Status Warning**: This section represents an exploratory architectural working concept and is **currently NOT the authoritative source of truth**. It defines planned inspection tools hosted and versioned by `LCM_Inventory` to audit external satellite modules (such as `LCM_Shared`).
 
@@ -99,7 +101,7 @@ All interactive viewers in `LCM_Inventory` (such as `Show-CmControlHub.ps1`, `Sh
 - `LCM_Inventory` `MUST` host `Show-Modules.ps1` (`ShowModules`) to map manifests (`.psd1`), root scripts (`.psm1`), dependency trees, and load order hierarchies.
 
 ### REQ-WINV-009: Granular Atom Inventory (`ShowAtoms`)
-- `LCM_Inventory` `MUST` host `Show-Atoms.ps1` (`ShowAtoms`) to catalogue pure, reusable atomic functions ("Atoms") with their test coverage, Pester test links, and consumption metrics.
+- `LCM_Inventory` `MUST` host `Show-Atoms.py` (`ShowAtoms`) to catalogue pure, reusable atomic functions ("Atoms") with their test coverage, Pester test links, and consumption metrics.
 - Status 2026-12-15 (CRP-363): `ShowAtoms` exists as `tools/Show-Atoms.py` for the atoms of the tool store (`tools.db`): each atom with its elevation, the owning tool and its level as text, intent keys, permitted callers, the callers found by the call scan and open CRP-343 consistency conflicts. The catalogue of atomic functions with test coverage above stays a draft concept.
 
 ### REQ-WINV-010: Constituent Component Version Registry
@@ -154,7 +156,7 @@ commit.
   it would leave two active cohorts.
   A cohort created while another is open is `paused`; when the open cohort is completed, closed or held, the oldest paused cohort opens by itself (BUG-471). `held` is the operator's own decision and is never opened automatically.
 
-  Current behaviour, under review (BUG-471): reopening is refused while a cohort is open, it does not close that one.
+  ⚠ **REVIEW** Current behaviour, under review (BUG-471): reopening is refused while a cohort is open, it does not close that one.
 - Adding a member without a cohort selector is permitted only when exactly one
   active cohort exists; it targets that cohort. All membership and lifecycle
   changes MUST validate the complete prospective cohort before persistence and

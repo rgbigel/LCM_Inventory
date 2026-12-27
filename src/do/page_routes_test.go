@@ -1,6 +1,6 @@
 /*
 ================================================================================
-FILE NAME      : legacy_routes_test.go
+FILE NAME      : page_routes_test.go
 PACKAGE        : main
 DESCRIPTION    : Unit tests of the legacy routes (CRP-358 closing part): short-name map, /print, /abort,
                  /set_priority input checks and the run registry; Tool Explorer edits (BUG-429). No tool is started.

@@ -150,18 +150,6 @@ if ($bomFiles.Count -gt 0) {
 Write-Host "`n[Gate 3/7] Validating PowerShell AST Syntax..." -ForegroundColor Yellow
 $psFiles = @($ownFiles | Where-Object { $_.Extension -in @('.ps1', '.psm1', '.psd1') })
 
-# Preload OOP module classes if present in dependency order
-$classDirs = @($ownFolders | Where-Object { $_.FullName -like '*\modules\*\Classes' })
-foreach ($cd in $classDirs) {
-  $orderedClasses = @('DaemonDto.ps1', 'DaemonEnvironment.ps1', 'LcmTokenVault.ps1', 'LcmSecurityGateway.ps1', 'DaemonActionController.ps1')
-  foreach ($cls in $orderedClasses) {
-    $cp = Join-Path $cd.FullName $cls
-    if (Test-Path -LiteralPath $cp) {
-      try { . $cp } catch {}
-    }
-  }
-}
-
 $psErrors = [System.Collections.Generic.List[string]]::new()
 foreach ($psf in $psFiles) {
   $rawContent = [System.IO.File]::ReadAllText($psf.FullName)

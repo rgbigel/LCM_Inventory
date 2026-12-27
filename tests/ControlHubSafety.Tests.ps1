@@ -62,8 +62,6 @@ Describe 'Control Hub rendered-artifact safety' {
     $httpModule = Get-Content -LiteralPath (Join-Path $script:repositoryRoot 'modules\LcmDisplayHttp.psm1') -Raw -Encoding UTF8
 
     $httpModule | Should -Match "Headers\['Cache-Control'\]\s*=\s*'no-store, no-cache, must-revalidate'"
-    $daemonActionController = Get-Content -LiteralPath (Join-Path $script:repositoryRoot 'modules\LcmDaemon\Classes\DaemonActionController.ps1') -Raw -Encoding UTF8
-    $daemonActionController | Should -Match '\$wsh\.SendKeys\("\^\{F5\}"\)'
     $proposalManager | Should -Match 'function Update-LcmControlHubAfterCompletion'
     $proposalManager | Should -Match "Invoke-RestMethod -Uri 'http://127\.0\.0\.1:9876/hub-refresh'"
     $proposalManager | Should -Match 'if \(\$State -eq ''completed''\)'

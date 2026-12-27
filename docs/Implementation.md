@@ -274,12 +274,6 @@ component, at section level; details stay in each file's header.
 | `modules/LCM_Context.psm1` | Resolves the authoritative LCM workspace context (workspace root, governed repositories). |
 | `modules/LCM_PushEligibility.psm1` | Resolves and validates the completed-proposal push cohort used by `Invoke-LCM_Push.ps1`. `Resolve-LCM_PushPlan -ReviewObligations` gives each completed proposal its `Repositories` (origin plus completed `review_obligations.repository`), widens a narrower `-Repositories` list to those still ahead (`WidenedRepositories`) and exposes `AheadRepositories`; `Invoke-LCM_Push.ps1` moves a proposal to `pushed` only when none of its repositories is still ahead (CRP-406 revision 2) and none holds commits on no remote (a held repository, or one without a remote; BUG-438); a held repository without a remote is reported with its local commit count. CRP-439 (operator 2026-12-22: no held repositories): readiness alone decides for a governed repository (core or classified governed); step 4a repairs a failing CDR (`Repair-LCMRules.ps1`) or AR (UTF-8 BOM, `Repair-LcmLineEndings.py --apply --strip-bom` 10.8.7) of a repository without other pending changes, re-checks it and commits the repair as a checkpoint (`LCM_COMMIT_KIND=checkpoint`, `[PUBLISH REPAIR]`, `PUBLISH_REPAIR` in `cm_activity.log`); other failures skip it with the proposed step. A repository that is not governed is not pushed (`Get-LCM_UngovernedPushRepositories`, `-ExcludedRepositories`) and is listed with its onboarding steps (`LCM_PushEligibility.psm1` 10.8.6, `Invoke-LCM_Push.ps1` 10.8.16). `Complete-Review.ps1` records every repository committed with an item as a completed obligation. A repository without a remote but with commits is a push target (`NeedsRemote`); the lockstep preflight (`Test-LCM_PushCohort`) accepts such a core repository (BUG-437, `LCM_PushEligibility.psm1` 10.8.5); step 4b runs `gh repo create <owner>/<name> --private --source <path> --remote origin` (or links an existing GitHub repository) and the first push uses `push -u` (CRP-406 revision 3). A remote without upstream is a push target with `push -u`; `-OverwriteRemote` (only with `-Repositories`, never the LCM core) fetches and pushes `--force-with-lease -u`; the remote step reports "linked" for an existing GitHub repository (CRP-406 revision 4). Step 4a runs `Test-GeneralReadiness.ps1` for every repository to be published (`[PUBLISH CHECK]` lines; failing = `SkipPush`, LCM core into the failed list, no bypass, RULE-LCM-013 item 4); `Test-GeneralReadiness.ps1` (10.8.5) excludes nested repositories (subfolders with their own `.git`) from its file gates. BUG-447 (10.8.6): one listing serves gates 2, 3 and 4; excluded folders (`.git`, `.venv`, `scratch`, `node_modules`, `logs`, `data`), links, hidden items and nested repositories are never entered, so files reached through a link are checked in the repository that owns them and the duration does not grow with `scratch`, `data` or `logs`. |
 | `modules/LcmAhkAtoms.psm1` | AutoHotkey v2 atoms: discovery and execution of registered AHK intents (e.g. the Macrium browse dialog). |
-| `modules/LcmDaemon/` | Class library of the removed PowerShell desktop daemon (CRP-458); only tests load it. PowerShell callers reach DO through `modules/LcmDoClient.psm1` (`Open-LcmDesktopTarget`, `Start-LcmDaemon`, `Invoke-LcmDaemonCommand`). |
-| `modules/LcmDaemon/Classes/DaemonActionController.ps1` | Routes and executes the REST operations of the PowerShell desktop daemon. |
-| `modules/LcmDaemon/Classes/DaemonDto.ps1` | Typed data transfer objects of the daemon REST bridge. |
-| `modules/LcmDaemon/Classes/DaemonEnvironment.ps1` | Typed runtime state and structured logging of the daemon. |
-| `modules/LcmDaemon/Classes/LcmSecurityGateway.ps1` | Authorization gateway and audit logger for daemon tool execution. |
-| `modules/LcmDaemon/Classes/LcmTokenVault.ps1` | Single-use, just-in-time ephemeral token vault for privileged daemon actions. |
 | `modules/LcmDependencyIndex.psm1` | Extracts static dependency evidence between LCM tools and builds reverse caller indexes. |
 | `modules/LcmDisplayCoordinator.psm1` | Coordinates non-blocking Standard Display generation and verified publication. |
 | `modules/LcmDisplayDependencies.psm1` | Declares and fingerprints the inputs of each Standard Display (freshness decisions). |
@@ -306,7 +300,7 @@ component, at section level; details stay in each file's header.
 | `src/do/auth.go` | DO daemon caller authentication: per-boot key file, key check on state-changing routes (CRP-343). |
 | `src/do/callerid.go` | Slow-path caller identification for the elevation check: loopback connection -> PID -> command line -> parents. |
 | `src/do/guard.go` | Request guard of state-changing routes: refuses foreign browser origins and non-JSON bodies (BUG-347). |
-| `src/do/legacy_routes.go` | Routes still called by pages of the former PowerShell daemon (`/set_priority`, `/print`, `/abort`, ...); Tool Explorer writes `/sync_json` and the 501 answers of the routes not implemented (BUG-429, section 3.19). |
+| `src/do/page_routes.go` | Routes still called by pages of the former PowerShell daemon (`/set_priority`, `/print`, `/abort`, ...); Tool Explorer writes `/sync_json` and the 501 answers of the routes not implemented (BUG-429, section 3.19). |
 | `src/do/serverid.go` | Client-side identity check: the key is sent only to the same `do.exe` binary listening on the port. |
 | `src/do/winutil.go` | Windows utilities: process attributes and Win32 interop; brings windows to the foreground (CRP-354, BUG-421). |
 | `src/do/dataservice.go` | Starts, checks and stops the data service `lcm_data_service.py` and forwards `GET /data/<view>` to it (CRP-382, section 3.13). |
@@ -729,7 +723,7 @@ No file below the git root names the root by its absolute path (drive and root f
 
 This section describes the tool catalog and the elevation decision as one mechanism, as the code works on
 2026-12-22. Sections 3.7 (DO route decision, BUG-421 refusal and admin trampolines) and 3.11 (atoms, call scan,
-ShowAtoms) keep their change details. A place marked "current behaviour, under review (CRP-<nnn>)" is described
+ShowAtoms) keep their change details. A place marked "⚠ **REVIEW** current behaviour, under review (CRP-<nnn>)" is described
 as it is; its correction is planned in the named item. Evidence: `data/analysis/CRP-422/Part1-Inventory-R001.md`.
 
 #### 3.19.1 Store
@@ -757,7 +751,7 @@ Columns of `tools` that steer behaviour:
 | Column | Values today | Effect |
 |:--|:--|:--|
 | `admin` | 1 yes (82 tools), 0 no | 1 = eligible for elevation (CRP-427, RULE-ELEV-001): with its own action in the list the trampoline gets the elevation branch (3.19.4); the daemon grants only listed actions to an admin user (3.19.6) |
-| `audience` | `User` (59), `Developer` (291) | Tool Explorer audience filter (3.19.7), README tables; the Tool Explorer value `Internal` is not stored: current behaviour, under review (CRP-428) |
+| `audience` | `User` (59), `Developer` (291) | Tool Explorer audience filter (3.19.7), README tables; the Tool Explorer value `Internal` is not stored: ⚠ **REVIEW** current behaviour, under review (CRP-428) |
 | `role`, `category`, `domain` | free text (`role` = `Internal` for 3 tools) | display and grouping; a value starting with `intern` makes the Tool Explorer treat the tool as internal (CRP-428) |
 | `intent_elevated` | NULL / 0 / 1 | declared elevation of a new intent of the tool (CRP-345); seeds `tool_intents.elevated`, the one elevation flag of an action; `atoms.elevated` mirrors it |
 | `no_exit` | 0 / 1 | metadata only; trampolines never start `pwsh -NoExit` (BUG-388) |
@@ -782,7 +776,7 @@ The catalog build is the main writer of the store. Steps in order:
       repository declaration changes it (CRP-427).
 
    For the other columns a value stored in `tools.db` is replaced at the next build wherever a later source names it:
-   current behaviour, under review (CRP-428).
+   ⚠ **REVIEW** current behaviour, under review (CRP-428).
 3. Short name: the declared one, else derived from the file name (numbering such as `@20-` stripped; `Create`,
    `Set`, `Show`, `Get` and action verbs kept as prefix, `Invoke-` dropped, separators removed); a collision gets the
    domain prefix, then the repository prefix and a counter.
@@ -947,7 +941,7 @@ the request once (BUG-433), so an open page keeps working without a reload.
   client `assets/lcm-tool-explorer.js`, live data view `tool_catalog`):
   - audience filter All / Internal / User / Developer: `Internal` matches a tool whose audience, category, group or
     domain starts with `intern`; such tools are hidden unless the Int. button or an `Internal` filter is set
-    (current behaviour, under review (CRP-428));
+    (⚠ **REVIEW** current behaviour, under review (CRP-428));
   - admin column shows yes / no (eligible for elevation);
   - running a tool posts `/api/action` (`DO`, synchronous, never with `-elevated`; the DO decides, 3.19.6); the
     details dialog shows exactly that command (BUG-429); Help writes the tool's `-h` output to
@@ -962,24 +956,26 @@ the request once (BUG-433), so an open page keeps working without a reload.
 
 ### 3.20 Further Lifecycle, Review And Baseline Units (CRP-423)
 
+> ⚠ **REVIEW:** entries of this section were taken from file headers, file names and code tables and were not compared with what the code does. Rows marked ⚠ are doubtful: no caller found, no or a cut description, a retired name, or a route that only answers "not implemented".
+
 | Unit | Role | Called by |
 |:---|:---|:---|
 | `modules/CompactBCompareReview.psm1`, `tools/Invoke-CompactBCompareReview.ps1` | Review projection of manifest-selected files into scratch `Baseline` / `Working` roots; `-Launch` opens Beyond Compare read-only through DO. | operator |
 | `modules/LcmPushRequalification.psm1`, `tools/Invoke-LcmPushRequalification.ps1` | Stepwise requalification before PUBLISH (RULE-DEC-005): resets relief switches, checks syntax and encoding, runs the quality gates, completes minimal-test items, records a receipt. | `Invoke-LCM_Push.ps1`, operator |
 | `tools/Complete-ReviewCohort.ps1` | Forwarding shim to `Complete-Review.ps1` (CRP-357). | launchers |
-| `tools/Invoke-BcrDispatcher.ps1` | BCR cohort scope defaulting and confirmation; delegates to `Invoke-ProposalAction.ps1`. | no code caller found |
-| `tools/Get-OpenProposals.ps1` | Open items in chronological order. | no code caller found |
-| `tools/Get-ReposUnderReview.ps1` | Repositories under review with changed file counts and review status. | operator, named by `ProposalManager.psm1` |
+| ⚠ `tools/Invoke-BcrDispatcher.ps1` | BCR cohort scope defaulting and confirmation; delegates to `Invoke-ProposalAction.ps1`. | no code caller found |
+| ⚠ `tools/Get-OpenProposals.ps1` | Open items in chronological order. | no code caller found |
+| ⚠ `tools/Get-ReposUnderReview.ps1` | Repositories under review with changed file counts and review status. | operator, named by `ProposalManager.psm1` |
 | `tools/Update-Proposal.ps1` | Writes the disposition of an LCM_AI proposal record. | `Test-LCM_Readiness.ps1` |
-| `tools/Sync-LcmProposalsDb.ps1` | Sync, dump, hydrate and query of `proposals.db` (CRP-322; ledger writes are now `lcm_proposal_store.py`). Current behaviour, under review. | `Invoke-LcmMajorCleanup.ps1` |
-| `tools/Publish-LCM_ProposalBundles.ps1` | Commits, and optionally pushes, only `docs/Proposals` content of the governed repositories. | no code caller found |
+| ⚠ `tools/Sync-LcmProposalsDb.ps1` | Sync, dump, hydrate and query of `proposals.db` (CRP-322; ledger writes are now `lcm_proposal_store.py`). Current behaviour, under review. | `Invoke-LcmMajorCleanup.ps1` |
+| ⚠ `tools/Publish-LCM_ProposalBundles.ps1` | Commits, and optionally pushes, only `docs/Proposals` content of the governed repositories. | no code caller found |
 | `tools/Invoke-LearnedAdviceReview.ps1` | Lists, accepts, rejects and promotes the candidates of `LEARNED_ADVICE.md`. | operator |
 | `tools/Create-LCM_Baseline.ps1` | Configuration baseline snapshot of all workspace repositories. | operator |
-| `tools/Test-MacriumCurrentBaseline.ps1` | Plausibility check of the mounted BCR baseline. | no code caller found |
+| ⚠ `tools/Test-MacriumCurrentBaseline.ps1` | Plausibility check of the mounted BCR baseline. | no code caller found |
 | `tools/Dismount-MacriumCurrentBaseline.ps1` | Detaches the current BCR baseline (F: to I:). | `Invoke-MacriumDailyBcrBaseline.ps1` |
-| `tools/Test-LCM_Readiness.ps1` | LCM_AI self-readiness checks before testing on real repositories. | no code caller found |
+| ⚠ `tools/Test-LCM_Readiness.ps1` | LCM_AI self-readiness checks before testing on real repositories. | no code caller found |
 | `tools/Test-RealRepoProposalCleanup.ps1` | Reports proposal files in a target repository that are void because they are implemented. | `Test-LCM_Readiness.ps1` |
-| `tools/Invoke-LcmGiantReview.ps1` | Retired stub of the former review launcher. | none |
+| ⚠ `tools/Invoke-LcmGiantReview.ps1` | Retired stub of the former review launcher. | none |
 
 ## 4. Data Models & JSON Schemas
 
@@ -1161,7 +1157,7 @@ Status Control requests (CRP-266).
 
 A cohort created while another is open is `paused`; when the open cohort is completed, closed or held, the oldest paused cohort opens by itself (BUG-471). `held` is the operator's own decision and is never opened automatically.
 
-Current behaviour, under review (BUG-471): reopening is refused while a cohort is open, it does not close that one.
+⚠ **REVIEW** Current behaviour, under review (BUG-471): reopening is refused while a cohort is open, it does not close that one.
  A cohort
 record must persist an Item target of kind `COH`, `coh_id` in the form
 `COH-<prime>`, exactly one `head_id`, zero or more additional `member_ids`, an
@@ -1261,3 +1257,139 @@ separate; `DOIT` may automate flow to, but never through, the latter.
 - **ShowHome numbers:** a display is numbered `<group>-<position>` (columns `group_no`, `position` of `standard_displays`, assigned once from `NUMBERS` in `tools/lcm_display_registry.py`, not reused): home 0-0, LCM_Inventory 1, LCM_Supervision 2, HaSSD06 3. Each group ends with a "Data design" row numbered `<group>-0` with the call-ups "Tables" and "Documents". ShowHome has its own Refresh button. `significance` stays as a column but is no longer shown.
 
 Test: `tests/test_show_data_design.py`.
+
+---
+
+## Further Code Units (CRP-424)
+
+> ⚠ **REVIEW:** entries of this section were taken from file headers, file names and code tables and were not compared with what the code does. Rows marked ⚠ are doubtful: no caller found, no or a cut description, a retired name, or a route that only answers "not implemented".
+
+Units the sections above did not name; purpose as their file header states it, referencing files found by name.
+
+| Unit | Purpose (from the file header) | Referenced by |
+|:---|:---|:---|
+| `modules/FailureModeAnalysis.psm1` | Evidence selection and Markdown rendering for session failure analysis. | `Invoke-FailureModeAnalysis.ps1`, `lcm_lifecycle_tables.py` |
+| ⚠ `modules/InboxWatcher.psm1` | Implements two-phase acknowledgement protocol (CRP-263) for LCM inbox: Phase 1 immediate receipt ACK upon discovery/acceptance; Phase 2 terminal outcome ACK (success with proposal ID or failure wit... | `Process-LcmInbox.ps1`, `Sync-GeminiInbox.ps1` |
+| `modules/RepositoryIndexManager.psm1` | Discovers workspace repositories and applies an optional user metadata overlay. | `Show-Repos.ps1` |
+| `src/do/types.go` | Data transfer objects and request/response models for LCM DO. | `ConvertTo-LcmTranscript.ps1`, `Copy-JunctionsOnly.psm1`, `EditSecurity.py` |
+| `tools/APPLY.ps1` | Run native LCM_AI fix descriptor validation from PowerShell 7. | `Invoke-LCM_Maintenance.ps1`, `LoadAtoms.ps1`, `LoadFixes.ps1` |
+| ⚠ `tools/Absorb-LcmContextRemark.ps1` | Absorbs an operator remark from ACTIVE_CONTEXT.md into a target CRP specification, performing contradiction checks and uncluttering the source (RULE-LCM-031). | no code caller found |
+| `tools/Advance-Governance.ps1` | Validate native LCM_AI governance readiness and log separation without staging or committing changes. | `Generate-Log.ps1`, `Test-LCM_Readiness.ps1` |
+| ⚠ `tools/Archive-Clean.ps1` | Purges conversations from the Antigravity archive that are older than a specified duration threshold. | no code caller found |
+| ⚠ `tools/Archive-Conversations.ps1` | Archives older Antigravity conversations while preserving the newest N active. | no code caller found |
+| `tools/Archive-LcmDaemonLogs.ps1` | Archives active LCM Desktop Daemon logs without modifying their sources. | `Invoke-LCM_GoodNight.ps1` |
+| `tools/AuthorizeMasterUser.ps1` | Root workspace wrapper for AuthorizeMasterUser Quad-Principal security engine. | `@Repair_Diagnose-OneDriveSync.ps1`, `@Repair_Test-OneDriveSync.ps1`, `LCM_CM.psm1` |
+| ⚠ `tools/Disable-WakeDevices.ps1` | Disables Wake-on-LAN and Mouse wake triggers in Windows. | no code caller found |
+| ⚠ `tools/Export-LcmKnowledgeBase.ps1` | [DEPRECATED / ARCHIVED] Forwarding stub for Sync-LCMResearchSnapshot.ps1. | no code caller found |
+| `tools/Find-ChangeRequest.ps1` | Queries and displays Change Requests from the central CM index and link-mirrored proposals. | `ChangeRequestManager.psm1` |
+| ⚠ `tools/Format-LcmMarkdownDiagrams.ps1` | Formats, audits, and converts diagrammatic structures in Markdown and CM documents into Mermaid diagrams. | no code caller found |
+| `tools/Generate-Log.ps1` | Generate native LCM_AI step and permanent governance logs. | `Test-LCM_Readiness.ps1` |
+| ⚠ `tools/Get-GeminiInboxStatus.ps1` | Queries the LCM inbox two-phase acknowledgement back-channel for Gemini Cloud. | no code caller found |
+| `tools/Get-LCM_Repositories.ps1` | Discover sibling Git repositories read-only for LCM_AI stabilization checks. | `Test-LCM_Readiness.ps1` |
+| ⚠ `tools/Get-LcmTablePrintAtom.ps1` | Retrieves the canonical LCM Table Print & PDF Export Atom (LcmTablePrintAtom) for HTML table displays. | no code caller found |
+| `tools/Get-RealRepoActionPlan.ps1` | Build a read-only intended-action preview for a selected real-repository dry-run target. | `Invoke-RealRepoDryRun.ps1`, `Test-LCM_Readiness.ps1` |
+| `tools/Get-RealRepoTargetProfile.ps1` | Build a read-only profile of the selected real-repository dry-run target. | `Get-RealRepoActionPlan.ps1`, `Invoke-RealRepoDryRun.ps1`, `Test-LCM_Readiness.ps1` |
+| `tools/Get-RealRepoTestPlan.ps1` | Read LCM_AI real-repository test plan state without changing it. | `Test-LCM_Readiness.ps1` |
+| `tools/Get-SystemPortInventory.ps1` | Audits, lists, and maps all active listening network ports and owning processes on this host. | `Show-LastLog.ps1` |
+| `tools/Initialize-RealRepoMethodInstance.ps1` | Create a target-local Docs/Methods method instance for a selected real repository. | `LCM_QualityGates.psm1`, `Test-LCM_Readiness.ps1` |
+| ⚠ `tools/Invoke-CallerIntentReconciliation.ps1` | Generates immutable caller-intent reconciliation evidence for CON-001-L01. | no code caller found |
+| `tools/Invoke-ElevatedTest.ps1` | Runs Pester test suites with automatic Administrator elevation handoff and structured JSON evidence generation. | `Invoke-MacriumDailyBcrBaseline.ps1`, `RepoQualityGates.psm1`, `Test-RepoReadiness.ps1` |
+| `tools/Invoke-FailureModeAnalysis.ps1` | Generates a timestamped session error catalog with lifecycle and action diagnostics. | `ConvertTo-LcmTranscript.ps1`, `FailureModeAnalysis.psm1` |
+| ⚠ `tools/Invoke-LcmDecisionGate.ps1` | Orchestrator façade for the Multi-Stage System-1 Decision Cascade. | no code caller found |
+| ⚠ `tools/Invoke-LcmPathMigration.ps1` | Mass-replaces retired '.lcm' folder paths using config\lcm-path-map.json. | no code caller found |
+| `tools/Invoke-LcmProtocol.ps1` | Protocol handler for lcm:// URI execution from web browsers. | `Show-LastLog.ps1`, `Show-ToolsExplorer.ps1` |
+| `tools/Invoke-LcmStageTwoFallback.ps1` | System-2 fallback adapter invoking existing LCM readiness validation (Stage 2). | `Invoke-LcmDecisionGate.ps1` |
+| `tools/Invoke-LcmSystemOneClient.ps1` | System-1 decider client (/v1/systemone) for rapid heuristic evaluation (Stage 1). | `Invoke-LcmDecisionGate.ps1` |
+| `tools/Invoke-RealRepoDryRun.ps1` | Report LCM_AI real-repository dry-run readiness without writing to any target repository. | `Test-LCM_Readiness.ps1` |
+| `tools/Invoke-ReasoningAnalysis.ps1` | Generates an evidence-based execution trace from a conversation transcript. | `Invoke-CopilotReasoningAnalysis.ps1`, `Invoke-ReasoningAnalysisAuto.ps1` |
+| ⚠ `tools/Link-LcmLearnedAdvice.ps1` | Links learned advice to a CRP as recognized, and safely purges it only when test harness guarantees satisfaction (RULE-LCM-031). | no code caller found |
+| ⚠ `tools/LoadAtoms.ps1` | Load atom files for LCM_AI fix-module execution. | no code caller found |
+| `tools/LoadFixes.ps1` | Load fix-module descriptors for LCM_AI fix-module execution. | `APPLY.ps1` |
+| ⚠ `tools/LoadMethods.ps1` | Load method script metadata for LCM_AI fix-module execution. | no code caller found |
+| `tools/LoadRules.ps1` | Load LCM_AI rule files for native governance validation. | `ValidateRules.ps1` |
+| ⚠ `tools/New-RepositoryDocumentation.ps1` | Scaffolds standard tripartite specifications and installation runbooks for a repository. | no code caller found |
+| ⚠ `tools/Process-LcmInbox.ps1` | Processes pending LCM inbox items with a two-phase acknowledgement protocol. | no code caller found |
+| ⚠ `tools/Register-LcmDesktopDaemon.ps1` | Registers, manages, and automates the LCM Desktop REST Daemon for auto-start at user logon. | `Invoke-LcmAction.ps1`, `LcmDoClient.psm1`, `Show-LastLog.ps1` |
+| ⚠ `tools/Remove-LcmShortName.ps1` | Safely deletes a duplicate short-name trampoline (.cmd) while preserving the underlying script. | no code caller found |
+| ⚠ `tools/Repair-VolumeAcl.ps1` | Recursively applies the Quad-Principal AuthorizeMasterUser ACL standard across non-OS data volumes. | no code caller found |
+| `tools/Restore-SystemSettings.ps1` | Restores system background services while permanently enforcing all verified Anti-Flicker Invariants. | `Start-RemoteBridge.ps1` |
+| ⚠ `tools/Safe-Copy.ps1` | Recursively copies files with robust path handling, folder exclusions, and execution logging. | no code caller found |
+| `tools/Save-AllSessionMemory.ps1` | "Save all": writes the session memory files and nothing else (no commit, no push). | `Invoke-LCM_GoodMorning.ps1`, `Invoke-LCM_GoodNight.ps1` |
+| ⚠ `tools/Save-LCMRules.ps1` | Direct alias for Export-LCMRules.ps1. | no code caller found |
+| `tools/Search-Everything.ps1` | Instantaneous LCM file and content search powered by Everything 1.5a HTTP REST API & CLI. | `LcmAhkAtoms.psm1`, `Show-LastLog.ps1` |
+| ⚠ `tools/Set-LcmActionProgress.ps1` | Updates and queries the live action progress indicator engine. | no code caller found |
+| `tools/Set-LcmReliefMode.ps1` | Toggles or configures the development relief switches across the LCM workspace. | `LcmPushRequalification.psm1` |
+| ⚠ `tools/Set-LcmWindowZone.py` | Window-placement atom (CRP-361 T6): places a visible top-level window in a named zone of its monitor's work area, e.g. | no code caller found |
+| `tools/Set-RealRepoTestPlan.ps1` | Update the LCM_AI real-repository test plan without enabling writes. | `Test-LCM_Readiness.ps1` |
+| `tools/Show-Actions.ps1` | Displays recent operational actions, tool executions, and step-by-step summaries in the terminal (KISS). | `FailureModeAnalysis.psm1`, `Invoke-FailureModeAnalysis.ps1` |
+| `tools/Show-FailureAnalysis.ps1` | Serves a retained failure-analysis snapshot through the LCM desktop daemon. | `FailureAnalysisHtml.psm1`, `Invoke-FailureModeAnalysis.ps1`, `lcm_display_registry.py` |
+| ⚠ `tools/Show-HaInventory.ps1` | Displays the interactive HTML dashboard for Home Assistant Subsystem Inventory. | no code caller found |
+| `tools/Show-LCM_InventoryApp.ps1` | Generates and opens the modern interactive HTML explorer for LCM Workspace Inventory. | `LcmDisplayDependencies.psm1`, `Show-LcmActiveLauncher.ps1`, `lcm_display_registry.py` |
+| ⚠ `tools/Show-LastLog.ps1` | Locates and opens the latest operational LCM command log and reveals its folder in File Explorer. | no code caller found |
+| `tools/Show-LcmFailureDiagnostic.ps1` | Shows a structured lifecycle failure diagnostic without mutating state. | `Invoke-FailureModeAnalysis.ps1`, `Invoke-LcmDecisionGate.ps1` |
+| ⚠ `tools/Show-Repos.ps1` | Displays Inventory-owned, read-only workspace repository facts. | no code caller found |
+| ⚠ `tools/Show-SuperController.ps1` | Workspace AI Super-Controller - Unified Navigation Dispatcher for ToolsExplorer and ShowCM. | no code caller found |
+| ⚠ `tools/Start-RemoteBridge.ps1` | Launches the Antigravity authenticated local remote bridge daemon with mobile QR pairing. | `Show-LastLog.ps1` |
+| `tools/Sync-GeminiInbox.ps1` | Watches and ingests Google Gemini instructions and BUG reports from GDrive Inbox into the LCM Proposal Queue. | `Update-Gemini.ps1` |
+| `tools/Test-LCM_Drift.ps1` | Evaluates workspace repositories for configuration drift (dirty copies, unpushed commits, outdated LCM). | `LCM_CM.psm1` |
+| `tools/Test-LcmStrategyConsistency.ps1` | Validates referential integrity and consistency between Strategies and Proposals. | `sync_proposals_db.py` |
+| ⚠ `tools/Validate-CopilotProfile.ps1` | Validate the active LCM_AI .copilot profile structure. | no code caller found |
+| ⚠ `tools/ValidateRules.ps1` | Validate that loaded LCM_AI rule sets are present and non-empty. | no code caller found |
+| ⚠ `tools/build_offline_docs.py` | Converts Markdown specifications and runbooks into standalone, beautifully styled HTML documents for offline travel reading. | no code caller found |
+
+---
+
+## DO Daemon Routes And Data Service Views (CRP-424)
+
+> ⚠ **REVIEW:** entries of this section were taken from file headers, file names and code tables and were not compared with what the code does. Rows marked ⚠ are doubtful: no caller found, no or a cut description, a retired name, or a route that only answers "not implemented".
+
+Read from `src/do/daemon.go` and `tools/lcm_data_service.py`. State-changing methods pass the caller guard
+(`guardMutations`, `requireCaller`).
+
+| Handler | Routes |
+|:---|:---|
+| `handleAbort` | `/abort`, `/abort_execution`, `/api/abort` |
+| `handleAssets` | `/assets/` |
+| `handleControlExecute` | `/control/execute` |
+| `handleData` | `/data/` |
+| `handleDisplayActivate` | `/displays/activate` |
+| `handleDisplays` | `/displays/` |
+| `handleElevationVerify` | `/api/elevation/verify`, `/elevation/verify` |
+| `handleExecute` | `/action`, `/api/action`, `/api/execute`, `/execute` |
+| `handleExtPoll` | `/ext/poll` |
+| `handleExtStatus` | `/ext/status` |
+| `handleForeground` | `/api/foreground`, `/foreground` |
+| `handleGetLogs` | `/action_logs`, `/actions`, `/logs` |
+| `handleHubRefresh` | `/api/hub-refresh`, `/hub-refresh` |
+| `handleIntentCall` | `/intent_call` |
+| `handleLog` | `/action_log`, `/log`, `/report_incident`, `/telemetry` |
+| `handleOpen` | `/api/open`, `/open` |
+| `handlePrint` | `/export_pdf`, `/print` |
+| ⚠ `handleProposals` | `/api/proposals`, `/proposals`, `/proposals.json` |
+| `handleQueryAllShortNames` | `/query_all_short_names`, `/short_names_map` |
+| `handleSessionState` | `/api/session_state`, `/session_state` |
+| `handleSetPriority` | `/api/priority`, `/api/set_priority`, `/priority`, `/set_priority` |
+| `handleSnapshots` | `/failure-analysis/`, `/snapshots/` |
+| `handleStatusOrPing` | `/`, `/api/ping`, `/api/status`, `/ping`, `/status` |
+| `handleStop` | `/api/stop`, `/stop` |
+| `handleSyncOverrides` | `/sync_json`, `/sync_overrides` |
+
+| View | Kind | Content |
+|:---|:---|:---|
+| `proposals` | ledger | ledger document (proposals, cohorts, obligations, settings) |
+| `documents` | documents | keys of the repository and proposal documents |
+| `document` | document | one document by key (?key=) |
+| `activity_log` | activity_log | CM activity log text |
+| `review_receipts` | review_receipts | receipts of one item (?tag=&sha=&names=) |
+| `user_tools` | sqlite | tools of the operator audience |
+| `developer_tools` | sqlite | tools of the developer audience |
+| `tool_intents_summary` | sqlite | tool intents with call statistics |
+| `atoms` | atoms | atoms with owning tool, level, callers and conflicts (Show-Atoms) |
+| `tool_catalog` | tool_catalog | Tool Explorer catalog: ordered tools with index, metrics, options |
+| `intents` | intents | tool intents document with call statistics |
+| `strategies` | strategies | strategies with their CRPs |
+| `home` | home | rows and reports of the home page |
+| `live_review` | live_review | latest live review run per item with its steps |
+| `supervision` | supervision | supervision tasks with their derived state and the run history |
+| `control_state` | control | lifecycle state and actions of a target (?target=), CRP-266 |
+| `control_preview` | control | what an action would change (?target=&action=&revision=&value=), CRP-266 |

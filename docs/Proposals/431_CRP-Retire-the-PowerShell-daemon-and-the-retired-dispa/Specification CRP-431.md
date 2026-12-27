@@ -5,7 +5,7 @@ Purpose: Retire the PowerShell daemon and the retired dispatch scripts
 Path: LCM_Inventory/docs/Proposals/431_CRP-Retire-the-PowerShell-daemon-and-the-retired-dispa/Specification CRP-431.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-22 13:44:24
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 13:44:24
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 6
 App-ID: None
 ```
@@ -30,12 +30,10 @@ Operator 2026-12-22 (BUG-429 review): no dead meat. The DO daemon (do.exe) is th
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+No PowerShell daemon or retired dispatch script, class or file name remains; DO serves the page routes.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+Go and PowerShell tests pass; no code loads a removed file.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+No change of route behaviour.

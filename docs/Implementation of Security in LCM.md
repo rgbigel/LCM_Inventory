@@ -77,7 +77,7 @@ LCM divides workspace execution into three distinct privilege tiers:
 | :--- | :--- | :--- | :--- |
 | **Tier 1: Standard User Space** | CLI scripts, Antigravity IDE, `BCompare.exe`, Git, Browser Control Hub | Standard User (`rgbig`) | Daily development, diff reviews, proposal transitions, read-only baseline checks. |
 | **Tier 2: Elevated DO Daemon** | `DoT/do.exe daemon` (Go, `src/do/`) | Elevated User (`rgbig` with `RunLevel: Highest`) | Listens on `http://127.0.0.1:9876`; authenticates callers by the per-boot key; runs a command elevated only when it names an elevated atom of an admin tool (`elevation_policy.json`, CRP-343), everything else with the explorer token; refuses an `-elevated` request it does not grant (BUG-421); starts the data service non-elevated (section 2.3). |
-| **Tier 3: Standalone Elevated Atoms** | `Set-LcmMachineRegistry.ps1`, `LcmMacriumAtoms.psm1`, `Invoke-PrivilegedTool.ps1` | Elevated Child Process (`Start-Process -Verb RunAs`) | Fallback execution when daemon is offline or explicit out-of-band administration is required. Spawns with pre-launch banner and transparent CLI arguments. |
+| **Tier 3: Standalone Elevated Atoms** | `Set-LcmMachineRegistry.ps1`, `LcmMacriumAtoms.psm1` | Elevated Child Process (`Start-Process -Verb RunAs`) | Fallback execution when daemon is offline or explicit out-of-band administration is required. Spawns with pre-launch banner and transparent CLI arguments. |
 
 ### 2.1 Daemon Lifecycle: Automated Logon Startup & Elevation Boundedness
 

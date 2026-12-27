@@ -2,4 +2,6 @@
 
 Date: 2026-12-22 12:01:47
 
-Not written yet: records the path taken (deviations, decisions made without the operator, issues on the way) and the test evidence during implementation.
+- Missing units added from their file headers; names without a file marked or corrected (CRP-473).
+- Not done: line by line comparison of prose with behaviour, Architecture beyond the marks; passed on to CRP-474.
+- Evidence: data/analysis/CRP-426/Inventory-R001.md (under data/, not part of a review commit).
