@@ -2,4 +2,5 @@
 
 Date: 2026-12-27 17:32:54
 
-Not written yet: records the path taken (deviations, decisions made without the operator, issues on the way) and the test evidence during implementation.
+- Also found: Push ITEM and commit on one item had been refused since CRP-266 step 5 (sent to Status Control).
+- Checked: script syntax and Hub tests. No publish was run from the Hub.

@@ -338,7 +338,7 @@ Elevation (CRP-427, RULE-ELEV-001):
   request MUST carry the state revision it rests on, and a refused or outdated request MUST change nothing.
 - The Control Hub MUST send typed requests for these actions and assemble no command string. Current behaviour, under
   review: maintenance, review temp purge, the BCR cohort preview, push and the legacy bulk commit, delete and defer are
-  still command strings; bulk push names a script that does not exist (BUG-472).
+  still command strings.
 - Every forward transition MUST require the rule checks and the documentation check, and from `verified` on the
   written bundle documents.
 

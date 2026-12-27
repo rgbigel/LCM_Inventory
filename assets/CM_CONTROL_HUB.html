@@ -2360,7 +2360,10 @@
             ? { obligation: target.item.obligation_id, details: `Operator accepted ${target.item.id}` }
             : { obligation: target.item.obligation_id })
         : controlRequest(expression, effectiveAction === "advance" ? "proceed" : effectiveAction);
-      executeDaemonCommand(request, `Applying ${effectiveAction.toUpperCase()} to ${targetLabel}...`, `Target ITEM: ${targetLabel}\n${effectiveAction} ${request.target}`);
+      const command = effectiveAction === "push" ? publishCommand(target.kind === "COH" ? "" : expression, false)
+        : effectiveAction === "commit" ? `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action commit -TargetExpression "${expression}"`
+        : "";
+      executeDaemonCommand(command || request, `Applying ${effectiveAction.toUpperCase()} to ${targetLabel}...`, `Target ITEM: ${targetLabel}\n${command || `${effectiveAction} ${request.target}`}`);
     }
 
     function selectTargetAndOpenActions(event, id) {
@@ -3887,7 +3890,7 @@
       }
 
       // Publishing and the legacy bulk actions are no Status Control actions and keep their command.
-      if (action === "push") cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-WorkspacePush.ps1${sw}`;
+      if (action === "push") cmd = publishCommand(ids.length === 1 ? ids[0] : "", overrideSwitch === "-Force");
       else if (["commit", "delete", "defer"].includes(action)) cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action ${action} -TargetExpression "${idStr}"${sw}`;
 
       const actionTitles = {
@@ -4071,6 +4074,12 @@
 
     // CRP-266: lifecycle actions on one item or cohort are typed requests; Status Control decides and runs them.
     const CONTROL_ACTIONS = ["do", "verify", "bcr", "complete", "hold", "reopen", "reinstate", "supersede", "force", "retire", "continue", "proceed", "priority"];
+
+    // BUG-472: push is PUBLISH (its own script and process); Status Control executes neither push nor commit.
+    function publishCommand(ids, force) {
+      const item = /^\d+$/.test(String(ids)) ? ` -ProposalIds ${ids}` : "";
+      return `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-LCM_Push.ps1 -Reason "Publish from the Control Hub" -NonInteractive${item}${force ? " -Force" : ""}`;
+    }
 
     function controlRequest(target, action, extras = {}) {
       return { target: String(target), action, ...extras };

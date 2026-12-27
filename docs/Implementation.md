@@ -100,8 +100,8 @@ ledger, documents, the activity log and review receipts through the DO daemon (s
 priority and workspace switch actions are typed requests to Status Control (`controlRequest` in the page; CRP-266,
 section "Status Control"): the page reads a preview, then posts `/control/execute`, and Status Control runs
 `tools/Invoke-ProposalAction.ps1`; the page never writes `proposals.db` or Git itself. Command strings to `/api/action`
-remain for maintenance, the BCR cohort preview, the review temp purge, push and the legacy bulk commit, delete and
-defer. The developer template (not rendered by `Show-LcmControl.ps1`) sends nothing. Show CRP opens the bundle
+remain for maintenance, the BCR cohort preview, the review temp purge, commit, the legacy bulk delete and defer, and
+push, which runs `tools/Invoke-LCM_Push.ps1 -NonInteractive` (BUG-472). The developer template (not rendered by `Show-LcmControl.ps1`) sends nothing. Show CRP opens the bundle
 documents.
 
 The inspector also makes missing historical plan or walkthrough paths explicit; it

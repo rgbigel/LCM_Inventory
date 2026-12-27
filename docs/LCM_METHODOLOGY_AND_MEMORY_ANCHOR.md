@@ -104,7 +104,7 @@ Virtual Links (NTFS Reparse Points):
 ## 6. The Restorable Snapshot Push Pipeline
 
 ### 6.1 Multi-Repository Snapshot Invariant
-When `Invoke-WorkspacePush.ps1` runs, it produces a **coherent, cross-repository baseline snapshot**:
+When `Invoke-LCM_Push.ps1` runs, it produces a **coherent, cross-repository baseline snapshot**:
 
 1. **Phase 1: Pre-Push Governance Synchronization (`RULE-LCM-013`)**:
    * Consolidates all 17 rules into `LCM_AI/docs/LCM_Rules_Gemini_Export.md`.
@@ -135,7 +135,7 @@ When `Invoke-WorkspacePush.ps1` runs, it produces a **coherent, cross-repository
 All browser-rendered user interfaces, tool explorers, and tabular components across the LCM ecosystem (such as the LCM Tool Explorer `User_Tools_Explorer_LCM.html`, CM Control Hub `CM_CONTROL_HUB.html`, and Table Print Atom `lcm-table-print-atom.js`) **must communicate host actions strictly through the local Port 9876 REST Bridge Daemon**.
 
 * **Endpoint Authority**: `http://127.0.0.1:9876/`
-* **Daemon Provider**: `LCM_Inventory/tools/LcmDesktopDaemon.ps1`
+* **Daemon Provider**: `LCM_Inventory/DoT/do.exe` (`src/do`)
 * **Architecture Rationale**: Browser JavaScript executing from `file://` URIs is security-sandboxed and cannot invoke host operating system binaries, native editors, printers, or PowerShell commands directly. Attempting to bypass the daemon via ad-hoc browser popups or inline eval violates system integrity and creates unrepeatable, broken user flows.
 
 ### 7.2 Standard API Endpoints
@@ -162,5 +162,5 @@ Any new table, viewer, or dashboard created in LCM must satisfy:
 | **Ledger Invariant** | `LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md` | `.gitignore`, `logs/cm_activity.log`, `data/reviews/` |
 | **Review Gate Separation** | [`ProposalReviewFlowPolicy.md`](../../LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md) | `LCM_Inventory/tools/Invoke-MacriumBcrReview.ps1` |
 | **Approach 1 Governance** | `LCM_METHODOLOGY_AND_MEMORY_ANCHOR.md` | `LCM_Inventory/.agents/`, root `.gitignore` |
-| **Snapshot Push Pipeline** | [`ReviewCommitGovernancePolicy.md`](../../LCM_AI/.agents/rules/ReviewCommitGovernancePolicy.md) | `LCM_Inventory/tools/Invoke-WorkspacePush.ps1` |
-| **Port 9876 REST Bridge** | `CRP-2026-021`, `CM_POLICIES.md` | `LCM_Inventory/tools/LcmDesktopDaemon.ps1` |
+| **Snapshot Push Pipeline** | [`ReviewCommitGovernancePolicy.md`](../../LCM_AI/.agents/rules/ReviewCommitGovernancePolicy.md) | `LCM_Inventory/tools/Invoke-LCM_Push.ps1` |
+| **Port 9876 REST Bridge** | `CRP-2026-021`, `CM_POLICIES.md` | `LCM_Inventory/DoT/do.exe` (`src/do`) |

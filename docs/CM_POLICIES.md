@@ -157,7 +157,7 @@ synchronization outcome, BCR result, and every refusal reason.
 
 ## 9. Restorable Snapshot Push & Pre-Push Pipeline
 
-1. **Snapshot Guarantee**: Every push dispatched via `Invoke-WorkspacePush.ps1` must represent an immutable, 100% restorable disaster-recovery baseline.
+1. **Snapshot Guarantee**: Every push dispatched via `Invoke-LCM_Push.ps1` must represent an immutable, 100% restorable disaster-recovery baseline.
 2. **Pre-Push Sequence**:
    * **Gemini Rules Mirroring (`RULE-LCM-013`)**: Consolidates 17 rules to `LCM_AI/docs/LCM_Rules_Gemini_Export.md` and mirrors to `D:\GDrive\LCM`.
    * **Catalog Snapshot**: Recompiles and commits `tool_catalog.json` and command trampolines before push dispatch.

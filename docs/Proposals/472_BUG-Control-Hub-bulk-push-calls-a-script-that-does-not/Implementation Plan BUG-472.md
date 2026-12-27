@@ -2,4 +2,5 @@
 
 Date: 2026-12-27 17:32:54
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+- `assets/CM_CONTROL_HUB.html`: `publishCommand` runs `Invoke-LCM_Push.ps1` for bulk push and Push ITEM; the
+  single-item commit uses its command again.

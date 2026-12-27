@@ -5,7 +5,7 @@ Purpose: Control Hub bulk push calls a script that does not exist
 Path: LCM_Inventory/docs/Proposals/472_BUG-Control-Hub-bulk-push-calls-a-script-that-does-not/Specification BUG-472.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-27 17:32:54
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 17:32:54
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 4
 App-ID: None
 ```
