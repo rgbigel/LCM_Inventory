@@ -28,8 +28,7 @@ request needs the daemon's per-boot key (`X-LCM-Key`), and requests from a web p
 data same-origin through the daemon (`Implementation of Security in LCM.md`, section 2.3).
 
 Availability: the registered `LCM_DesktopDaemon_<user>` logon task is the single automatic startup owner. It starts
-`DoT\do.exe daemon -port 9876` at interactive logon (the PowerShell daemon `tools/LcmDesktopDaemon.ps1` only when
-`do.exe` is missing) and uses bounded Task Scheduler restart-on-failure recovery; the legacy HKCU Run launcher and a
+`DoT\do.exe daemon -port 9876` at interactive logon and uses bounded Task Scheduler restart-on-failure recovery; the legacy HKCU Run launcher and a
 repeating watchdog are intentionally absent. A trusted launcher may start the task only after the operator explicitly
 requests it (for example `Show-LcmControl.ps1 -StartDaemon`); browser JavaScript never starts it. The daemon starts the
 data service, checks it every 15 s, starts it again when it does not answer (at most every 30 s) and stops it with

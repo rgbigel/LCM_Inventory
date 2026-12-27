@@ -2,4 +2,8 @@
 
 Date: 2026-12-27 11:07:38
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+- `modules/LcmDoClient.psm1`: `Open-LcmDesktopTarget` (DO /open) and `Start-LcmDaemon` (logon task).
+- Callers moved: LcmStandardDisplay, Show-Actions, Show-LastLog, Invoke-LcmProtocol, Invoke-CompactBCompareReview,
+  Show-CmdFolderAnalysis, HaSSD06_Inventory (two), ToggleSecure, Invoke-LcmAction, Show-LcmDaemon.
+- Deleted: Invoke-InteractiveDesktop.ps1, LcmDesktopDaemon.ps1, Invoke-PrivilegedTool.ps1, their launchers and
+  permission entries.

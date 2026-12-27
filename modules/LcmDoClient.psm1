@@ -8,7 +8,7 @@
            LCM_Inventory\DoT\do.exe daemon (port-squatting guard).
   Path: LCM_Inventory/modules/LcmDoClient.psm1
   Authors: Rolf, Claude
-  Version: 10.8.4
+  Version: 10.8.5
   Date: 2026-11-17
   Rule: RULE-ELEV-006, RULE-PS-025 (CRP-343 D2)
   Implementation Choices (CRP-343): the key is never logged or returned to callers; a listener
@@ -116,4 +116,61 @@ function Invoke-LcmDaemonCommand {
   $response
 }
 
-Export-ModuleMember -Function Get-LcmDaemonPort, Test-LcmDaemonListener, Get-LcmDaemonHeaders, Invoke-LcmDaemonCommand
+function Start-LcmDaemon {
+  # CRP-458: the DO daemon starts through its logon task (tools/Register-LcmDesktopDaemon.ps1).
+  [CmdletBinding()]
+  param([int]$Port = (Get-LcmDaemonPort), [int]$TimeoutSeconds = 15)
+  Start-ScheduledTask -TaskName "LCM_DesktopDaemon_$env:USERNAME" -ErrorAction Stop
+  $deadline = [datetime]::UtcNow.AddSeconds($TimeoutSeconds)
+  while ($true) {
+    try { return Invoke-RestMethod -Uri "http://127.0.0.1:$Port/ping" -TimeoutSec 2 -ErrorAction Stop }
+    catch {
+      if ([datetime]::UtcNow -ge $deadline) { throw "The DO daemon did not start: $($_.Exception.Message)" }
+      Start-Sleep -Milliseconds 250
+    }
+  }
+}
+
+function Open-LcmDesktopTarget {
+  # CRP-458: opens a URL, a page or a program on the user desktop through the DO daemon (RULE-DSP-008). /open takes
+  # no arguments, so a program with its arguments is run as a command (/execute) and its window brought to the front.
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory)][string]$Target,
+    [string]$Arguments = '',
+    [switch]$Pane
+  )
+  $url = $null; $filePath = $null
+  if ($Target -match '^(https?|file):') { $url = $Target }
+  elseif ($Target -match '(?i)\.html?$') { $url = [Uri]::new([IO.Path]::GetFullPath($Target)).AbsoluteUri }
+  else { $filePath = $Target }
+  $port = Get-LcmDaemonPort
+  if ($filePath) {
+    $command = ('"{0}" {1}' -f $filePath, $Arguments).TrimEnd()
+    $result = Invoke-LcmDaemonCommand -Command $command
+    if ($result.status -ne 'DISPATCHED') { throw "DO did not start '$filePath': $($result | ConvertTo-Json -Compress)" }
+    $title = if ($filePath -match '(?i)bcompare') { 'Beyond Compare' }
+    elseif ($Arguments -match '([^\\/"]+)"?\s*$') { $Matches[1] }
+    else { [IO.Path]::GetFileNameWithoutExtension($filePath) }
+    $body = @{ title = $title; waitMs = 3000 } | ConvertTo-Json -Compress
+    $null = Invoke-RestMethod -Uri "http://127.0.0.1:$port/foreground" -Method Post -Body $body -ContentType 'application/json' -Headers (Get-LcmDaemonHeaders -Port $port) -TimeoutSec 8 -ErrorAction Stop
+    return
+  }
+  $params = @{
+    Uri         = "http://127.0.0.1:$port/open"
+    Method      = 'Post'
+    Body        = (@{ url = $url; foreground = $true; pane = [bool]$Pane } | ConvertTo-Json -Compress)
+    ContentType = 'application/json'
+    TimeoutSec  = 5
+    ErrorAction = 'Stop'
+  }
+  try { $response = Invoke-RestMethod @params -Headers (Get-LcmDaemonHeaders -Port $port) }
+  catch [System.Net.Http.HttpRequestException] {
+    if ($_.Exception.PSObject.Properties['StatusCode'] -and $_.Exception.StatusCode) { throw }
+    $null = Start-LcmDaemon -Port $port
+    $response = Invoke-RestMethod @params -Headers (Get-LcmDaemonHeaders -Port $port)
+  }
+  if ($response.status -ne 'OPENED') { throw "DO did not open '$Target': $($response | ConvertTo-Json -Compress)" }
+}
+
+Export-ModuleMember -Function Start-LcmDaemon, Open-LcmDesktopTarget, Get-LcmDaemonPort, Test-LcmDaemonListener, Get-LcmDaemonHeaders, Invoke-LcmDaemonCommand

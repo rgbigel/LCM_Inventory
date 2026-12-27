@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-27 12:42:30  
+Updated: 2026-12-27 16:49:31  
 
 ---
 
@@ -92,7 +92,6 @@ TestWorkspaceReadiness
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **BeyondCompareTabAtom** | [Select-BeyondCompareTab.ahk](file:///LCM_Inventory/tools/automation/Select-BeyondCompareTab.ahk) | Atom | LCM_Inventory | AutoHotkey | Beyond Compare Review | AHK atom: lists the tabs of one Beyond Compare window, activates the tab with a title prefix, or activates and refreshes it (CRP-346). | BeyondCompareTabAtom |
 | **MacriumBrowseDialogAtom** | [Mount-MacriumBrowseDialog.ahk](file:///LCM_Inventory/tools/automation/Mount-MacriumBrowseDialog.ahk) | Atom | LCM_Inventory | AutoHotkey | Macrium BCR Baseline | AHK atom: completes the Macrium Reflect Browse Image dialog (writable mount); elevated, called by Invoke-MacriumMountWorker.ps1. | MacriumBrowseDialogAtom |
-| **LcmDaemon** | [LcmDesktopDaemon.ps1](file:///LCM_Inventory/tools/LcmDesktopDaemon.ps1) | Elevation | LCM_Inventory | PowerShell | Desktop Bridge | Lightweight high-performance HTTP/REST bridge daemon running in Session 1 for cross-session GUI dispatch. | LcmDaemon |
 | **RegisterDaemon** | [Register-LcmDesktopDaemon.ps1](file:///LCM_Inventory/tools/Register-LcmDesktopDaemon.ps1) | Elevation | LCM_Inventory | PowerShell | Desktop Bridge | Registers the persistent LCM Desktop REST Bridge Daemon in Task Scheduler with automatic startup. | RegisterDaemon |
 | **ShowToolIndex** | [Show-ToolIndex.ps1](file:///LCM_Inventory/tools/Show-ToolIndex.ps1) | GUI | LCM_Inventory | PowerShell | Tool Discovery | Underlying generation engine for the interactive LCM Tool Explorer HTML application. | ShowToolIndex |
 | **lcmatomcalls** | [lcm_atom_calls.py](file:///LCM_Inventory/tools/lcm_atom_calls.py) | Internal | LCM_Inventory | Python | Internal Tool Store | Call scan of the tool store: fills atom_calls on every store write (CRP-363). | lcmatomcalls |
@@ -215,7 +214,6 @@ TestWorkspaceReadiness
 | **InstallOCRTools** | [Install-OCRTools.ps1](file:///SystemConfiguration/Source/Install-OCRTools.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Install-OCRTools execution tool. | InstallOCRTools |
 | **InstallPowerShell7Runtime** | [Install-PowerShell7Runtime.ps1](file:///SystemConfiguration/Source/Install-PowerShell7Runtime.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Install-PowerShell7Runtime execution tool. | InstallPowerShell7Runtime |
 | **InstallTesseract** | [Install-Tesseract.ps1](file:///SystemConfiguration/Source/Install-Tesseract.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Install-Tesseract execution tool. | InstallTesseract |
-| **InteractiveDesktop** | [Invoke-InteractiveDesktop.ps1](file:///LCM_Inventory/tools/Invoke-InteractiveDesktop.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-InteractiveDesktop execution tool. | InteractiveDesktop |
 | **LcmAction** | [Invoke-LcmAction.ps1](file:///LCM_Inventory/tools/Invoke-LcmAction.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmAction execution tool. | LcmAction |
 | **LCMAudit** | [Invoke-LCM_Audit.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Audit.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Audit execution tool. | LCMAudit |
 | **lcmbrowserextension** | [lcm_browser_extension.py](file:///LCM_Inventory/tools/lcm_browser_extension.py) | Utility | LCM_Inventory | Python | Utility | lcm_browser_extension execution tool. | lcmbrowserextension |
@@ -240,6 +238,7 @@ TestWorkspaceReadiness
 | **LcmProtocol** | [Invoke-LcmProtocol.ps1](file:///LCM_Inventory/tools/Invoke-LcmProtocol.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmProtocol execution tool. | LcmProtocol |
 | **LCMPush** | [Invoke-LCM_Push.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Push.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Push execution tool. | LCMPush |
 | **LcmPushRequalification** | [Invoke-LcmPushRequalification.ps1](file:///LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmPushRequalification execution tool. | LcmPushRequalification |
+| **lcmreadiness** | [lcm_readiness.py](file:///LCM_Inventory/tools/lcm_readiness.py) | Utility | LCM_Inventory | Python | Utility | lcm_readiness execution tool. | lcmreadiness |
 | **LcmRepositoryNamingMigrationStaged** | [Invoke-LcmRepositoryNamingMigrationStaged.ps1](file:///LCM_Tools/tools/Invoke-LcmRepositoryNamingMigrationStaged.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-LcmRepositoryNamingMigrationStaged execution tool. | LcmRepositoryNamingMigrationStaged |
 | **lcmresumehost** | [lcm_resume_host.py](file:///LCM_Inventory/tools/lcm_resume_host.py) | Utility | LCM_Inventory | Python | Utility | lcm_resume_host execution tool. | lcmresumehost |
 | **LCMReviewIntake** | [Invoke-LCMReviewIntake.ps1](file:///LCM_Tools/tools/Invoke-LCMReviewIntake.ps1) | Utility | LCM_Tools | PowerShell | Utility | Invoke-LCMReviewIntake execution tool. | LCMReviewIntake |
@@ -247,6 +246,7 @@ TestWorkspaceReadiness
 | **lcmschemadescriptions** | [lcm_schema_descriptions.py](file:///LCM_Inventory/tools/lcm_schema_descriptions.py) | Utility | LCM_Inventory | Python | Utility | lcm_schema_descriptions execution tool. | lcmschemadescriptions |
 | **lcmscratchcleanup** | [lcm_scratch_cleanup.py](file:///LCM_Inventory/tools/lcm_scratch_cleanup.py) | Utility | LCM_Inventory | Python | Utility | lcm_scratch_cleanup execution tool. | lcmscratchcleanup |
 | **LcmStageTwoFallback** | [Invoke-LcmStageTwoFallback.ps1](file:///LCM_Inventory/tools/Invoke-LcmStageTwoFallback.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmStageTwoFallback execution tool. | LcmStageTwoFallback |
+| **lcmstatuscontrol** | [lcm_status_control.py](file:///LCM_Inventory/tools/lcm_status_control.py) | Utility | LCM_Inventory | Python | Utility | lcm_status_control execution tool. | lcmstatuscontrol |
 | **LCMStructureFixPostcleanup** | [LCM_StructureFix-Post-cleanup.ps1](file:///LCM_Tools/tools/LCM_StructureFix-Post-cleanup.ps1) | Utility | LCM_Tools | PowerShell | Utility | LCM_StructureFix-Post-cleanup execution tool. | LCMStructureFixPostcleanup |
 | **lcmsupervisionstore** | [lcm_supervision_store.py](file:///LCM_Supervision_Inventory/tools/lcm_supervision_store.py) | Utility | LCM_Supervision | Python | Utility | lcm_supervision_store execution tool. | lcmsupervisionstore |
 | **LCMSupervisionTestRepoReadiness** | [Test-RepoReadiness.ps1](file:///LCM_Supervision/tools/Test-RepoReadiness.ps1) | Utility | LCM_Supervision | PowerShell | Utility | Test-RepoReadiness execution tool. | LCMSupervisionTestRepoReadiness |
@@ -275,7 +275,6 @@ TestWorkspaceReadiness
 | **PostCompute** | [PostCompute.ps1](file:///LCM_Tools/tools/PostCompute.ps1) | Utility | LCM_Tools | PowerShell | Utility | PostCompute execution tool. | PostCompute |
 | **PostWrite** | [PostWrite.ps1](file:///LCM_Tools/tools/PostWrite.ps1) | Utility | LCM_Tools | PowerShell | Utility | PostWrite execution tool. | PostWrite |
 | **PreCompute** | [PreCompute.ps1](file:///LCM_Tools/tools/PreCompute.ps1) | Utility | LCM_Tools | PowerShell | Utility | PreCompute execution tool. | PreCompute |
-| **PrivilegedTool** | [Invoke-PrivilegedTool.ps1](file:///LCM_Inventory/tools/Invoke-PrivilegedTool.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-PrivilegedTool execution tool. | PrivilegedTool |
 | **ProcessLcmInbox** | [Process-LcmInbox.ps1](file:///LCM_Inventory/tools/Process-LcmInbox.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Process-LcmInbox execution tool. | ProcessLcmInbox |
 | **ProfileModify** | [ProfileModify.ps1](file:///LCM_Tools/tools/ProfileModify.ps1) | Utility | LCM_Tools | PowerShell | Utility | ProfileModify execution tool. | ProfileModify |
 | **ProfileRecoveryToolkit** | [ProfileRecoveryToolkit.ps1](file:///LCM_Tools/tools/ProfileRecoveryToolkit.ps1) | Utility | LCM_Tools | PowerShell | Utility | ProfileRecoveryToolkit execution tool. | ProfileRecoveryToolkit |

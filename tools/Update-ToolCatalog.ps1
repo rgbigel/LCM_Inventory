@@ -709,13 +709,6 @@ $metadataOverrides = @{
     Category    = "File Search"
     Description = "CLI search interface utilizing Voidtools Everything command line utility (es.exe)."
   }
-  "LcmDesktopDaemon.ps1" = @{
-    ShortName   = "LcmDaemon"
-    Audience    = "Developer"
-    Role        = "Elevation"
-    Category    = "Desktop Bridge"
-    Description = "Lightweight high-performance HTTP/REST bridge daemon running in Session 1 for cross-session GUI dispatch."
-  }
   "Register-LcmDesktopDaemon.ps1" = @{
     ShortName   = "RegisterDaemon"
     Audience    = "Developer"

@@ -1412,11 +1412,7 @@ Write-Host "Generated Cmd Folder Analysis Viewer: $outputHtml" -ForegroundColor 
 
 if (-not $NoLaunch) {
   Write-Host "Opening Cmd Folder Analysis dashboard on Desktop (Session 1)..." -ForegroundColor Cyan
-  $dispatcher = Join-Path $workspaceRoot 'tools\Invoke-InteractiveDesktop.ps1'
-  if (Test-Path $dispatcher) {
-    & pwsh -File $dispatcher -FilePath "explorer.exe" -ArgumentList "`"$outputHtml`"" | Out-Null
-  } else {
-    Start-Process $outputHtml
-  }
+  Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1')
+  Open-LcmDesktopTarget -Target $outputHtml
 }
 

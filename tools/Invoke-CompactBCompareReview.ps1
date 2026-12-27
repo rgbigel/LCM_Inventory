@@ -49,17 +49,6 @@ if ($Launch) {
   if (-not (Test-Path -LiteralPath $bcompare)) {
     throw "Beyond Compare executable not found: $bcompare"
   }
-  $workspaceRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-  $dispatcherCandidates = @(
-    (Join-Path $PSScriptRoot 'Invoke-InteractiveDesktop.ps1'),
-    (Join-Path $workspaceRoot 'LCM_Inventory\tools\Invoke-InteractiveDesktop.ps1')
-  )
-  $dispatcherPath = @($dispatcherCandidates | Where-Object { Test-Path -LiteralPath $_ })[0]
-  $arguments = ('"{0}" "{1}" /ro1 /ro2' -f $reviewTree.BaselinePath, $reviewTree.WorkingPath)
-  if ($dispatcherPath) {
-    & pwsh -File $dispatcherPath -FilePath $bcompare -ArgumentList $arguments | Out-Null
-  }
-  else {
-    Start-Process -FilePath $bcompare -ArgumentList @($reviewTree.BaselinePath, $reviewTree.WorkingPath, '/ro1', '/ro2')
-  }
+  Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1')
+  Open-LcmDesktopTarget -Target $bcompare -Arguments ('"{0}" "{1}" /ro1 /ro2' -f $reviewTree.BaselinePath, $reviewTree.WorkingPath)
 }

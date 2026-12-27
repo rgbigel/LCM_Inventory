@@ -3,7 +3,7 @@
   Registers, manages, and automates the LCM Desktop REST Daemon for auto-start at user logon.
 .DESCRIPTION
   Module: Register-LcmDesktopDaemon
-  Purpose: Manages the lifecycle of LcmDesktopDaemon:
+  Purpose: Manages the logon task of the DO daemon (DoT/do.exe, CRP-458):
            1. -Install   : Registers a single user Scheduled Task that owns automatic
                            startup at interactive logon and bounded restart-on-failure recovery.
            2. -Uninstall : Removes startup entries and scheduled task cleanly.
@@ -90,7 +90,7 @@ if ($Help -or (-not $Install -and -not $Uninstall -and -not $Status -and -not $S
 $workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools'
-$daemonScript = Join-Path $toolsDir 'LcmDesktopDaemon.ps1'
+Import-Module -Name (Join-Path $lcdRoot 'modules\LcmDoClient.psm1')
 $doExe = Join-Path $lcdRoot 'DoT\do.exe'
 $runKeyPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $runKeyName = 'LcmDesktopDaemon'
@@ -119,7 +119,8 @@ if ($Status) {
   Write-Host " Logon Task ($taskName) : $(if ($taskExists) { "REGISTERED" } else { "NOT REGISTERED" })" -ForegroundColor $(if ($taskExists) { 'Green' } else { 'Yellow' })
 
   # Check Live Daemon Endpoint
-  & (Join-Path $toolsDir 'LcmDesktopDaemon.ps1') -Port $Port -Status
+  try { $live = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/status" -TimeoutSec 2; Write-Host " Daemon              : ONLINE (version $($live.version), PID $($live.pid))" -ForegroundColor Green }
+  catch { Write-Host " Daemon              : OFFLINE on port $Port" -ForegroundColor Yellow }
   return
 }
 
@@ -127,7 +128,7 @@ if ($Status) {
 # 2. Stop Action
 # ------------------------------------------------------------------------------
 if ($Stop) {
-  & (Join-Path $toolsDir 'LcmDesktopDaemon.ps1') -Port $Port -Stop
+  try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "  -> No daemon answered on port $Port." }
   return
 }
 
@@ -135,14 +136,9 @@ if ($Stop) {
 # 3. Start Action
 # ------------------------------------------------------------------------------
 if ($Start) {
-  try {
-    Start-ScheduledTask -TaskName $taskName -ErrorAction Stop
-    Write-Host "  -> Started daemon via elevated scheduled task ($taskName)." -ForegroundColor Green
-    return
-  } catch {
-    & (Join-Path $toolsDir 'LcmDesktopDaemon.ps1') -Port $Port -Background
-    return
-  }
+  $null = Start-LcmDaemon -Port $Port
+  Write-Host "  -> Started the DO daemon through its logon task ($taskName)." -ForegroundColor Green
+  return
 }
 
 # ------------------------------------------------------------------------------
@@ -152,7 +148,7 @@ if ($Uninstall) {
   Write-Host "Removing LCM Desktop Daemon startup hooks..." -ForegroundColor Yellow
 
   # Stop daemon
-  & (Join-Path $toolsDir 'LcmDesktopDaemon.ps1') -Port $Port -Stop
+  try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "  -> No daemon answered on port $Port." }
 
   # Remove HKCU Run key
   if (Test-Path $runKeyPath) {
@@ -203,11 +199,8 @@ if ($Install) {
 
   # 2. Configure one logon-owned daemon task with bounded restart-on-failure and Highest privileges.
   try {
-    $action = if (Test-Path -LiteralPath $doExe) {
-      New-ScheduledTaskAction -Execute $doExe -Argument "daemon -port $Port"
-    } else {
-      New-ScheduledTaskAction -Execute "pwsh.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$daemonScript`" -Port $Port"
-    }
+    if (-not (Test-Path -LiteralPath $doExe)) { throw "DO binary not found: $doExe (build: tools/build_do.py --deploy)" }
+    $action = New-ScheduledTaskAction -Execute $doExe -Argument "daemon -port $Port"
     $logonTrigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
     $taskPrincipal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest
     $settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit (New-TimeSpan -Days 365) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
@@ -221,13 +214,13 @@ if ($Install) {
   # 3. Start daemon in background via the scheduled task so it runs under the elevated token
   try {
     # Stop existing un-elevated instance if running
-    & (Join-Path $toolsDir 'LcmDesktopDaemon.ps1') -Port $Port -Stop -ErrorAction SilentlyContinue | Out-Null
+    try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "  -> No daemon answered on port $Port." }
     Start-Sleep -Milliseconds 500
     Start-ScheduledTask -TaskName $taskName -ErrorAction Stop
     Write-Host "  -> Started daemon via elevated scheduled task ($taskName)." -ForegroundColor Green
   } catch {
-    Write-Host "  -> Fallback: Starting background daemon directly." -ForegroundColor Yellow
-    & (Join-Path $toolsDir 'LcmDesktopDaemon.ps1') -Port $Port -Background
+    Write-Host "  -> The task did not start: $($_.Exception.Message)" -ForegroundColor Red
+    throw
   }
 
   Write-Host ""
@@ -237,6 +230,6 @@ if ($Install) {
   Write-Host " RunLevel     : HighestAvailable (Administrative Token)" -ForegroundColor White
   Write-Host " Auto-Start   : Active at User Logon" -ForegroundColor White
   Write-Host " Auto-Restart : Enabled (3 bounded retries; no recurring watchdog launch)" -ForegroundColor White
-  Write-Host " Script       : $daemonScript" -ForegroundColor White
+  Write-Host " Program      : $doExe" -ForegroundColor White
   Write-Host "==========================================================================" -ForegroundColor Green
 }

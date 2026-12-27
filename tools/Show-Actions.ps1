@@ -131,29 +131,8 @@ if ($logFiles.Count -eq 0) {
 if ($Open) {
   $targetLog = $logFiles[0].FullName
   Write-Host "Opening log in editor: $targetLog" -ForegroundColor Cyan
-  $daemonPort = if ($env:LCM_DAEMON_PORT -match '^\d+$') { [int]$env:LCM_DAEMON_PORT } else { 9876 }
-  $openedViaDaemon = $false
-  try {
-    $payload = @{
-      filePath   = "notepad.exe"
-      args       = "`"$targetLog`""
-      foreground = $true
-      title      = [System.IO.Path]::GetFileName($targetLog)
-    } | ConvertTo-Json -Compress
-    $res = Invoke-RestMethod -Uri "http://127.0.0.1:$daemonPort/open" -Method Post -Body $payload -ContentType "application/json" -TimeoutSec 2 -ErrorAction Stop
-    if ($res.status -eq 'OPENED') {
-      $openedViaDaemon = $true
-    }
-  } catch {}
-
-  if (-not $openedViaDaemon) {
-    $dispatcher = Join-Path $toolsDir "Invoke-InteractiveDesktop.ps1"
-    if (Test-Path $dispatcher) {
-      & pwsh -File $dispatcher -FilePath "notepad.exe" -ArgumentList "`"$targetLog`"" | Out-Null
-    } else {
-      Start-Process "notepad.exe" -ArgumentList "`"$targetLog`""
-    }
-  }
+  Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1')
+  Open-LcmDesktopTarget -Target 'notepad.exe' -Arguments "`"$targetLog`""
   return
 }
 

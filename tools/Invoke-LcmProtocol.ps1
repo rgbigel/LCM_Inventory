@@ -5,7 +5,7 @@
   Module: Invoke-LcmProtocol
   Purpose: Intercepts and parses lcm://run URI requests from HTML explorers and dispatches
            tools to the interactive desktop session (Session 1) with appropriate privilege elevation
-           via Invoke-InteractiveDesktop.ps1.
+           via the DO daemon.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Invoke-LcmProtocol.ps1
   Authors: Rolf, LCM_AI Engine
@@ -116,29 +116,26 @@ try {
   $ext = [System.IO.Path]::GetExtension($toolPath).ToLowerInvariant()
   $execCmd = ""
 
+  # CRP-458: the program is sent itself; a `start "title"` wrapper loses its quotes in DO and opens nothing.
   if ($ext -eq '.ps1') {
     $noExitFlag = if ($noExit) { "-NoExit " } else { "" }
-    $execCmd = "start `"$toolName`" pwsh.exe $($noExitFlag)-ExecutionPolicy Bypass -File `"$toolPath`""
+    $execCmd = "pwsh.exe $($noExitFlag)-ExecutionPolicy Bypass -File `"$toolPath`""
   } elseif ($ext -in @('.cmd', '.bat')) {
     $kFlag = if ($noExit) { "/k" } else { "/c" }
-    $execCmd = "start `"$toolName`" cmd.exe $kFlag `"$toolPath`""
+    $execCmd = "cmd.exe $kFlag `"$toolPath`""
   } elseif ($ext -eq '.py') {
     $kFlag = if ($noExit) { "/k" } else { "/c" }
     Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1') -Force
     $protocolPython = Get-LcmRuntimePath -Key 'python'
-    $execCmd = "start `"$toolName`" cmd.exe $kFlag `"`"$protocolPython`" `"$toolPath`"`""
+    $execCmd = "cmd.exe $kFlag `"$protocolPython`" `"$toolPath`""
   } else {
-    $execCmd = "start `"$toolName`" `"$toolPath`""
+    $execCmd = "explorer.exe `"$toolPath`""
   }
 
   Write-ToolLog -Message "Dispatch Command: $execCmd" -Level ACTION
 
-  $dispatcher = Join-Path $toolsDir 'Invoke-InteractiveDesktop.ps1'
-  if ($elevated) {
-    & $dispatcher -Command $execCmd -Elevated
-  } else {
-    & $dispatcher -Command $execCmd
-  }
+  Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1')
+  $null = Invoke-LcmDaemonCommand -Command $execCmd -Elevated:$elevated
 
   Write-ToolLog -Message "Successfully dispatched $toolName." -Level SUMMARY
 } catch {

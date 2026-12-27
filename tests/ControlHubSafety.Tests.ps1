@@ -24,7 +24,6 @@ Describe 'Control Hub rendered-artifact safety' {
     $script:repositoryRoot = Split-Path $PSScriptRoot -Parent
     $script:templatePath = Join-Path $script:repositoryRoot 'assets\CM_CONTROL_HUB.html'
     $script:rendererPath = Join-Path $script:repositoryRoot 'tools\Show-LcmControl.ps1'
-    $script:daemonPath = Join-Path $script:repositoryRoot 'tools\LcmDesktopDaemon.ps1'
     $script:proposalManagerPath = Join-Path $script:repositoryRoot 'modules\ProposalManager.psm1'
   }
 
@@ -59,17 +58,12 @@ Describe 'Control Hub rendered-artifact safety' {
   }
 
   It 'publishes a daemon display refresh from lifecycle completion' {
-    $daemon = Get-Content -LiteralPath $script:daemonPath -Raw -Encoding UTF8
     $proposalManager = Get-Content -LiteralPath $script:proposalManagerPath -Raw -Encoding UTF8
     $httpModule = Get-Content -LiteralPath (Join-Path $script:repositoryRoot 'modules\LcmDisplayHttp.psm1') -Raw -Encoding UTF8
 
-    $daemon | Should -Match 'class LcmControlHubRefreshBroker'
-    $daemon | Should -Match "GET /hub-events"
-    $daemon | Should -Match "POST /hub-refresh"
     $httpModule | Should -Match "Headers\['Cache-Control'\]\s*=\s*'no-store, no-cache, must-revalidate'"
     $daemonActionController = Get-Content -LiteralPath (Join-Path $script:repositoryRoot 'modules\LcmDaemon\Classes\DaemonActionController.ps1') -Raw -Encoding UTF8
     $daemonActionController | Should -Match '\$wsh\.SendKeys\("\^\{F5\}"\)'
-    $daemon | Should -Match '\[LcmControlHubRefreshBroker\]::Publish'
     $proposalManager | Should -Match 'function Update-LcmControlHubAfterCompletion'
     $proposalManager | Should -Match "Invoke-RestMethod -Uri 'http://127\.0\.0\.1:9876/hub-refresh'"
     $proposalManager | Should -Match 'if \(\$State -eq ''completed''\)'

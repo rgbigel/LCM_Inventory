@@ -14,13 +14,10 @@ BeforeAll {
   $module = Join-Path $fixture 'modules\LcmStandardDisplayFixture.psm1'
   Copy-Item -LiteralPath $source -Destination $module
   @'
-param([switch]$Background,[int]$Port)
-[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'daemon-started.txt'), "$Port")
-'@ | Set-Content -LiteralPath (Join-Path $fixture 'tools\LcmDesktopDaemon.ps1')
-  @'
-param($FilePath,$ArgumentList)
-[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'opened.txt'), "$FilePath|$ArgumentList")
-'@ | Set-Content -LiteralPath (Join-Path $fixture 'tools\Invoke-InteractiveDesktop.ps1')
+function Start-LcmDaemon { param([int]$Port) [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'daemon-started.txt'), "$Port") }
+function Open-LcmDesktopTarget { param($Target, $Arguments, [switch]$Pane) [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'opened.txt'), "$Target|$Arguments") }
+Export-ModuleMember -Function Start-LcmDaemon, Open-LcmDesktopTarget
+'@ | Set-Content -LiteralPath (Join-Path $fixture 'modules\LcmDoClient.psm1')
   Import-Module -Name $module -Force
 }
 
@@ -42,7 +39,7 @@ Describe 'Standard Display HTTP opener' {
 
   It 'opens only HTTP and encodes launch filters without changing the renderer command' {
     Open-LcmStandardDisplay -DisplayId tools -Parameters @{ Filter = 'a& b'; Audience = 'Dev' }
-    $opened = Get-Content -LiteralPath (Join-Path $fixture 'tools\opened.txt') -Raw
+    $opened = Get-Content -LiteralPath (Join-Path $fixture 'modules\opened.txt') -Raw
     $opened | Should -Be 'http://127.0.0.1:9876/tools?Audience=Dev&Filter=a%26%20b|'
     Should -Invoke Invoke-RestMethod -ModuleName LcmStandardDisplayFixture -Times 1 -ParameterFilter { $Uri -like '*/displays/refresh/tools' -and $Method -eq 'Post' }
   }
@@ -59,8 +56,8 @@ Describe 'Standard Display HTTP opener' {
       [pscustomobject]@{ state = 'Current'; error = '' }
     }
     Open-LcmStandardDisplay -DisplayId rules -WarningAction SilentlyContinue
-    Get-Content -LiteralPath (Join-Path $fixture 'tools\daemon-started.txt') | Should -Be '9876'
-    Get-Content -LiteralPath (Join-Path $fixture 'tools\opened.txt') | Should -Be 'http://127.0.0.1:9876/rules|'
+    Get-Content -LiteralPath (Join-Path $fixture 'modules\daemon-started.txt') | Should -Be '9876'
+    Get-Content -LiteralPath (Join-Path $fixture 'modules\opened.txt') | Should -Be 'http://127.0.0.1:9876/rules|'
   }
 
   It 'rejects an old daemon explicitly without requesting or opening a local-file fallback' {
@@ -69,20 +66,33 @@ Describe 'Standard Display HTTP opener' {
     Should -Invoke Invoke-WebRequest -ModuleName LcmStandardDisplayFixture -Times 0
   }
 
-  It 'dispatches the HTTP URL itself through the real interactive-desktop fast path' {
-    # BUG-364: the fast path posts the URL to the DO daemon (/open, RULE-PS-011); mocked so the test never opens a live browser tab
-    Mock Start-Process {}
-    Mock Invoke-RestMethod { [pscustomobject]@{ status = 'OPENED' } } -ParameterFilter { $Uri -like '*/open' }
-    Mock Invoke-RestMethod { [pscustomobject]@{ status = 'ONLINE' } } -ParameterFilter { $Uri -notlike '*/open' }
-    $dispatcher = Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\Invoke-InteractiveDesktop.ps1'
-    if ([Diagnostics.Process]::GetCurrentProcess().SessionId -eq 0) {
-      Set-ItResult -Skipped -Because 'Requires an interactive Windows session.'
-      return
+  It 'runs a program with its arguments as a DO command, because /open takes none' {
+    $client = Join-Path $TestDrive 'client-program'
+    $null = New-Item -ItemType Directory -Path $client
+    Copy-Item -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1') -Destination (Join-Path $client 'LcmDoClientProgram.psm1')
+    Import-Module -Name (Join-Path $client 'LcmDoClientProgram.psm1') -Force
+    Mock Invoke-RestMethod { [pscustomobject]@{ status = 'DISPATCHED'; found = $true } } -ModuleName LcmDoClientProgram
+    Open-LcmDesktopTarget -Target 'notepad.exe' -Arguments '"D:\logs\a b.log"'
+    Should -Invoke Invoke-RestMethod -ModuleName LcmDoClientProgram -Times 1 -Exactly -ParameterFilter {
+      $Uri -like '*/execute' -and ($Body | ConvertFrom-Json).command -eq '"notepad.exe" "D:\logs\a b.log"'
     }
-    & $dispatcher -FilePath 'http://127.0.0.1:9876/tools?Audience=User&Filter=a%26b' -LogFile (Join-Path $TestDrive 'desktop.log')
-    Should -Invoke Invoke-RestMethod -Times 1 -Exactly -ParameterFilter {
+    Should -Invoke Invoke-RestMethod -ModuleName LcmDoClientProgram -Times 1 -Exactly -ParameterFilter {
+      $Uri -like '*/foreground' -and ($Body | ConvertFrom-Json).title -eq 'a b.log'
+    }
+  }
+
+  It 'posts the HTTP URL itself to the DO daemon and starts no process' {
+    # BUG-364 / CRP-458: mocked, so the test never opens a live browser tab
+    $client = Join-Path $TestDrive 'client'
+    $null = New-Item -ItemType Directory -Path $client
+    Copy-Item -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1') -Destination (Join-Path $client 'LcmDoClientFixture.psm1')
+    Import-Module -Name (Join-Path $client 'LcmDoClientFixture.psm1') -Force
+    Mock Start-Process {} -ModuleName LcmDoClientFixture
+    Mock Invoke-RestMethod { [pscustomobject]@{ status = 'OPENED' } } -ModuleName LcmDoClientFixture
+    Open-LcmDesktopTarget -Target 'http://127.0.0.1:9876/tools?Audience=User&Filter=a%26b'
+    Should -Invoke Invoke-RestMethod -ModuleName LcmDoClientFixture -Times 1 -Exactly -ParameterFilter {
       $Uri -like '*/open' -and ($Body | ConvertFrom-Json).url -eq 'http://127.0.0.1:9876/tools?Audience=User&Filter=a%26b' -and [string]::IsNullOrEmpty(($Body | ConvertFrom-Json).args)
     }
-    Should -Invoke Start-Process -Times 0 -Exactly
+    Should -Invoke Start-Process -ModuleName LcmDoClientFixture -Times 0 -Exactly
   }
 }

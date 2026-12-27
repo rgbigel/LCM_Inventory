@@ -3,7 +3,7 @@
   Displays live telemetry, runtime status, read-only log viewer, and log cleanup for the LCM Desktop REST Bridge Daemon.
 .DESCRIPTION
   Module: Show-LcmDaemon
-  Purpose: Real-time diagnostic monitor and lifecycle controller for LcmDesktopDaemon (Port 9876).
+  Purpose: Real-time diagnostic monitor and lifecycle controller for the DO daemon (Port 9876).
            1. Probes GET /status for PID, memory (WorkingSet), session ID, and uptime.
            2. Displays formatted status card with active endpoints and health indicators.
            3. View active daemon log with -Log / -View (read-only) or live tail with -Tail / -Follow.
@@ -100,9 +100,9 @@ if ($Port -le 0) {
 $workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools\internal'
-$daemonScript = Join-Path $toolsDir 'LcmDesktopDaemon.ps1'
+Import-Module -Name (Join-Path $lcdRoot 'modules\LcmDoClient.psm1')
 $manifestPath = Join-Path $env:TEMP 'lcm_desktop_daemon.json'
-$logsDir = Join-Path $toolsDir 'logs'
+$logsDir = Join-Path $lcdRoot 'data\logs\do'
 $dateStamp = (Get-Date).ToString("yyyyMMdd")
 
 # ------------------------------------------------------------------------------
@@ -113,7 +113,7 @@ if ($Help) {
   Write-Host " LCM DESKTOP DAEMON MONITOR & TELEMETRY (v$($scriptVersion))" -ForegroundColor Cyan
   Write-Host "==========================================================================" -ForegroundColor Cyan
   Write-Host "SYNOPSIS:" -ForegroundColor Yellow
-  Write-Host "  Real-time telemetry, health probe, read-only log viewer, and cleanup for LcmDesktopDaemon (Port $Port)."
+  Write-Host "  Real-time telemetry, health probe, read-only log viewer, and cleanup for the DO daemon (Port $Port)."
   Write-Host ""
   Write-Host "USAGE:" -ForegroundColor Yellow
   Write-Host "  pwsh tools/Show-LcmDaemon.ps1 [-Port <int>] [-Log] [-Lines <int>] [-Tail] [-Cleanup] [-MaxAgeDays <int>] [-Start] [-Stop] [-Restart] [-h]"
@@ -152,9 +152,9 @@ $activeLogFile = ""
 if ($isOnline -and $status -and $status.PSObject.Properties['logFile'] -and (Test-Path -LiteralPath $status.logFile)) {
   $activeLogFile = $status.logFile
 } else {
-  $latestLog = Get-ChildItem -Path $logsDir -File -Filter "LcmDesktopDaemon-*.log" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  $latestLog = Get-ChildItem -Path $logsDir -File -Filter "*.log" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if ($latestLog) { $activeLogFile = $latestLog.FullName }
-  else { $activeLogFile = Join-Path $logsDir "LcmDesktopDaemon-$dateStamp.log" }
+  else { $activeLogFile = Join-Path $logsDir "do_activity.log" }
 }
 
 # ------------------------------------------------------------------------------
@@ -191,7 +191,7 @@ function Invoke-DaemonLogCleanupEngine {
   }
 
   $cutoff = (Get-Date).AddDays(-$Days)
-  $allDaemonLogs = @(Get-ChildItem -Path $LogsDirectory -File -Filter "LcmDesktopDaemon-*.log")
+  $allDaemonLogs = @(Get-ChildItem -Path $LogsDirectory -File -Filter "*.log")
   $purgeCandidates = @($allDaemonLogs | Where-Object { $_.LastWriteTime -lt $cutoff })
   $meas = $purgeCandidates | Measure-Object -Property Length -Sum
   $totalBytes = if ($meas -and $meas.PSObject.Properties['Sum'] -and $meas.Sum) { $meas.Sum } else { 0 }
@@ -245,13 +245,13 @@ function Invoke-DaemonLogCleanupEngine {
 # ------------------------------------------------------------------------------
 if ($Stop -or $Restart) {
   Write-Host "Sending stop signal to daemon on port $Port..." -ForegroundColor Yellow
-  & pwsh -File $daemonScript -Port $Port -Stop
+  try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "No daemon answered on port $Port." }
   Start-Sleep -Milliseconds 600
 }
 
 if ($Start -or $Restart) {
   Write-Host "Starting daemon in background on port $Port..." -ForegroundColor Green
-  & pwsh -File $daemonScript -Port $Port -Background
+  $null = Start-LcmDaemon -Port $Port
   Start-Sleep -Milliseconds 800
 }
 
@@ -330,7 +330,7 @@ if ($isOnline) {
 } else {
   Write-Host "  Status      : " -NoNewline; Write-Host "OFFLINE (No listener on port $Port)" -ForegroundColor Red
   Write-Host "  Log File    : $activeLogFile"
-  Write-Host "  Start Cmd   : pwsh tools/LcmDesktopDaemon.ps1 -Background" -ForegroundColor Yellow
+  Write-Host "  Start Cmd   : pwsh tools/Show-LcmDaemon.ps1 -Start" -ForegroundColor Yellow
 }
 Write-Host "==========================================================================" -ForegroundColor Cyan
 
@@ -352,9 +352,9 @@ if ([System.Environment]::UserInteractive) {
     Invoke-DaemonLogCleanupEngine -LogsDirectory $logsDir -Days $MaxAgeDays -BypassPrompt $false
   } elseif ($key -match '^(r|restart)$') {
     Write-Host "Restarting daemon..." -ForegroundColor Yellow
-    & pwsh -File $daemonScript -Port $Port -Stop
+    try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "No daemon answered on port $Port." }
     Start-Sleep -Milliseconds 600
-    & pwsh -File $daemonScript -Port $Port -Background
+    $null = Start-LcmDaemon -Port $Port
     Start-Sleep -Milliseconds 800
     & pwsh -File $PSCommandPath -Port $Port
   }

@@ -88,8 +88,8 @@ if ($Action -eq 'status') {
 }
 
 if ($Action -eq 'start') {
-  $regScript = Join-Path $workspaceRoot 'LCM_Inventory\tools\Register-LcmDesktopDaemon.ps1'
-  & pwsh -NoProfile -ExecutionPolicy Bypass -File $regScript -Start -Port $port
+  Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1')
+  $null = Start-LcmDaemon -Port $port
   exit 0
 }
 
@@ -113,16 +113,8 @@ try {
 
 if (-not $daemonOnline) {
   Write-Host "ℹ️  LCM Desktop Daemon is offline. Attempting automated self-healing launch..." -ForegroundColor Yellow
-  try {
-    Start-ScheduledTask -TaskName "LCM_DesktopDaemon_$env:USERNAME" -ErrorAction Stop
-    Start-Sleep -Milliseconds 1200
-  } catch {
-    $regScript = Join-Path $workspaceRoot 'LCM_Inventory\tools\Register-LcmDesktopDaemon.ps1'
-    if (Test-Path -LiteralPath $regScript) {
-      & pwsh -NoProfile -ExecutionPolicy Bypass -File $regScript -Start -Port $port | Out-Null
-      Start-Sleep -Milliseconds 1200
-    }
-  }
+  Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1')
+  try { $null = Start-LcmDaemon -Port $port } catch { Write-Host "   $($_.Exception.Message)" -ForegroundColor Yellow }
 
   try {
     $ping = Invoke-RestMethod -Uri "$baseUrl/ping" -TimeoutSec 2 -ErrorAction Stop
@@ -134,7 +126,7 @@ if (-not $daemonOnline) {
 
   if (-not $daemonOnline) {
     Write-Host "❌ [FATAL] LCM Desktop Daemon (Port $port) is unreachable." -ForegroundColor Red
-    Write-Host "   Run 'lcm start' or 'pwsh LCM_Inventory/tools/Register-LcmDesktopDaemon.ps1 -Start'." -ForegroundColor Gray
+    Write-Host "   Run 'lcm start' or 'pwsh LCM_Inventory/tools/Register-LcmDesktopDaemon.ps1 -Install'." -ForegroundColor Gray
     exit 1
   }
 }

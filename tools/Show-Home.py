@@ -157,6 +157,7 @@ PAGE = """<!DOCTYPE html>
   .mono { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12px; }
   .sig { font-weight: 700; text-align: right; width: 48px; }
   .title { font-weight: 700; }
+  .title a, .title a:visited { color: var(--accent); }
   .callup a { display: inline-block; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
   .callup a:hover { background: var(--accent); color: #fff; }
   .note { font-size: 11px; color: var(--text-secondary); margin-top: 3px; font-weight: 400; }
@@ -225,6 +226,12 @@ PAGE = """<!DOCTYPE html>
     if (!d.parent_title) return 'Subsystem group ' + esc(d.sub) + ' <span class="note mono">(' + esc(d.back) + ')</span>';
     return esc(d.parent_title) + ' <span class="note mono">(' + esc(d.parent_macro || '') + ')</span>';
   }
+  // CRP (2026-12-27): the display name opens what its call-up opens
+  function nameLink(d) {
+    if (d.caller) return '<a href="#' + esc(d.caller) + '">' + esc(d.title) + '</a>';
+    if (d.route) return '<a href="' + esc(d.route) + '" target="_blank">' + esc(d.title) + '</a>';
+    return esc(d.title);
+  }
   function callup(d) {
     if (d.caller) return '<a href="#' + esc(d.caller) + '">Choose report</a><div class="note">needs a report first: opens the caller page</div>';
     if (d.route) return '<a href="' + esc(d.route) + '" target="_blank">Open</a><div class="note mono">' + esc(d.route) + '</div>';
@@ -243,12 +250,12 @@ PAGE = """<!DOCTYPE html>
       return '<div class="group" id="' + esc(s) + '"><h2>' + esc(s) + ' <span class="note">subsystem &middot; ' + rows.length + ' display(s)</span></h2>' +
         '<div class="table-container"><table><thead><tr><th>Sig.</th><th>Display</th><th>Technical name</th><th>App</th><th>Predecessor (Back goes to)</th><th>Call-up</th></tr></thead><tbody>' +
         rows.map(function (d) {
-          return '<tr><td class="sig">' + d.sig + '</td><td><div class="title">' + esc(d.title) + '</div></td>' +
+          return '<tr><td class="sig">' + d.sig + '</td><td><div class="title">' + nameLink(d) + '</div></td>' +
             '<td class="mono">' + esc(d.macro) + '<div class="note">id ' + esc(d.id) + ' &middot; ' + esc(d.template) + '</div></td>' +
             '<td>' + (d.apps.length ? d.apps.map(function (a) { return '<span class="app">' + esc(a) + '</span>'; }).join('') : '<span class="note">-</span>') + '</td>' +
             '<td>' + predecessor(d) + '</td><td class="callup">' + callup(d) + '</td></tr>';
         }).join('') +
-        '<tr><td class="sig">' + displays.filter(function (d) { return d.sub === s; })[0].group + '-0' + '</td><td><div class="title">Data design</div></td>' +
+        '<tr><td class="sig">' + displays.filter(function (d) { return d.sub === s; })[0].group + '-0' + '</td><td><div class="title"><a href="/data_design?subsystem=' + encodeURIComponent(s) + '&view=tables" target="_blank">Data design</a></div></td>' +
         '<td class="mono">ShowDataDesign<div class="note">data design documents of ' + esc(s) + '</div></td><td><span class="note">-</span></td>' +
         '<td>Subsystem group ' + esc(s) + '</td><td class="callup"><a href="/data_design?subsystem=' + encodeURIComponent(s) + '&view=tables" target="_blank">Tables</a> ' +
         '<a href="/data_design?subsystem=' + encodeURIComponent(s) + '&view=docs" target="_blank">Documents</a></td></tr>' +

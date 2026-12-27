@@ -114,7 +114,7 @@ $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $toolsDir = Join-Path $lcdRoot 'tools\internal'
 $primaryLogDir = Join-Path $toolsDir 'logs'
 $cmdLogDir = 'D:\OneDrive\cmd\logs'
-$interactiveDesktopScript = Join-Path $toolsDir 'Invoke-InteractiveDesktop.ps1'
+Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1')
 
 $internalPlumbingPrefixes = @(
   'Invoke-InteractiveDesktop',
@@ -271,21 +271,13 @@ if (-not $ExplorerOnly) {
   $editorName = if ($targetEditor -eq $nppExe) { "Notepad++" } else { "Notepad" }
   
   Write-Host "Launching log in $editorName on Desktop..." -ForegroundColor Yellow
-  if (Test-Path $interactiveDesktopScript) {
-    & pwsh -File $interactiveDesktopScript -FilePath $targetEditor -ArgumentList "`"$latestLog`"" | Out-Null
-  } else {
-    Start-Process -FilePath $targetEditor -ArgumentList "`"$latestLog`"" -WindowStyle Normal | Out-Null
-  }
+  Open-LcmDesktopTarget -Target $targetEditor -Arguments "`"$latestLog`""
 }
 
 # 4. Open File Explorer selecting the latest log (only when requested via -Explorer or -ExplorerOnly)
 if ($Explorer -or $ExplorerOnly) {
   Write-Host "Opening File Explorer with log file selected on Desktop..." -ForegroundColor Yellow
-  if (Test-Path $interactiveDesktopScript) {
-    & pwsh -File $interactiveDesktopScript -FilePath "explorer.exe" -ArgumentList "/select,`"$latestLog`"" | Out-Null
-  } else {
-    Start-Process -FilePath "explorer.exe" -ArgumentList "/select,`"$latestLog`"" -WindowStyle Normal | Out-Null
-  }
+  Open-LcmDesktopTarget -Target "explorer.exe" -Arguments "/select,`"$latestLog`""
 }
 
 Write-Host "`n[OK] Operational log file successfully dispatched to Session 1 desktop." -ForegroundColor Green

@@ -39,7 +39,8 @@ function Open-LcmStandardDisplay {
     $daemon = Invoke-RestMethod -Uri "$origin/ping" -TimeoutSec 2 -ErrorAction Stop
   } catch {
     Write-Warning "Port 9876 is unavailable; attempting existing daemon recovery: $($_.Exception.Message)"
-    & (Join-Path $root 'tools\LcmDesktopDaemon.ps1') -Background -Port 9876 | Out-Null
+    Import-Module -Name (Join-Path $PSScriptRoot 'LcmDoClient.psm1')
+    try { $null = Start-LcmDaemon -Port 9876 } catch { Write-Warning $_.Exception.Message }
     $recoveryDeadline = [datetime]::UtcNow.AddSeconds(15)
     do {
       try {
@@ -104,9 +105,8 @@ function Open-LcmStandardDisplay {
       Write-Warning ('Window lookup failed, opening a new window: {0}' -f $_.Exception.Message)
     }
   }
-  $dispatcher = Join-Path $root 'tools\Invoke-InteractiveDesktop.ps1'
-  if (-not (Test-Path -LiteralPath $dispatcher -PathType Leaf)) { throw "Interactive desktop dispatcher not found: $dispatcher" }
-  & $dispatcher -FilePath $url -Pane:$Pane
+  Import-Module -Name (Join-Path $PSScriptRoot 'LcmDoClient.psm1')
+  Open-LcmDesktopTarget -Target $url -Pane:$Pane
   Write-Host "[ACTION] Standard Display: $url"
 }
 

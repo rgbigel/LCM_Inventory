@@ -5,7 +5,7 @@ Purpose: Move the callers of Invoke-InteractiveDesktop.ps1 to do.exe and delete 
 Path: LCM_Inventory/docs/Proposals/458_CRP-Move-the-callers-of-Invoke-InteractiveDesktop-ps1/Specification CRP-458.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-27 11:07:38
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 11:07:38
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 3
 App-ID: None
 ```
