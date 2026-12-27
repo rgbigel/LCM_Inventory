@@ -8,7 +8,7 @@
   Purpose: Protect Control Hub and Standard Display integration invariants.
   Path: tests/ControlHubSafety.Tests.ps1
   Authors: Rolf, Copilot, Claude
-  Version: 10.8.3
+  Version: 10.8.4
   Date: 2026-12-19
   Implementation Choices (CRP-382 S3): the stale checks are rebuilt from the display requirements: the artifact is a
   data-free template (T1: no ledger, documents, logs or receipts baked in); the page reads the ledger and document keys
@@ -16,6 +16,7 @@
   displays of the registry export. The check for 'if (prio === 0) return false;' is dropped: the template accepted
   under BUG-380 sorts open work by priority (checked by the preset and sort expectations) and no longer has it.
   Implementation Choices (BUG-364): expectations follow the operator-accepted template (daemon endpoint /api/action, -Pane on Open-LcmStandardDisplay, Proceed via the ITEM selector); live-ledger checks accept completed or pushed.
+  Implementation Choices (CRP-266 step 4): the workspace switches send typed control requests, no command strings.
 #>
 
 Describe 'Control Hub rendered-artifact safety' {
@@ -165,7 +166,7 @@ Describe 'Control Hub rendered-artifact safety' {
     $template | Should -Match 'const workspaceSwitchAtoms = Object\.freeze\('
     $template | Should -Match 'function invokeWorkspaceSwitchAtom\(atomName\)'
     $template | Should -Match 'function dispatchWorkspaceSwitch\('
-    $template | Should -Match 'options: \{ sync: false, noExit: false \}'
+    $template | Should -Match 'await sendControlRequest\(command\)'
     $template | Should -Match 'confirmed by the refreshed ledger'
     $template | Should -Match 'workspace-switch-button\.switch-pending'
     $template | Should -Match 'const confirmationDeadline = Date\.now\(\) \+ 15000'
@@ -180,11 +181,11 @@ Describe 'Control Hub rendered-artifact safety' {
     $template | Should -Match 'onclick="invokeWorkspaceSwitchAtom\(''analysis''\)"'
     $template | Should -Match 'onclick="invokeWorkspaceSwitchAtom\(''doit''\)"'
     $template | Should -Match 'onclick="invokeWorkspaceSwitchAtom\(''minimalTests''\)"'
-    $template | Should -Match '-Action granularity -TargetExpression \$\{target\}'
-    $template | Should -Match '-Action mode -Mode \$\{target\}'
-    $template | Should -Match '-Action testing-mode -TestingMode \$\{target\}'
-    $template | Should -Match '-Action doit-mode -SwitchState \$\{target \? "active" : "paused"\}'
-    $template | Should -Match '-Action minimal-tests -SwitchState \$\{target \? "active" : "paused"\}'
+    $template | Should -Match 'controlRequest\("workspace", "granularity"'
+    $template | Should -Match 'controlRequest\("workspace", "mode"'
+    $template | Should -Match 'controlRequest\("workspace", "testing-mode"'
+    $template | Should -Match 'controlRequest\("workspace", "doit-mode"'
+    $template | Should -Match 'controlRequest\("workspace", "minimal-tests"'
     $template | Should -Match '\.control-row \{'
     $template | Should -Match 'min-height: 24px'
     $template | Should -Match '\.panel-heading > div:first-child'

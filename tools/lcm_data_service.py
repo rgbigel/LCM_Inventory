@@ -12,6 +12,8 @@ Status: Production Engine
 Date: 2026-12-20
 Implementation Choices (CRP-266 step 1): views control_state and control_preview answer from Status Control
   (lcm_status_control.py), read-only.
+Implementation Choices (CRP-266 step 3): POST /control/execute (forwarded by the daemon for authenticated callers) is
+  the only request that changes anything; one execution at a time.
 Implementation Choices (CRP-416): view supervision (tasks and runs of the supervision inventory, read-only through
   LCM_Supervision_Inventory/tools/lcm_supervision_store.py read_payload; source data/supervision.db), the live data of
   the Supervision Hub; the store module counts as imported code (a change ends the service).
@@ -120,7 +122,7 @@ VIEWS = {
     "live_review": ("live_review", "proposals.db", "latest live review run per item with its steps"),
     "supervision": ("supervision", "supervision.db", "supervision tasks with their derived state and the run history"),
     "control_state": ("control", "proposals.db", "lifecycle state and actions of a target (?target=), CRP-266"),
-    "control_preview": ("control", "proposals.db", "what an action would change (?target=&action=&revision=), CRP-266"),
+    "control_preview": ("control", "proposals.db", "what an action would change (?target=&action=&revision=&value=), CRP-266"),
 }
 # Views a display payload may combine (single-document views need arguments and are queried on demand).
 PAYLOAD_VIEWS = ("proposals", "documents", "user_tools", "developer_tools", "tool_intents_summary", "atoms",
@@ -655,8 +657,40 @@ def make_handler(service):
                 data = store.review_receipts(query.get("tag", [""])[0], query.get("sha", [""])[0], names)
             self._send(200, {"view": name, "source": source, "asOf": as_of_text, "data": data})
 
+        def _execute(self):
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length).decode("utf-8")) if 0 < length <= 65536 else None
+                successor = int((body or {}).get("successor") or 0)
+            except ValueError:
+                body = None
+            if not isinstance(body, dict):
+                self._send(400, {"error": "the request body must be a JSON object (at most 64 KB)"})
+                return
+            if not service.executing.acquire(blocking=False):
+                self._send(409, {"error": "another lifecycle action is running"})
+                return
+            try:
+                text = {k: str(body.get(k) or "") for k in ("target", "action", "revision", "details", "changes", "value")}
+                service.log.write("INFO", "execute {0} {1}".format(text["action"], text["target"]))
+                try:
+                    data = lcm_status_control.execute(text["target"], text["action"], text["revision"],
+                                                      details=text["details"], successor=successor,
+                                                      changes=text["changes"], value=text["value"])
+                except lcm_status_control.ControlError as error:
+                    data = {"errors": [{"code": error.code, "identity": text["target"], "message": str(error)}]}
+                self._send(200, {"view": "control_execute", "data": data})
+            except Exception as exc:  # report, never crash the resident service
+                service.log.write("ERROR", "execute: " + repr(exc))
+                self._send(500, {"error": str(exc)})
+            finally:
+                service.executing.release()
+
         def do_POST(self):
             if not self._authorized():
+                return
+            if urllib.parse.urlsplit(self.path).path == "/control/execute":
+                self._execute()
                 return
             if urllib.parse.urlsplit(self.path).path.strip("/") == "stop":
                 self._send(200, {"status": "STOPPING"})
@@ -679,6 +713,7 @@ class Service:
         self.reason = ""
         self.code_marks = {p: file_mark(p) for p in WATCHED_CODE}
         self.stopping = threading.Event()
+        self.executing = threading.Lock()
 
     def stop(self, reason):
         if self.stopping.is_set():

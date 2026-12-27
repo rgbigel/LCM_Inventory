@@ -85,6 +85,16 @@ func TestFormatStale(t *testing.T) {
 	}
 }
 
+func TestControlExecuteNeedsKey(t *testing.T) {
+	for method, want := range map[string]int{http.MethodGet: http.StatusMethodNotAllowed, http.MethodPost: http.StatusUnauthorized} {
+		rec := httptest.NewRecorder()
+		handleControlExecute(rec, httptest.NewRequest(method, "/control/execute", nil))
+		if rec.Code != want {
+			t.Fatalf("%s: got %d, want %d", method, rec.Code, want)
+		}
+	}
+}
+
 func TestHandleDataRefusesBadNames(t *testing.T) {
 	for _, path := range []string{"/data/", "/data/..", "/data/a.b", "/data/a/b"} {
 		rec := httptest.NewRecorder()

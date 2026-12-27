@@ -2361,7 +2361,9 @@
           : `Cohort gate synchronization is running for ${targetLabel}. The result will list synchronized, already-aligned (no-op), or stopped members; BCR cannot begin if any member stops.`;
         setActionResult(continuation, "");
       }
-      executeDaemonCommand(cmd, `Applying ${effectiveAction.toUpperCase()} to ${targetLabel}...`, `Target ITEM: ${targetLabel}\n${cmd}`);
+      const typed = !obligationSwitch && !target.item.synthetic && CONTROL_ACTIONS.includes(effectiveAction)
+        ? controlRequest(expression, effectiveAction) : null;
+      executeDaemonCommand(typed || cmd, `Applying ${effectiveAction.toUpperCase()} to ${targetLabel}...`, `Target ITEM: ${targetLabel}\n${typed ? `${effectiveAction} ${expression}` : cmd}`);
     }
 
     function selectTargetAndOpenActions(event, id) {
@@ -2421,7 +2423,9 @@
         command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action reinstate -TargetExpression "${id}"${safeChanges ? ` -Changes "${safeChanges}"` : ""}${safeReason ? ` -Details "${safeReason}"` : ""}`;
       }
       else command = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action supersede -TargetExpression "${id}" -SuccessorId ${successor}${safeReason ? ` -Details "${safeReason}"` : ""}`;
-      executeDaemonCommand(command, `Applying ${action.toUpperCase()} to CRP-${id}...`, command);
+      const typed = CONTROL_ACTIONS.includes(action)
+        ? controlRequest(id, action, { details: reason, changes, successor: Number(successor) || 0 }) : null;
+      executeDaemonCommand(typed || command, `Applying ${action.toUpperCase()} to CRP-${id}...`, typed ? `${action} ${id}` : command);
     }
 
     function showCohortMembers() {
@@ -3505,21 +3509,21 @@
         buttonId: "btnGlobalLcm",
         target: () => (String(proposalsData.lcm_mode || "active").toLowerCase() === "active") ? "paused" : "active",
         display: target => target === "active" ? "LCM ON (Active)" : "LCM OFF (Suspended)",
-        command: target => `pwsh -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action mode -Mode ${target}`,
+        command: target => controlRequest("workspace", "mode", { value: target }),
         confirmed: (fresh, target) => String(fresh.lcm_mode || "").toLowerCase() === target
       },
       testing: {
         buttonId: "btnGlobalTesting",
         target: () => (String(proposalsData.testing_mode || "active").toLowerCase() === "active") ? "paused" : "active",
         display: target => target === "active" ? "Testing ON" : "Testing OFF (Deferred Deep Cascades)",
-        command: target => `pwsh -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action testing-mode -TestingMode ${target}`,
+        command: target => controlRequest("workspace", "testing-mode", { value: target }),
         confirmed: (fresh, target) => String(fresh.testing_mode || "").toLowerCase() === target
       },
       granularity: {
         buttonId: "btnGlobalGranularity",
         target: () => String(proposalsData.review_granularity || "coarse").toLowerCase() === "coarse" ? "tight" : "coarse",
         display: target => target === "tight" ? "-Tight (Review per proposal)" : "-Coarse (Combined batch review)",
-        command: target => `pwsh -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action granularity -TargetExpression ${target}`,
+        command: target => controlRequest("workspace", "granularity", { value: target }),
         confirmed: (fresh, target) => String(fresh.review_granularity || "").toLowerCase() === target
       },
       analysis: {
@@ -3535,21 +3539,21 @@
           return { action: "analyze", mode: "READ_ONLY_ANALYSIS", display: "READ_ONLY_ANALYSIS" };
         },
         display: target => target.display,
-        command: target => `pwsh -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action ${target.action}`,
+        command: target => controlRequest("workspace", target.action),
         confirmed: (fresh, target) => String(fresh.session_state?.operating_mode || "").toUpperCase() === target.mode
       },
       doit: {
         buttonId: "btnGlobalDoit",
         target: () => !(proposalsData.flow_mode === "doit" || proposalsData.always_proceed === true),
         display: target => target ? "Continuous Flow (-DOIT Active)" : "Standard Gating",
-        command: target => `pwsh -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action doit-mode -SwitchState ${target ? "active" : "paused"}`,
+        command: target => controlRequest("workspace", "doit-mode", { value: target ? "active" : "paused" }),
         confirmed: (fresh, target) => (fresh.flow_mode === "doit" || fresh.always_proceed === true) === target
       },
       minimalTests: {
         buttonId: "btnGlobalMinimalTests",
         target: () => !Boolean(proposalsData.minimal_tests || proposalsData.test_scope === "minimal"),
         display: target => target ? "Minimal Tests DAG (Fast)" : "Standard Test DAG",
-        command: target => `pwsh -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action minimal-tests -SwitchState ${target ? "active" : "paused"}`,
+        command: target => controlRequest("workspace", "minimal-tests", { value: target ? "active" : "paused" }),
         confirmed: (fresh, target) => Boolean(fresh.minimal_tests || fresh.test_scope === "minimal") === target
       }
     });
@@ -3590,21 +3594,9 @@
       setActionResult(`Applying ${targetDisplay}; waiting for ledger confirmation...`, "", "SWITCH");
 
       try {
-        const response = await fetch(DAEMON_URL + "/api/action", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "DO",
-            target: command,
-            command: command,
-            options: { sync: false, noExit: false },
-            caller: "ControlHub"
-          })
-        });
-        const data = await response.json();
-        if (!response.ok || data.error || data.status === "ERROR") {
-          const error = data.error || data.stderr || `Daemon returned HTTP ${response.status}.`;
-          setActionResult(formatDaemonError(error), "error", "SWITCH");
+        const data = await sendControlRequest(command);
+        if (data.status === "ERROR") {
+          setActionResult(formatDaemonError(data.error), "error", "SWITCH");
           return;
         }
 
@@ -3891,7 +3883,7 @@
         if (requiresBcr) {
           const bcrCommand = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action bcr -TargetExpression "${idStr}"${ids.length > 1 ? " -Confirm" : ""}`;
           setActionResult("BCR is required before review-gate continuation. Launching BCR; continue only after its recorded disposition.", "");
-          executeDaemonCommand(bcrCommand, `Running required BCR for #${idStr} before gate continuation...`, bcrCommand);
+          executeDaemonCommand(ids.length === 1 ? controlRequest(ids[0], "bcr") : bcrCommand, `Running required BCR for #${idStr} before gate continuation...`, bcrCommand);
           return;
         }
       }
@@ -3969,7 +3961,10 @@
         purge_temp: `Purging Temporary Scratch & Review Artifacts...`
       };
       const title = actionTitles[action] || `Executing ${action.toUpperCase()} on #${idStr}...`;
-      executeDaemonCommand(cmd, title, cmd);
+      const controlAction = action === "reviewed" ? "complete" : action;
+      const typed = ids.length === 1 && !overrideSwitch && CONTROL_ACTIONS.includes(controlAction)
+        ? controlRequest(ids[0], controlAction) : null;
+      executeDaemonCommand(typed || cmd, title, typed ? `${controlAction} ${ids[0]}` : cmd);
     }
 
     let currentActiveAbortController = null;
@@ -4130,8 +4125,45 @@
       if (durationBadge) durationBadge.innerText = "";
     }
 
+    // CRP-266: lifecycle actions on one item or cohort are typed requests; Status Control decides and runs them.
+    const CONTROL_ACTIONS = ["do", "verify", "bcr", "complete", "hold", "reopen", "reinstate", "supersede", "force", "retire", "continue"];
+
+    function controlRequest(target, action, extras = {}) {
+      return { target: String(target), action, ...extras };
+    }
+
+    async function sendControlRequest(request, signal) {
+      const failed = message => ({ status: "ERROR", exitCode: 1, error: message });
+      const reasons = errors => (errors || []).map(e => `${e.identity}: ${e.message}`).join("\n");
+      const query = `target=${encodeURIComponent(request.target)}&action=${encodeURIComponent(request.action)}&value=${encodeURIComponent(request.value || "")}`;
+      const preview = (await (await fetch(`${DAEMON_URL}/data/control_preview?${query}`, { cache: "no-store", signal })).json());
+      if (preview.error) return failed(preview.error);
+      const plan = preview.data;
+      if (!plan.allowed && !(plan.errors && plan.errors.length)) return failed("The action is not allowed.");
+      if (!plan.allowed) return failed(reasons(plan.errors));
+      const outdated = plan.changes.filter(change => {
+        const shown = (proposalsData.proposals || []).find(p => Number(p.id) === Number(change.identity.split("-")[1]));
+        return shown && getLifecycleState(shown) !== change.from;
+      });
+      if (outdated.length) return failed(`The page is out of date for ${outdated.map(c => c.identity).join(", ")}. Refresh the Hub; nothing was run.`);
+      const res = await fetch(DAEMON_URL + "/control/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...request, revision: plan.revision }),
+        signal
+      });
+      if (res.status === 404 || res.status === 405) return failed("The running DO daemon has no control route. Rebuild and restart DO.");
+      const answer = await res.json();
+      if (answer.error) return failed(answer.error);
+      const errors = answer.data.errors || [];
+      return errors.length
+        ? { status: "ERROR", exitCode: 1, stdout: answer.data.output, error: reasons(errors) + "\n" + (answer.data.output || "") }
+        : { status: "COMPLETED", exitCode: 0, stdout: answer.data.output };
+    }
+
     async function executeDaemonCommand(commandStr, userTitle, userDetails, onSuccess = null) {
-      const actionLabel = getCommandActionLabel(commandStr, userTitle);
+      const typed = typeof commandStr === "object" ? commandStr : null;
+      const actionLabel = getCommandActionLabel(typed ? `-Action ${typed.action}` : commandStr, userTitle);
       if (!IS_RENDERED_CONTROL_HUB) {
         setActionResult("Developer template is not executable; no daemon command was sent.", "error", actionLabel);
         return;
@@ -4143,22 +4175,27 @@
       isCommandExecuting = true;
       currentActiveAbortController = new AbortController();
       setActionResult(userTitle || "Command dispatched.", "", actionLabel);
-      showBusyIndicator(userTitle || "Executing daemon command...", userDetails || commandStr);
+      showBusyIndicator(userTitle || "Executing daemon command...", userDetails || (typed ? `${typed.action} ${typed.target}` : commandStr));
       showExecutionFeedback(actionLabel || userTitle, null, 0, "", "", true);
       try {
-        const res = await fetch(DAEMON_URL + "/api/action", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "DO",
-            target: commandStr,
-            command: commandStr,
-            options: { sync: true, timeoutMs: 590000 },  // BUG-380 B13: wait for the action before the refresh
-            caller: "ControlHub"
-          }),
-          signal: currentActiveAbortController.signal
-        });
-        const data = await res.json();
+        let data;
+        if (typed) {
+          data = await sendControlRequest(typed, currentActiveAbortController.signal);
+        } else {
+          const res = await fetch(DAEMON_URL + "/api/action", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "DO",
+              target: commandStr,
+              command: commandStr,
+              options: { sync: true, timeoutMs: 590000 },  // BUG-380 B13: wait for the action before the refresh
+              caller: "ControlHub"
+            }),
+            signal: currentActiveAbortController.signal
+          });
+          data = await res.json();
+        }
         isCommandExecuting = false;
         currentActiveAbortController = null;
         const durMs = data.durationMs || 0;
@@ -4271,7 +4308,7 @@
       const idStr = pendingHoldTargets.join(",");
       const cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action hold -TargetExpression "${idStr}" -Details "${reason}"`;
       pendingHoldTargets = [];
-      executeDaemonCommand(cmd, `Applying Hold (${reason}) to #${idStr}...`, cmd);
+      executeDaemonCommand(/^\d+$/.test(idStr) ? controlRequest(idStr, "hold", { details: reason }) : cmd, `Applying Hold (${reason}) to #${idStr}...`, cmd);
     }
 
     // -------------------------------------------------------------------------

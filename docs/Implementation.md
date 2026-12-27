@@ -842,7 +842,13 @@ are hand-written gateways: `do.cmd` and `run.cmd` (`Invoke-LcmAction.ps1`).
 `tools/lcm_status_control.py` answers, read-only, which lifecycle actions a target (item or cohort) allows, why not,
 and what an action would change (all or nothing for a cohort; an older expected revision is refused). The data service
 serves it as the views `control_state` and `control_preview` (`GET /data/<view>?target=...` through the DO daemon);
-contracts: `data/catalog/contracts.json`.
+contracts: `config/contracts.json`.
+`execute <target> <action> --revision R` (step 2) runs an allowed action through
+`Invoke-ProposalAction.ps1` with separate arguments, then compares the new states with the preview.
+Step 3: `POST /control/execute` on DO (daemon key) forwards the typed request to the data service. The Control Hub uses
+it for do, verify, bcr, complete, hold, reopen, reinstate, supersede, force and retire on one item or cohort and (step 4) for the workspace switches
+(target `workspace`); multi-item, override,
+obligation, cohort membership and priority actions still post command strings to `/api/action`.
 
 #### 3.19.5 Elevation Policy (`tools/Export-LcmElevationPolicy.py`)
 

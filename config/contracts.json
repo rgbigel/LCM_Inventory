@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "_comment": "Standard Display Interface contracts (CRP-266): state, preview, execute.",
+  "contracts": {
+    "control_state": {
+      "route": "GET /data/control_state?target=<CRP-nnn|BUG-nnn|COH-nnn|workspace>",
+      "response": {
+        "type": "object",
+        "required": [
+          "target",
+          "revision",
+          "members",
+          "actions"
+        ],
+        "properties": {
+          "target": {
+            "type": "object",
+            "required": [
+              "kind",
+              "identity"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "CRP",
+                  "COH",
+                  "WORKSPACE"
+                ]
+              },
+              "identity": {
+                "type": "string"
+              }
+            }
+          },
+          "revision": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "identity",
+                "title",
+                "state"
+              ],
+              "properties": {
+                "identity": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "action",
+                "available",
+                "reasons"
+              ],
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "control_preview": {
+      "route": "GET /data/control_preview?target=&action=&revision=&value=",
+      "response": {
+        "type": "object",
+        "required": [
+          "target",
+          "action",
+          "revision",
+          "allowed",
+          "changes",
+          "errors"
+        ],
+        "properties": {
+          "target": {
+            "type": "object",
+            "required": [
+              "kind",
+              "identity"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "CRP",
+                  "COH",
+                  "WORKSPACE"
+                ]
+              },
+              "identity": {
+                "type": "string"
+              }
+            }
+          },
+          "action": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "identity",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "identity": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "identity",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "unknown_target",
+                    "stale_revision",
+                    "not_a_cohort_action",
+                    "empty_target",
+                    "not_allowed",
+                    "invalid_value"
+                  ]
+                },
+                "identity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "response": {
+        "type": "object",
+        "required": [
+          "errors"
+        ],
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "identity",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "unknown_target",
+                    "stale_revision",
+                    "not_a_cohort_action",
+                    "empty_target",
+                    "not_allowed",
+                    "invalid_value"
+                  ]
+                },
+                "identity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "control_execute": {
+      "route": "POST /control/execute {target, action, revision, value, details, changes, successor} (daemon key); CLI: lcm_status_control.py execute",
+      "response": {
+        "type": "object",
+        "required": [
+          "target",
+          "action",
+          "revision",
+          "allowed",
+          "changes",
+          "errors",
+          "executed"
+        ],
+        "properties": {
+          "target": {
+            "type": "object",
+            "required": [
+              "kind",
+              "identity"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "CRP",
+                  "COH",
+                  "WORKSPACE"
+                ]
+              },
+              "identity": {
+                "type": "string"
+              }
+            }
+          },
+          "action": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "identity",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "identity": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "identity",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "unknown_target",
+                    "stale_revision",
+                    "not_a_cohort_action",
+                    "empty_target",
+                    "not_allowed",
+                    "revision_required",
+                    "not_executable",
+                    "successor_required",
+                    "execution_failed",
+                    "result_differs",
+                    "invalid_value",
+                    "reason_required"
+                  ]
+                },
+                "identity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "executed": {
+            "type": "boolean"
+          },
+          "output": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

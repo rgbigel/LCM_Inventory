@@ -32,7 +32,8 @@ State on disk, 2026-12-27:
 ## 2. Gate 0 Contract
 ### Target State
 - A controller offers three typed operations on a target (CRP, COH, workspace): state, preview, execute; with the
-  expected state revision and structured errors. Contracts in `data/catalog/contracts.json`.
+  expected state revision and structured errors. Contracts in `config/contracts.json` (operator
+  2026-12-27; the requirement named `data/catalog/`, which review commits skip).
 - Eligibility of every lifecycle, cohort, flow-switch and FIX action comes from one tested status module.
 - The Control Hub renders that state and sends typed requests; it assembles no command strings.
 

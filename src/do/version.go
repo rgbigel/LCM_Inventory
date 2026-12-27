@@ -19,7 +19,7 @@ CHANGE LOG:
 package main
 
 // Version is the source version of do.exe; raise it with every change of src/do (RULE-REV-007).
-const Version = "10.2.22"
+const Version = "10.2.23"
 
 // ProductName is the product name in the PE version resource and in do -v.
 const ProductName = "LCM DO"

@@ -196,7 +196,8 @@ func RunDaemon(port int) error {
 	daemonMux.HandleFunc("/ext/poll", handleExtPoll)                  // CRP-414: LCM browser extension
 	daemonMux.HandleFunc("/ext/status", handleExtStatus)
 	daemonMux.HandleFunc("/displays/", handleDisplays)
-	daemonMux.HandleFunc("/data/", handleData) // CRP-382 S2
+	daemonMux.HandleFunc("/data/", handleData)                     // CRP-382 S2
+	daemonMux.HandleFunc("/control/execute", handleControlExecute) // CRP-266
 	daemonMux.HandleFunc("/assets/", handleAssets)
 
 	// CRP-410: display routes come from the registry (registry.go); handleStatusOrPing serves them.

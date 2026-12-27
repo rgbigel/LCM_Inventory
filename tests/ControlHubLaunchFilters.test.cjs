@@ -44,6 +44,8 @@ function hubContext() {
     activeItemTarget: 'CRP:1', activeRailFilter: 'review', activeSort: 'id-desc', pendingUrlItem: '', appliedUrlItems: [],
     proposalsData: { proposals: [{ id: 1 }] }, docsCache: {}, reviewReceipts: [], activeLog: '',
     $: key => elements[key] || null,
+    // LcmDisplayRestoreState highlights the active rail filter; the fixture has no rail elements
+    document: { querySelectorAll: () => [] },
     DOMParser: class { parseFromString(html) { return { querySelector: () => ({ textContent: html }) }; } }
   });
   vm.runInContext(helpers, context);

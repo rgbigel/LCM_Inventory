@@ -31,6 +31,7 @@ Caveats: until the first health check succeeds (about 1 s after a daemon start) 
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -173,6 +174,63 @@ func dataServiceGet(path string) (int, http.Header, []byte, error) {
 		return 0, nil, nil, fmt.Errorf("read data service answer %s: %w", path, err)
 	}
 	return resp.StatusCode, resp.Header, body, nil
+}
+
+// controlExecuteClient waits for a lifecycle action; the service ends it after 570 s.
+var controlExecuteClient = &http.Client{Timeout: 590 * time.Second}
+
+// handleControlExecute forwards POST /control/execute (CRP-266 step 3) to the data service. The body is the typed
+// request (target, action, revision, details); no command string crosses this route. Authenticated callers only.
+func handleControlExecute(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"})
+		return
+	}
+	if !isAuthenticated(r) {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "the daemon key is required"})
+		return
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 65536))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Failed reading body"})
+		return
+	}
+	if err := ensureDataService(8 * time.Second); err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "data service unavailable: " + err.Error()})
+		return
+	}
+	req, err := http.NewRequest(http.MethodPost, fmt.Sprintf("http://127.0.0.1:%d/control/execute", dataServicePort()), bytes.NewReader(body))
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	req.Header.Set(keyHeader, daemonKey)
+	req.Header.Set("Content-Type", "application/json")
+	start := time.Now()
+	resp, err := controlExecuteClient.Do(req)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "data service: " + err.Error()})
+		return
+	}
+	defer func() { _ = resp.Body.Close() }()
+	answer, err := io.ReadAll(resp.Body)
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "read data service answer: " + err.Error()})
+		return
+	}
+	recordActionLog(ActionLog{
+		Timestamp:  time.Now().Format("2006-01-02 15:04:05"),
+		Command:    "control execute " + string(body),
+		ExitCode:   0,
+		DurationMs: time.Since(start).Milliseconds(),
+		Status:     fmt.Sprintf("HTTP %d", resp.StatusCode),
+		Path:       routeDaemon,
+		Caller:     daemonCaller(r),
+	})
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(resp.StatusCode)
+	_, _ = w.Write(answer)
 }
 
 // handleData serves GET /data/<view>[?query] (CRP-382 S2): the service's JSON with source and asOf; /data/health

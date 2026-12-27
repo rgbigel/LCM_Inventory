@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 Module: tests/test_lcm_status_control.py
-Purpose: Tests of Status Control (CRP-266): availability with reasons, all-or-nothing cohorts, stale revision, contracts.
+Purpose: Tests of Status Control (CRP-266): availability with reasons, all-or-nothing cohorts, stale revision, execution, contracts.
 Path: LCM_Inventory/tests/test_lcm_status_control.py
 Authors: Rolf, Claude
-Version: 10.8.0
+Version: 10.8.2
 Date: 2026-12-27
 """
 
@@ -48,8 +48,60 @@ class StatusControlTests(unittest.TestCase):
         with self.assertRaises(control.ControlError):
             control.preview('99', 'hold', MODEL, ledger('verified'))
 
+    def test_execute_runs_only_allowed_current_requests(self):
+        calls, states = [], ['verified']
+
+        def load():
+            return MODEL, ledger(*states)
+
+        def run(arguments):
+            calls.append(arguments)
+            states[0] = 'held'
+            return 0, 'done'
+
+        revision = control.state('1', MODEL, ledger('verified'))['revision']
+        for action, given in (('hold', ''), ('hold', 'old'), ('complete', revision)):
+            self.assertFalse(control.execute('1', action, given, load, run)['executed'])
+        self.assertEqual(calls, [])
+        result = control.execute('1', 'hold', revision, load, run, details='why; not now')
+        self.assertEqual(calls, [['-Action', 'hold', '-TargetExpression', '1', '-Details', 'why; not now']])
+        self.assertEqual((result['errors'], result['changes'][0]['to']), ([], 'held'))
+        with open(os.path.join(ROOT, 'config', 'contracts.json'), encoding='utf-8') as handle:
+            required = json.load(handle)['contracts']['control_execute']['response']['required']
+        self.assertEqual(sorted(required + ['output']), sorted(result))
+
+    def test_execute_reports_a_result_that_differs(self):
+        revision = control.state('1', MODEL, ledger('verified'))['revision']
+        result = control.execute('1', 'hold', revision, lambda: (MODEL, ledger('verified')), lambda a: (1, 'boom'))
+        self.assertEqual([e['code'] for e in result['errors']], ['execution_failed', 'result_differs'])
+
+    def test_workspace_switches(self):
+        data = ledger('verified')
+        self.assertEqual(control.preview('workspace', 'granularity', MODEL, data, value='tight')['changes'],
+                         [{'identity': 'granularity', 'from': 'coarse', 'to': 'tight'}])
+        self.assertEqual(control.preview('workspace', 'mode', MODEL, data, value='x')['errors'][0]['code'], 'invalid_value')
+        data['session_state'] = {'operating_mode': control.HALT}
+        self.assertFalse(control.preview('workspace', 'implement', MODEL, data)['allowed'])
+        self.assertTrue(control.preview('workspace', 'reset-breaker', MODEL, data)['allowed'])
+        calls = []
+        revision = control.state('workspace', MODEL, ledger('verified'))['revision']
+        control.execute('workspace', 'doit-mode', revision, lambda: (MODEL, ledger('verified')),
+                        lambda a: (calls.append(a), (0, ''))[1], value='active')
+        self.assertEqual(calls, [['-Action', 'doit-mode', '-SwitchState', 'active']])
+
+    def test_fix_actions(self):
+        data = ledger('verified', 'verified')
+        self.assertEqual(control.preview('1', 'force', MODEL, data)['changes'][0]['to'], 'completed')
+        data['review_cohorts'][0]['state'] = 'open'
+        self.assertEqual(control.preview('1', 'force', MODEL, data)['changes'][0]['to'], 'verified')
+        self.assertEqual(control.preview('COH-1', 'force', MODEL, data)['errors'][0]['code'], 'not_a_cohort_action')
+        model = {'actions': {'verified': ['withdraw']}, 'transitions': {'verified': ['withdrawn']}}
+        revision = control.state('1', model, ledger('verified'))['revision']
+        result = control.execute('1', 'retire', revision, lambda: (model, ledger('verified')), lambda a: self.fail())
+        self.assertEqual(result['errors'][0]['code'], 'reason_required')
+
     def test_responses_hold_the_contract_keys(self):
-        with open(os.path.join(ROOT, 'data', 'catalog', 'contracts.json'), encoding='utf-8') as handle:
+        with open(os.path.join(ROOT, 'config', 'contracts.json'), encoding='utf-8') as handle:
             contracts = json.load(handle)['contracts']
         data = ledger('verified')
         for name, response in (('control_state', control.state('1', MODEL, data)),
