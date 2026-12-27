@@ -95,7 +95,7 @@ Describe 'LCM method version gate (CRP-405)' {
   }
 
   It 'knows the LCM core repositories' {
-    Test-LcmCoreRepository -RepositoryName 'LCM_Tools' | Should -BeTrue
+    Test-LcmCoreRepository -RepositoryName 'General_Tools' | Should -BeTrue
     Test-LcmCoreRepository -RepositoryName 'BootEntryManager' | Should -BeFalse
   }
 }

@@ -5,7 +5,7 @@ Purpose: Rename LCM_Tools to General_Tools Subsystem
 Path: LCM_Inventory/docs/Proposals/449_CRP-Rename-LCM-Tools-to-General-Tools-Subsystem/Specification CRP-449.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-24 17:03:30
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-24 17:03:30
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```

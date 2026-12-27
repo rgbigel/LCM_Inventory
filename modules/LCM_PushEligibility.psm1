@@ -97,7 +97,7 @@ function Resolve-LCM_ProposalBundleRepository {
   )
 
   # BUG-349: RULE-LCM-034 / RULE-SUB-008 - governed LCM_* proposals keep their bundles in LCM_Inventory.
-  $governedRepositories = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
+  $governedRepositories = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools')
   $name = ConvertTo-WorkspacePushRepositoryName -RepositoryName $RepositoryName
   if ($name -in $governedRepositories) {
     return 'LCM_Inventory'
@@ -114,7 +114,7 @@ function Test-LCM_CorePushRepository {
 
   # The LCM core: the governed LCM_* repositories (RULE-LCM-034) and the root container (RULE-LCM-004).
   $name = ConvertTo-WorkspacePushRepositoryName -RepositoryName $RepositoryName
-  return ($name -in @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools', 'Git_Repositories'))
+  return ($name -in @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools', 'Git_Repositories'))
 }
 
 function Test-LCM_GovernedPushRepository {

@@ -136,7 +136,7 @@ review authorization, no version gate (`Assert-LcmPackageVersion`); the other ho
 A checkpoint commit changes no lifecycle state, review status or version; unverified work stays unverified.
 GoodNight checkpoints every Git repository below the git root that has changes (`Git_Repositories` plus every
 non-dot folder with `.git`, names with spaces included); before, a hard-coded list of 11 repositories left
-`LCM_Supervision`, `LCM_Tools` and all repositories outside it uncommitted. Tests: `tests/CheckpointCommit.Tests.ps1`.
+`LCM_Supervision`, `General_Tools` and all repositories outside it uncommitted. Tests: `tests/CheckpointCommit.Tests.ps1`.
 
 `Invoke-ProposalAction.ps1 -Preview` is defined for `bcr` only; any other action refuses it before dispatch and
 changes nothing (CRP-406 revision 1 item 7).
@@ -305,7 +305,7 @@ component, at section level; details stay in each file's header.
 | `src/do/winutil.go` | Windows utilities: process attributes and Win32 interop; brings windows to the foreground (CRP-354, BUG-421). |
 | `src/do/dataservice.go` | Starts, checks and stops the data service `lcm_data_service.py` and forwards `GET /data/<view>` to it (CRP-382, section 3.13). |
 | `src/do/registry.go` | Standard display registry (export of `tools.db` table `standard_displays`): routes, `/displays/<kind>/<id>`, artifacts, render list, live views (CRP-410, CRP-382). |
-| `tools/Export-LCMRules.ps1`, `tools/Update-Gemini.ps1` | Rule export for Gemini: every `*.md` of `LCM_AI/.agents/rules` in tier sections, unlisted files appended with a warning, header with the LCM baseline from `version.json`; written to `LCM_AI/docs` and `D:\GDrive\LCM`. `Update-Gemini.ps1` runs the export, the Drive mirror (`LCM_Tools`, App 1), the inbox sync and the `.gemini` baseline hashes (BUG-401). |
+| `tools/Export-LCMRules.ps1`, `tools/Update-Gemini.ps1` | Rule export for Gemini: every `*.md` of `LCM_AI/.agents/rules` in tier sections, unlisted files appended with a warning, header with the LCM baseline from `version.json`; written to `LCM_AI/docs` and `D:\GDrive\LCM`. `Update-Gemini.ps1` runs the export, the Drive mirror (`General_Tools`, App 1), the inbox sync and the `.gemini` baseline hashes (BUG-401). |
 | `modules/LcmLifecycleData.psm1` | Lifecycle vocabulary accessor (CRP-398 T1): `Get-LcmLifecycleVocabulary` (cached export of the lifecycle tables), `Get-LcmLifecycleStates [-From] [-Through]` (lifecycle order), `Test-` / `Assert-LcmLifecycleState`, `Get-LcmLifecycleActions` (rule actions plus model actions), `Resolve-LcmLifecycleAction` (action aliases such as reopen / resume -> continue), `Test-LcmLifecycleTransition`, `Get-LcmLifecycleAliasValues`, `Resolve-LcmLifecycleAlias` (legacy state / progress values), `Get-LcmLifecycleLegacyValues` (derived progress_state / disposition), `Register-LcmLifecycleArgumentCompleter`. |
 | `modules/ProposalCatalogData.psm1` | Governance catalog accessor (CRP-398 T2 / T3): `Get-LcmItemKind` (item_kinds), `Get-LcmDocumentTemplate`, `Expand-LcmDocumentTemplate -TemplateId -Values` (one-pass `{{Name}}` fill; a placeholder without a value throws). |
 | `modules/LcmAppCatalog.psm1` | App catalog (CRP-398 T4, moved out of `ProposalManager.psm1`): `Get-LcmApps` (scan of the tripartite docs and DOX headers), `Sync-LcmAppCatalog` (writes the catalog tables of the workspace's `proposals.db`), `Get-LcmAppCatalog`, `New-LcmApp`, `Split-LcmAppDocs`, `Set-ActiveAppContext`, `Format-LcmAppsTable`; aliases `Workon`, `Apps`, `App`, `SplitDocs`. Depends on `ProposalManager.psm1` in one direction (`Get-ActiveAppContext` stays there). |
@@ -412,7 +412,7 @@ Every link of the workspace is a directory symbolic link whose target is relativ
 | `tools/Test-LcmDeterministicGate.ps1` | Checks `<repo>\.agents` as link to `LCM_AI\.agents` (link: warning). |
 | `tools/Test-Guardrail.ps1` (`-Scan`) | An ignored path that is itself a link counts as reached through a link (git lists a symlink as one ignored file). |
 | `tools/Clear-BCReviewTemp.ps1` | Treats symlinks like junctions (never review folders, unlinked before a tree is deleted). Removes folders also while Beyond Compare runs; cohort folders stay while a cohort is open. The push runs it with `-All` and writes `HKLM\SOFTWARE\LCM\MRPushTimeStamp` through DO with `Set-LcmMachineRegistry.ps1` (BUG-456). |
-| LCM_Tools link utilities (`ReplaceByJunction.ps1`, `RelocateJunctions.ps1`, `Copy-JunctionsOnly.psm1`, `LcmJunctionFixer.ps1`, migration scripts) | Create symlinks (`ConvertTo-LcmLinkTarget`: relative on the same drive, absolute across drives); `Resolve-LcmLinkTarget` resolves relative targets; checks accept both kinds. |
+| General_Tools link utilities (`ReplaceByJunction.ps1`, `RelocateJunctions.ps1`, `Copy-JunctionsOnly.psm1`, `LcmJunctionFixer.ps1`, migration scripts) | Create symlinks (`ConvertTo-LcmLinkTarget`: relative on the same drive, absolute across drives); `Resolve-LcmLinkTarget` resolves relative targets; checks accept both kinds. |
 
 Git sees a symlink as a file: ignore entries for links carry no trailing slash (`.agents`, `.copilot/Rules`, `.venv`); `.githooks` stays in the local `.git/info/exclude` (BUG-395).
 
@@ -761,7 +761,7 @@ Columns of `tools` that steer behaviour:
 The catalog build is the main writer of the store. Steps in order:
 
 1. Scan: every location of `Get-LcmToolScanLocations` (`modules/LcmToolScanLocations.psm1`): `LCM_Inventory\tools`
-   (`*.ps1`, `*.py`), `LCM_Inventory\tools\automation` (`*.ahk`), `LCM_Tools\tools` (`*.ps1`),
+   (`*.ps1`, `*.py`), `LCM_Inventory\tools\automation` (`*.ahk`), `General_Tools\tools` (`*.ps1`),
    `SystemConfiguration\Source` and its subfolders (`@*`, `*.ps1`, `*.cmd`), `HaSSD06`, `HaSSD06\tools`,
    `HaSSD06_Inventory\tools`, `LCM_Supervision\tools`, `LCM_Supervision_Inventory\tools`; skipped: `scratch`, `.venv`,
    `__pycache__`, `LCM_Inventory\Cmd`, `LCM_Inventory\DoT`; a symbolic link counts once with its target. The type
@@ -803,7 +803,7 @@ Other writers:
 | Writer | Effect |
 |:--|:--|
 | `tools/Create-LcmTool.ps1` 10.8.2 | scaffolds a new PowerShell tool (DOX header, StrictMode, `-h`, logging), its trampoline and, in a child repository, a symbolic link, then runs the catalog build |
-| `tools/Sync-ToolSymlinks.ps1` 10.8.2 | keeps symbolic links in `LCM_Tools` to the catalogued tools of child repositories and removes orphaned links |
+| `tools/Sync-ToolSymlinks.ps1` 10.8.2 | keeps symbolic links in `General_Tools` to the catalogued tools of child repositories and removes orphaned links |
 | Tool Explorer (BUG-429) | edits (cell, bulk, NoExit) are staged in the browser and block the tool; Set posts the staged fields to the DO daemon `POST /sync_json`, which merges them field by field into `config/tool_catalog_overrides.json` (allowed fields, `Admin` 0 or 1, other entries kept; atomic write) and runs the catalog build with the explorer token; the page reports success only on status OK, else the reason, and the tool stays blocked; Revert is local |
 | DO daemon, `src/do/intentcalls.go` | every command run through `/execute` updates `call_count`, `last_called_at`, `last_duration_ms` of its intent through `Update-LcmToolIntentCall` (`record-call`); a full queue drops the statistic |
 

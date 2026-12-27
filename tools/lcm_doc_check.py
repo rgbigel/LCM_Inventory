@@ -43,7 +43,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding='utf-8')
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
-GOVERNED = ['LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools']
+GOVERNED = ['LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools']
 PROPOSALS_DIR = WORKSPACE_ROOT / 'LCM_Inventory' / 'docs' / 'Proposals'
 CODE_EXT = {'.ps1', '.psm1', '.psd1', '.py', '.go', '.cmd', '.bat', '.js', '.css', '.html', '.ahk'}
 CODE_DIRS = ('tools/', 'modules/', 'assets/', 'src/', 'Source/', 'cmd/', 'hooks/', '.githooks/')

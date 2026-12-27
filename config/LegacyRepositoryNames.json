@@ -36,9 +36,9 @@
     },
     {
       "legacy_name": "tools",
-      "current_name": "LCM_Tools",
+      "current_name": "General_Tools",
       "legacy_path": "tools",
-      "current_path": "LCM_Tools",
+      "current_path": "General_Tools",
       "alias_type": "junction"
     }
   ]

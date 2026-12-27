@@ -67,7 +67,7 @@ if (-not (Test-Path -LiteralPath $TargetPath)) {
   New-Item -ItemType Directory -Path $TargetPath -Force | Out-Null
 }
 
-$logDir = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\LCM_Tools\logs"
+$logDir = "$([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\General_Tools\logs"
 if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
 $logFile = Join-Path $logDir ("SafeCopy-{0}.log" -f (Get-Date -Format "yyyyMMdd_HHmmss"))
 

@@ -35,8 +35,8 @@ function Get-LcmDependencySourceFiles {
     (Join-Path $WorkspaceRoot 'LCM_Supervision\tools'),
     (Join-Path $WorkspaceRoot 'LCM_Supervision\tasks'),
     (Join-Path $WorkspaceRoot 'LCM_Supervision\assets'),
-    (Join-Path $WorkspaceRoot 'LCM_Tools\modules'),
-    (Join-Path $WorkspaceRoot 'LCM_Tools\tools')
+    (Join-Path $WorkspaceRoot 'General_Tools\modules'),
+    (Join-Path $WorkspaceRoot 'General_Tools\tools')
   )
 
   return @($sourceRoots | Where-Object { Test-Path -LiteralPath $_ -PathType Container } |

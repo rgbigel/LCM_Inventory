@@ -5,7 +5,7 @@ Purpose: Canonical Rule Hashes Over Normalized Content
 Path: LCM_Inventory/docs/Proposals/372_CRP-Canonical-Rule-Hashes-Over-Normalized-Content/Specification CRP-372.md  
 Authors: Rolf  
 Version: 10.7.4  
-Status: Suggested  
+Status: Withdrawn  
 Date: 2026-11-19 17:06:02
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-11-19 17:06:02
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: Withdrawn
+Plan-State: withdrawn
+Progress-State: deferred
 Priority: 5
 App-ID: None
 ```

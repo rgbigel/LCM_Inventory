@@ -148,7 +148,7 @@ if (-not (Test-Path -LiteralPath $WorkspaceRoot)) {
   throw "Workspace root not found: $WorkspaceRoot"
 }
 
-$coreRepos = @('LCM_Inventory', 'LCM_AI', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
+$coreRepos = @('LCM_Inventory', 'LCM_AI', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools')
 $governedKnown = @(
   'AuthorizeMasterUser', 'BackgroundModifier', 'BGMSAMVInv', 'BootEntryManager',
   'HaSSD06', 'HaSSD06_Inventory', 'NextBootTray', 'OneDriveMaintenance',

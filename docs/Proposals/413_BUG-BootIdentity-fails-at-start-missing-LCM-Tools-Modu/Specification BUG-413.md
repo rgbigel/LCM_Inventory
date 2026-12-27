@@ -5,7 +5,7 @@ Purpose: BootIdentity fails at start: missing LCM_Tools Modules LoggingTools.psm
 Path: LCM_Inventory/docs/Proposals/413_BUG-BootIdentity-fails-at-start-missing-LCM-Tools-Modu/Specification BUG-413.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Held  
+Status: Withdrawn  
 Date: 2026-12-19 14:26:32
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-19 14:26:32
-Status: Held
-Plan-State: held
-Progress-State: blocked
+Status: Withdrawn
+Plan-State: withdrawn
+Progress-State: deferred
 Priority: 4
 App-ID: None
 ```

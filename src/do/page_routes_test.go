@@ -30,7 +30,7 @@ import (
 )
 
 func TestValidateOverrides(t *testing.T) {
-	ok := map[string]map[string]interface{}{`LCM_Tools\tools\GoAdm.ps1`: {"Admin": float64(1), "Audience": "User"}}
+	ok := map[string]map[string]interface{}{`General_Tools\tools\GoAdm.ps1`: {"Admin": float64(1), "Audience": "User"}}
 	if err := validateOverrides(ok); err != nil {
 		t.Fatalf("valid edit refused: %v", err)
 	}

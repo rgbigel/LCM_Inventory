@@ -172,8 +172,8 @@ try {
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     $legacyPaths = @(
       (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\Cmd'),
-      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Tools\Cmd'),
-      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Tools'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\General_Tools\Cmd'),
+      (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\General_Tools'),
       (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\.tools\Cmd'),
       (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\.tools'),
       (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\.lcm\tools\cmd'),

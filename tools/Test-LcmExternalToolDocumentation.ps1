@@ -77,7 +77,7 @@ foreach ($line in ($sectionMatch.Value -split "`r?`n")) {
 
 # 2. names used: LCM code and tool_intents.json
 $used = @{}
-$codeRoots = @('LCM_Inventory', 'LCM_AI', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
+$codeRoots = @('LCM_Inventory', 'LCM_AI', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools')
 $excluded = '\\(scratch|\.venv|node_modules|Deletions|data|logs|tests|archive|Archive|\.git)\\'
 foreach ($root in $codeRoots) {
   $rootPath = Join-Path $WorkspaceRoot $root

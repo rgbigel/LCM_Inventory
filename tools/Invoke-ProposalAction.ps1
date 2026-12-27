@@ -198,7 +198,7 @@ function Convert-LegacyProposalStateToLifecycleState {
 }
 
 # BUG-351: governed repositories that one workspace-wide BCR review covers (RULE-LCM-034).
-$script:LcmGovernedCompletionRepositories = @('Git_Repositories', 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
+$script:LcmGovernedCompletionRepositories = @('Git_Repositories', 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools')
 $script:LcmSubmitReviewResultPath = Join-Path $PSScriptRoot 'Submit-ReviewResult.ps1'
 
 $script:LcmCompleteReviewPath = Join-Path $PSScriptRoot 'Complete-Review.ps1'
@@ -244,7 +244,7 @@ function Add-LcmBugMergedFinding {
     Set-ProposalStore -Store $store
 
     if ($target.PSObject.Properties['bundle_dir'] -and $target.bundle_dir) {
-        $originRepo = if ($target.PSObject.Properties['origin_repo'] -and $target.origin_repo -and ($target.origin_repo -notlike 'LCM_*')) { $target.origin_repo } else { 'LCM_Inventory' }
+        $originRepo = if ($target.PSObject.Properties['origin_repo'] -and $target.origin_repo -and ($target.origin_repo -notmatch '^(LCM_|General_Tools$)')) { $target.origin_repo } else { 'LCM_Inventory' }
         $bundleSpec = Resolve-LcmBundleDocumentPath -BundlePath (Join-Path $workspaceRoot (Join-Path $originRepo $target.bundle_dir)) -Kind Specification -Identity ([string]$target.crp_id)  # CRP-359
         if (Test-Path -LiteralPath $bundleSpec) {
             $content = [System.IO.File]::ReadAllText($bundleSpec)
@@ -527,7 +527,7 @@ switch -Regex ($Action) {
                 Write-Host "Renamed Proposal #$id : '$oldTitle' -> '$Title'" -ForegroundColor Green
 
                 if ($p.PSObject.Properties['bundle_dir'] -and $p.bundle_dir) {
-                    $originRepo = if ($p.PSObject.Properties['origin_repo'] -and $p.origin_repo -and ($p.origin_repo -notlike 'LCM_*')) { $p.origin_repo } else { 'LCM_Inventory' }
+                    $originRepo = if ($p.PSObject.Properties['origin_repo'] -and $p.origin_repo -and ($p.origin_repo -notmatch '^(LCM_|General_Tools$)')) { $p.origin_repo } else { 'LCM_Inventory' }
                     $bundleSpec = Resolve-LcmBundleDocumentPath -BundlePath (Join-Path $workspaceRoot (Join-Path $originRepo $p.bundle_dir)) -Kind Specification -Identity ([string]$p.crp_id)  # CRP-359
                     if (Test-Path -LiteralPath $bundleSpec) {
                         $content = Get-Content -LiteralPath $bundleSpec -Raw

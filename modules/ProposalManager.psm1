@@ -488,7 +488,7 @@ function New-LCM_Proposal {
     }
     $bundleDirName = "{0:D3}_{1}-{2}" -f $newId, $bundleKind, $cleanSlug  # CRP-359 revision 3
 
-    $targetRepoDir = if ($OriginRepo -and ($OriginRepo -notlike 'LCM_*') -and (Test-Path (Join-Path $WorkspaceRoot $OriginRepo))) {
+    $targetRepoDir = if ($OriginRepo -and ($OriginRepo -notmatch '^(LCM_|General_Tools$)') -and (Test-Path (Join-Path $WorkspaceRoot $OriginRepo))) {
         Join-Path $WorkspaceRoot $OriginRepo
     } else {
         Join-Path $WorkspaceRoot 'LCM_Inventory'
@@ -949,7 +949,7 @@ function Get-LcmProposalPlaceholderDocuments {
     # BUG-340: bundle documents that still carry the scaffold text 'Not written yet:' (since 2026-12-01 the marker; Plan and
     # Walkthrough carry no Status line, the item state lives only in the ledger and the Specification).
     if (-not $Proposal.PSObject.Properties['bundle_dir'] -or [string]::IsNullOrWhiteSpace([string]$Proposal.bundle_dir)) { return @() }
-    $originRepo = if ($Proposal.PSObject.Properties['origin_repo'] -and $Proposal.origin_repo -and ([string]$Proposal.origin_repo -notlike 'LCM_*') -and (Test-Path -LiteralPath (Join-Path $WorkspaceRoot ([string]$Proposal.origin_repo)))) { [string]$Proposal.origin_repo } else { 'LCM_Inventory' }
+    $originRepo = if ($Proposal.PSObject.Properties['origin_repo'] -and $Proposal.origin_repo -and ([string]$Proposal.origin_repo -notmatch '^(LCM_|General_Tools$)') -and (Test-Path -LiteralPath (Join-Path $WorkspaceRoot ([string]$Proposal.origin_repo)))) { [string]$Proposal.origin_repo } else { 'LCM_Inventory' }
     $bundlePath = Join-Path (Join-Path $WorkspaceRoot $originRepo) ([string]$Proposal.bundle_dir)
     $identity = if ($Proposal.PSObject.Properties['crp_id'] -and $Proposal.crp_id) { [string]$Proposal.crp_id } else { '' }
     $placeholders = foreach ($kind in @('Plan', 'Walkthrough')) {
@@ -1222,7 +1222,7 @@ function Rename-LcmProposalBundleToBug {
     $inventoryRoot = Split-Path -Path $PSScriptRoot -Parent
     $workspaceRoot = Split-Path -Path $inventoryRoot -Parent
     $origin = if ($Proposal.PSObject.Properties['origin_repo']) { [string]$Proposal.origin_repo } else { '' }
-    $repoDir = if ($origin -and ($origin -notlike 'LCM_*') -and (Test-Path -LiteralPath (Join-Path $workspaceRoot $origin))) { Join-Path $workspaceRoot $origin } else { $inventoryRoot }
+    $repoDir = if ($origin -and ($origin -notmatch '^(LCM_|General_Tools$)') -and (Test-Path -LiteralPath (Join-Path $workspaceRoot $origin))) { Join-Path $workspaceRoot $origin } else { $inventoryRoot }
     $oldFull = Join-Path $repoDir $oldRel
     $newFull = Join-Path $repoDir $newRel
     if (-not (Test-Path -LiteralPath $oldFull)) { return }
@@ -2634,7 +2634,7 @@ function Get-LcmProposalDocument {
         return $null
     }
 
-    $repoName = if ($proposal.origin_repo -and ($proposal.origin_repo -notlike 'LCM_*') -and (Test-Path (Join-Path $WorkspaceRoot $proposal.origin_repo))) {
+    $repoName = if ($proposal.origin_repo -and ($proposal.origin_repo -notmatch '^(LCM_|General_Tools$)') -and (Test-Path (Join-Path $WorkspaceRoot $proposal.origin_repo))) {
         $proposal.origin_repo
     } else {
         'LCM_Inventory'
@@ -2762,7 +2762,7 @@ function Remove-LcmProposalBundle {
         return $null
     }
 
-    $repoName = if ($proposal.origin_repo -and ($proposal.origin_repo -notlike 'LCM_*') -and (Test-Path (Join-Path $WorkspaceRoot $proposal.origin_repo))) {
+    $repoName = if ($proposal.origin_repo -and ($proposal.origin_repo -notmatch '^(LCM_|General_Tools$)') -and (Test-Path (Join-Path $WorkspaceRoot $proposal.origin_repo))) {
         $proposal.origin_repo
     } else {
         'LCM_Inventory'

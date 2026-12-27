@@ -15,7 +15,7 @@
            5. Safely identifies directory links / reparse points and applies /L without descending across links.
            6. Strictly protects OS partitions (C:, W:, X:, Y:, Z:) and system-reserved folders.
            7. Conforms to RULE-PS-001 through RULE-PS-012, RULE-ELEV-002, and LCM structured logging.
-  Path: LCM_Tools\Repair-VolumeAcl.ps1
+  Path: General_Tools\Repair-VolumeAcl.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 10.8.1
   Date: 2026-12-14

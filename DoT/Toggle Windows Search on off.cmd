@@ -3,8 +3,8 @@
 net session >nul 2>&1
 if %errorlevel% neq 0 goto :lcm_elevate
 echo # [LCM Launcher] %~nx0 - Goal: Toggle Windows Search on off execution tool.
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\LCM_Tools\tools\Toggle Windows Search on off.ps1" %*
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\General_Tools\tools\Toggle Windows Search on off.ps1" %*
 exit /b %errorlevel%
 :lcm_elevate
-call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\LCM_Tools\tools\Toggle Windows Search on off.ps1\" %*"
+call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\General_Tools\tools\Toggle Windows Search on off.ps1\" %*"
 exit /b %errorlevel%

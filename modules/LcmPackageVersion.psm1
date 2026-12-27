@@ -8,7 +8,7 @@ Date: 2026-12-20
 Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 Implementation Choices (CRP-405): the LCM method version is major.minor (authority LCM_AI/.agents/version.json);
   every component header (Version line within the first 30 lines) of LCM_AI, LCM_Inventory, LCM_Shared,
-  LCM_Supervision and LCM_Tools declares M.m.p with the method M.m; the patch digit is the component's own.
+  LCM_Supervision and General_Tools declares M.m.p with the method M.m; the patch digit is the component's own.
   Replaces the CRP-342/BUG-342 rule that the LCM_AI main documents declare the maximum component version.
   Exempt: scratch, administrative data and logs, proposal bundles, templates (versions of scaffolded repositories),
   historical snapshots, the authority file itself, the session state .agents/ACTIVE_SESSION.md, and top-level JSON "version" keys (format versions such as the
@@ -21,7 +21,7 @@ Caveats: the workspace root is the parent folder of the resolved repository path
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$script:LcmCoreRepositories = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
+$script:LcmCoreRepositories = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools')
 $script:LcmVersionExemptPaths = @(
   ':!data', ':!scratch', ':!logs', ':!templates', ':!docs/Proposals', ':!docs/Optimizations', ':!docs/Logs',
   ':!docs/LCM_Rules*', ':!docs/DataDesign-Proposals/blobs/templates', ':!.copilot/History', ':!.copilot/Logs', ':!.agents/version.json', ':!.agents/ACTIVE_SESSION.md'

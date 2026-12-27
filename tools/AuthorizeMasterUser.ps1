@@ -3,7 +3,7 @@
   Root workspace wrapper for AuthorizeMasterUser Quad-Principal security engine.
 .DESCRIPTION
   Module: AuthorizeMasterUser Wrapper
-  Path: LCM_Tools\AuthorizeMasterUser.ps1
+  Path: General_Tools\AuthorizeMasterUser.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 10.8.1
   Date: 2026-12-14

@@ -40,7 +40,7 @@ Write-Warning "The legacy implementation is archived at: LCM_Inventory\data\arch
 
 $targetScript = Join-Path $PSScriptRoot "Sync-LCMResearchSnapshot.ps1"
 if (-not (Test-Path $targetScript)) {
-    $targetScript = Join-Path $PSScriptRoot '..\..\LCM_Tools\tools\Sync-LCMResearchSnapshot.ps1'  # physical home; link removed 2026-11-19
+    $targetScript = Join-Path $PSScriptRoot '..\..\General_Tools\tools\Sync-LCMResearchSnapshot.ps1'  # physical home; link removed 2026-11-19
 }
 
 $forwardArgs = @{}

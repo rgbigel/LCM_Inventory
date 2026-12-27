@@ -409,7 +409,7 @@ if ($ruleVersions.Count -gt 0) {
         $attention.Add("ACTIVE_CONTEXT.md claims LCM V$($Matches[1]).$($Matches[2]).$($Matches[3]) but the rules are at major $($top.Major).")
     }
 }
-foreach ($r in $repos | Where-Object { $_.Name -like 'LCM_*' }) {
+foreach ($r in $repos | Where-Object { $_.Name -match '^(LCM_|General_Tools$)' }) {
     $tag = (git -C $r.Path describe --tags --abbrev=0 2>$null)
     Write-Host ("  {0}: last tag {1}" -f $r.Name, $(if ($LASTEXITCODE -eq 0) { $tag } else { 'none' }))
 }

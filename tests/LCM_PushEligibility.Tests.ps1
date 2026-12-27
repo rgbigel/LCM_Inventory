@@ -187,7 +187,7 @@ Describe 'Workspace push eligibility' {
       [pscustomobject]@{ RepositoryName = 'BootEntryManager'; LCMStatus = 'governed'; CurrentLCMVersion = '10.6.3' },
       [pscustomobject]@{ RepositoryName = 'HaSSD06'; LCMStatus = 'not-lcm'; CurrentLCMVersion = $null }
     )
-    foreach ($name in 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Tools', 'Git_Repositories', '.') {
+    foreach ($name in 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'General_Tools', 'Git_Repositories', '.') {
       Test-LCM_GovernedPushRepository -RepositoryName $name -InventoryRepositories $inventory | Should -BeTrue
     }
     Test-LCM_GovernedPushRepository -RepositoryName 'BootEntryManager' -InventoryRepositories $inventory | Should -BeTrue
@@ -269,13 +269,13 @@ Describe 'Workspace push eligibility' {
     $proposals = @(
       [pscustomobject]@{ id = 202; origin_repo = 'LCM_Inventory'; state = 'completed'; progress_state = 'completed' }
     )
-    $obligations = @([pscustomobject]@{ proposal_id = 202; repository = 'LCM_Tools'; status = 'completed' })
+    $obligations = @([pscustomobject]@{ proposal_id = 202; repository = 'General_Tools'; status = 'completed' })
 
-    $plan = Resolve-WorkspacePushPlan -Proposals $proposals -AheadRepositories @('LCM_Inventory', 'LCM_Tools') -ReviewObligations $obligations
+    $plan = Resolve-WorkspacePushPlan -Proposals $proposals -AheadRepositories @('LCM_Inventory', 'General_Tools') -ReviewObligations $obligations
     $pushedRepos = @('LCM_Inventory')
     $stillLocal = @($plan.CompletedProposals[0].Repositories | Where-Object { $_ -in $plan.AheadRepositories -and $_ -notin $pushedRepos })
 
-    $stillLocal | Should -Be @('LCM_Tools')
+    $stillLocal | Should -Be @('General_Tools')
     @($plan.WidenedRepositories).Count | Should -Be 0
   }
 

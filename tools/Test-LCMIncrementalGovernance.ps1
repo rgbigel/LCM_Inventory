@@ -568,7 +568,7 @@ if ($Path.Count -gt 0) {
   if (-not [string]::IsNullOrWhiteSpace($RepositoryPath)) {
     $reposToCheck = @(Resolve-Path -LiteralPath $RepositoryPath | Select-Object -ExpandProperty Path)
   } else {
-    $reposToCheck = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools') |
+    $reposToCheck = @('LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools') |
       ForEach-Object { Join-Path $workspaceRoot $_ } |
       Where-Object { Test-Path -LiteralPath $_ }
   }

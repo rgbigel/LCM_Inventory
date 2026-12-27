@@ -212,7 +212,7 @@ if (-not (Test-Path -LiteralPath $gitignorePath)) {
 
 # Gate 6: Validating LCM Inventory Exclusivity & Non-Duplication (RULE-SUB-008, RULE-LCM-034)
 Write-Host "`n[Gate 6/7] Validating LCM Inventory Exclusivity (Proposals, DoT, scratch)..." -ForegroundColor Yellow
-if ($repoName -like 'LCM_*' -and $repoName -ne 'LCM_Inventory') {
+if ($repoName -match '^(LCM_|General_Tools$)' -and $repoName -ne 'LCM_Inventory') {
   $exclusivityFailures = [System.Collections.Generic.List[string]]::new()
   $prohibitedDirs = @('docs\Proposals', 'Proposals', 'DoT', 'scratch')
   foreach ($pdir in $prohibitedDirs) {

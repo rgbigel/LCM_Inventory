@@ -32,7 +32,7 @@ class RecordCallTests(unittest.TestCase):
                     'call_count INTEGER DEFAULT 0, last_called_at TEXT, last_duration_ms REAL, '
                     'total_duration_ms REAL DEFAULT 0)')
         con.execute("INSERT INTO tool_intents (intent_key, script, trampoline) VALUES "
-                    "('bootidentity', 'LCM_Tools/tools/BootIdentity.ps1', 'BootIdentity.cmd'), "
+                    "('bootidentity', 'General_Tools/tools/BootIdentity.ps1', 'BootIdentity.cmd'), "
                     "('showtoolintents', 'LCM_Inventory/tools/Show-ToolIntents.ps1', 'ShowToolIntents.cmd')")
         con.commit()
         con.close()

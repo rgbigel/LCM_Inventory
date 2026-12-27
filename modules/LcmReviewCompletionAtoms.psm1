@@ -62,7 +62,7 @@ function Get-LcmChangedGovernedRepositories {
     [Parameter(Mandatory = $true)]
     [string]$WorkspaceRoot,
 
-    [string[]]$Repositories = @('Git_Repositories', 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools')
+    [string[]]$Repositories = @('Git_Repositories', 'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools')
   )
 
   $changed = [System.Collections.Generic.List[string]]::new()

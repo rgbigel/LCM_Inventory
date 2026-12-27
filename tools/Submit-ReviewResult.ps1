@@ -60,7 +60,7 @@ param(
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Version: 10.8.14
     Implementation Choices (CRP-405): the version gate (LcmPackageVersion.psm1) runs for every LCM core repository
-      (LCM_AI, LCM_Inventory, LCM_Shared, LCM_Supervision, LCM_Supervision_Inventory, LCM_Tools): each component declares the method version M.m.
+      (LCM_AI, LCM_Inventory, LCM_Shared, LCM_Supervision, LCM_Supervision_Inventory, General_Tools): each component declares the method version M.m.
     Implementation Choices (CRP-366): the line-ending tool runs on the registered interpreter (RULE-PY-010).
     Date: 2026-12-20
     Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.

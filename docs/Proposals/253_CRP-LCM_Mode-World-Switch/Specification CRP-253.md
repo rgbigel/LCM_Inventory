@@ -1,5 +1,20 @@
 # CRP-253: LCM_Mode - World Switch for Governance Off / Resume
 
+
+```yaml
+CRP-ID: CRP-253
+Title: Hybrid Git World Mounting and Child Repository Junction Architecture
+Scope: LCM_Inventory
+Baseline-Version: 10.1.0
+Author: rgbig
+Date: 2026-10-13 15:55:00
+Status: Suggested
+Plan-State: suggested
+Progress-State: undecided
+Priority: 6
+App-ID: None
+```
+
 | Metadata Field | Value |
 |---|---|
 | **Proposal ID** | `CRP-253` (registered in proposals.json) |

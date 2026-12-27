@@ -93,7 +93,7 @@ function Get-LcmReleaseTextFiles {
         '.xml', '.html', '.js', '.ts', '.py', '.csproj', '.props', '.targets'
     )
     $componentDirectories = @(
-        'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'LCM_Tools'
+        'LCM_AI', 'LCM_Inventory', 'LCM_Shared', 'LCM_Supervision', 'LCM_Supervision_Inventory', 'General_Tools'
     )
     $excludedDirectoryNames = @('.git', 'logs', 'scratch', 'node_modules', 'bin', 'obj')
     $excludedRelativePrefixes = @(

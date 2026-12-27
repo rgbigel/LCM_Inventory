@@ -17,7 +17,7 @@
 #>
 [CmdletBinding()]
 param(
-  [string[]]$Roots = @('LCM_Inventory', 'LCM_Tools', 'LCM_AI', 'LCM_Shared'),
+  [string[]]$Roots = @('LCM_Inventory', 'General_Tools', 'LCM_AI', 'LCM_Shared'),
   [string[]]$Extensions = @('.ps1', '.psm1', '.psd1', '.cmd', '.bat', '.py', '.json'),
   [switch]$Apply,
   [Alias('h')][switch]$Help

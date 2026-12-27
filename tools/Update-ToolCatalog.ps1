@@ -180,10 +180,10 @@ $metadataOverrides = @{
     Description = "Dispatches commands through the LCM Desktop Daemon on port 9876 for elevated or sandbox-free user desktop execution."
     Example     = 'do -Command "es.exe FolderTimeUpdate" -Sync'
   }
-  "LCM_Tools\tools\FolderTimeUpdate.ps1" = @{
+  "General_Tools\tools\FolderTimeUpdate.ps1" = @{
     ShortName   = "FolderTimeUpdate"
-    Group       = "LCM_Tools"
-    Domain      = "LCM_Tools"
+    Group       = "General_Tools"
+    Domain      = "General_Tools"
     Audience    = "User"
     Role        = "DesktopGUI"
     NoExit      = $false
@@ -191,10 +191,10 @@ $metadataOverrides = @{
     Description = "Updates folder modified timestamps based on newest contained child elements."
     Example     = 'FolderTimeUpdate'
   }
-  "LCM_Tools\tools\Sync-LCMResearchSnapshot.ps1" = @{
+  "General_Tools\tools\Sync-LCMResearchSnapshot.ps1" = @{
     ShortName   = "SyncLCMResearchSnapshot"
-    Group       = "LCM_Tools"
-    Domain      = "LCM_Tools"
+    Group       = "General_Tools"
+    Domain      = "General_Tools"
     Audience    = "Developer"
     Role        = "Utility"
     NoExit      = $false
@@ -205,15 +205,15 @@ $metadataOverrides = @{
   # CRP-345: AHK atoms - registered intents only, run through Invoke-LcmAhkAtom (no .cmd trampoline).
   "CapsOff.ahk" = @{
     ShortName      = "CapsOffAtom"
-    Group          = "LCM_Tools"
-    Domain         = "LCM_Tools"
+    Group          = "General_Tools"
+    Domain         = "General_Tools"
     Audience       = "User"
     Role           = "Atom"
     IntentElevated = $false
     NoExit         = $false
     Category       = "Keyboard"
-    Description    = "AHK script (resident, started at logon from the Startup folder): forces Caps Lock off via SetCapsLockState AlwaysOff and a 500 ms timer; source LCM_Tools/tools/AHK/CapsOff.ahk."
-    Example        = "Start-Process AutoHotkey64.exe 'LCM_Tools\tools\AHK\CapsOff.ahk'"
+    Description    = "AHK script (resident, started at logon from the Startup folder): forces Caps Lock off via SetCapsLockState AlwaysOff and a 500 ms timer; source General_Tools/tools/AHK/CapsOff.ahk."
+    Example        = "Start-Process AutoHotkey64.exe 'General_Tools\tools\AHK\CapsOff.ahk'"
   }
   "Mount-MacriumBrowseDialog.ahk" = @{
     ShortName      = "MacriumBrowseDialogAtom"
