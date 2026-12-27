@@ -5,7 +5,7 @@ Purpose: A second review cohort cannot be created: state inactive is refused by 
 Path: LCM_Inventory/docs/Proposals/471_BUG-A-second-review-cohort-cannot-be-created-state-ina/Specification BUG-471.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: In Review  
+Status: Completed  
 Date: 2026-12-27 17:19:56
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 17:19:56
-Status: In Review
-Plan-State: in_review
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 5
 App-ID: None
 ```
