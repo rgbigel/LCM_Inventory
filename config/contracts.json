@@ -167,7 +167,8 @@
                     "not_a_cohort_action",
                     "empty_target",
                     "not_allowed",
-                    "invalid_value"
+                    "invalid_value",
+                    "not_ready"
                   ]
                 },
                 "identity": {
@@ -206,7 +207,8 @@
                     "not_a_cohort_action",
                     "empty_target",
                     "not_allowed",
-                    "invalid_value"
+                    "invalid_value",
+                    "not_ready"
                   ]
                 },
                 "identity": {
@@ -309,7 +311,8 @@
                     "execution_failed",
                     "result_differs",
                     "invalid_value",
-                    "reason_required"
+                    "reason_required",
+                    "not_ready"
                   ]
                 },
                 "identity": {

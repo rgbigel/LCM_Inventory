@@ -204,6 +204,8 @@ if ($Force -and -not $immediateCohort -and $members.Count -eq 1) {
 }
 
 $open = @($members | Where-Object { [string]$_.state -ne 'completed' })
+# BUG-467: documents, documentation and rules are checked before anything changes, also for items already in review
+if ($isProductionSubmit -and -not $Plan) { foreach ($m in $open) { Assert-LcmReadiness -Proposal $m -ToState 'completed' } }
 $identities = @($members | ForEach-Object { [string]$_.crp_id })
 if (-not $Plan) { Assert-LcmBundleWritten $members }
 

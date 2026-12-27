@@ -5,7 +5,7 @@ Purpose: Status Control (APP-002, CRP-266): which lifecycle actions a target all
          change; execute runs it through Invoke-ProposalAction.ps1. Transitions and actions come from the lifecycle tables of proposals.db (CRP-398).
 Path: LCM_Inventory/tools/lcm_status_control.py
 Authors: Rolf, Claude
-Version: 10.8.4
+Version: 10.8.5
 Date: 2026-12-27
 Implementation Choices (CRP-266 step 1):
   - Targets: one item (CRP-nnn, BUG-nnn or nnn), one cohort (COH-nnn) or 'workspace' (the flow switches; the
@@ -37,6 +37,7 @@ import sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: sibling helpers also under -I
+import lcm_readiness  # noqa: E402
 
 ACTION_TARGET = {'do': 'in_progress', 'verify': 'verified', 'bcr': 'in_review', 'complete': 'completed'}
 ACTION_TARGET.update({'push': 'pushed', 'hold': 'held', 'withdraw': 'withdrawn', 'supersede': 'superseded'})
@@ -453,14 +454,34 @@ def execute(target, action, expected_revision, load=load_model, run=run_action, 
     return result
 
 
+def with_readiness(result, ledger):
+    """BUG-467: a preview of a forward change also names missing documents (rule checks run at execution)."""
+    order = ('suggested',) + lcm_readiness.FORWARD
+    items = {identity(p): p for p in ledger.get('proposals', [])}
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for change in result['changes']:
+        before, to = change.get('from'), change.get('to')
+        item = items.get(change['identity'])
+        if not item or before not in order or to not in order or order.index(to) <= order.index(before):
+            continue
+        bundle = os.path.join(root, str(item.get('bundle_dir') or ''))
+        if item.get('bundle_dir') and os.path.isdir(bundle):
+            result['errors'] += [{'code': 'not_ready', 'identity': change['identity'], 'message': m}
+                                 for m in lcm_readiness.problems({change['identity']: bundle}, to, rules=False)]
+    if result['errors']:
+        result.update(allowed=False, changes=[])
+    return result
+
+
 def request(operation, params):
     """One typed request (state | preview); errors are structured, never raised."""
     try:
         model, ledger = load_model()
         if operation == 'state':
             return state(params.get('target'), model, ledger)
-        return preview(params.get('target'), params.get('action', ''), model, ledger, params.get('revision', ''),
-                       params.get('value', ''), params.get('obligation', ''))
+        return with_readiness(preview(params.get('target'), params.get('action', ''), model, ledger,
+                                      params.get('revision', ''), params.get('value', ''),
+                                      params.get('obligation', '')), ledger)
     except ControlError as error:
         return {'errors': [{'code': error.code, 'identity': params.get('target', ''), 'message': str(error)}]}
 

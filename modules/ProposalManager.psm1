@@ -959,6 +959,24 @@ function Get-LcmProposalPlaceholderDocuments {
     return @($placeholders)
 }
 
+function Assert-LcmReadiness {
+    # BUG-467: every forward transition requires bundle documents, documentation gate and rule checks (lcm_readiness.py).
+    # An item without a bundle folder in this repository (test stores) has nothing to check.
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][psobject]$Proposal,
+        [Parameter(Mandatory = $true)][string]$ToState
+    )
+    if (-not $Proposal.PSObject.Properties['bundle_dir'] -or [string]::IsNullOrWhiteSpace([string]$Proposal.bundle_dir)) { return }
+    $bundle = Join-Path (Split-Path $PSScriptRoot -Parent) ([string]$Proposal.bundle_dir)
+    if (-not (Test-Path -LiteralPath $bundle)) { return }
+    Import-Module -Name (Join-Path $PSScriptRoot 'LcmRuntimeAtoms.psm1')
+    $out = @(& (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot '..\tools\lcm_readiness.py') --to $ToState --item ('{0}={1}' -f $Proposal.crp_id, $bundle) 2>&1)
+    if (0 -ne $LASTEXITCODE) {
+        throw ("Proposal #{0} cannot move to {1} (BUG-467, no change made):`n{2}" -f $Proposal.id, $ToState, ($out -join "`n"))
+    }
+}
+
 function Move-LcmProposalLifecycleState {
     [CmdletBinding()]
     param(
@@ -994,11 +1012,11 @@ function Move-LcmProposalLifecycleState {
     if (-not (Test-LcmProposalLifecycleTransition -FromState $fromState -ToState $State)) {
         throw "Invalid lifecycle transition for proposal #$($Id): $fromState -> $State"
     }
+    $mainPath = @('suggested', 'in_progress', 'verified', 'in_review', 'completed')
+    if ($mainPath.IndexOf($fromState) -ge 0 -and $mainPath.IndexOf($State) -gt $mainPath.IndexOf($fromState)) {
+        Assert-LcmReadiness -Proposal $proposal -ToState $State
+    }
     if ($State -eq 'verified') {
-        $placeholderDocs = @(Get-LcmProposalPlaceholderDocuments -Proposal $proposal)
-        if ($placeholderDocs.Count -gt 0) {
-            Write-Warning "Proposal #$Id moves to verified while bundle document(s) are still placeholders: $($placeholderDocs -join ', ') (REQ-WINV-014)."
-        }
         # BUG-393: open items must be passed on before verified (completion gate; exit 2 = item not in the live ledger, e.g. a test store)
         $openItemsScript = Join-Path $PSScriptRoot '..\tools\lcm_open_items.py'
         if ((Test-Path -LiteralPath $openItemsScript) -and $proposal.PSObject.Properties['crp_id'] -and $proposal.crp_id) {
@@ -3248,7 +3266,7 @@ Set-Alias -Name Purge-LcmPushedProposalBundle -Value Remove-LcmProposalBundle
 Set-Alias -Name Purge-Bundle -Value Remove-LcmProposalBundle
 Set-Alias -Name Get-Doc -Value Get-LcmProposalDocument
 
-Export-ModuleMember -Function Get-ProposalStorePath, Get-ProposalStore, Set-ProposalStore, Read-LcmProposalDocument, Write-LcmProposalDocument, Test-LcmProposalDocument, `
+Export-ModuleMember -Function 'Assert-LcmReadiness', Get-ProposalStorePath, Get-ProposalStore, Set-ProposalStore, Read-LcmProposalDocument, Write-LcmProposalDocument, Test-LcmProposalDocument, `
     Get-LCM_Proposals, Get-WorkspaceProposals, New-LCM_Proposal, New-WorkspaceProposal, Get-LcmProposalLifecycleActions, Test-LcmProposalLifecycleTransition, Get-LcmProposalReviewObligations, Register-LcmCrossRepositoryReviewObligation, Complete-LcmCrossRepositoryReviewObligation, Move-LcmProposalLifecycleState, Start-LcmProposalReinstatement, Restore-LcmProposalReviewState, Set-LcmProposalBugIdentity, Get-LcmProposalLifecycleAudit, Set-LCM_ProposalState, Set-WorkspaceProposalState, Set-LCM_ProposalProgress, Set-WorkspaceProposalProgress, `
     Set-LCM_ProposalPriority, Set-WorkspaceProposalPriority, Save-ProposalPlan, Save-ProposalWalkthrough, `
     Resolve-ProposalIdExpression, Get-LcmReviewCohortResolution, Save-LcmReviewCohortReceipt, Get-LcmReviewCohortCompletionPlan, Complete-LcmReviewCohortAcceptance, Set-LcmReviewCohort, Test-LcmProposalVerificationPrecondition, Sync-LcmCohortGateState, Invoke-LcmCohortLifecycleAction, Set-LcmProposalSupersession, Set-LcmProposalRetirement, Invoke-ProposalBatchAction, New-LcmLifecycleFailureReport, Format-LcmLifecycleFailureReport, New-LcmLifecycleFailureException, `

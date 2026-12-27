@@ -860,6 +860,14 @@ When a pull, merge or branch switch changed one, the shared git hook (`LCM_AI/.g
 (with a backup), show or keep on a terminal; without one the database is kept and the choices are printed. A file-only
 checkout runs no check. A kept difference is overwritten from the database at the next export.
 
+#### Readiness of forward transitions (BUG-467)
+
+Every forward transition (`suggested` to `in_progress`, `verified`, `in_review`, `completed`) requires
+`tools/lcm_readiness.py`: Specification present, Implementation Plan and Walkthrough written from `verified` on,
+documentation gate and rule checks over the governed repositories with uncommitted changes. It is enforced in
+`Move-LcmProposalLifecycleState` (all actions) and before any change in `Complete-Review.ps1`; a Status Control
+preview names missing documents (`not_ready`). `push` keeps its own full checks.
+
 #### 3.19.5 Elevation Policy (`tools/Export-LcmElevationPolicy.py`)
 
 Reads `tools.db` read-only and writes `data/tools/elevation_policy.json`, the only elevation input of the DO
