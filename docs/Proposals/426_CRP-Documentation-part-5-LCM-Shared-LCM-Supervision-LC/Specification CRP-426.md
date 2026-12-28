@@ -5,7 +5,7 @@ Purpose: Documentation part 5: LCM_Shared, LCM_Supervision, LCM_Supervision_Inve
 Path: LCM_Inventory/docs/Proposals/426_CRP-Documentation-part-5-LCM-Shared-LCM-Supervision-LC/Specification CRP-426.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-22 12:01:47
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 12:01:47
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 7
 App-ID: None
 ```

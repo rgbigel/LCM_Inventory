@@ -5,7 +5,7 @@ Purpose: Shorten RULE-LCM-011 to the template fields; delete duplicate rule refe
 Path: LCM_Inventory/docs/Proposals/465_CRP-Shorten-RULE-LCM-011-to-the-template-fields-delete/Specification CRP-465.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-27 14:05:08
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_AI
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 14:05:08
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 3
 App-ID: None
 ```

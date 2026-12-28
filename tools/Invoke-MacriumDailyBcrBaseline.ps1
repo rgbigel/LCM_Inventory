@@ -900,6 +900,7 @@ $useLetter = ''
 if (-not [string]::IsNullOrWhiteSpace($UseDrive)) {
   if (-not [string]::IsNullOrWhiteSpace($Drive) -or -not [string]::IsNullOrWhiteSpace($Image)) { throw '-UseDrive cannot be combined with -Drive or -Image.' }
   $useLetter = $UseDrive.TrimEnd(':').ToUpperInvariant()
+  if (Test-LcmSandboxDrive -DriveLetter $useLetter) { throw "-UseDrive {useLetter}: holds an LCM sandbox (CRP-253); bcr does not use or dismount it." }
   if ($useLetter -notin $normalizedDrives) { throw "-UseDrive ${useLetter}: is not a candidate drive ($($normalizedDrives -join ', '))." }
   $catalog.Pin = $null
   Write-BaselineLog -Level INFO -Message "Baseline pin cleared by the operator (-UseDrive ${useLetter}:)."

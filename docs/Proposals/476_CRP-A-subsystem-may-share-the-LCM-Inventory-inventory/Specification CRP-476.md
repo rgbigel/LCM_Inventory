@@ -5,7 +5,7 @@ Purpose: A subsystem may share the LCM_Inventory inventory
 Path: LCM_Inventory/docs/Proposals/476_CRP-A-subsystem-may-share-the-LCM-Inventory-inventory/Specification CRP-476.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-27 18:47:12
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_AI
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 18:47:12
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 4
 App-ID: None
 ```

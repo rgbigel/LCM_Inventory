@@ -72,6 +72,12 @@ $letters = if ([string]::IsNullOrWhiteSpace($DriveLetter)) { @('F', 'G', 'H', 'I
 $atomsModule = Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmMacriumAtoms.psm1'
 if (Test-Path -LiteralPath $atomsModule) {
   Import-Module -Name $atomsModule -Force
+  # CRP-253: a sandbox drive is never dismounted here, not even with -Force (the operator may use Macrium itself).
+  foreach ($sandboxLetter in @($letters | Where-Object { Test-LcmSandboxDrive -DriveLetter $_ })) {
+    Write-Warning "${sandboxLetter}: holds an LCM sandbox and is not dismounted."
+  }
+  $letters = @($letters | Where-Object { -not (Test-LcmSandboxDrive -DriveLetter $_) })
+  if ($letters.Count -eq 0) { return }
   $modCheck = Test-LcmBaselineModifications -CandidateDrives $letters -ExpectedVolumeLabel $ExpectedVolumeLabel
   if ($modCheck.HasModifications) {
     if ($Force) {
@@ -111,6 +117,8 @@ if (-not (Test-Path -LiteralPath $reflectPath -PathType Leaf)) {
 
 $letters = if ([string]::IsNullOrWhiteSpace($DriveLetter)) { @('F', 'G', 'H', 'I') } else { @($DriveLetter) }
 $detached = [System.Collections.Generic.List[string]]::new()
+# CRP-253: the same guard for the detach loop; without the module nothing can be told apart, so nothing is detached.
+$letters = @($letters | Where-Object { -not (Test-LcmSandboxDrive -DriveLetter $_) })
 foreach ($letter in $letters) {
   $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$letter`:'" -ErrorAction SilentlyContinue
   if ($null -eq $disk -or $disk.DriveType -ne 3 -or $disk.VolumeName -ne $ExpectedVolumeLabel) {

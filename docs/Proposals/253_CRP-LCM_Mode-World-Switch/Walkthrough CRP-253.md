@@ -25,3 +25,15 @@
 ## 5. Status & Design Update (2026-11-09)
 - **Status**: Postponed (`HELD`), actively retained in the proposal registry.
 - **Operator Direction**: The proposal will incorporate an exposed/configurable `Git_Root` variable pointing to sandbox copies, integrating the operator's existing scripts that switch internal junctions to sandbox targets.
+
+## 2026-12-28: Sandbox on a mounted image or saved copy
+
+Built `tools/lcm_sandbox.py` and the guard that keeps `bcr` and the dismount tool off sandbox drives.
+
+Decisions taken on the way: one live script, no copy on `C:`; the second pull of a sandbox is refused by its creation time; `_blobs` is never rewritten.
+
+Test evidence: `tests/test_lcm_sandbox.py` 16 of 16; `tests/LcmSandboxDrive.Tests.ps1` 3 of 3; `flake8` clean; PowerShell parser clean. The older Macrium tests were not run.
+
+Not tested live: no command has run against a real sandbox drive. The open items are carried by the follow-up proposal.
+
+Accepted by the operator 2026-12-28 ("accept 253") after the `bcr` review.

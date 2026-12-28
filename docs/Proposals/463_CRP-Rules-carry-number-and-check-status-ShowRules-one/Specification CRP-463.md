@@ -5,7 +5,7 @@ Purpose: Rules carry number and check status; ShowRules one row per rule; RuleCh
 Path: LCM_Inventory/docs/Proposals/463_CRP-Rules-carry-number-and-check-status-ShowRules-one/Specification CRP-463.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-27 13:24:21
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_AI
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 13:24:21
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 2
 App-ID: None
 ```

@@ -18,7 +18,7 @@ Date: 2026-12-09 20:21:46
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided
-Priority: 5
+Priority: 2
 App-ID: None
 ```
 

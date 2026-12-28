@@ -1,0 +1,869 @@
+"""Run LCM in a sandbox on a mounted Macrium image and bring the work back.
+
+Module: tools/lcm_sandbox.py
+Purpose: new / init / deinit / relocate (sandbox setup, reversal and move), transfer (sandbox to J:) and pull
+    (J: into live). A sandbox is a mounted Macrium image or a saved copy of one restored on another drive.
+Path: LCM_Inventory/tools/lcm_sandbox.py
+Authors: Rolf, Claude (Anthropic)
+Version: 10.8.0
+Date: 2026-12-28
+Implementation Choices (CRP-253):
+    - One file, standard library only; init places no extra files beyond the hook, the launcher and the marker.
+    - Init adapts whatever the image holds: it commits the disk state, rewrites the text files git lists
+      (never data/ or logs/), stubs the tools that publish or register, rebuilds do.exe and commits this as
+      the safeguard commit. deinit and pull apply the reverse rewrite.
+    - A link is never followed: not when reading, copying or clearing.
+Caveats: the hook stops the sandbox AI only; other programs in the sandbox can still reach D:. Git in the
+    sandbox needs no remote; the remote list is kept in the marker for deinit.
+PREREQUISITES:
+    git; Go of the image (init rebuilds do.exe); new: Start-MacriumDailyBackup.ps1 (elevation through DO).
+"""
+
+import argparse
+import ctypes
+import datetime
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding='utf-8')
+
+# The state file of a sandbox; its presence marks a tree as sandbox.
+MARKER = 'sandbox-state.json'
+TRANSFER_DIR = 'J:/Git_Repositories'
+MANIFEST = '.lcm_transfer.json'
+# A file of this name stands where the synchronized cloud drive was: nothing below it can be read or written.
+BLOCKED = '.blocked-gdrive'
+CANDIDATE_DRIVES = ('F:', 'G:', 'H:', 'I:')
+IMAGE_DIR = Path('B:/Backups/D4P3+4-WDB850-AD')
+SKIP_PARTS = {'data', 'logs', 'scratch', 'out', 'node_modules', '.venv', '.git', '__pycache__', '_blobs'}
+SELF = 'LCM_Inventory/tools/lcm_sandbox.py'
+# Folders outside the tree that LCM work may change; they are never transferred, only named for comparison.
+OUTSIDE = ('Tools', 'OneDrive\\cmd')
+HOOK = 'LCM_AI/.claude/hooks/invoke_sandbox_guard_hook.py'
+STUBS = (
+    'LCM_Inventory/tools/Invoke-LCM_Push.ps1',
+    'LCM_Inventory/tools/Publish-LCM_ProposalBundles.ps1',
+    'LCM_Inventory/tools/Register-LcmDesktopDaemon.ps1',
+    'LCM_Inventory/tools/Set-LcmMachineRegistry.ps1',
+    'LCM_Inventory/tools/Set-GitRoot.ps1',
+    'LCM_Inventory/tools/Update-Gemini.ps1',
+)
+STUB_TEXT = "throw 'Refused: this is an LCM sandbox (CRP-253). It does not publish, push or register anything.'\n"
+# Session files are merged in both pull modes and never copied over.
+SESSION_FILES = ('.agents/ACTIVE_SESSION.md', '.agents/ACTIVE_CONTEXT.md', '.agents/LEARNED_ADVICE.md')
+
+
+class SandboxError(Exception):
+    pass
+
+
+def say(text):
+    print(text, flush=True)
+
+
+# --- rewrite rules -------------------------------------------------------------------------------------------
+
+def rules(drive):
+    """(pattern, replacement) pairs that turn live text into sandbox text for one drive letter."""
+    letter = drive[0].upper()
+    found = [(r'(?<![A-Za-z0-9_])Git_Root(?![A-Za-z0-9_])', 'Sandbox_Root'),
+             (r'(?<![0-9])9876(?![0-9])', '8876'),
+             (r'(?<![0-9])9877(?![0-9])', '8877'),
+             (r'do\.key', 'do-sandbox.key'),
+             (r'(?i)(?<![A-Za-z])d:(\\\\|\\|/)GDrive(?![A-Za-z0-9_])',
+              letter + r':\1Git_Repositories\1' + BLOCKED)]
+    for name in ('Git_Repositories', 'Tools'):
+        found.append((r'(?i)(?<![A-Za-z])d(:(?:\\\\|\\|/))(?=' + name + ')', letter + r'\1'))
+    return found
+
+
+def reverse_rules(drive):
+    letter = drive[0].upper()
+    blocked = r'(?i)(?<![A-Za-z])' + letter + r':(\\\\|\\|/)Git_Repositories\1' + re.escape(BLOCKED)
+    found = [(blocked, r'D:\1GDrive'),
+             (r'(?<![A-Za-z0-9_])Sandbox_Root(?![A-Za-z0-9_])', 'Git_Root'),
+             (r'(?<![0-9])8876(?![0-9])', '9876'),
+             (r'(?<![0-9])8877(?![0-9])', '9877'),
+             (r'do-sandbox\.key', 'do.key')]
+    for name in ('Git_Repositories', 'Tools'):
+        found.append((r'(?i)(?<![A-Za-z])' + letter + r'(:(?:\\\\|\\|/))(?=' + name + ')', r'D\1'))
+    return found
+
+
+def rewrite(text, pairs):
+    for pattern, replacement in pairs:
+        text = re.sub(pattern, replacement, text)
+    return text
+
+
+# --- links, files, git ---------------------------------------------------------------------------------------
+
+def is_link(path):
+    return os.path.islink(path) or os.path.isjunction(path)
+
+
+def behind_link(root, relative):
+    current = Path(root)
+    for part in Path(relative).parts:
+        current = current / part
+        if is_link(current):
+            return True
+    return False
+
+
+def inside(root, path):
+    """True only if the real location of path is in the tree at root; the rest of the drive is off limits."""
+    return Path(os.path.realpath(path)).is_relative_to(os.path.realpath(root))
+
+
+def read_text(path):
+    """Text of a UTF-8 file with its line endings; None for binary or other encodings."""
+    raw = Path(path).read_bytes()
+    if b'\x00' in raw:
+        return None
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        return None
+
+
+def write_text(path, text):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_bytes(text.encode('utf-8'))
+
+
+def clean_env(root):
+    """Process environment of the sandbox: no live root variable, sandbox paths on the sandbox drive."""
+    drive = Path(root).drive
+    env = {key: value for key, value in os.environ.items() if key.lower() not in ('git_root', 'lcm_workspace_root')}
+    env['Sandbox_Root'] = str(root)
+    env['LCM_WORKSPACE_ROOT'] = str(root)
+    env['LCM_COMMIT_KIND'] = 'checkpoint'
+    env['PATH'] = re.sub(r'(?i)\bd:(?=\\)', drive, env.get('PATH', ''))
+    return env
+
+
+def git(repo, *args, env=None, check=True):
+    command = ['git', '-c', 'safe.directory=*', '-c', 'core.quotepath=false', '-C', str(repo)]
+    result = subprocess.run(command + list(args), capture_output=True, env=env)
+    if check and result.returncode != 0:
+        message = result.stderr.decode('utf-8', 'replace').strip()
+        raise SandboxError('git {} failed in {}: {}'.format(args[0], repo, message))
+    return result
+
+
+def git_lines(repo, *args):
+    out = git(repo, *args).stdout.decode('utf-8', 'replace')
+    return [item for item in out.split('\x00') if item]
+
+
+def repositories(root):
+    """Repository folders relative to the root ('' is the root itself)."""
+    root = Path(root)
+    found = [''] if (root / '.git').exists() else []
+    for child in sorted(root.iterdir()):
+        if child.is_dir() and not is_link(child) and (child / '.git').exists():
+            found.append(child.name)
+    return found
+
+
+def joined(repo, path):
+    return repo + '/' + path if repo else path
+
+
+def excluded(relative):
+    return bool(SKIP_PARTS.intersection(Path(relative).parts[:-1]))
+
+
+def rewrite_repo(root, repo, drive):
+    """Apply the sandbox rules to every text file git lists; returns the changed paths."""
+    base = Path(root) / repo
+    changed = []
+    pairs = rules(drive)
+    for name in git_lines(base, 'ls-files', '-z', '-co', '--exclude-standard'):
+        path = base / name
+        if excluded(name) or joined(repo, name) == SELF or behind_link(base, name) or not path.is_file():
+            continue
+        if not inside(root, path):
+            continue
+        text = read_text(path)
+        if text is None:
+            continue
+        new = rewrite(text, pairs)
+        if new != text:
+            write_text(path, new)
+            changed.append(joined(repo, name))
+    return changed
+
+
+def workspace_variant(text, drive):
+    """Every D: folder or tool path of a workspace file moved to the sandbox drive."""
+    return re.sub(r'(?i)(?<![A-Za-z])d:(?=\\|/)', drive[0].upper() + ':', text)
+
+
+def write_workspaces(root):
+    """Sandbox variants of the workspace files, written inside the tree. An image without a copy in the tree
+    gives the source (read only) from its VSCode-Workspaces folder."""
+    names = {item.name for item in root.glob('*.code-workspace')} | {'Solution.code-workspace'}
+    for name in sorted(names):
+        target = root / name
+        source = target if target.is_file() else Path(root.drive + '/VSCode-Workspaces') / name
+        if not source.is_file() or not inside(root, target):
+            continue
+        text = source.read_text(encoding='utf-8')
+        own = r'(?i)"path":\s*"d:/Git_Repositories"'
+        write_text(target, workspace_variant(re.sub(own, '"path": "."', text), root.drive))
+
+
+def commit_all(repo, message, env):
+    git(repo, 'add', '-A', env=env)
+    if git(repo, 'diff', '--cached', '--quiet', env=env, check=False).returncode != 0:
+        git(repo, 'commit', '-q', '-m', message, env=env)
+    return git(repo, 'rev-parse', 'HEAD', env=env).stdout.decode().strip()
+
+
+# --- guards ----------------------------------------------------------------------------------------------------
+
+def volume(drive):
+    label = ctypes.create_unicode_buffer(261)
+    serial = ctypes.c_uint32()
+    ok = ctypes.windll.kernel32.GetVolumeInformationW(drive[0] + ':\\', label, 261, ctypes.byref(serial),
+                                                      None, None, None, 0)
+    return (label.value, serial.value) if ok else None
+
+
+def live_root():
+    """Machine Git_Root of this computer; the sandbox never changes it."""
+    import winreg
+    key = r'SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as handle:
+        return Path(winreg.QueryValueEx(handle, 'Git_Root')[0])
+
+
+def check_sandbox_target(root, live=None, system=None):
+    """Refuse the live system. A sandbox is <drive>:\\Git_Repositories on any other drive: a mounted image
+    or a saved copy restored elsewhere."""
+    root = Path(root)
+    live = Path(live) if live else live_root()
+    drive = root.drive.upper()
+    if drive == live.drive.upper():
+        raise SandboxError('Refused: {} is on the live drive {}.'.format(root, live.drive))
+    if drive == (system or os.environ.get('SystemDrive', 'C:')).upper():
+        raise SandboxError('Refused: {} is on the system drive.'.format(root))
+    if str(root).lower().rstrip('\\') != (drive + '\\Git_Repositories').lower():
+        raise SandboxError('Refused: a sandbox is <drive>:\\Git_Repositories, not {}.'.format(root))
+    if str(root).lower() == str(Path(TRANSFER_DIR)).lower():
+        raise SandboxError('Refused: {} is the transfer folder.'.format(root))
+    if not root.is_dir():
+        raise SandboxError('Refused: {} does not exist.'.format(root))
+    return root
+
+
+def read_marker(root):
+    path = Path(root) / MARKER
+    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else None
+
+
+def now():
+    return datetime.datetime.now().isoformat(timespec='seconds')
+
+
+def record(marker, action, state=None):
+    marker.setdefault('history', []).append({'time': now(), 'action': action, 'drive': marker['drive']})
+    if state:
+        marker['state'] = state
+
+
+def write_marker(root, marker):
+    write_text(Path(root) / MARKER, json.dumps(marker, indent=2) + '\n')
+
+
+def image_origin(drive):
+    """Image file and backup date of a mounted Macrium image as the mount tool recorded them, else unknown."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\LCM\MacriumBaseline') as handle:
+            values = {name: winreg.QueryValueEx(handle, name)[0]
+                      for name in ('actMdrive', 'actMImageLeaf', 'ActMTimeStamp')}
+        if values['actMdrive'].upper().rstrip('\\') == drive.upper():
+            return {'image': values['actMImageLeaf'], 'backup': values['ActMTimeStamp']}
+    except OSError:
+        pass
+    return {'image': 'unknown', 'backup': 'unknown'}
+
+
+def describe(marker):
+    origin = marker.get('origin', {})
+    facts = (marker.get('state'), marker['drive'], origin.get('image'), origin.get('backup'))
+    lines = ['Sandbox state: {} on {}, image {} of {}.'.format(*facts)]
+    lines += ['  {time}  {action}  {drive}'.format(**item) for item in marker.get('history', [])]
+    return '\n'.join(lines)
+
+
+# --- init / deinit -------------------------------------------------------------------------------------------
+
+def claude_project_dir(root):
+    key = re.sub(r'[^A-Za-z0-9]', '-', str(root))
+    return Path.home() / '.claude' / 'projects' / key
+
+
+def install_hook(root):
+    script = (
+        '"""Sandbox guard (CRP-253): refuses tool calls of the AI that name the live drive D:."""\n'
+        'import json\nimport re\nimport sys\n\n'
+        'data = json.dumps(json.load(sys.stdin).get("tool_input", {}))\n'
+        'if re.search(r"(?i)(?<![a-z])d:(\\\\\\\\|/)|[a-z]:(\\\\\\\\|/)+gdrive", data):\n'
+        '    print("Sandbox: access to D: is refused.", file=sys.stderr)\n'
+        '    sys.exit(2)\n')
+    write_text(Path(root) / HOOK, script)
+    settings = Path(root) / 'LCM_AI/.claude/settings.json'
+    document = json.loads(settings.read_text(encoding='utf-8')) if settings.is_file() else {}
+    command = '{}\\Tools\\Python314\\python.exe -I -B "{}"'.format(Path(root).drive, Path(root) / HOOK)
+    entry = {'matcher': '*', 'hooks': [{'type': 'command', 'shell': 'powershell', 'command': command}]}
+    document.setdefault('hooks', {}).setdefault('PreToolUse', []).append(entry)
+    write_text(settings, json.dumps(document, indent=2) + '\n')
+
+
+def write_launcher(root):
+    """Start file for the sandbox IDE, outside every repository folder name of git (ignored root file)."""
+    drive = Path(root).drive
+    lines = ['@echo off', 'set Git_Root=', 'set "Sandbox_Root={}"'.format(root),
+             'set "LCM_WORKSPACE_ROOT={}"'.format(root), 'set "PATH=%PATH:D:\\={}\\%"'.format(drive),
+             'set "TEMP={}\\LCM_Inventory\\scratch"'.format(root), 'set "TMP=%TEMP%"',
+             'start "" "{}\\Tools\\Microsoft.VisualStudioCode.Insiders\\Code - Insiders.exe" "{}\\Solution.code-workspace"'
+             .format(drive, root)]
+    write_text(Path(root) / 'sandbox.cmd', '\r\n'.join(lines) + '\r\n')
+
+
+def build_do(root, env):
+    go = Path(Path(root).drive + '/Tools/GoLang.Go/bin/go.exe')
+    if not go.is_file():
+        go = shutil.which('go', path=env['PATH'])
+    if not go:
+        raise SandboxError('No Go toolchain found; do.exe cannot be rebuilt.')
+    scratch = Path(root) / 'LCM_Inventory/scratch/go'
+    env = dict(env, GOCACHE=str(scratch / 'cache'), GOPATH=str(scratch / 'path'), GOFLAGS='-mod=mod', GOPROXY='off')
+    result = subprocess.run([str(go), 'build', '-o', str(Path(root) / 'LCM_Inventory/DoT/do.exe'), '.'],
+                            cwd=Path(root) / 'LCM_Inventory/src/do', env=env, capture_output=True, text=True,
+                            errors='replace')
+    if result.returncode != 0:
+        raise SandboxError('go build failed: ' + result.stderr.strip())
+
+
+def init(root, build=True, memory_dir=None):
+    """Make the tree at root a sandbox. The caller has checked the target."""
+    root = Path(root)
+    if read_marker(root):
+        raise SandboxError('Already a sandbox: ' + str(root))
+    links = [child.name for child in root.iterdir() if os.path.isjunction(child)]
+    if links:
+        raise SandboxError('This image has absolute junctions ({}); plain copies are not implemented yet. '
+                           'Use an image of 2026-12-14 or later.'.format(', '.join(links)))
+    drive = root.drive
+    env = clean_env(root)
+    marker = {'root': str(root), 'drive': drive, 'created': now(), 'state': 'active',
+              'origin': image_origin(drive), 'history': [], 'repos': {}, 'stubs': []}
+    # Claim the drive first: from here on bcr leaves it alone, also if init stops half way.
+    write_marker(root, dict(marker, state='initialising'))
+    repos = repositories(root)
+    for repo in repos:
+        base = commit_all(root / repo, 'chore(sandbox): disk state of the image', env)
+        remotes = {}
+        for name in git(root / repo, 'remote').stdout.decode().split():
+            remotes[name] = git(root / repo, 'remote', 'get-url', name).stdout.decode().strip()
+        marker['repos'][repo] = {'base': base, 'remotes': remotes}
+    say('Common base committed in {} repositories.'.format(len(repos)))
+    changed = []
+    for repo in repos:
+        changed += rewrite_repo(root, repo, drive)
+    say('Rewrote {} files (root variable, ports, key file, drive).'.format(len(changed)))
+    for stub in STUBS:
+        if (root / stub).is_file():
+            write_text(root / stub, STUB_TEXT)
+            marker['stubs'].append(stub)
+    write_workspaces(root)
+    write_text(root / BLOCKED, 'The cloud drive is blocked in this sandbox (CRP-253).\n')
+    install_hook(root)
+    write_launcher(root)
+    if build:
+        build_do(root, env)
+        say('do.exe rebuilt for the sandbox.')
+    for repo in repos:
+        marker['repos'][repo]['safeguard'] = commit_all(root / repo, 'chore(sandbox): safeguards (never exported)',
+                                                        env)
+        for name in marker['repos'][repo]['remotes']:
+            git(root / repo, 'remote', 'remove', name)
+    count = rewrite_tool_db(root, lambda value: workspace_variant(rewrite(value, rules(drive)), drive))
+    say('tools.db: {} values moved to the sandbox.'.format(count))
+    record(marker, 'init')
+    write_marker(root, marker)
+    memory = Path(memory_dir) if memory_dir else claude_project_dir(root) / 'memory'
+    if memory.exists() and not is_link(memory):
+        shutil.rmtree(memory)
+    memory.mkdir(parents=True)
+    say('Sandbox memory is empty; it is filled from the image only.')
+    return marker
+
+
+def morning(root):
+    drive = Path(root).drive
+    say(describe(read_marker(root)))
+    script = Path(root) / 'LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1'
+    pwsh = Path(drive + '/Tools/PowerShell/7/pwsh.exe')
+    if script.is_file() and pwsh.is_file():
+        say('Sandbox GoodMorning (image state):')
+        subprocess.run([str(pwsh), '-NoProfile', '-File', str(script), '-Force', '-NoBaseline'], env=clean_env(root))
+
+
+def move_rules(old, new_drive):
+    letter = new_drive[0].upper()
+    return [(r'(?i)(?<![A-Za-z])' + old[0] + r'(:(?:\\\\|\\|/))(?=' + name + ')', letter + r'\1')
+            for name in ('Git_Repositories', 'Tools')]
+
+
+def rewrite_tool_db(root, change):
+    """Apply change() to every text value of the sandbox's own tools.db (never transferred)."""
+    path = Path(root) / 'LCM_Inventory/data/tools/tools.db'
+    if not path.is_file() or not inside(root, path):
+        return 0
+    count = 0
+    con = sqlite3.connect(path)
+    try:
+        tables = [row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table' "
+                                                "AND name NOT LIKE 'sqlite_%'")]
+        for table in tables:
+            for column in [row[1] for row in con.execute('PRAGMA table_info("{}")'.format(table))]:
+                query = 'SELECT DISTINCT "{0}" FROM "{1}" WHERE typeof("{0}") = \'text\''.format(column, table)
+                for (value,) in con.execute(query).fetchall():
+                    new_value = change(value)
+                    if new_value != value:
+                        con.execute('UPDATE "{1}" SET "{0}" = ? WHERE "{0}" = ?'.format(column, table),
+                                    (new_value, value))
+                        count += 1
+        con.commit()
+    finally:
+        con.close()
+    return count
+
+
+def to_live(name, text, drives):
+    """Live form of a sandbox text that may have carried several drive letters."""
+    if text is None:
+        return None
+    for drive in drives:
+        text = rewrite(text, reverse_rules(drive))
+    return workspace_variant(text, 'D:') if name.endswith('.code-workspace') else text
+
+
+def relocate(root, build=True):
+    """A saved sandbox was restored on another drive: move every reference to it."""
+    root = Path(root)
+    marker = read_marker(root)
+    if not marker:
+        raise SandboxError('relocate runs in a sandbox; no marker in ' + str(root))
+    old, drive = marker['drive'], root.drive
+    if old.upper() == drive.upper() and Path(marker['root']) == root:
+        raise SandboxError('The sandbox is already at ' + str(root))
+    env = clean_env(root)
+    pairs = move_rules(old, drive)
+    for repo in marker['repos']:
+        base = root / repo
+        for name in git_lines(base, 'ls-files', '-z', '-co', '--exclude-standard'):
+            path = base / name
+            if excluded(name) or joined(repo, name) == SELF or behind_link(base, name) or not path.is_file():
+                continue
+            text = read_text(path) if inside(root, path) else None
+            if text is None:
+                continue
+            new_text = rewrite(text, pairs)
+            if name.endswith('.code-workspace'):
+                new_text = workspace_variant(new_text, drive)
+            if new_text != text:
+                write_text(path, new_text)
+    rewrite_tool_db(root, lambda value: workspace_variant(rewrite(value, pairs), drive))
+    write_launcher(root)
+    if build:
+        build_do(root, env)
+    memory = claude_project_dir(marker['root']) / 'memory'
+    target = claude_project_dir(root) / 'memory'
+    if memory.is_dir() and memory != target:
+        shutil.copytree(memory, target, dirs_exist_ok=True)
+    for repo in marker['repos']:
+        commit_all(root / repo, 'chore(sandbox): moved to ' + drive, env)
+    marker.setdefault('drives', [old]).append(drive)
+    marker['root'], marker['drive'] = str(root), drive
+    record(marker, 'relocate', 'active')
+    write_marker(root, marker)
+    say('Sandbox moved from {} to {}.'.format(old, drive))
+
+
+def deinit(root):
+    """Reverse init in a sandbox tree (on its drive or copied to another place)."""
+    root = Path(root)
+    marker = read_marker(root)
+    if not marker:
+        raise SandboxError('No sandbox marker in ' + str(root))
+    drives = marker.get('drives', [marker['drive']])
+    for repo, state in marker['repos'].items():
+        base_dir = root / repo
+        before = state['safeguard'] + '~0'
+        parent = state['base']
+        names = set(git_lines(base_dir, 'diff', '--name-only', '--no-renames', '-z', parent))
+        names.update(git_lines(base_dir, 'ls-files', '-z', '-o', '--exclude-standard'))
+        for name in sorted(names):
+            path = base_dir / name
+            if excluded(name) or joined(repo, name) == SELF or behind_link(base_dir, name):
+                continue
+            if path.exists() and not inside(root, path):
+                continue
+            original = blob(base_dir, parent, name)
+            safeguarded = blob(base_dir, before, name)
+            current = read_text(path) if path.is_file() else None
+            if path.is_file() and current is None:
+                continue
+            live = to_live(name, current, drives)
+            stubbed = joined(repo, name) in marker['stubs'] and current == STUB_TEXT
+            if stubbed or live == to_live(name, safeguarded, drives):
+                live = original
+            if live is None:
+                path.unlink(missing_ok=True)
+            elif live != current:
+                write_text(path, live)
+        for name, url in state['remotes'].items():
+            git(base_dir, 'remote', 'add', name, url, check=False)
+    rewrite_tool_db(root, lambda value: workspace_variant(to_live('', value, drives), 'D:'))
+    record(marker, 'deinit', 'de-initialised')
+    write_text(root / 'LCM_Inventory/data/sandbox_history.json', json.dumps(marker, indent=2) + '\n')
+    for extra in (MARKER, 'sandbox.cmd', BLOCKED):
+        (root / extra).unlink(missing_ok=True)
+    say('Safeguards removed; changes are uncommitted. Rebuild do.exe with tools/build_do.py.')
+    say('Claude memory now follows the folder path: ' + str(claude_project_dir(root) / 'memory'))
+
+
+# --- transfer / pull -------------------------------------------------------------------------------------------
+
+def clear_tree(target):
+    """Empty a folder; links are removed as links and never entered."""
+    for entry in os.scandir(target):
+        if is_link(entry.path):
+            if os.path.isdir(entry.path):
+                os.rmdir(entry.path)
+            else:
+                os.unlink(entry.path)
+        elif entry.is_dir(follow_symlinks=False):
+            clear_tree(entry.path)
+            os.rmdir(entry.path)
+        else:
+            os.chmod(entry.path, 0o666)
+            os.unlink(entry.path)
+
+
+def copy_tree(source, target):
+    """Copy files; links are skipped."""
+    os.makedirs(target, exist_ok=True)
+    for entry in os.scandir(source):
+        if is_link(entry.path):
+            continue
+        destination = os.path.join(target, entry.name)
+        if entry.is_dir(follow_symlinks=False):
+            copy_tree(entry.path, destination)
+        else:
+            shutil.copy2(entry.path, destination)
+
+
+def transfer(root, target, memory_dir=None):
+    root, target = Path(root), Path(target)
+    marker = read_marker(root)
+    if not marker:
+        raise SandboxError('transfer runs in a sandbox; no marker in ' + str(root))
+    if target.name != 'Git_Repositories' or is_link(target) or root.resolve() == target.resolve():
+        raise SandboxError('Refused: {} is not a plain Git_Repositories transfer folder.'.format(target))
+    env = clean_env(root)
+    changes = {}
+    for repo, state in marker['repos'].items():
+        commit_all(root / repo, 'chore(sandbox): state for transfer', env)
+        raw = git_lines(root / repo, 'diff', '--name-status', '--no-renames', '-z', state['safeguard'], 'HEAD')
+        changes[repo] = [list(pair) for pair in zip(raw[0::2], raw[1::2])
+                         if not excluded(pair[1]) and joined(repo, pair[1]) not in marker['stubs']
+                         and joined(repo, pair[1]) not in (MARKER, 'sandbox.cmd', BLOCKED)
+                         and not pair[1].endswith('.code-workspace')]
+    record(marker, 'transfer to ' + str(target), 'transferred')
+    write_marker(root, marker)
+    target.mkdir(parents=True, exist_ok=True)
+    clear_tree(target)
+    copy_tree(root, target)
+    memory = Path(memory_dir) if memory_dir else claude_project_dir(root) / 'memory'
+    notes = {}
+    if memory.is_dir():
+        for item in sorted(memory.glob('*.md')):
+            notes[item.name] = item.read_text(encoding='utf-8')
+    manifest = {'created': datetime.datetime.now().isoformat(timespec='seconds'), 'drive': marker['drive'],
+                'sandbox': marker['created'], 'changes': changes, 'memory': notes}
+    write_text(target / MANIFEST, json.dumps(manifest, indent=2) + '\n')
+    total = sum(len(items) for items in changes.values())
+    say('Transferred to {}: {} changed files, {} memory entries.'.format(target, total, len(notes)))
+    system = changes.get('SystemConfiguration', [])
+    if system:
+        say('WARNING: SystemConfiguration changed; run what is needed on live after pull:')
+        for status, name in system:
+            say('  {} {}'.format(status, name))
+    return manifest
+
+
+def blob(repo, commit, name):
+    result = git(repo, 'show', commit + ':' + name, check=False)
+    if result.returncode != 0:
+        return None
+    try:
+        return result.stdout.decode('utf-8')
+    except UnicodeDecodeError:
+        return None
+
+
+def merge_text(ours, base, theirs):
+    """Three-way merge; returns (text, clash)."""
+    with tempfile.TemporaryDirectory() as folder:
+        paths = []
+        for label, text in (('live', ours), ('base', base), ('sandbox', theirs)):
+            path = Path(folder) / label
+            write_text(path, text.replace('\r\n', '\n'))
+            paths.append(str(path))
+        result = subprocess.run(['git', 'merge-file', '-p'] + paths, capture_output=True)
+    if result.returncode < 0 or result.returncode > 127:
+        raise SandboxError('git merge-file failed: ' + result.stderr.decode('utf-8', 'replace'))
+    return result.stdout.decode('utf-8'), result.returncode != 0
+
+
+def translated_lines(path, base, theirs, back):
+    """Lines the sandbox changed that the translation alters, so an unwanted one can be seen."""
+    known = set((base or '').splitlines())
+    return ['{}: {}  ->  {}'.format(path, line.strip(), rewrite(line, back).strip())
+            for line in (theirs or '').splitlines() if line not in known and rewrite(line, back) != line]
+
+
+def plan_pull(source, live, mode, notes=None):
+    """(actions, clashes): what a pull would do. Nothing is written."""
+    source, live = Path(source), Path(live)
+    manifest = json.loads((source / MANIFEST).read_text(encoding='utf-8'))
+    marker = read_marker(source)
+    if not marker:
+        raise SandboxError('The transfer folder has no sandbox marker: ' + str(source))
+    drives = marker.get('drives', [manifest['drive']])
+    back = [pair for drive in drives for pair in reverse_rules(drive)]
+    actions, clashes = [], []
+    for repo, items in manifest['changes'].items():
+        for status, name in items:
+            path = joined(repo, name)
+            here = live / path
+            if behind_link(live, path):
+                clashes.append(path + ' (reached through a link)')
+                continue
+            base = blob(source / repo, marker['repos'][repo]['safeguard'], name)
+            theirs = None if status == 'D' else read_text(source / path)
+            if status != 'D' and theirs is None:
+                clashes.append(path + ' (not a text file)')
+                continue
+            # This tool holds the rewrite rules themselves: init leaves it alone, so it is never translated.
+            pairs = [] if path == SELF else back
+            if notes is not None:
+                notes.extend(translated_lines(path, base, theirs, pairs))
+            base = None if base is None else rewrite(base, pairs)
+            theirs = None if theirs is None else rewrite(theirs, pairs)
+            ours = read_text(here) if here.is_file() else None
+            replace = mode == 'replace' and path.split('LCM_AI/')[-1] not in SESSION_FILES
+            same = ours is not None and theirs is not None and ours.replace('\r\n', '\n') == theirs.replace('\r\n', '\n')
+            if same or (ours is None and theirs is None):
+                continue
+            if replace or (ours is None and base is None):
+                actions.append((path, theirs))
+            elif ours is None or base is None:
+                clashes.append(path + (' (deleted in live)' if ours is None else ' (created on both sides)'))
+            elif theirs is None:
+                if ours.replace('\r\n', '\n') == base.replace('\r\n', '\n'):
+                    actions.append((path, None))
+                else:
+                    clashes.append(path + ' (deleted in the sandbox, changed in live)')
+            else:
+                merged, clash = merge_text(ours, base, theirs)
+                if clash:
+                    clashes.append(path)
+                else:
+                    if '\r\n' in ours:
+                        merged = merged.replace('\n', '\r\n')
+                    actions.append((path, merged))
+    return manifest, actions, clashes
+
+
+def pull(source, live, mode, confirm, memory_dir=None, dry_run=False):
+    live = Path(live)
+    if read_marker(live):
+        raise SandboxError('pull runs on live; this tree carries a sandbox marker: ' + str(live))
+    record = live / 'LCM_Inventory/data/sandbox_transfers.json'
+    applied = json.loads(record.read_text(encoding='utf-8')) if record.is_file() else []
+    notes = []
+    manifest, actions, clashes = plan_pull(source, live, mode, notes)
+    if manifest['sandbox'] in applied:
+        raise SandboxError('A transfer of this sandbox was already applied.')
+    for path, text in actions:
+        say(('delete ' if text is None else 'write  ') + path)
+    for note in notes:
+        say('translated ' + note)
+    if clashes:
+        raise SandboxError('Nothing changed. Clashes:\n  ' + '\n  '.join(clashes))
+    if dry_run:
+        say('Dry run: nothing changed.')
+        return actions
+    if mode == 'replace':
+        stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        aside = live / 'LCM_Inventory/scratch/sandbox-replaced' / stamp
+        for path, _ in actions:
+            if (live / path).is_file():
+                (aside / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(live / path, aside / path)
+        say('Live files that are replaced were saved to ' + str(aside))
+    for path, text in actions:
+        if text is None:
+            (live / path).unlink(missing_ok=True)
+        else:
+            write_text(live / path, text)
+    memory = Path(memory_dir) if memory_dir else claude_project_dir(live) / 'memory'
+    for name, text in manifest['memory'].items():
+        current = memory / name
+        if current.is_file() and current.read_text(encoding='utf-8') == text:
+            continue
+        say('\n--- memory entry ' + name + (' (replaces the live one)' if current.is_file() else ' (new)'))
+        say(text)
+        if confirm('Write this memory entry to live?'):
+            write_text(memory / Path(name).name, text)
+    write_text(record, json.dumps(applied + [manifest['sandbox']], indent=2) + '\n')
+    say('Done. The changes are uncommitted: review with bcr under CRP-253 or their own CRP, then COMPLETE.')
+    say('REMINDER: before you dismount the sandbox, compare the folders outside the tree in Beyond Compare:')
+    for folder in OUTSIDE:
+        say('  {}\\{}  <->  D:\\{}'.format(manifest['drive'], folder, folder))
+    return actions
+
+
+# --- new ------------------------------------------------------------------------------------------------------
+
+def mounted_root(drive):
+    return Path(drive[0].upper() + ':/Git_Repositories')
+
+
+def run_pwsh(script, *args):
+    result = subprocess.run(['pwsh.exe', '-NoProfile', '-File', str(script)] + list(args))
+    if result.returncode != 0:
+        raise SandboxError('{} failed (exit {}).'.format(script.name, result.returncode))
+
+
+def newest_image(folder, since):
+    found = [item for item in Path(folder).glob('*.mrimgx')
+             if datetime.date.fromtimestamp(item.stat().st_mtime) >= since]
+    if not found:
+        raise SandboxError('No image from {} or later in {}.'.format(since, folder))
+    return max(found, key=lambda item: item.stat().st_mtime)
+
+
+def new(get_baseline, live):
+    """Provide a mounted image and return its Git_Repositories folder."""
+    tools = Path(live) / 'LCM_Inventory/tools'
+    if get_baseline and re.fullmatch(r'[A-Za-z]:\\?', get_baseline):
+        return check_sandbox_target(mounted_root(get_baseline))
+    before = {drive for drive in CANDIDATE_DRIVES if volume(drive)}
+    if get_baseline:
+        image = newest_image(IMAGE_DIR, datetime.date.fromisoformat(get_baseline))
+        say('Mounting ' + str(image))
+        run_pwsh(tools / 'Invoke-MacriumBcrReview.ps1', '-Image', str(image), '-NoLaunch')
+    else:
+        say('Creating a new Macrium increment and mounting it.')
+        run_pwsh(tools / 'Start-MacriumDailyBackup.ps1', '-BackupType', 'Inc', '-ForceNewBackup', '-Mount',
+                 '-NoLaunchReview')
+    added = sorted(drive for drive in CANDIDATE_DRIVES if volume(drive) and drive not in before)
+    if len(added) != 1:
+        raise SandboxError('Cannot tell which drive was mounted; use -getBaseline <drive:>.')
+    return check_sandbox_target(mounted_root(added[0]))
+
+
+# --- command line ----------------------------------------------------------------------------------------------
+
+def ask(text):
+    return input(text + ' [y/N]: ').strip().lower() == 'y'
+
+
+def parser():
+    top = argparse.ArgumentParser(description='LCM sandbox on a mounted Macrium image (CRP-253).')
+    commands = top.add_subparsers(dest='command', required=True)
+    item = commands.add_parser('new', help='live: create (or take) a baseline, mount it, run init from it')
+    item.add_argument('-getBaseline', metavar='DATE|DRIVE:',
+                      help='take the newest image of that date (YYYY-MM-DD) or later, or a mounted drive')
+    item = commands.add_parser('init', help='make a mounted image a sandbox (refuses the live system)')
+    item.add_argument('--root', help='Git_Repositories of the mounted image (default: the tree of this script)')
+    commands.add_parser('deinit', help='remove the safeguards from the tree of this script')
+    commands.add_parser('saved', help='sandbox: record that the drive is about to be saved (before a reboot)')
+    commands.add_parser('status', help='show the state file of the tree of this script')
+    commands.add_parser('relocate', help='restored sandbox: move it to the drive it is now on')
+    item = commands.add_parser('transfer', help='sandbox: copy Git_Repositories to J:')
+    item.add_argument('--target', default=TRANSFER_DIR)
+    item = commands.add_parser('pull', help='live: bring a transfer back')
+    item.add_argument('--mode', choices=('merge', 'replace'), required=True)
+    item.add_argument('--source', default=TRANSFER_DIR)
+    item.add_argument('--dry-run', action='store_true')
+    return top
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    own = Path(__file__).resolve().parents[2]
+    try:
+        if args.command == 'new':
+            root = new(args.getBaseline, own)
+            script = root / SELF
+            python = Path(root.drive + '/Tools/Python314/python.exe')
+            if not script.is_file() or not python.is_file():
+                script, python = Path(__file__).resolve(), Path(sys.executable)
+                say('The image has no copy of this script; the live script acts on it.')
+            return subprocess.run([str(python), '-I', str(script), 'init', '--root', str(root)],
+                                  env=clean_env(root)).returncode
+        if args.command == 'init':
+            root = check_sandbox_target(args.root or own)
+            init(root)
+            morning(root)
+            say('Sandbox ready. Start its IDE with ' + str(root / 'sandbox.cmd'))
+        elif args.command == 'deinit':
+            deinit(own)
+        elif args.command in ('saved', 'status'):
+            marker = read_marker(own)
+            if not marker:
+                raise SandboxError('Not a sandbox: ' + str(own))
+            if args.command == 'saved':
+                record(marker, 'saved', 'saved')
+                write_marker(own, marker)
+            say(describe(marker))
+        elif args.command == 'relocate':
+            relocate(check_sandbox_target(own))
+        elif args.command == 'transfer':
+            marker = read_marker(own)
+            if not marker or Path(marker['root']).drive.upper() != own.drive.upper():
+                raise SandboxError('transfer runs from inside a sandbox (after a move: relocate first).')
+            transfer(own, args.target)
+        else:
+            if own.drive.upper() != live_root().drive.upper():
+                raise SandboxError('pull runs from the live tree.')
+            pull(args.source, own, args.mode, ask, dry_run=args.dry_run)
+    except SandboxError as error:
+        say('[ERROR] ' + str(error))
+        return 1
+    except (KeyboardInterrupt, EOFError):
+        say('Stopped.')
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

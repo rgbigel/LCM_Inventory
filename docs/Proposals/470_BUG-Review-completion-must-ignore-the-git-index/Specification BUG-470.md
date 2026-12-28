@@ -5,7 +5,7 @@ Purpose: Review completion must ignore the git index
 Path: LCM_Inventory/docs/Proposals/470_BUG-Review-completion-must-ignore-the-git-index/Specification BUG-470.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-27 17:12:27
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 17:12:27
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 3
 App-ID: None
 ```

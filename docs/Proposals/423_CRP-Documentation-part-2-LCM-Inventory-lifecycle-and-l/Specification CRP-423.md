@@ -5,7 +5,7 @@ Purpose: Documentation part 2: LCM_Inventory lifecycle and ledger
 Path: LCM_Inventory/docs/Proposals/423_CRP-Documentation-part-2-LCM-Inventory-lifecycle-and-l/Specification CRP-423.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-22 12:01:40
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-22 12:01:40
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 8
 App-ID: None
 ```

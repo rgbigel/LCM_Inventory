@@ -429,6 +429,7 @@ function Dismount-MacriumBaseline {
     $normalized = ConvertTo-LcmCandidateDrives -Drives $CandidateDrives
     $reflectPath = 'C:\Program Files\Macrium\Reflect\Reflect.exe'
     foreach ($letter in $normalized) {
+      if (Test-LcmSandboxDrive -DriveLetter $letter) { continue }
       $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$letter`:'" -ErrorAction SilentlyContinue
       if ($null -ne $disk -and $disk.DriveType -eq 3 -and $disk.VolumeName -eq $ExpectedVolumeLabel) {
         if (Test-Path -LiteralPath $reflectPath -PathType Leaf) {
@@ -500,6 +501,26 @@ function Test-LcmBaselineModifications {
 }
 
 # --- Shared baseline discovery helpers (moved from Invoke-MacriumDailyBcrBaseline.ps1, CRP-343) ---
+function Test-LcmSandboxDrive {
+  <#
+  .SYNOPSIS
+    True when a drive holds an LCM sandbox (CRP-253): bcr neither uses nor dismounts it.
+  .PARAMETER DriveLetter
+    Drive letter, with or without colon.
+  .PARAMETER RootPath
+    Folder to look in instead of <drive>:\Git_Repositories.
+  #>
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$DriveLetter,
+
+    [string]$RootPath = ''
+  )
+  if ([string]::IsNullOrWhiteSpace($RootPath)) { $RootPath = '{0}:\Git_Repositories' -f $DriveLetter.TrimEnd(':', '\') }
+  return [System.IO.File]::Exists([System.IO.Path]::Combine($RootPath, 'sandbox-state.json'))
+}
+
 function Find-MountedMacriumBaselineCandidates {
   param(
     [string[]]$Drives = @('F', 'G', 'H', 'I'),
@@ -514,6 +535,10 @@ function Find-MountedMacriumBaselineCandidates {
     }
     $workspacePath = "$letter`:\Git_Repositories"
     if (-not (Test-Path -LiteralPath $workspacePath -PathType Container)) {
+      continue
+    }
+    # CRP-253: a sandbox drive is no review baseline.
+    if (Test-LcmSandboxDrive -DriveLetter $letter) {
       continue
     }
     $newestLogTime = $null
@@ -788,6 +813,7 @@ Export-ModuleMember -Function @(
   'Read-LcmBaselineCatalog',
   'Save-LcmBaselineCatalog',
   'Add-LcmBaselineImage',
+  'Test-LcmSandboxDrive',
   'Find-MountedMacriumBaselineCandidates',
   'Find-MountedMacriumBaseline',
   'Get-MountedBaselineEvidence',
