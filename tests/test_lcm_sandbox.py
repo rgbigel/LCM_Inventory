@@ -70,7 +70,7 @@ class SandboxTests(unittest.TestCase):
     def test_tool_db_is_moved_and_restored(self):
         folder = self.box / 'LCM_Inventory' / 'data' / 'tools'
         folder.mkdir(parents=True)
-        value = 'D:\\Tools\\Python314\\python.exe'
+        value = 'D:\\Git_Repositories\\x.py'
         con = sandbox.sqlite3.connect(folder / 'tools.db')
         con.execute('CREATE TABLE runtimes (runtime_key TEXT, executable_path TEXT, admin INTEGER)')
         con.execute('INSERT INTO runtimes VALUES (?, ?, 1)', ('python', value))
@@ -84,7 +84,7 @@ class SandboxTests(unittest.TestCase):
             return row
 
         sandbox.rewrite_tool_db(self.box, lambda text: sandbox.rewrite(text, sandbox.rules('F:')))
-        self.assertEqual(read(), ('F:\\Tools\\Python314\\python.exe', 1))
+        self.assertEqual(read(), ('F:\\Git_Repositories\\x.py', 1))
         sandbox.rewrite_tool_db(self.box, lambda text: sandbox.to_live('', text, ['F:']))
         self.assertEqual(read(), (value, 1))
 
@@ -98,7 +98,7 @@ class SandboxTests(unittest.TestCase):
         changed = sandbox.rewrite("$env:Git_Root 9876 98765 do.key d:/Git_Repositories D:\\\\Tools D:\\Other",
                                   sandbox.rules('F:'))
         self.assertEqual(changed, "$env:Sandbox_Root 8876 98765 do-sandbox.key F:/Git_Repositories "
-                                  "F:\\\\Tools D:\\Other")
+                                  "D:\\\\Tools D:\\Other")
         self.assertIn('Git_Root 9876', sandbox.rewrite(changed, sandbox.reverse_rules('F:')))
 
     def test_init_applies_safeguards_and_keeps_data(self):
@@ -136,7 +136,7 @@ class SandboxTests(unittest.TestCase):
         self.assertNotIn('8876', result)
         self.assertEqual((self.live / 'Repo' / 'new.ps1').read_text(encoding='utf-8'), 'url = 9876\n')
         self.assertEqual(len(asked), 1)
-        self.assertEqual(sandbox.OUTSIDE, ('Tools', 'OneDrive\\cmd'))
+        self.assertEqual(sandbox.OUTSIDE, ('OneDrive\\cmd',))
         self.assertFalse((self.live_memory / 'note.md').exists())
         with self.assertRaises(sandbox.SandboxError):
             sandbox.pull(self.target, self.live, 'merge', lambda text: True, memory_dir=self.live_memory)
@@ -233,7 +233,58 @@ class SandboxTests(unittest.TestCase):
     def test_workspace_variant_leaves_no_live_drive(self):
         text = '{"folders":[{"path":"D:/OneDrive/cmd"},{"path":"C:/Temp"}],"p":"D:\\\\Tools"}'
         self.assertEqual(sandbox.workspace_variant(text, 'F:'),
-                         '{"folders":[{"path":"F:/OneDrive/cmd"},{"path":"C:/Temp"}],"p":"F:\\\\Tools"}')
+                         '{"folders":[{"path":"F:/OneDrive/cmd"},{"path":"C:/Temp"}],"p":"D:\\\\Tools"}')
+
+    def test_guard_allows_system_tools_only(self):
+        for allowed in (r'D:\Tools\Python314\python.exe x', 'd:/tools', r'G:\Git_Repositories'):
+            self.assertIsNone(sandbox.re.search(sandbox.GUARD, sandbox.json.dumps(allowed)), allowed)
+        for refused in (r'D:\Git_Repositories', 'd:/ToolsX', r'D:\Tools\..\Git_Repositories', r'F:\GDrive',
+                        r'dir D:\ '):
+            self.assertIsNotNone(sandbox.re.search(sandbox.GUARD, sandbox.json.dumps(refused)), refused)
+
+    def test_installed_hook_refuses_live_drive(self):
+        sandbox.install_hook(self.box)
+        for text, code in ((r'dir D:\Git_Repositories', 2), (r'D:\Tools\go.exe', 0)):
+            result = subprocess.run([sys.executable, '-I', str(self.box / sandbox.HOOK)], capture_output=True,
+                                    text=True, input=sandbox.json.dumps({'tool_input': {'command': text}}))
+            self.assertEqual(result.returncode, code, result.stderr)
+
+    def test_profile_copy_is_separate_and_not_transferred(self):
+        source = Path(self.temp.name) / 'appdata'
+        (source / 'User' / 'History').mkdir(parents=True)
+        (source / 'User' / 'globalStorage').mkdir()
+        (source / 'User' / 'settings.json').write_text(
+            '{\n  // note\n  "chat.permissions.default": "autopilot"\n}\n', encoding='utf-8')
+        con = sandbox.sqlite3.connect(source / 'User' / 'globalStorage' / 'state.vscdb')
+        con.execute('CREATE TABLE ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB)')
+        con.execute("INSERT INTO ItemTable VALUES ('sync.enable', 'true')")
+        con.commit()
+        con.close()
+        sandbox.init(self.box, build=False, memory_dir=self.memory, profile=source)
+        copy = self.box / sandbox.PROFILE / 'User'
+        text = (copy / 'settings.json').read_text(encoding='utf-8')
+        self.assertNotIn('autopilot', text)
+        self.assertIn('"approvals": "default"', text)
+        self.assertFalse((copy / 'History').exists())
+        con = sandbox.sqlite3.connect(copy / 'globalStorage' / 'state.vscdb')
+        self.assertEqual(con.execute('SELECT value FROM ItemTable').fetchall(), [('false',)])
+        con.close()
+        sandbox.transfer(self.box, self.target, memory_dir=self.memory)
+        self.assertFalse((self.target / sandbox.PROFILE).exists())
+
+    def test_stopped_init_is_finished(self):
+        original, sandbox.install_hook = sandbox.install_hook, None
+        try:
+            with self.assertRaises(TypeError):
+                self.start()
+        finally:
+            sandbox.install_hook = original
+        self.assertEqual(sandbox.read_marker(self.box)['state'], 'initialising')
+        marker = self.start()
+        self.assertEqual(marker['state'], 'active')
+        self.assertIn('origin', marker['repos']['Repo']['remotes'])
+        sandbox.deinit(self.box)
+        self.assertEqual((self.box / 'Repo' / 'tool.ps1').read_text(encoding='utf-8'), TOOL)
 
     def test_clear_never_enters_a_junction(self):
         outside = Path(self.temp.name) / 'precious'

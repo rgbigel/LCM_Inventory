@@ -247,6 +247,9 @@ Write-Host "`n[DO FRONT-END] daemon on 127.0.0.1:9876" -ForegroundColor Yellow
 $doTask = 'LCM_DesktopDaemon_{0}' -f $env:USERNAME
 if (Test-LcmDoFrontEnd) {
     Write-Host '  Running (health 200).' -ForegroundColor Green
+} elseif (Test-Path -LiteralPath (Join-Path (Split-Path $inventoryRoot -Parent) 'sandbox-state.json')) {
+    # CRP-477: the logon task belongs to the live system; a sandbox never starts it.
+    Write-Host '  Not running; a sandbox starts no logon task.' -ForegroundColor DarkYellow
 } elseif ($WhatIf -or $WhatIfPreference) {
     Write-Host ('  Not answering; would start logon task {0} (WhatIf).' -f $doTask) -ForegroundColor DarkYellow
 } else {

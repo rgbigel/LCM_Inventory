@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Implementation.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 10.8.40
 Status: Authoritative Implementation  
-Date: 2026-12-26 16:01:11
+Date: 2026-12-28 20:43:57  
 
 ---
 
@@ -1244,7 +1244,9 @@ separate; `DOIT` may automate flow to, but never through, the latter.
 
 ## Sandbox tool (CRP-253)
 
-`tools/lcm_sandbox.py new [-getBaseline <date|drive:>] | init | relocate | saved | status | deinit | transfer | pull --mode merge|replace`. `init` accepts `<drive>:\Git_Repositories` on any drive but the live and system drives (not the transfer folder), so a saved copy of a sandbox works too; `relocate` moves it to a new drive letter. It commits the image state, rewrites the root variable, ports, key file name and drive in the listed text files (not `data/` or `logs/`), stubs the publishing and registering tools, adds an AI hook against `D:`, rebuilds `do.exe`, commits the safeguards and removes the remotes. `transfer` copies the tree without links to `J:\Git_Repositories`; `pull` reverses the rewrite and merges or replaces, leaving the result uncommitted. A drive with a sandbox state file is excluded from the BCR baseline discovery and refused by the dismount tool (`Test-LcmSandboxDrive`). Tests: `tests/test_lcm_sandbox.py`, `tests/LcmSandboxDrive.Tests.ps1`. Init and relocate also rewrite the sandbox's `tools.db`. State 2026-12-28: 16 unit tests pass; not yet run on a real sandbox drive; `relocate` has no end-to-end test.
+`tools/lcm_sandbox.py new [-getBaseline <date|drive:>] | init | relocate | saved | status | deinit | transfer | pull --mode merge|replace`. `init` accepts `<drive>:\Git_Repositories` on any drive but the live and system drives (not the transfer folder), so a saved copy of a sandbox works too; `relocate` moves it to a new drive letter. It commits the image state, rewrites the root variable, ports, key file name and drive in the listed text files (not `data/` or `logs/`), stubs the publishing and registering tools, adds an AI hook against `D:`, rebuilds `do.exe`, commits the safeguards and removes the remotes. `transfer` copies the tree without links to `J:\Git_Repositories`; `pull` reverses the rewrite and merges or replaces, leaving the result uncommitted. A drive with a sandbox state file is excluded from the BCR baseline discovery and refused by the dismount tool (`Test-LcmSandboxDrive`). Tests: `tests/test_lcm_sandbox.py`, `tests/LcmSandboxDrive.Tests.ps1`. Init and relocate also rewrite the sandbox's `tools.db`.
+
+**System tools (CRP-477).** Non-portable software does not run complete from a mounted image, so `D:\Tools` is not rewritten: the sandbox uses it, `init` builds `do.exe` with its Go, and the hook lets the sandbox AI name it (not with `..` behind it). `init` records its progress and finishes a stopped run; the state file is excluded from git. `sandbox.cmd` starts VS Code with its own user data folder `LCM_Inventory/scratch/vscode-data`, a copy of the live profile with Settings Sync off and default approvals; it holds sign-ins and `transfer` leaves it out. A sandbox GoodMorning starts no logon task. State 2026-12-28: 20 unit tests pass; `init` ran once on a real image with the CRP-253 script, finished by hand; the CRP-477 changes have not run on a real image; `transfer`, `pull` and `relocate` have not run on a real drive.
 
 ## Completion without committable changes (BUG-455)
 

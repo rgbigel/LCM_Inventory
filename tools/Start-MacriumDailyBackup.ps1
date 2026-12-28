@@ -10,7 +10,7 @@
   Path: LCM_Inventory/tools/Start-MacriumDailyBackup.ps1
   Authors: Rolf, LCM_AI Engine, Claude
   Version: 10.8.3
-  Date: 2026-12-12
+  Date: 2026-12-28
   Implementation Choices (BUG-402): today's completed image is taken from the backup directory on disk through the
   atom Get-MacriumBackupStatus (modules/LcmMacriumAtoms.psm1); Macrium HTML reports are no longer parsed.
   Implementation Choices (CRP-362): -BackupType Full|Diff|Inc (default Inc, operator 2026-11-19) is passed to Reflect as -full / -diff / -inc;
@@ -43,6 +43,7 @@
   Timeout in seconds for drive mount dialog interaction and volume appearance (Default: 120).
 .PARAMETER WhatIf
   Simulates execution without launching Macrium or altering drive mounts.
+  Implementation Choices (CRP-477): registry telemetry calls Set-LcmMachineRegistry.ps1 with -Name.
 .PARAMETER Help
   Displays comprehensive usage instructions, parameter references, and copy-paste examples.
 #>
@@ -165,7 +166,7 @@ function Set-BaselineRegistryTelemetry {
   try {
     $setScript = Join-Path $PSScriptRoot 'Set-LcmMachineRegistry.ps1'
     if (Test-Path -LiteralPath $setScript -PathType Leaf) {
-      & $setScript -KeyPath $KeyPath -ValueName $Name -Value $Value | Out-Null
+      & $setScript -KeyPath $KeyPath -Name $Name -Value $Value | Out-Null
     } else {
       if (-not (Test-Path -LiteralPath $KeyPath)) {
         New-Item -Path $KeyPath -Force | Out-Null

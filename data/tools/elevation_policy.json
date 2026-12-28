@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27 18:44:25",
+  "generated_at": "2026-12-28 18:04:27",
   "generator": "LCM_Inventory/tools/Export-LcmElevationPolicy.py",
   "source": "LCM_Inventory/data/tools/tools.db",
   "rule": "CRP-427: elevated only for an atom in the list of a tool with admin 1 and an admin user; without a caller tool the atom lists itself",
@@ -912,6 +912,7 @@
     "LCM_Inventory\\tools\\lcm_resume_host.py": 0,
     "LCM_Inventory\\tools\\lcm_rule_checks.py": 0,
     "LCM_Inventory\\tools\\lcm_rule_drift.py": 0,
+    "LCM_Inventory\\tools\\lcm_sandbox.py": 0,
     "LCM_Inventory\\tools\\lcm_schema_descriptions.py": 0,
     "LCM_Inventory\\tools\\lcm_scratch_cleanup.py": 0,
     "LCM_Inventory\\tools\\lcm_status_control.py": 0,
