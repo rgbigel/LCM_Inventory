@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.20
+Version: 10.8.21
 Status: Authoritative Requirements  
-Date: 2026-12-26 14:44:54
+Date: 2026-12-29 14:28:22
 
 ---
 
@@ -87,16 +87,16 @@ All interactive viewers in `LCM_Inventory` (such as `Show-LcmControl.ps1`, `Show
 
 ## 4. Constituent Module Inspection & Contract Governance Tools [Draft Concept]
 
-⚠ **REVIEW** Current behaviour, under review (CRP-473): `ShowContracts`, `ShowInterfaces` and `ShowModules` are not implemented; `ShowAtoms` is `tools/Show-Atoms.py`.
+Status (CRP-473): REQ-WINV-007 and REQ-WINV-008 are dropped: `Show-Contracts.ps1`, `Show-Interfaces.ps1` and `Show-Modules.ps1` were not built. Their text is kept as the former concept and binds nothing. REQ-WINV-009 and REQ-WINV-010 are not affected.
 
 > [!NOTE]
 > **Draft Status Warning**: This section represents an exploratory architectural working concept and is **currently NOT the authoritative source of truth**. It defines planned inspection tools hosted and versioned by `LCM_Inventory` to audit external satellite modules (such as `LCM_Shared`).
 
-### REQ-WINV-007: Contract Verification Engine (`ShowContracts`)
+### REQ-WINV-007: Contract Verification Engine (`ShowContracts`) - dropped (CRP-473)
 - `LCM_Inventory` `MUST` host `Show-Contracts.ps1` (`ShowContracts`) to inspect, visualize, and verify public contract specifications, schema invariants, parameter assertions, and return-type expectations across constituent modules.
 - It `MUST` audit consuming repositories for contract adherence and detect drift between declared contracts and consumer usage.
 
-### REQ-WINV-008: Interface & Module Structure Discovery (`ShowInterfaces`, `ShowModules`)
+### REQ-WINV-008: Interface & Module Structure Discovery (`ShowInterfaces`, `ShowModules`) - dropped (CRP-473)
 - `LCM_Inventory` `MUST` host `Show-Interfaces.ps1` (`ShowInterfaces`) to enumerate exported PowerShell functions, cmdlets, classes, and parameter bindings across workspace modules.
 - `LCM_Inventory` `MUST` host `Show-Modules.ps1` (`ShowModules`) to map manifests (`.psd1`), root scripts (`.psm1`), dependency trees, and load order hierarchies.
 

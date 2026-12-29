@@ -5,7 +5,7 @@ Purpose: Requirements and architecture name tools that do not exist
 Path: LCM_Inventory/docs/Proposals/473_CRP-Requirements-and-architecture-name-tools-that-do-n/Specification CRP-473.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-27 17:41:51
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-27 17:41:51
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 4
 App-ID: None
 ```
@@ -30,12 +30,11 @@ Found by CRP-424..426: LCM_AI, LCM_Shared and LCM_Inventory documents name tools
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+No requirements, architecture or implementation document of LCM_AI, LCM_Shared or LCM_Inventory presents a missing
+tool as present: each name is renamed, marked planned, or dropped.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+No CRP-473 review marker is left; dropped text stays readable (RULE-DOC-008); readiness passes.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+Building any tool; code, catalog or rule changes (operator 2026-12-29 00:00:00).
