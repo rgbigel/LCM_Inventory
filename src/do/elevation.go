@@ -7,12 +7,14 @@ DESCRIPTION    : Elevation decision (CRP-427: eligible tool, listed atom, admin 
                  CreateProcessWithTokenW).
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-12-25
-VERSION        : 10.2.12
+LAST MODIFIED  : 2026-12-29
+VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================
 CHANGE LOG:
+2026-12-29 - 10.2.14: CRP-477: a process that is not elevated (sandbox daemon) starts its non-elevated children
+                      with its own token; the daemon refuses an elevation it cannot give.
 2026-11-17 - 10.2.4: CRP-343 initial implementation.
 2026-12-09 - 10.2.11: CRP-358 startUnelevated registers captured runs (registerRun) so POST /abort can end them.
 2026-12-21 - 10.2.12: BUG-421 elevationRefusal: a request with -elevated whose verdict is non-elevated is
@@ -384,14 +386,35 @@ func inheritableWriteFile(path string) (syscall.Handle, error) {
 	return syscall.CreateFile(p, syscall.GENERIC_WRITE, syscall.FILE_SHARE_READ, &sa, syscall.CREATE_ALWAYS, syscall.FILE_ATTRIBUTE_NORMAL, 0)
 }
 
-// startUnelevated starts program+args with the explorer token. With capture, stdout/stderr go to
-// temp files and the call waits up to timeout; otherwise it returns after the start.
-func startUnelevated(program string, args []string, dir string, flags uint32, capture bool, timeout time.Duration) (int, string, string, error) {
-	tok, err := explorerPrimaryToken()
+// ownTokenElevated reports whether this process runs with an elevated token. Any doubt counts as elevated, so
+// that a child never gets this process's token unless it is certainly not elevated. Replaced by the unit tests.
+var ownTokenElevated = func() bool {
+	tok, err := syscall.OpenCurrentProcessToken()
 	if err != nil {
-		return 1, "", "", fmt.Errorf("non-elevated launch impossible: %w", err)
+		return true
 	}
 	defer func() { _ = tok.Close() }()
+	var value, n uint32
+	if err := syscall.GetTokenInformation(tok, 20, (*byte)(unsafe.Pointer(&value)), 4, &n); err != nil { // TokenElevation
+		return true
+	}
+	return value != 0
+}
+
+// startUnelevated starts program+args non-elevated: with the explorer token when this process is elevated, else
+// with its own token (CreateProcessWithTokenW needs a privilege that only an elevated process holds).
+// With capture, stdout/stderr go to
+// temp files and the call waits up to timeout; otherwise it returns after the start.
+func startUnelevated(program string, args []string, dir string, flags uint32, capture bool, timeout time.Duration) (int, string, string, error) {
+	direct := !ownTokenElevated()
+	var tok syscall.Token
+	var err error
+	if !direct {
+		if tok, err = explorerPrimaryToken(); err != nil {
+			return 1, "", "", fmt.Errorf("non-elevated launch impossible: %w", err)
+		}
+		defer func() { _ = tok.Close() }()
+	}
 
 	si := syscall.StartupInfo{Cb: uint32(unsafe.Sizeof(syscall.StartupInfo{}))}
 	desk, _ := syscall.UTF16PtrFromString(`winsta0\default`)
@@ -424,13 +447,20 @@ func startUnelevated(program string, args []string, dir string, flags uint32, ca
 		}
 	}
 	var pi syscall.ProcessInformation
-	r, _, e := procCPWithTokenW.Call(uintptr(tok), 0, 0, uintptr(unsafe.Pointer(cl)), uintptr(flags), 0, uintptr(unsafe.Pointer(wd)), uintptr(unsafe.Pointer(&si)), uintptr(unsafe.Pointer(&pi)))
+	var startErr error
+	if direct {
+		if e := syscall.CreateProcess(nil, cl, nil, nil, capture, flags, nil, wd, &si, &pi); e != nil {
+			startErr = fmt.Errorf("CreateProcess: %w", e)
+		}
+	} else if r, _, e := procCPWithTokenW.Call(uintptr(tok), 0, 0, uintptr(unsafe.Pointer(cl)), uintptr(flags), 0, uintptr(unsafe.Pointer(wd)), uintptr(unsafe.Pointer(&si)), uintptr(unsafe.Pointer(&pi))); r == 0 {
+		startErr = fmt.Errorf("CreateProcessWithTokenW: %w", e)
+	}
 	if capture {
 		_ = syscall.CloseHandle(hOut)
 		_ = syscall.CloseHandle(hErr)
 	}
-	if r == 0 {
-		return 1, "", "", fmt.Errorf("CreateProcessWithTokenW: %w", e)
+	if startErr != nil {
+		return 1, "", "", startErr
 	}
 	defer func() {
 		_ = syscall.CloseHandle(pi.Process)

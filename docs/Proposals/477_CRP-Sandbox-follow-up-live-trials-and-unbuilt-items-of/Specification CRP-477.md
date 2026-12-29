@@ -5,7 +5,7 @@ Purpose: Sandbox follow-up: live trials and unbuilt items of CRP-253
 Path: LCM_Inventory/docs/Proposals/477_CRP-Sandbox-follow-up-live-trials-and-unbuilt-items-of/Specification CRP-477.md  
 Authors: rgbig, Claude  
 Version: 10.8  
-Status: In Progress  
+Status: In Review  
 Date: 2026-12-28 20:43:57  
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: rgbig, Claude
 Date: 2026-12-28 18:00:55
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 6
 App-ID: None
 ```
@@ -54,7 +54,7 @@ The unbuilt items and open points of section 1; changing the existing G: sandbox
 - `init` cannot be resumed: the state file stays `initialising` without base commits and remotes, and a second run refuses.
 - `sandbox-state.json` is committed in the root repository's base commit because it is written before that commit.
 - Operator 2026-12-28: running a system component from the sandbox is apparently the problem, at least for Go and other non-portable software. That sort of error is accepted; the sandbox uses the system tools on D:.
-- Follow-up from this decision: `init` / `relocate` build `do.exe` with the D: toolchain; recheck the `d:\Tools` -> sandbox drive rewrite (files, `tools.db`, `PATH`) for non-portable tools, and the sandbox AI hook, which refuses every `d:\` path.
+- Follow-up from this decision: `init` / `relocate` build `do.exe` with the D: toolchain; recheck the `d:\Tools` -> sandbox drive rewrite (files, `tools.db`, `PATH`) for non-portable tools, and the sandbox AI hook, which refuses every `d:\` path. Carried to CRP-479.
 - `init` on G: finished 2026-12-28 by a one-off script with the D: Go toolchain: state `active`, 25 repositories, 0 remotes.
 - The image's Python is affected too: `import urllib.request` fails (`email.utils` not found).
 - The sandbox GoodMorning starts the live logon task `LCM_DesktopDaemon_rgbig` when 127.0.0.1:8876 does not answer: a sandbox action on the live system. No DO daemon runs on 8876.
@@ -66,3 +66,14 @@ The unbuilt items and open points of section 1; changing the existing G: sandbox
 - Live test 2026-12-28 20:33 (operator, sandbox Claude Code): listing D:\Git_Repositories was blocked by the sandbox guard hook; Python warned 'Failed to find real location'. Sandbox sync off and default approvals set by hand in the sandbox profile (not in init).
 - Live test 2026-12-28: in the sandbox Claude Code, Sandbox_Root and the current location are G:\Git_Repositories and Git_Root is unset.
 - Operator 2026-12-28: `transfer` / `pull` waits until 2026-12-29, after a new baseline; the G: sandbox stays mounted (hibernate).
+- 2026-12-29: bcr does not work inside a sandbox: the _LCM Beyond Compare profile is shared with live (APPDATA) and names D: as right side, so the tool refuses; before that it may rewrite the profile's left path, which changes the live profile. Mounting also needs the DO daemon, which a sandbox lacks. A sandbox needs its own review route.
+- 2026-12-29 (operator): `init` sets workspace trust. VS Code keeps the trust list in a store shared by all instances (`%USERPROFILE%\.vscode-insiders-shared`), independent of `--user-data-dir`; trust clicks in the G: sandbox were written there. `sandbox.cmd` now passes `--shared-data-dir` (`LCM_Inventory\scratch\vscode-shared`) with a copy that trusts the sandbox folders only. Not tried with VS Code yet.
+- 2026-12-29, first sandbox GoodMorning in Claude Code on H: (session 77830370): (1) leak: the user setting CLAUDE_CODE_TMPDIR (C:\Users\...\.claude\settings.json) points to D:, so the sandbox session's scratch files are written into the live tree; (2) neither GoodMorning nor the skill says it is a sandbox, the AI had to guess; (3) Check 0 reports a mismatch for macro-definitions.md (live is OK), most likely from init's port rewrite of the rule text.
+- 2026-12-29: deinit failed on a real tree (tried to delete the nested SystemConfiguration folder); fixed, pull too. new without -getBaseline would remount a pinned older image (Start-MacriumDailyBackup -Mount honours the BCR pin).
+- 2026-12-29 14:06, F: sandbox session cf4f2d3b: scratch still created on D:; the project setting CLAUDE_CODE_TMPDIR does not override the user setting. Candidate: remove it from the user's settings.json (the user environment variable keeps live unchanged; sandbox.cmd sets the sandbox value).
+- 2026-12-29 14:37, bcr run in the F: sandbox (operator trial): it remounted the pinned image 23-23 on G: through a UAC prompt (a real change to the machine), rewrote the left path of the shared _LCM profile from H: to G:, then refused because the right side is D:. F: itself was never compared.
+- Operator 2026-12-29: sandbox review with its own sessions, both views: _Sandbox (state after init against the sandbox) and _Sandbox_Live (live against the sandbox); _LCM stays unchanged; the operator tries the importance settings. Built as the live-side command `lcm_sandbox.py review --root <sandbox>`.
+- Operator 2026-12-29: several sandboxes may be mounted, only one is awake (commands awake / sleep); only the awake one runs the DO daemon on 8876, not elevated; a sandbox GoodMorning wakes its own. Ports chosen at run time instead of rewritten would be a later step.
+- 2026-12-29 ShowCM on F: the hub was empty: the non-elevated sandbox daemon does not start the data service (likely: do.exe startUnelevated needs elevation). awake now starts it itself. Daemon /execute actions are probably affected the same way (not tried); a fix in src/do is open.
+- 2026-12-29 open: (1) in a sandbox the do client withholds the daemon key because the listener path reads \Device\MimVolume..., so its requests are unauthenticated; (2) IsProcessElevated (src/do/winutil.go) passes a process id where a handle is needed, so the client's routing may misjudge elevation.
+- Operator 2026-12-29: do.exe decides port from whether it runs in a sandbox or live (one binary for both). Built: sandbox-state.json in the tree of the binary selects 8876 / 8877, do-sandbox.key and its own root. init keeps building do.exe until the live do.exe holds this.

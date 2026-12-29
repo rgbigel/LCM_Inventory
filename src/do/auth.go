@@ -62,6 +62,9 @@ func keyFilePath() string {
 	if base == "" {
 		base = os.TempDir()
 	}
+	if inSandbox() {
+		return filepath.Join(base, "LCM", "do-sandbox.key")
+	}
 	return filepath.Join(base, "LCM", "do.key")
 }
 

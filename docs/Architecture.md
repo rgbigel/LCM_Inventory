@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Architecture.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 10.8.10
 Status: Authoritative Architecture  
-Date: 2026-12-26 14:44:54
+Date: 2026-12-29 12:58:01
 
 ---
 
@@ -407,3 +407,29 @@ flowchart LR
     ASK -- "no" --> RUNU["runs with the<br/>explorer token"]
     ELV --> RUNE["runs with the<br/>daemon token"]
 ```
+
+---
+
+## 8. Working in a sandbox
+
+A sandbox is a mounted Macrium image (or a saved copy of one) prepared by `tools/lcm_sandbox.py init` (CRP-253, CRP-477). Work done there reaches live only through `transfer` and `pull`. Its mechanics: `Implementation.md`, "Sandbox tool".
+
+**Start:** run `sandbox.cmd` in the sandbox root; it opens `Sandbox.code-workspace` there, shown as "Sandbox (Workspace)" on a light pink background. The sandbox IDE has its own profile and trust list; VS Code should open it trusted (not tried yet; sandboxes made before 2026-12-29 ask, and the answer is stored in the list the live VS Code uses too). Claude Code asks separately: check that the path is on the sandbox drive.
+
+**One awake sandbox:** several may be mounted, but only one runs a DO daemon. `lcmsandbox awake <drive:>` wakes one and puts the others to sleep, `lcmsandbox sleep <drive:>` stops it; a sandbox GoodMorning wakes its own. The daemon is not elevated.
+
+**Protection is partial:** Git remotes are removed and the publishing and registering tools are stubbed, so nothing is pushed or published from a sandbox. A guard against the live drive `D:` checks the tool calls of Claude Code and, as a VS Code agent hook, of Copilot (the Copilot one is not tried yet); other programs can reach `D:`. System tools are used from `D:\Tools`, which the sandbox AI may name (and therefore could write to). The cloud drive is blocked.
+
+| Do not | Why |
+|:---|:---|
+| Use Copilot with Autopilot or "Allow all" | Its `D:` guard is not tried yet |
+| Run `bcr` | It does not work there yet and may change the live Beyond Compare profile; review the work on live after `pull` |
+| Turn Settings Sync on | Sandbox settings would reach the live VS Code |
+| Work in a sandbox window opened by the live VS Code instance | It has the live environment; use `sandbox.cmd` |
+| Reboot with a sandbox on a mounted image | The mount is lost; hibernate, or save the sandbox first |
+| Dismount before `transfer` | The work exists only on the mounted drive |
+| Keep the copied VS Code profile anywhere else | `LCM_Inventory/scratch/vscode-data` holds sign-ins |
+
+**Sandboxes made before CRP-477** (first one: 2026-12-28): a GoodMorning tries to start the live DO daemon task, and `transfer` would copy the sign-ins of the VS Code profile. Do not run either there.
+
+**State 2026-12-29:** the CRP-477 changes have not run on a real image; `transfer`, `pull` and `relocate` have not run on a real drive.

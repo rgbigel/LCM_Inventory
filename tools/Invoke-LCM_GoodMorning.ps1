@@ -20,7 +20,7 @@
   Path: LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1
   Authors: Rolf, LCM_AI Engine, Claude
   Version: 10.8.11
-  Date: 2026-12-26 12:20:00
+  Date: 2026-12-29 12:20:00
   Implementation Choices (CRP-414): [BROWSER EXTENSION] reports whether the LCM Display Tabs extension is installed and
   active in the default browser (lcm_browser_extension.py status --quiet); a missing or inactive extension is an
   attention item (opening a display then opens a new tab instead of the open one).
@@ -173,6 +173,12 @@ if ($Auto -and -not $Force -and -not $PrepareBcrBaseline -and $gap -lt $GapHours
 
 Write-Host '==========================================================================' -ForegroundColor Cyan
 Write-Host ' LCM GOODMORNING' -ForegroundColor Cyan
+# CRP-477: the host must not have to guess that it works in a sandbox.
+if (Test-Path -LiteralPath (Join-Path (Split-Path $inventoryRoot -Parent) 'sandbox-state.json')) {
+    $sandboxNote = 'SANDBOX on drive {0} - not the live system. No push, publish or bcr here; work reaches live only through transfer and pull.' -f (Split-Path $inventoryRoot -Qualifier)
+    Write-Host (' {0}' -f $sandboxNote) -ForegroundColor Magenta
+    $attention.Add($sandboxNote)
+}
 Write-Host '==========================================================================' -ForegroundColor Cyan
 $sessRaw = if (Test-Path -LiteralPath $sessionFile) { [System.IO.File]::ReadAllText($sessionFile) } else { '' }
 $goodNightAt = ConvertTo-LcmSessionTimestamp -Text (Get-LcmSessionWorkspaceField -Content $sessRaw -Name 'GoodNight Timestamp')
@@ -248,8 +254,12 @@ $doTask = 'LCM_DesktopDaemon_{0}' -f $env:USERNAME
 if (Test-LcmDoFrontEnd) {
     Write-Host '  Running (health 200).' -ForegroundColor Green
 } elseif (Test-Path -LiteralPath (Join-Path (Split-Path $inventoryRoot -Parent) 'sandbox-state.json')) {
-    # CRP-477: the logon task belongs to the live system; a sandbox never starts it.
-    Write-Host '  Not running; a sandbox starts no logon task.' -ForegroundColor DarkYellow
+    # CRP-477: the logon task belongs to the live system; a sandbox starts its own daemon and becomes the awake one.
+    Write-Host '  Not answering; waking this sandbox ...' -ForegroundColor DarkYellow
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmRuntimeAtoms.psm1')
+    & (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_sandbox.py') awake
+    Start-Sleep -Seconds 2
+    if (-not (Test-LcmDoFrontEnd)) { $attention.Add('The sandbox DO daemon does not answer.') }
 } elseif ($WhatIf -or $WhatIfPreference) {
     Write-Host ('  Not answering; would start logon task {0} (WhatIf).' -f $doTask) -ForegroundColor DarkYellow
 } else {

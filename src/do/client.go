@@ -270,11 +270,17 @@ func GetDaemonPort() int {
 			return p
 		}
 	}
-	return 9876
+	if inSandbox() {
+		return sandboxDaemonPort
+	}
+	return liveDaemonPort
 }
 
 // GetGitRoot resolves the root directory of the LCM workspace.
 func GetGitRoot() string {
+	if inSandbox() { // CRP-477: a sandbox binary never follows the live root variable
+		return ownRoot()
+	}
 	root := os.Getenv("Git_Root")
 	if root != "" && dirExists(root) {
 		return root

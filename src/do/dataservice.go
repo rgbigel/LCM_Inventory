@@ -52,7 +52,7 @@ func dataServicePort() int {
 	if p, err := strconv.Atoi(strings.TrimSpace(os.Getenv("LCM_DATA_SERVICE_PORT"))); err == nil && p > 0 {
 		return p
 	}
-	return 9877
+	return GetDaemonPort() + 1
 }
 
 var (

@@ -7,7 +7,8 @@ Path: LCM_Inventory/tools/lcm_rule_drift.py
 Authors: Rolf, Claude
 Version: 10.8.7
 Status: Production Engine
-Date: 2026-12-24
+Date: 2026-12-29
+Implementation Choices (CRP-477): in a sandbox the rule text is read back as live text, so init's rewrite is no drift.
 Implementation Choices (CRP-400, operator 2026-12-09): replaces the lost scratch Test-ClaudeAdapterDrift.ps1 named in the
          RULE-AUTH-001 [Claude] annotation. Run only where drift can arise: Submit-ReviewResult.ps1 calls it for an LCM_AI
          commit whose staged manifest touches .agents/rules/, .claude/rules/ or the hash table; any finding refuses the
@@ -37,6 +38,7 @@ Usage:
 
 import argparse
 import hashlib
+import importlib.util
 import re
 import subprocess
 import sys
@@ -61,6 +63,20 @@ VERSION_LINE = re.compile(r'(?m)^Version:\s*(\d+\.\d+\.\d+)')
 CONTENT_SINCE = re.compile(r'(?m)^Content-Since:[ \t]*(.*?)[ \t]*$')
 HEADER_FIELD = re.compile(r'^(Module|Purpose|Path|Source|Authors|Version|Content-Since|Status|Date)\s*:')
 NOT_TRACED = ' (history before the move not traced)'
+# CRP-477: set in a sandbox, where init rewrote ports, root variable and drive in the rule files.
+TO_LIVE = None
+
+
+def sandbox_translation(root: Path):
+    """Function that turns sandbox text back into live text; None outside a sandbox."""
+    if not (root / 'sandbox-state.json').is_file():
+        return None
+    spec = importlib.util.spec_from_file_location('lcm_sandbox', Path(__file__).with_name('lcm_sandbox.py'))
+    box = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(box)
+    marker = box.read_marker(root)
+    drives = marker.get('drives', [marker['drive']])
+    return lambda text: box.to_live('', text, drives)
 
 
 def default_root() -> Path:
@@ -75,6 +91,8 @@ def short_hash(path: Path) -> str:
 def rule_body(text: str) -> str:
     """The rule text of a rule file: without YAML frontmatter, the title line, comment lines before it and the header
     fields (up to the separator line `---`, or up to the last header field in older layouts); lines right-trimmed."""
+    if TO_LIVE:
+        text = TO_LIVE(text)
     lines = text.replace('\r\n', '\n').split('\n')
     i = 0
     if lines and lines[0].strip() == '---':
@@ -368,6 +386,8 @@ def main() -> int:
     parser.add_argument('--fill-content-since', action='store_true',
                         help='first fill of Content-Since from the file history, then check')
     args = parser.parse_args()
+    global TO_LIVE
+    TO_LIVE = sandbox_translation(args.root)
     lcm_ai = args.root / 'LCM_AI'
     if args.fill_content_since:
         for rel, value, evidence in fill_content_since(lcm_ai):

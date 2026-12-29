@@ -29,6 +29,7 @@ PREREQUISITES:
 import argparse
 import ctypes
 import datetime
+import io
 import json
 import os
 import re
@@ -36,13 +37,19 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tarfile
 import tempfile
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding='utf-8')
 
 # The state file of a sandbox; its presence marks a tree as sandbox.
 MARKER = 'sandbox-state.json'
+# Built per tree; a sandbox rebuild never travels back.
+BUILT = 'LCM_Inventory/DoT/do.exe'
+# The sandbox IDE opens this copy of the Solution workspace, so its Explorer names it.
+WORKSPACE = 'Sandbox.code-workspace'
 TRANSFER_DIR = 'J:/Git_Repositories'
 MANIFEST = '.lcm_transfer.json'
 # A file of this name stands where the synchronized cloud drive was: nothing below it can be read or written.
@@ -51,13 +58,21 @@ CANDIDATE_DRIVES = ('F:', 'G:', 'H:', 'I:')
 IMAGE_DIR = Path('B:/Backups/D4P3+4-WDB850-AD')
 SKIP_PARTS = {'data', 'logs', 'scratch', 'out', 'node_modules', '.venv', '.git', '__pycache__', '_blobs'}
 SELF = 'LCM_Inventory/tools/lcm_sandbox.py'
+# Files that hold live and sandbox values side by side: never rewritten, never translated.
+UNTRANSLATED = (SELF, 'LCM_Inventory/src/do/sandbox.go', 'LCM_Inventory/src/do/sandbox_test.go')
 # Folders outside the tree that LCM work may change; they are never transferred, only named for comparison.
 OUTSIDE = ('OneDrive\\cmd',)
 # System tools are used from the live drive (operator 2026-12-28).
 TOOLS = Path('D:/Tools')
 PROFILE = 'LCM_Inventory/scratch/vscode-data'
+# VS Code keeps the workspace trust list in a store that every instance shares unless it gets its own.
+SHARED = 'LCM_Inventory/scratch/vscode-shared'
+LIVE_SHARED = Path('.vscode-insiders-shared/sharedStorage/state.vscdb')
 PROFILE_FILES = ('Local State', 'Preferences', 'machineid', 'languagepacks.json')
 HOOK = 'LCM_AI/.claude/hooks/invoke_sandbox_guard_hook.py'
+# The same guard for Copilot (VS Code agent hooks).
+COPILOT_HOOK = '.github/hooks/lcm-sandbox-guard.json'
+EDITOR_SETTINGS = 'LCM_AI/.vscode/settings.json'
 STUBS = (
     'LCM_Inventory/tools/Invoke-LCM_Push.ps1',
     'LCM_Inventory/tools/Publish-LCM_ProposalBundles.ps1',
@@ -149,6 +164,11 @@ def write_text(path, text):
     Path(path).write_bytes(text.encode('utf-8'))
 
 
+def scratch_dir(root):
+    """Scratch folder of the sandbox AI; the user settings of the machine point it into the live tree."""
+    return str(Path(root) / 'LCM_Inventory' / 'scratch')
+
+
 def clean_env(root):
     """Process environment of the sandbox: no live root variable, sandbox paths on the sandbox drive."""
     drive = Path(root).drive
@@ -156,6 +176,7 @@ def clean_env(root):
     env['Sandbox_Root'] = str(root)
     env['LCM_WORKSPACE_ROOT'] = str(root)
     env['LCM_COMMIT_KIND'] = 'checkpoint'
+    env['CLAUDE_CODE_TMPDIR'] = scratch_dir(root)
     env['PATH'] = workspace_variant(env.get('PATH', ''), drive)
     return env
 
@@ -199,7 +220,7 @@ def rewrite_repo(root, repo, drive):
     pairs = rules(drive)
     for name in git_lines(base, 'ls-files', '-z', '-co', '--exclude-standard'):
         path = base / name
-        if excluded(name) or joined(repo, name) == SELF or behind_link(base, name) or not path.is_file():
+        if excluded(name) or joined(repo, name) in UNTRANSLATED or behind_link(base, name) or not path.is_file():
             continue
         if not inside(root, path):
             continue
@@ -229,7 +250,10 @@ def write_workspaces(root):
             continue
         text = source.read_text(encoding='utf-8')
         own = r'(?i)"path":\s*"d:/Git_Repositories"'
-        write_text(target, workspace_variant(re.sub(own, '"path": "."', text), root.drive))
+        text = workspace_variant(re.sub(own, '"path": "."', text), root.drive)
+        write_text(target, text)
+        if name == 'Solution.code-workspace':
+            write_text(root / WORKSPACE, text)
 
 
 def commit_all(repo, message, env):
@@ -295,8 +319,15 @@ def write_marker(root, marker):
     write_text(Path(root) / MARKER, json.dumps(marker, indent=2) + '\n')
 
 
-def image_origin(drive):
+def image_origin(drive, record=None):
     """Image file and backup date of a mounted Macrium image as the mount tool recorded them, else unknown."""
+    try:
+        record = Path(record) if record else live_root() / 'LCM_Inventory/data/macrium_mounts.json'
+        entry = json.loads(record.read_text(encoding='utf-8')).get(drive.upper().rstrip('\\'))
+        if entry:
+            return {'image': entry['image'], 'backup': entry['backup']}
+    except (OSError, ValueError):
+        pass
     try:
         import winreg
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\LCM\MacriumBaseline') as handle:
@@ -333,7 +364,8 @@ def install_hook(root):
     script = (
         '"""Sandbox guard (CRP-253): refuses tool calls of the AI naming the live drive D: (D:/Tools excepted)."""\n'
         'import json\nimport re\nimport sys\n\n'
-        'data = json.dumps(json.load(sys.stdin).get("tool_input", {}))\n'
+        'event = json.load(sys.stdin)\n'
+        'data = json.dumps(event.get("tool_input", event.get("toolArgs", {})))\n'
         'if re.search(r"""%s""", data):\n'
         '    print("Sandbox: access to D: is refused.", file=sys.stderr)\n'
         '    sys.exit(2)\n') % GUARD
@@ -345,7 +377,36 @@ def install_hook(root):
     hooks = document.setdefault('hooks', {}).setdefault('PreToolUse', [])
     if entry not in hooks:
         hooks.append(entry)
+    # Project settings override the user settings of the machine.
+    document.setdefault('env', {})['CLAUDE_CODE_TMPDIR'] = scratch_dir(root)
     write_text(settings, json.dumps(document, indent=2) + '\n')
+
+
+def user_overrides(settings=None):
+    """Variables of the user's Claude settings that would override the sandbox launcher."""
+    settings = Path(settings) if settings else Path.home() / '.claude' / 'settings.json'
+    try:
+        env = json.loads(settings.read_text(encoding='utf-8-sig')).get('env', {})
+    except (OSError, ValueError):
+        return []
+    return [name for name in ('CLAUDE_CODE_TMPDIR',) if name in env]
+
+
+def install_copilot_hook(root):
+    command = '{} -I -B "{}"'.format(TOOLS / 'Python314/python.exe', Path(root) / HOOK)
+    entry = {'type': 'command', 'powershell': command, 'cwd': '.', 'timeoutSec': 10}
+    write_text(Path(root) / COPILOT_HOOK, json.dumps({'version': 1, 'hooks': {'preToolUse': [entry]}}, indent=2) + '\n')
+
+
+def set_interpreter(root):
+    """The editor cannot resolve the .venv link on a mounted image: use the system Python."""
+    path = Path(root) / EDITOR_SETTINGS
+    if not path.is_file():
+        return
+    value = json.dumps(str(TOOLS / 'Python314/python.exe'))
+    pattern = r'"python\.defaultInterpreterPath"\s*:\s*"(?:[^"\\]|\\.)*"'
+    text = path.read_bytes().decode('utf-8')
+    write_text(path, re.sub(pattern, lambda found: '"python.defaultInterpreterPath": ' + value, text))
 
 
 def write_launcher(root):
@@ -356,16 +417,27 @@ def write_launcher(root):
              'set "PATH=%PATH:D:\\Git_Repositories={}\\Git_Repositories%"'.format(drive),
              'set "PATH=%PATH:D:\\OneDrive={}\\OneDrive%"'.format(drive),
              'set "TEMP={}\\LCM_Inventory\\scratch"'.format(root), 'set "TMP=%TEMP%"',
-             'start "" "{}" --user-data-dir "{}" "{}"'.format(
+             'set "CLAUDE_CODE_TMPDIR={}"'.format(scratch_dir(root)),
+             'start "" "{}" --user-data-dir "{}" --shared-data-dir "{}" "{}"'.format(
                  TOOLS / 'Microsoft.VisualStudioCode.Insiders/Code - Insiders.exe', Path(root) / PROFILE,
-                 Path(root) / 'Solution.code-workspace')]
+                 Path(root) / SHARED,
+                 Path(root) / WORKSPACE)]
     write_text(Path(root) / 'sandbox.cmd', '\r\n'.join(lines) + '\r\n')
+
+
+# A light pink window tells the sandbox IDE from the live one.
+SANDBOX_COLORS = {name: '#ffe4ec' for name in (
+    'editor.background', 'sideBar.background', 'activityBar.background', 'panel.background', 'terminal.background',
+    'titleBar.activeBackground', 'titleBar.inactiveBackground', 'statusBar.background',
+    'editorGroupHeader.tabsBackground')}
 
 
 def settings_for_sandbox(text):
     """VS Code user settings (JSON with comments): no permission is granted without asking."""
     wanted = (('"chat.permissions.default"', '"default"'),
               ('"chat.defaultConfiguration"', '{ "mode": "agent", "approvals": "default" }'))
+    if '"workbench.colorCustomizations"' not in text:
+        wanted += (('"workbench.colorCustomizations"', json.dumps(SANDBOX_COLORS)),)
     for key, value in wanted:
         pattern = re.escape(key) + r'\s*:\s*(?:"[^"]*"|\{[^{}]*\})'
         text, count = re.subn(pattern, lambda found: key + ': ' + value, text)
@@ -404,6 +476,37 @@ def copy_profile(source, root):
     return True
 
 
+def sandbox_folders(root):
+    """The tree and the folders of its workspace file, with the workspace file itself."""
+    root = Path(root)
+    found = [root, root / WORKSPACE]
+    workspace = root / WORKSPACE
+    if workspace.is_file():
+        for path in re.findall(r'"path":\s*"([A-Za-z]:[^"]*)"', workspace.read_text(encoding='utf-8')):
+            found.append(Path(path))
+    return found
+
+
+def write_trust(source, root):
+    """Shared store of the sandbox IDE: a copy of the live one that trusts the sandbox folders only."""
+    target = Path(root) / SHARED / 'sharedStorage/state.vscdb'
+    if target.exists():
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if source and Path(source).is_file():
+        shutil.copy2(source, target)
+    entries = [{'uri': {'$mid': 1, 'path': '/' + folder.as_posix(), 'scheme': 'file'}, 'trusted': True}
+               for folder in sandbox_folders(root)]
+    con = sqlite3.connect(target)
+    try:
+        con.execute('CREATE TABLE IF NOT EXISTS ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB)')
+        con.execute('INSERT OR REPLACE INTO ItemTable (key, value) VALUES (?, ?)',
+                    ('content.trust.model.key', json.dumps({'uriTrustInfo': entries})))
+        con.commit()
+    finally:
+        con.close()
+
+
 def build_do(root, env):
     go = TOOLS / 'GoLang.Go/bin/go.exe'
     if go.is_file():
@@ -430,7 +533,7 @@ def exclude_marker(root):
             write_text(path, text.rstrip('\n') + '\n/' + MARKER + '\n')
 
 
-def init(root, build=True, memory_dir=None, profile=None):
+def init(root, build=True, memory_dir=None, profile=None, shared=None):
     """Make the tree at root a sandbox, or finish a stopped run. The caller has checked the target."""
     root = Path(root)
     marker = read_marker(root)
@@ -471,6 +574,8 @@ def init(root, build=True, memory_dir=None, profile=None):
     write_workspaces(root)
     write_text(root / BLOCKED, 'The cloud drive is blocked in this sandbox (CRP-253).\n')
     install_hook(root)
+    install_copilot_hook(root)
+    set_interpreter(root)
     write_launcher(root)
     if build:
         build_do(root, env)
@@ -484,6 +589,7 @@ def init(root, build=True, memory_dir=None, profile=None):
     say('tools.db: {} values moved to the sandbox.'.format(count))
     if profile and copy_profile(profile, root):
         say('VS Code profile copied for the sandbox (Settings Sync off, default approvals).')
+    write_trust(shared, root)
     record(marker, 'init', 'active')
     write_marker(root, marker)
     memory = Path(memory_dir) if memory_dir else claude_project_dir(root) / 'memory'
@@ -558,7 +664,7 @@ def relocate(root, build=True):
         base = root / repo
         for name in git_lines(base, 'ls-files', '-z', '-co', '--exclude-standard'):
             path = base / name
-            if excluded(name) or joined(repo, name) == SELF or behind_link(base, name) or not path.is_file():
+            if excluded(name) or joined(repo, name) in UNTRANSLATED or behind_link(base, name) or not path.is_file():
                 continue
             text = read_text(path) if inside(root, path) else None
             if text is None:
@@ -600,8 +706,10 @@ def deinit(root):
         names.update(git_lines(base_dir, 'ls-files', '-z', '-o', '--exclude-standard'))
         for name in sorted(names):
             path = base_dir / name
-            if excluded(name) or joined(repo, name) == SELF or behind_link(base_dir, name):
+            if excluded(name) or joined(repo, name) in UNTRANSLATED or behind_link(base_dir, name):
                 continue
+            if path.is_dir():
+                continue  # a nested repository recorded by its parent
             if path.exists() and not inside(root, path):
                 continue
             original = blob(base_dir, parent, name)
@@ -640,6 +748,7 @@ def clear_tree(target):
                 os.unlink(entry.path)
         elif entry.is_dir(follow_symlinks=False):
             clear_tree(entry.path)
+            os.chmod(entry.path, 0o777)  # a read-only folder cannot be removed
             os.rmdir(entry.path)
         else:
             os.chmod(entry.path, 0o666)
@@ -673,13 +782,13 @@ def transfer(root, target, memory_dir=None):
         raw = git_lines(root / repo, 'diff', '--name-status', '--no-renames', '-z', state['safeguard'], 'HEAD')
         changes[repo] = [list(pair) for pair in zip(raw[0::2], raw[1::2])
                          if not excluded(pair[1]) and joined(repo, pair[1]) not in marker['stubs']
-                         and joined(repo, pair[1]) not in (MARKER, 'sandbox.cmd', BLOCKED)
+                         and joined(repo, pair[1]) not in (MARKER, 'sandbox.cmd', BLOCKED, BUILT)
                          and not pair[1].endswith('.code-workspace')]
     record(marker, 'transfer to ' + str(target), 'transferred')
     write_marker(root, marker)
     target.mkdir(parents=True, exist_ok=True)
     clear_tree(target)
-    copy_tree(root, target, (root / PROFILE,))
+    copy_tree(root, target, (root / PROFILE, root / SHARED))
     memory = Path(memory_dir) if memory_dir else claude_project_dir(root) / 'memory'
     notes = {}
     if memory.is_dir():
@@ -742,7 +851,11 @@ def plan_pull(source, live, mode, notes=None):
     for repo, items in manifest['changes'].items():
         for status, name in items:
             path = joined(repo, name)
+            if path == BUILT:
+                continue
             here = live / path
+            if here.is_dir() or (source / path).is_dir():
+                continue  # a nested repository recorded by its parent
             if behind_link(live, path):
                 clashes.append(path + ' (reached through a link)')
                 continue
@@ -752,7 +865,7 @@ def plan_pull(source, live, mode, notes=None):
                 clashes.append(path + ' (not a text file)')
                 continue
             # This tool holds the rewrite rules themselves: init leaves it alone, so it is never translated.
-            pairs = [] if path == SELF else back
+            pairs = [] if path in UNTRANSLATED else back
             if notes is not None:
                 notes.extend(translated_lines(path, base, theirs, pairs))
             base = None if base is None else rewrite(base, pairs)
@@ -833,6 +946,153 @@ def pull(source, live, mode, confirm, memory_dir=None, dry_run=False):
     return actions
 
 
+# --- awake / sleep -------------------------------------------------------------------------------------------
+
+# All sandboxes share this port, so only the awake one runs a daemon. This file is never rewritten by init.
+DAEMON_PORT = '8876'
+DATA_PORT = '8877'
+DATA_SERVICE = 'LCM_Inventory/tools/lcm_data_service.py'
+
+
+def daemon_exe(root):
+    return str(Path(root) / 'LCM_Inventory/DoT/do.exe')
+
+
+def mounted_sandboxes():
+    found = []
+    for letter in 'EFGHIJKLMNOPQRSTUVWXYZ':
+        root = Path(letter + ':/Git_Repositories')
+        try:
+            if (root / MARKER).is_file() and root != Path(TRANSFER_DIR):
+                found.append(root)
+        except OSError:
+            continue
+    return found
+
+
+def daemon_processes(root):
+    """Process ids of the daemon and the data service running from the tree at root."""
+    script = ("Get-CimInstance Win32_Process | Where-Object {{ $_.ExecutablePath -eq '{}' -or ($_.Name -eq "
+              "'python.exe' -and $_.CommandLine -like '*{}*') }} | ForEach-Object ProcessId"
+              ).format(daemon_exe(root), Path(root) / DATA_SERVICE)
+    result = subprocess.run(['pwsh.exe', '-NoProfile', '-Command', script], capture_output=True, text=True)
+    return [int(line) for line in result.stdout.split()]
+
+
+def stop_daemon(root):
+    for pid in daemon_processes(root):
+        subprocess.run(['taskkill', '/PID', str(pid), '/T', '/F'], capture_output=True)
+
+
+def spawn(root, command):
+    flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
+    subprocess.Popen(command, cwd=root, env=clean_env(root), creationflags=flags, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+
+
+def start_daemon(root):
+    """Start daemon and data service of this sandbox, not elevated. The daemon cannot start the data service
+    itself when it is not elevated."""
+    if not Path(daemon_exe(root)).is_file():
+        raise SandboxError('No do.exe in ' + str(root))
+    stop_daemon(root)
+    spawn(root, [daemon_exe(root), 'daemon', '-port', DAEMON_PORT])
+    spawn(root, [str(TOOLS / 'Python314/python.exe'), str(Path(root) / DATA_SERVICE), 'serve', '--port', DATA_PORT,
+                 '--daemon-port', DAEMON_PORT])
+
+
+def set_awake(root, awake):
+    marker = read_marker(root)
+    if not marker:
+        raise SandboxError('Not a sandbox: ' + str(root))
+    if marker.get('awake', False) != awake:
+        marker['awake'] = awake
+        record(marker, 'awake' if awake else 'sleep')
+        write_marker(root, marker)
+
+
+def sleep(root):
+    set_awake(root, False)
+    stop_daemon(root)
+    say('Sandbox on {} is asleep.'.format(Path(root).drive))
+
+
+def awake(root, others=None):
+    """Make this sandbox the one that answers on the sandbox port; every other one goes to sleep."""
+    if not read_marker(root):
+        raise SandboxError('Not a sandbox: ' + str(root))
+    for other in mounted_sandboxes() if others is None else others:
+        if Path(other).resolve() != Path(root).resolve():
+            sleep(other)
+    set_awake(root, True)
+    start_daemon(root)
+    say('Sandbox on {} is awake; its daemon answers on port {}.'.format(Path(root).drive, DAEMON_PORT))
+
+
+# --- review --------------------------------------------------------------------------------------------------
+
+BC_SESSIONS = Path('Scooter Software/Beyond Compare 5/BCSessions.xml')
+# Below scratch, which the session filters leave out of the right side.
+REVIEW_BASE = 'LCM_Inventory/scratch/sandbox-base/Git_Repositories'
+
+
+def export_base(root):
+    """The tree as init left it, written from the safeguard commits: the quiet left side of a sandbox review."""
+    root = Path(root)
+    marker = read_marker(root)
+    base = root / REVIEW_BASE
+    if base.exists():
+        clear_tree(base)
+    for repo, state in marker['repos'].items():
+        raw = git(root / repo, 'archive', '--format=tar', state['safeguard']).stdout
+        with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
+            # Written one by one: extractall resolves real paths, which a mounted image cannot do.
+            for item in archive.getmembers():
+                parts = Path(item.name).parts
+                if item.isfile() and '..' not in parts and not Path(item.name).anchor:
+                    target = base.joinpath(repo, *parts)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(archive.extractfile(item).read())
+    return base
+
+
+def write_sessions(path, sides):
+    """Beyond Compare sessions of the sandbox, copied from _LCM. An existing one keeps its settings; only its
+    two folders are set. _LCM itself is not changed."""
+    path = Path(path)
+    tree = ElementTree.parse(path)
+    parents = {child: parent for parent in tree.iter() for child in parent}
+    found = {node.get('Value'): node for node in tree.iter('TDirCompareSession')}
+    if '_LCM' not in found:
+        raise SandboxError('The _LCM Beyond Compare session is missing in ' + str(path))
+    for name, (left, right) in sides.items():
+        node = found.get(name)
+        if node is None:
+            node = ElementTree.fromstring(ElementTree.tostring(found['_LCM']))
+            node.set('Value', name)
+            parent = parents[found['_LCM']]
+            parent.insert(list(parent).index(found['_LCM']) + 1, node)
+        node.find('./Specs/Left').set('Value', str(left))
+        node.find('./Specs/Right').set('Value', str(right))
+    shutil.copy2(path, str(path) + '.before-sandbox-review')
+    tree.write(path, encoding='utf-8', xml_declaration=True)
+
+
+def review(root, live, sessions=None):
+    """Prepare the review of a sandbox; runs on live, which owns the Beyond Compare settings."""
+    root = check_sandbox_target(root)
+    if not read_marker(root):
+        raise SandboxError('Not a sandbox: ' + str(root))
+    running = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq BCompare.exe'], capture_output=True)
+    if b'BCompare.exe' in running.stdout:
+        raise SandboxError('Close Beyond Compare first: it overwrites its session file when it closes.')
+    base = export_base(root)
+    sessions = sessions or Path(os.environ['APPDATA']) / BC_SESSIONS
+    write_sessions(sessions, {'_Sandbox': (base, root), '_Sandbox_Live': (live, root)})
+    say('Beyond Compare sessions ready: _Sandbox (work done in the sandbox) and _Sandbox_Live (live against '
+        'sandbox). Set the live side of _Sandbox_Live to read-only.')
+
+
 # --- new ------------------------------------------------------------------------------------------------------
 
 def mounted_root(drive):
@@ -893,6 +1153,11 @@ def parser():
     commands.add_parser('relocate', help='restored sandbox: move it to the drive it is now on')
     item = commands.add_parser('transfer', help='sandbox: copy Git_Repositories to J:')
     item.add_argument('--target', default=TRANSFER_DIR)
+    item = commands.add_parser('review', help='live: set up the Beyond Compare sessions for a mounted sandbox')
+    item.add_argument('--root', required=True, help='Git_Repositories of the sandbox')
+    for name, text in (('awake', 'the one sandbox whose daemon runs'), ('sleep', 'stop the daemon of a sandbox')):
+        item = commands.add_parser(name, help=text)
+        item.add_argument('drive', nargs='?', help='drive of the sandbox (default: the tree of this script)')
     item = commands.add_parser('pull', help='live: bring a transfer back')
     item.add_argument('--mode', choices=('merge', 'replace'), required=True)
     item.add_argument('--source', default=TRANSFER_DIR)
@@ -915,10 +1180,21 @@ def main(argv=None):
                                   env=clean_env(root)).returncode
         if args.command == 'init':
             root = check_sandbox_target(args.root or own)
+            for name in user_overrides():
+                say('WARNING: {} is set in your Claude user settings; the sandbox AI will use that value. '
+                    'Keep it as a Windows user variable instead.'.format(name))
             appdata = os.environ.get('APPDATA')
-            init(root, profile=Path(appdata) / 'Code - Insiders' if appdata else None)
+            init(root, profile=Path(appdata) / 'Code - Insiders' if appdata else None,
+                 shared=Path.home() / LIVE_SHARED)
             morning(root)
             say('Sandbox ready. Start its IDE with ' + str(root / 'sandbox.cmd'))
+        elif args.command == 'review':
+            if own.drive.upper() != live_root().drive.upper():
+                raise SandboxError('review runs from the live tree.')
+            review(args.root, own)
+        elif args.command in ('awake', 'sleep'):
+            target = check_sandbox_target(mounted_root(args.drive) if args.drive else own)
+            (awake if args.command == 'awake' else sleep)(target)
         elif args.command == 'deinit':
             deinit(own)
         elif args.command in ('saved', 'status'):

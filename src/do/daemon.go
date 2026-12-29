@@ -295,6 +295,9 @@ func handleExecute(w http.ResponseWriter, r *http.Request) {
 
 	gitRoot := GetGitRoot()
 	verdict := verifyLegalElevation(elevationRequest{Command: cmdStr, Authenticated: isAuthenticated(r), AskedElevated: req.Elevated, RemoteAddr: r.RemoteAddr}, gitRoot) // CRP-343 D3/D4
+	if verdict.Elevate && !ownTokenElevated() {                                                                                                                           // CRP-477: a daemon that is not elevated grants nothing
+		verdict.Elevate, verdict.Reason = false, "this daemon is not elevated: runs non-elevated"
+	}
 	elevate, decision := verdict.Elevate, verdict.Path+" path: "+verdict.Reason
 	if msg, refused := elevationRefusal(req.Elevated, verdict); refused { // BUG-421
 		recordActionLog(ActionLog{

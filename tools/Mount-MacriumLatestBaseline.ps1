@@ -11,7 +11,7 @@
   Path: LCM_Inventory/tools/Mount-MacriumLatestBaseline.ps1
   Authors: Rolf, LCM_AI Engine, Claude
   Version: 10.8.4
-  Date: 2026-12-28
+  Date: 2026-12-29
   Implementation Choices (CRP-343): this admin tool runs non-elevated; only the atom it
   dispatches runs elevated (non-admin tool -> admin tool -> elevated atom). Without
   -ImagePath the behaviour is unchanged (canonical workflow, which calls back here with
@@ -120,5 +120,17 @@ if (-not $dispatched) {
 $receipt = Get-Content -LiteralPath $ReceiptPath -Raw | ConvertFrom-Json
 if (-not $receipt.Succeeded) {
   exit 1
+}
+# CRP-477: record which image is on which drive (read by lcm_sandbox.py init); every LCM mount passes here.
+try {
+  $mountsPath = Join-Path $inventoryRoot 'data\macrium_mounts.json'
+  $mounts = @{}
+  if (Test-Path -LiteralPath $mountsPath) { $mounts = Get-Content -LiteralPath $mountsPath -Raw | ConvertFrom-Json -AsHashtable }
+  $image = Get-Item -LiteralPath $ImagePath
+  $drive = '{0}:' -f ([string]$receipt.MountedDrive).TrimEnd(':', '\')
+  $mounts[$drive.ToUpperInvariant()] = @{ image = $image.Name; backup = $image.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss') }
+  [System.IO.File]::WriteAllText($mountsPath, ($mounts | ConvertTo-Json) + "`n")
+} catch {
+  Write-Host ('[WARN] Mounted image not recorded: {0}' -f $_.Exception.Message)
 }
 exit 0

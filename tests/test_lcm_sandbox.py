@@ -269,8 +269,14 @@ class SandboxTests(unittest.TestCase):
         con = sandbox.sqlite3.connect(copy / 'globalStorage' / 'state.vscdb')
         self.assertEqual(con.execute('SELECT value FROM ItemTable').fetchall(), [('false',)])
         con.close()
+        trust = sandbox.sqlite3.connect(self.box / sandbox.SHARED / 'sharedStorage' / 'state.vscdb')
+        value = trust.execute('SELECT value FROM ItemTable').fetchone()[0]
+        trust.close()
+        paths = [item['uri']['path'] for item in sandbox.json.loads(value)['uriTrustInfo']]
+        self.assertEqual(paths[0], '/' + self.box.as_posix())
         sandbox.transfer(self.box, self.target, memory_dir=self.memory)
         self.assertFalse((self.target / sandbox.PROFILE).exists())
+        self.assertFalse((self.target / sandbox.SHARED).exists())
 
     def test_stopped_init_is_finished(self):
         original, sandbox.install_hook = sandbox.install_hook, None
@@ -285,6 +291,99 @@ class SandboxTests(unittest.TestCase):
         self.assertIn('origin', marker['repos']['Repo']['remotes'])
         sandbox.deinit(self.box)
         self.assertEqual((self.box / 'Repo' / 'tool.ps1').read_text(encoding='utf-8'), TOOL)
+
+    def test_scratch_stays_in_the_sandbox(self):
+        sandbox.install_hook(self.box)
+        sandbox.write_launcher(self.box)
+        wanted = sandbox.scratch_dir(self.box)
+        settings = sandbox.json.loads((self.box / 'LCM_AI/.claude/settings.json').read_text(encoding='utf-8'))
+        self.assertEqual(settings['env']['CLAUDE_CODE_TMPDIR'], wanted)
+        self.assertIn('set "CLAUDE_CODE_TMPDIR=' + wanted, (self.box / 'sandbox.cmd').read_text(encoding='utf-8'))
+        self.assertEqual(sandbox.clean_env(self.box)['CLAUDE_CODE_TMPDIR'], wanted)
+
+    def test_rule_drift_reads_sandbox_text_as_live(self):
+        source = SOURCE.with_name('lcm_rule_drift.py')
+        spec = importlib.util.spec_from_file_location('lcm_rule_drift', source)
+        drift = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(drift)
+        self.assertIsNone(drift.sandbox_translation(self.box))
+        self.start()
+        drift.TO_LIVE = drift.sandbox_translation(self.box)
+        live = 'port 9876 and $env:Git_Root'
+        rewritten = sandbox.rewrite(live, sandbox.rules(self.box.drive))
+        self.assertNotEqual(rewritten, live)
+        self.assertEqual(drift.rule_body(rewritten), live)
+
+    def test_image_origin_from_mount_record(self):
+        record = Path(self.temp.name) / 'mounts.json'
+        record.write_text('{"F:": {"image": "a-25-25.mrimgx", "backup": "2026-12-29 13:48:34"}}', encoding='utf-8')
+        self.assertEqual(sandbox.image_origin('f:', record),
+                         {'image': 'a-25-25.mrimgx', 'backup': '2026-12-29 13:48:34'})
+
+    def test_copilot_guard_and_interpreter(self):
+        sandbox.install_hook(self.box)
+        sandbox.install_copilot_hook(self.box)
+        entry = sandbox.json.loads((self.box / sandbox.COPILOT_HOOK).read_text(encoding='utf-8'))
+        self.assertIn(Path(sandbox.HOOK).name, entry['hooks']['preToolUse'][0]['powershell'])
+        for text, code in ((r'dir D:\Git_Repositories', 2), (r'dir G:\Git_Repositories', 0)):
+            event = {'toolName': 'powershell', 'toolArgs': sandbox.json.dumps({'command': text})}
+            result = subprocess.run([sys.executable, '-I', str(self.box / sandbox.HOOK)], capture_output=True,
+                                    text=True, input=sandbox.json.dumps(event))
+            self.assertEqual(result.returncode, code, result.stderr)
+        settings = self.box / sandbox.EDITOR_SETTINGS
+        sandbox.write_text(settings,
+                           '{\n  // c\n  "python.defaultInterpreterPath": "${workspaceFolder}\\\\.venv",\n}\n')
+        sandbox.set_interpreter(self.box)
+        text = settings.read_text(encoding='utf-8')
+        self.assertIn('Python314', text)
+        self.assertNotIn('.venv', text)
+        self.assertIn('// c', text)
+
+    def test_user_settings_override_is_reported(self):
+        settings = Path(self.temp.name) / 'user-settings.json'
+        self.assertEqual(sandbox.user_overrides(settings), [])
+        settings.write_text('{"env": {"CLAUDE_CODE_TMPDIR": "x"}}', encoding='utf-8')
+        self.assertEqual(sandbox.user_overrides(settings), ['CLAUDE_CODE_TMPDIR'])
+
+    def test_sandbox_window_is_pink(self):
+        text = sandbox.settings_for_sandbox('{\n  // c\n}\n')
+        self.assertIn('"editor.background": "#ffe4ec"', text)
+        self.assertEqual(sandbox.settings_for_sandbox(text).count('workbench.colorCustomizations'), 1)
+
+    def test_review_base_and_sessions(self):
+        self.start()
+        self.change_in_sandbox()
+        base = sandbox.export_base(self.box)
+        self.assertIn('last = 1', (base / 'Repo' / 'tool.ps1').read_text(encoding='utf-8'))
+        self.assertFalse((base / 'Repo' / 'new.ps1').exists())
+        sessions = Path(self.temp.name) / 'BCSessions.xml'
+        sessions.write_text('<BCSessions><TDirCompareSession Value="_LCM"><Rules/><Specs><Left Value="a"/>'
+                            '<Right Value="b"/></Specs></TDirCompareSession></BCSessions>', encoding='utf-8')
+        sandbox.write_sessions(sessions, {'_Sandbox': (base, self.box)})
+        tree = sandbox.ElementTree.parse(sessions)
+        tree.find(".//TDirCompareSession[@Value='_Sandbox']/Rules").set('Mine', 'yes')
+        tree.write(sessions)
+        sandbox.write_sessions(sessions, {'_Sandbox': (base, 'G:/x')})
+        found = {node.get('Value'): node for node in sandbox.ElementTree.parse(sessions).iter('TDirCompareSession')}
+        self.assertEqual(sorted(found), ['_LCM', '_Sandbox'])
+        self.assertEqual(found['_Sandbox'].find('./Rules').get('Mine'), 'yes')
+        self.assertEqual(found['_Sandbox'].find('./Specs/Right').get('Value'), 'G:/x')
+        self.assertEqual(found['_LCM'].find('./Specs/Right').get('Value'), 'b')
+
+    def test_only_one_sandbox_is_awake(self):
+        self.start()
+        other = Path(self.temp.name) / 'other' / 'Git_Repositories'
+        other.mkdir(parents=True)
+        sandbox.write_marker(other, {'drive': 'X:', 'awake': True})
+        started, stopped = [], []
+        saved = sandbox.start_daemon, sandbox.stop_daemon
+        sandbox.start_daemon, sandbox.stop_daemon = started.append, stopped.append
+        try:
+            sandbox.awake(self.box, others=[other, self.box])
+        finally:
+            sandbox.start_daemon, sandbox.stop_daemon = saved
+        self.assertEqual((started, stopped), ([self.box], [other]))
+        self.assertEqual([sandbox.read_marker(r)['awake'] for r in (self.box, other)], [True, False])
 
     def test_clear_never_enters_a_junction(self):
         outside = Path(self.temp.name) / 'precious'
