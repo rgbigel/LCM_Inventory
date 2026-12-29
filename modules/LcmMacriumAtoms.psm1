@@ -806,7 +806,58 @@ function Add-LcmBaselineImage {
     LearnedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
   })
 }
+function Get-LcmWindowFolderPaths {
+  <#
+  .SYNOPSIS
+    Drive paths shown in the visible path boxes of a window (read only, WM_GETTEXT).
+  #>
+  param([Parameter(Mandatory = $true)] [IntPtr]$Handle)
+  if (-not ('Lcm.WindowText' -as [type])) {
+    $members = @'
+public delegate bool EnumProc(System.IntPtr h, System.IntPtr l);
+[DllImport("user32.dll")] public static extern bool EnumChildWindows(System.IntPtr h, EnumProc f, System.IntPtr l);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr h);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+public static extern System.IntPtr SendMessage(System.IntPtr h, uint m, System.IntPtr w, System.Text.StringBuilder l);
+'@
+    Add-Type -Namespace Lcm -Name WindowText -MemberDefinition $members
+  }
+  $children = [System.Collections.Generic.List[IntPtr]]::new()
+  $null = [Lcm.WindowText]::EnumChildWindows($Handle, { param($child, $state) $children.Add($child); $true }, [IntPtr]::Zero)
+  $paths = @(foreach ($child in $children) {
+      if (-not [Lcm.WindowText]::IsWindowVisible($child)) { continue }
+      $buffer = [System.Text.StringBuilder]::new(1024)
+      $null = [Lcm.WindowText]::SendMessage($child, 0x000D, [IntPtr]1023, $buffer)
+      $text = $buffer.ToString()
+      if ($text -match '^[A-Za-z]:\\') { $text }
+    })
+  return @($paths | Select-Object -Unique)
+}
+
+function Test-LcmReviewFolders {
+  <#
+  .SYNOPSIS
+    True when the shown folders are the two compare trees of a review: both present, nothing outside them.
+  #>
+  param(
+    [string[]]$Folders = @(),
+    [Parameter(Mandatory = $true)] [string]$BaselineRoot,
+    [Parameter(Mandatory = $true)] [string]$LiveRoot
+  )
+  $roots = @($BaselineRoot.TrimEnd('\'), $LiveRoot.TrimEnd('\'))
+  $seen = @{}
+  foreach ($folder in @($Folders)) {
+    $path = $folder.TrimEnd('\')
+    $root = @($roots | Where-Object { $path -eq $_ -or $path.StartsWith($_ + '\', [System.StringComparison]::OrdinalIgnoreCase) })
+    if ($root.Count -eq 0) { return $false }
+    $seen[$root[0]] = $true
+  }
+  return ($seen.Count -eq 2)
+}
+
 Export-ModuleMember -Function @(
+  'Get-LcmWindowFolderPaths',
+  'Test-LcmReviewFolders',
   'Get-LcmReferenceVolumeLabel',
   'Get-LcmBaselineIdentity',
   'Get-LcmMountedBaselines',

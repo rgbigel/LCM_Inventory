@@ -167,3 +167,20 @@ Describe 'LcmMacriumAtoms module' {
   }
 }
 
+Describe 'Test-LcmReviewFolders' {
+  BeforeAll {
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmMacriumAtoms.psm1') -Force
+    $script:live = 'D:\Git_Repositories'
+    $script:base = 'G:\Git_Repositories'
+  }
+  It 'accepts the two trees and folders below them' {
+    Test-LcmReviewFolders -Folders @($script:live, $script:base) -BaselineRoot $script:base -LiveRoot $script:live | Should -BeTrue
+    Test-LcmReviewFolders -Folders @('D:\Git_Repositories\LCM_AI', 'g:\git_repositories\LCM_AI') -BaselineRoot $script:base -LiveRoot $script:live | Should -BeTrue
+  }
+  It 'rejects another baseline, one side only and unreadable folders' {
+    Test-LcmReviewFolders -Folders @($script:live, 'F:\Git_Repositories') -BaselineRoot $script:base -LiveRoot $script:live | Should -BeFalse
+    Test-LcmReviewFolders -Folders @($script:live) -BaselineRoot $script:base -LiveRoot $script:live | Should -BeFalse
+    Test-LcmReviewFolders -Folders @() -BaselineRoot $script:base -LiveRoot $script:live | Should -BeFalse
+  }
+}
+

@@ -1403,3 +1403,12 @@ Read from `src/do/daemon.go` and `tools/lcm_data_service.py`. State-changing met
 | `supervision` | supervision | supervision tasks with their derived state and the run history |
 | `control_state` | control | lifecycle state and actions of a target (?target=), CRP-266 |
 | `control_preview` | control | what an action would change (?target=&action=&revision=&value=), CRP-266 |
+
+## Sandbox shutdown (CRP-481)
+
+`tools/lcm_sandbox.py shutdown [drive]`, run on live: stops the sandbox daemon and data service, closes its IDE window, frees the sandbox drive (`Dismount-MacriumCurrentBaseline.ps1 -Sandbox -Force`; what exists only there is lost, so transfer and pull first), closes the selected Zen tabs on 127.0.0.1:8876 / 8877 and dismounts baselines older than the newest remaining one. A Zen tab that is not selected is only reported.
+
+## Review window reuse (bcr)
+
+`Invoke-MacriumDailyBcrBaseline.ps1` reuses its review window only when the `_LCM` tab really shows the mounted baseline tree and the live tree (`Get-LcmWindowFolderPaths`, `Test-LcmReviewFolders` in `modules/LcmMacriumAtoms.psm1`). Otherwise the old window is left open, marked stale in its title, and a new one is launched.
+

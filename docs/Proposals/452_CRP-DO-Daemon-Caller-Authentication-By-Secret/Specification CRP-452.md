@@ -29,13 +29,28 @@ Operator 2026-12-26 00:00:00 (former workplan decision D-36): the DO daemon auth
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract
+Narrowed by the operator on 2026-12-29 17:46:50 (choice A). The key itself and the refusal of browser requests exist (CRP-343,
+src/do/auth.go). What remains: a local program without the key is still accepted on state-changing routes (never elevated).
+
 ### Target State
-Define the observable completed state this proposal will achieve.
+Every LCM caller of a state-changing daemon route sends the per-boot key, and the daemon refuses a request without it
+(the transition of CRP-343 ends; no environment setting is needed to require it).
+
+### Callers that send no key today (read in the code on 2026-12-29 17:46:50)
+- `tools/Invoke-LcmDo.ps1`, `tools/Invoke-LcmAction.ps1`, `tools/Invoke-MacriumDailyBcrBaseline.ps1` (/execute, /api/action)
+- `modules/ProposalManager.psm1` (/hub-refresh), `modules/LcmProgressAtom.psm1` (/progress/update),
+  `modules/LcmStandardDisplay.psm1` (/displays, /foreground), `modules/LcmToolCatalog.psm1` (/report_incident)
+- /stop: `tools/build_do.py`, `tools/Register-LcmDesktopDaemon.ps1`, `tools/Show-LcmDaemon.ps1`,
+  `tools/Invoke-LcmRepositoryNamingMigrationStaged.ps1`
+- Already sending it: `modules/LcmDoClient.psm1`, `do.exe` (src/do/client.go), pages served by the daemon.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+- No web page can obtain the key; a request without it runs nothing and is logged.
+- Elevation rules (CRP-427) stay unchanged.
+- The daemon log shows no "unauthenticated client" entry from an LCM tool; tests cover the refusal.
+- The sandbox `do` client must send its key on a mounted drive too (today it withholds it, the listener path reads
+  `\Device\MimVolume...`); without that a sandbox could run nothing.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+Protection against other programs of the operator account (they can read the key file, which is intended); a new secret
+mechanism.

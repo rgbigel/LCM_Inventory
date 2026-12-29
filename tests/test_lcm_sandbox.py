@@ -9,6 +9,7 @@ Date: 2026-12-28 00:00:00
 """
 
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
@@ -384,6 +385,72 @@ class SandboxTests(unittest.TestCase):
             sandbox.start_daemon, sandbox.stop_daemon = saved
         self.assertEqual((started, stopped), ([self.box], [other]))
         self.assertEqual([sandbox.read_marker(r)['awake'] for r in (self.box, other)], [True, False])
+
+    def test_shutdown_keeps_the_newest_baseline_and_every_sandbox(self):
+        mounted = {'F:': (30.0, True), 'G:': (10.0, False), 'H:': (20.0, True), 'I:': (None, False)}
+        self.assertEqual(sandbox.older_baselines(mounted), ['G:'])
+        self.assertEqual(sandbox.older_baselines({'G:': (10.0, False)}), [])
+
+    def test_a_dismounted_drive_is_forgotten(self):
+        live = Path(self.temp.name) / 'live'
+        record = live / 'LCM_Inventory/data/macrium_mounts.json'
+        record.parent.mkdir(parents=True)
+        record.write_text('{"F:": {}, "G:": {}}', encoding='utf-8')
+        sandbox.forget_mount(live, 'F:')
+        self.assertEqual(list(json.loads(record.read_text(encoding='utf-8'))), ['G:'])
+
+    def test_only_sandbox_pages_are_closed(self):
+        self.assertRegex('http://127.0.0.1:8876/hub?Item=CRP%3A473', sandbox.SANDBOX_PAGE)
+        self.assertRegex('127.0.0.1:8877/', sandbox.SANDBOX_PAGE)
+        self.assertNotRegex('http://127.0.0.1:9876/hub', sandbox.SANDBOX_PAGE)
+        self.assertNotRegex('http://192.168.0.2:8876/', sandbox.SANDBOX_PAGE)
+
+    def test_processes_of_a_tree_are_found_however_the_script_is_named(self):
+        rows = [
+            {'ProcessId': 1, 'ExecutablePath': r'F:\Git_Repositories\LCM_Inventory\DoT\do.exe', 'CommandLine': 'do.exe daemon'},
+            {'ProcessId': 2, 'CommandLine': r'"D:\Tools\Python314\python.exe"  '
+             r'"F:\Git_Repositories\LCM_Inventory\DoT\..\..\LCM_Inventory\tools\lcm_data_service.py" serve --port 8877'},
+            {'ProcessId': 3, 'CommandLine': r'cmd.exe /c F:\Git_Repositories\LCM_Inventory\DoT\lcmdataservice.cmd serve'},
+            {'ProcessId': 4, 'CommandLine': r'python.exe D:\Git_Repositories\LCM_Inventory\tools\lcm_data_service.py serve'},
+            {'ProcessId': 5, 'ExecutablePath': None, 'CommandLine': None}]
+        self.assertEqual(sandbox.tree_processes(rows, Path('F:/Git_Repositories')), [1, 2, 3])
+
+    def test_a_real_service_started_through_its_launcher_path_is_found(self):
+        root = Path(self.temp.name) / 'tree' / 'Git_Repositories'
+        script = root / sandbox.DATA_SERVICE
+        script.parent.mkdir(parents=True)
+        (root / 'LCM_Inventory/DoT').mkdir()
+        script.write_text('import time\ntime.sleep(60)\n', encoding='utf-8')
+        named = str(root / 'LCM_Inventory' / 'DoT') + r'\..\..\LCM_Inventory\tools\lcm_data_service.py'
+        service = subprocess.Popen([sys.executable, named])
+        try:
+            self.assertIn(service.pid, sandbox.daemon_processes(root))
+        finally:
+            service.kill()
+            service.wait()
+
+    def start_stubbed(self, service_comes_up, taken=()):
+        root = Path(self.temp.name) / 'stub' / 'Git_Repositories'
+        (root / 'LCM_Inventory/DoT').mkdir(parents=True, exist_ok=True)
+        Path(sandbox.daemon_exe(root)).write_bytes(b'')
+        started = []
+        saved = sandbox.spawn, sandbox.stop_daemon, sandbox.wait_for
+        sandbox.spawn = lambda tree, command: started.append(command)
+        sandbox.stop_daemon = lambda tree: None
+        sandbox.wait_for = lambda port, seconds, state=True: service_comes_up if state else port not in taken
+        try:
+            sandbox.start_daemon(root)
+        finally:
+            sandbox.spawn, sandbox.stop_daemon, sandbox.wait_for = saved
+        return started
+
+    def test_awake_starts_no_second_data_service(self):
+        self.assertEqual(len(self.start_stubbed(service_comes_up=True)), 1)
+        self.assertEqual(len(self.start_stubbed(service_comes_up=False)), 2)
+
+    def test_awake_refuses_a_port_held_by_another_tree(self):
+        with self.assertRaises(sandbox.SandboxError):
+            self.start_stubbed(service_comes_up=True, taken=(sandbox.DATA_PORT,))
 
     def test_clear_never_enters_a_junction(self):
         outside = Path(self.temp.name) / 'precious'

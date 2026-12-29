@@ -27,6 +27,8 @@ param(
 
   [switch]$Force,
 
+  [switch]$Sandbox,
+
   [Alias('h', '?')]
   [switch]$Help
 )
@@ -38,9 +40,10 @@ $ErrorActionPreference = 'Stop'
 New-Variable -Name ElevatedOperations -Value ([string[]]@('Dismount-MacriumBaseline')) -Option ReadOnly -Scope Script -Force
 
 if ($Help) {
-  Write-Host 'Dismount-MacriumCurrentBaseline.ps1 [-DriveLetter <F|G|H|I>] [-ConfirmDetach] [-Force] [-h]'
+  Write-Host 'Dismount-MacriumCurrentBaseline.ps1 [-DriveLetter <F|G|H|I>] [-ConfirmDetach] [-Force] [-Sandbox] [-h]'
   Write-Host '  Detaches only the expected Macrium BCR baseline. -ConfirmDetach is required.'
   Write-Host '  -Force: Bypasses the modification check if uncommitted baseline changes exist.'
+  Write-Host '  -Sandbox: also frees a drive holding an LCM sandbox (needs -DriveLetter; its changes are lost).'
   return
 }
 if (-not $ConfirmDetach -and -not $WhatIfPreference) {
@@ -49,6 +52,10 @@ if (-not $ConfirmDetach -and -not $WhatIfPreference) {
 
 if (-not [string]::IsNullOrWhiteSpace($DriveLetter)) {
   $DriveLetter = $DriveLetter.TrimEnd(':')
+}
+
+if ($Sandbox -and [string]::IsNullOrWhiteSpace($DriveLetter)) {
+  throw '-Sandbox needs -DriveLetter: a sandbox drive is only freed by name.'
 }
 
 # In-script elevation self-governance (RULE-ELEV-005)
@@ -61,6 +68,7 @@ if (-not $isAdmin) {
     if (-not [string]::IsNullOrWhiteSpace($DriveLetter)) { $delegatedArgs += @('-DriveLetter', $DriveLetter) }
     if ($ConfirmDetach) { $delegatedArgs += '-ConfirmDetach' }
     if ($Force) { $delegatedArgs += '-Force' }
+    if ($Sandbox) { $delegatedArgs += '-Sandbox' }
     if (-not [string]::IsNullOrWhiteSpace($ExpectedVolumeLabel)) { $delegatedArgs += @('-ExpectedVolumeLabel', $ExpectedVolumeLabel) }
     & $lcmCmd @delegatedArgs
     exit $LASTEXITCODE
@@ -72,11 +80,11 @@ $letters = if ([string]::IsNullOrWhiteSpace($DriveLetter)) { @('F', 'G', 'H', 'I
 $atomsModule = Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmMacriumAtoms.psm1'
 if (Test-Path -LiteralPath $atomsModule) {
   Import-Module -Name $atomsModule -Force
-  # CRP-253: a sandbox drive is never dismounted here, not even with -Force (the operator may use Macrium itself).
-  foreach ($sandboxLetter in @($letters | Where-Object { Test-LcmSandboxDrive -DriveLetter $_ })) {
+  # CRP-253 / CRP-481: a sandbox drive is dismounted only when it is named with -Sandbox (sandbox shutdown).
+  foreach ($sandboxLetter in @($letters | Where-Object { -not $Sandbox -and (Test-LcmSandboxDrive -DriveLetter $_) })) {
     Write-Warning "${sandboxLetter}: holds an LCM sandbox and is not dismounted."
   }
-  $letters = @($letters | Where-Object { -not (Test-LcmSandboxDrive -DriveLetter $_) })
+  $letters = @($letters | Where-Object { $Sandbox -or -not (Test-LcmSandboxDrive -DriveLetter $_) })
   if ($letters.Count -eq 0) { return }
   $modCheck = Test-LcmBaselineModifications -CandidateDrives $letters -ExpectedVolumeLabel $ExpectedVolumeLabel
   if ($modCheck.HasModifications) {
@@ -118,7 +126,7 @@ if (-not (Test-Path -LiteralPath $reflectPath -PathType Leaf)) {
 $letters = if ([string]::IsNullOrWhiteSpace($DriveLetter)) { @('F', 'G', 'H', 'I') } else { @($DriveLetter) }
 $detached = [System.Collections.Generic.List[string]]::new()
 # CRP-253: the same guard for the detach loop; without the module nothing can be told apart, so nothing is detached.
-$letters = @($letters | Where-Object { -not (Test-LcmSandboxDrive -DriveLetter $_) })
+$letters = @($letters | Where-Object { $Sandbox -or -not (Test-LcmSandboxDrive -DriveLetter $_) })
 foreach ($letter in $letters) {
   $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$letter`:'" -ErrorAction SilentlyContinue
   if ($null -eq $disk -or $disk.DriveType -ne 3 -or $disk.VolumeName -ne $ExpectedVolumeLabel) {

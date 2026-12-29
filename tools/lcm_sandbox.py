@@ -2,7 +2,8 @@
 
 Module: tools/lcm_sandbox.py
 Purpose: new / init / deinit / relocate (sandbox setup, reversal and move), transfer (sandbox to J:) and pull
-    (J: into live). A sandbox is a mounted Macrium image or a saved copy of one restored on another drive.
+    (J: into live), awake / sleep / shutdown.
+    A sandbox is a mounted Macrium image or a saved copy of one restored on another drive.
 Path: LCM_Inventory/tools/lcm_sandbox.py
 Authors: Rolf, Claude (Anthropic)
 Version: 10.8.0
@@ -34,11 +35,13 @@ import json
 import os
 import re
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
@@ -952,6 +955,9 @@ def pull(source, live, mode, confirm, memory_dir=None, dry_run=False):
 DAEMON_PORT = '8876'
 DATA_PORT = '8877'
 DATA_SERVICE = 'LCM_Inventory/tools/lcm_data_service.py'
+DATA_LAUNCHER = 'LCM_Inventory/DoT/lcmdataservice.cmd'
+# Seconds the daemon gets to bring up its data service before awake starts one.
+SERVICE_WAIT = 20
 
 
 def daemon_exe(root):
@@ -970,13 +976,32 @@ def mounted_sandboxes():
     return found
 
 
+def tree_processes(rows, root):
+    """Ids of the daemon and data service processes that run from the tree at root.
+
+    A command line may name a script through folders like DoT\\..\\..\\, so paths are resolved before comparing."""
+    def key(path):
+        return os.path.normcase(os.path.normpath(str(path)))
+
+    daemon = key(daemon_exe(root))
+    scripts = {key(Path(root) / DATA_SERVICE), key(Path(root) / DATA_LAUNCHER)}
+    found = []
+    for row in rows:
+        words = re.findall(r'"([^"]*)"|(\S+)', row.get('CommandLine') or '')
+        if ((row.get('ExecutablePath') and key(row['ExecutablePath']) == daemon)
+                or any(key(quoted or bare) in scripts for quoted, bare in words)):
+            found.append(int(row['ProcessId']))
+    return found
+
+
 def daemon_processes(root):
     """Process ids of the daemon and the data service running from the tree at root."""
-    script = ("Get-CimInstance Win32_Process | Where-Object {{ $_.ExecutablePath -eq '{}' -or ($_.Name -eq "
-              "'python.exe' -and $_.CommandLine -like '*{}*') }} | ForEach-Object ProcessId"
-              ).format(daemon_exe(root), Path(root) / DATA_SERVICE)
-    result = subprocess.run(['pwsh.exe', '-NoProfile', '-Command', script], capture_output=True, text=True)
-    return [int(line) for line in result.stdout.split()]
+    query = ("Get-CimInstance Win32_Process -Filter \"Name='do.exe' or Name='python.exe' or Name='cmd.exe'\" | "
+             "Select-Object ProcessId, ExecutablePath, CommandLine | ConvertTo-Json -AsArray -Compress")
+    result = subprocess.run(['pwsh.exe', '-NoProfile', '-Command', query], capture_output=True, text=True, encoding='utf-8')
+    if result.returncode != 0:
+        raise SandboxError('Cannot list processes: ' + result.stderr.strip())
+    return tree_processes(json.loads(result.stdout or '[]'), root)
 
 
 def stop_daemon(root):
@@ -990,15 +1015,36 @@ def spawn(root, command):
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
 
 
+def listening(port):
+    try:
+        with socket.create_connection(('127.0.0.1', int(port)), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
+def wait_for(port, seconds, state=True):
+    deadline = time.monotonic() + seconds
+    while listening(port) != state:
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.25)
+    return True
+
+
 def start_daemon(root):
-    """Start daemon and data service of this sandbox, not elevated. The daemon cannot start the data service
-    itself when it is not elevated."""
+    """Start the daemon of this sandbox, not elevated, with exactly one data service."""
     if not Path(daemon_exe(root)).is_file():
         raise SandboxError('No do.exe in ' + str(root))
     stop_daemon(root)
+    for port in (DAEMON_PORT, DATA_PORT):
+        if not wait_for(port, 5, state=False):
+            raise SandboxError('Port {} is still taken by a process that is not from {}; nothing started.'.format(port, root))
     spawn(root, [daemon_exe(root), 'daemon', '-port', DAEMON_PORT])
-    spawn(root, [str(TOOLS / 'Python314/python.exe'), str(Path(root) / DATA_SERVICE), 'serve', '--port', DATA_PORT,
-                 '--daemon-port', DAEMON_PORT])
+    # The daemon starts the data service itself; only the do.exe of an older image cannot when it is not elevated.
+    if not wait_for(DATA_PORT, SERVICE_WAIT):
+        spawn(root, [str(TOOLS / 'Python314/python.exe'), str(Path(root) / DATA_SERVICE), 'serve', '--port', DATA_PORT,
+                     '--daemon-port', DAEMON_PORT])
 
 
 def set_awake(root, awake):
@@ -1027,6 +1073,167 @@ def awake(root, others=None):
     set_awake(root, True)
     start_daemon(root)
     say('Sandbox on {} is awake; its daemon answers on port {}.'.format(Path(root).drive, DAEMON_PORT))
+
+
+# --- shutdown ------------------------------------------------------------------------------------------------
+
+# Loopback pages of a sandbox daemon or data service.
+SANDBOX_PAGE = r'^(https?://)?(127\.0\.0\.1|localhost):(' + DAEMON_PORT + '|' + DATA_PORT + r')(/|\?|$)'
+
+CLOSE_IDE = r"""
+$procs = Get-CimInstance Win32_Process -Filter "Name='Code - Insiders.exe'" |
+  Where-Object {{ $_.CommandLine -like '*{data}*' }}
+foreach ($p in $procs) {{
+  $window = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue
+  if ($window -and $window.MainWindowHandle -ne 0) {{ $null = $window.CloseMainWindow(); "asked $($p.ProcessId)" }}
+}}
+Start-Sleep -Seconds 8
+foreach ($p in $procs) {{
+  $window = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue
+  if ($window -and $window.MainWindowHandle -ne 0) {{ "open $($window.MainWindowTitle)" }}
+}}
+"""
+
+# Only the selected tab of a window can be read and closed; a tab is closed only while its window is in front.
+CLOSE_PAGES = r"""
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms
+$members = '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h);
+[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);'
+Add-Type -Namespace Lcm -Name Win -MemberDefinition $members
+$A = [System.Windows.Automation.AutomationElement]
+$ids = @(Get-Process zen -ErrorAction SilentlyContinue).Id
+$isEdit = [System.Windows.Automation.PropertyCondition]::new($A::ControlTypeProperty,
+  [System.Windows.Automation.ControlType]::Edit)
+$walk = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+function Get-Pages($window) {{
+  foreach ($edit in $window.FindAll('Descendants', $isEdit)) {{
+    $value = $null
+    if (-not $edit.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$value)) {{ continue }}
+    if ($value.Current.Value -notmatch '{pattern}') {{ continue }}
+    $node = $edit
+    while ($node -and $node.Current.ClassName -notlike '*browserSidebarContainer*') {{ $node = $walk.GetParent($node) }}
+    $selected = [bool]($node -and $node.Current.ClassName -like '*deck-selected*')
+    [pscustomobject]@{{ Address = $value.Current.Value; Selected = $selected }}
+  }}
+}}
+foreach ($window in $A::RootElement.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition)) {{
+  if ($window.Current.ProcessId -notin $ids) {{ continue }}
+  $handle = [IntPtr]$window.Current.NativeWindowHandle
+  foreach ($round in 1..10) {{
+    $page = @(Get-Pages $window | Where-Object Selected) | Select-Object -First 1
+    if (-not $page) {{ break }}
+    $null = [Lcm.Win]::ShowWindow($handle, 9)
+    $null = [Lcm.Win]::SetForegroundWindow($handle)
+    Start-Sleep -Milliseconds 700
+    if ([Lcm.Win]::GetForegroundWindow() -ne $handle) {{ "left $($page.Address) (window not in front)"; break }}
+    [System.Windows.Forms.SendKeys]::SendWait('^w')
+    "closed $($page.Address)"
+    Start-Sleep -Milliseconds 700
+  }}
+  Get-Pages $window | Where-Object {{ -not $_.Selected }} | ForEach-Object {{ "left $($_.Address) (tab not selected)" }}
+}}
+"""
+
+
+def pwsh_lines(script):
+    result = subprocess.run(['pwsh.exe', '-NoProfile', '-Command', script], capture_output=True, text=True)
+    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+
+def older_baselines(mounted):
+    """Drives to dismount: {drive: (backup time or None, is a sandbox)} -> all but the newest backup.
+
+    A sandbox drive and a drive whose backup time is unknown are never chosen."""
+    known = [backup for backup, _ in mounted.values() if backup]
+    if not known:
+        return []
+    newest = max(known)
+    return sorted(drive for drive, (backup, boxed) in mounted.items() if backup and backup < newest and not boxed)
+
+
+def mounted_images(live):
+    """{drive: (backup time or None, is a sandbox)} of the mounted trees, from the two mount records."""
+    images = {}
+    record = live / 'LCM_Inventory/bcr_baselines.json'
+    if record.is_file():
+        for item in json.loads(record.read_text(encoding='utf-8-sig')).get('Mounts', []):
+            images[item['Drive'].upper()] = item.get('ImageFileName')
+    record = live / 'LCM_Inventory/data/macrium_mounts.json'
+    if record.is_file():
+        for drive, item in json.loads(record.read_text(encoding='utf-8-sig')).items():
+            images[drive.upper()] = item.get('image')
+    paths = {}
+    record = live / 'LCM_Inventory/bcr_baselines.json'
+    if record.is_file():
+        for item in json.loads(record.read_text(encoding='utf-8-sig')).get('Images', []):
+            paths[item['ImageFileName']] = Path(item['ImagePath'])
+    folders = {path.parent for path in paths.values()}
+    mounted = {}
+    for letter in 'FGHI':
+        drive = letter + ':'
+        root = Path(drive + '/Git_Repositories')
+        if not root.is_dir():
+            continue
+        name = images.get(drive)
+        files = [paths.get(name)] + [folder / name for folder in folders] if name else []
+        backup = next((f.stat().st_mtime for f in files if f and f.is_file()), None)
+        mounted[drive] = (backup, (root / MARKER).is_file())
+    return mounted
+
+
+def forget_mount(live, drive):
+    """Drop a dismounted drive from the mount record, so live no longer names what is gone."""
+    record = live / 'LCM_Inventory/data/macrium_mounts.json'
+    if not record.is_file():
+        return
+    data = json.loads(record.read_text(encoding='utf-8-sig'))
+    if data.pop(drive.upper(), None) is not None:
+        write_text(record, json.dumps(data, indent=2) + '\n')
+
+
+def dismount(live, drive, switches):
+    tool = live / 'LCM_Inventory/tools/Dismount-MacriumCurrentBaseline.ps1'
+    result = subprocess.run(['pwsh.exe', '-NoProfile', '-File', str(tool), '-DriveLetter', drive[0], '-ConfirmDetach']
+                            + switches, capture_output=True, text=True)
+    gone = not Path(drive + '/').exists()
+    if gone:
+        forget_mount(live, drive)
+    say('{} {}'.format(drive, 'dismounted' if gone else 'NOT dismounted: ' + (result.stdout + result.stderr).strip()[-600:]))
+
+
+def shutdown(roots, live):
+    """Stop what serves the sandboxes, free their drives and dismount older baselines.
+
+    Nothing is written into a sandbox; what exists only there is gone with its drive."""
+    for root in roots:
+        root = Path(root)
+        stop_daemon(root)
+        say('Sandbox daemon on {} stopped.'.format(root.drive))
+        data = str(root / 'LCM_Inventory/scratch/vscode-data').replace('/', '\\')
+        answers = pwsh_lines(CLOSE_IDE.format(data=data))
+        for line in answers:
+            say('IDE: ' + line)
+        if any(line.startswith('open ') for line in answers):
+            say('{} stays mounted: close its IDE window, then run shutdown again.'.format(root.drive))
+            continue
+        query = ("Get-CimInstance Win32_Process | Where-Object {{ $_.ProcessId -ne $PID -and ($_.ExecutablePath -like "
+                 "'{0}\\*' -or $_.CommandLine -like '*{0}\\Git_Repositories*') }} | ForEach-Object "
+                 "{{ \"$($_.ProcessId) $($_.Name)\" }}")
+        left = pwsh_lines(query.format(root.drive))
+        for line in left:
+            subprocess.run(['taskkill', '/PID', line.split()[0], '/T', '/F'], capture_output=True)
+            say('stopped ' + line)
+        dismount(live, root.drive, ['-Sandbox', '-Force'])
+    for line in pwsh_lines(CLOSE_PAGES.format(pattern=SANDBOX_PAGE)):
+        say('browser: ' + line)
+    mounted = mounted_images(live)
+    for drive in older_baselines(mounted):
+        dismount(live, drive, [])
+    for drive, (backup, boxed) in sorted(mounted.items()):
+        if Path(drive + '/').exists():
+            say('{} stays mounted{}{}'.format(drive, ' (sandbox)' if boxed else '',
+                                              '' if backup else ' (backup time unknown)'))
 
 
 # --- review --------------------------------------------------------------------------------------------------
@@ -1155,7 +1362,8 @@ def parser():
     item.add_argument('--target', default=TRANSFER_DIR)
     item = commands.add_parser('review', help='live: set up the Beyond Compare sessions for a mounted sandbox')
     item.add_argument('--root', required=True, help='Git_Repositories of the sandbox')
-    for name, text in (('awake', 'the one sandbox whose daemon runs'), ('sleep', 'stop the daemon of a sandbox')):
+    for name, text in (('awake', 'the one sandbox whose daemon runs'), ('sleep', 'stop the daemon of a sandbox'),
+                       ('shutdown', 'live: stop sandboxes, free their drives, dismount older baselines')):
         item = commands.add_parser(name, help=text)
         item.add_argument('drive', nargs='?', help='drive of the sandbox (default: the tree of this script)')
     item = commands.add_parser('pull', help='live: bring a transfer back')
@@ -1192,6 +1400,11 @@ def main(argv=None):
             if own.drive.upper() != live_root().drive.upper():
                 raise SandboxError('review runs from the live tree.')
             review(args.root, own)
+        elif args.command == 'shutdown':
+            if own.drive.upper() != live_root().drive.upper():
+                raise SandboxError('shutdown runs from the live tree.')
+            roots = [check_sandbox_target(mounted_root(args.drive))] if args.drive else mounted_sandboxes()
+            shutdown(roots, own)
         elif args.command in ('awake', 'sleep'):
             target = check_sandbox_target(mounted_root(args.drive) if args.drive else own)
             (awake if args.command == 'awake' else sleep)(target)

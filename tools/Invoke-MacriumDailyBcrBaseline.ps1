@@ -612,12 +612,25 @@ function Open-LcmReviewWindow {
     }
     if ($refreshStatus -eq 'Refreshed') {
       $existing.Refresh()
+      # The record says what BCR started, not what the window shows now: the operator or another session can change
+      # the folders of its _LCM tab. Reuse only on the folders really shown (the refresh has selected that tab).
+      Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmMacriumAtoms.psm1')
+      $shown = @(Get-LcmWindowFolderPaths -Handle $existing.MainWindowHandle)
+      $baselineRoot = $MountedDrive.TrimEnd(':').ToUpperInvariant() + ':\Git_Repositories'
+      $liveRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+      if (-not (Test-LcmReviewFolders -Folders $shown -BaselineRoot $baselineRoot -LiveRoot $liveRoot)) {
+        $shownText = if ($shown.Count) { $shown -join ' and ' } else { 'folders that cannot be read' }
+        Write-BaselineLog -Level WARN -Message "Review window (PID $($existing.Id)) shows $shownText, not $baselineRoot and $liveRoot; a new window is needed."
+        $script:StaleReviewWindow = [pscustomobject]@{ Window = $existing; Drive = $shownText }
+      } else {
       Save-LcmReviewWindowRecord -Window $existing -MountedDrive $MountedDrive -Scope $Scope
       $reviewTitle = Set-LcmReviewWindowTitle -Window $existing -Scope $Scope
       Write-BaselineLog -Level INFO -Message "Refreshed the _LCM tab of the existing review window (PID $($existing.Id)) instead of launching; title '$reviewTitle'."
       return [pscustomobject]@{ Launched = $false; Reused = $true }
+      }
+    } else {
+      Write-BaselineLog -Level INFO -Message "Existing review window (PID $($existing.Id)) has no _LCM tab; launching a new review window."
     }
-    Write-BaselineLog -Level INFO -Message "Existing review window (PID $($existing.Id)) has no _LCM tab; launching a new review window."
   }
   $before = @(Get-Process -Name 'BCompare' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
   Start-LcmBCompareProcess -BComparePath $BComparePath -Arguments @('/solo', '_LCM')
