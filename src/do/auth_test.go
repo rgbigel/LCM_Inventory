@@ -51,8 +51,6 @@ func runCaller(r *http.Request) (int, bool) {
 
 func TestCallerKey(t *testing.T) {
 	withKey(t, "secret")
-	t.Setenv("LCM_DO_REQUIRE_KEY", "")
-
 	r := httptest.NewRequest(http.MethodPost, "/execute", strings.NewReader("{}"))
 	r.Header.Set(keyHeader, "secret")
 	if code, authed := runCaller(r); code != 200 || !authed {
@@ -68,14 +66,13 @@ func TestCallerKey(t *testing.T) {
 
 	r = httptest.NewRequest(http.MethodPost, "/execute", strings.NewReader("{}"))
 	r.Header.Set(keyHeader, "wrong")
-	if code, authed := runCaller(r); code != 200 || authed {
-		t.Fatalf("local non-browser wrong key (transition): code %d authed %t", code, authed)
+	if code, _ := runCaller(r); code != http.StatusUnauthorized {
+		t.Fatalf("local non-browser wrong key: want 401, got %d", code)
 	}
 
-	t.Setenv("LCM_DO_REQUIRE_KEY", "1")
 	r = httptest.NewRequest(http.MethodPost, "/execute", strings.NewReader("{}"))
 	if code, _ := runCaller(r); code != http.StatusUnauthorized {
-		t.Fatalf("LCM_DO_REQUIRE_KEY=1 without key: want 401, got %d", code)
+		t.Fatalf("local non-browser without key: want 401, got %d", code)
 	}
 
 	r = httptest.NewRequest(http.MethodGet, "/status", nil)
@@ -274,5 +271,16 @@ func TestStartDetached(t *testing.T) {
 	}
 	if err := startDetached(`C:\no\such\program.exe`, nil, "", createNoWindow); err == nil {
 		t.Fatalf("startDetached of a missing program returned no error")
+	}
+}
+
+func TestSameImage(t *testing.T) {
+	self := `F:\Git_Repositories\LCM_Inventory\DoT\do.exe`
+	device := `\Device\MimVolume3`
+	if !sameImage(device+self[2:], self, device) || !sameImage(self, self, "") {
+		t.Fatal("own binary not recognised")
+	}
+	if sameImage(`\Device\MimVolume4`+self[2:], self, device) || sameImage(`D:`+self[2:], self, device) {
+		t.Fatal("another volume taken for the own binary")
 	}
 }

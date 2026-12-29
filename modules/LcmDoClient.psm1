@@ -21,12 +21,12 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if (-not ('LcmDoClientNative' -as [type])) {
+if (-not ('LcmDoClientNative2' -as [type])) {
   Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-public static class LcmDoClientNative
+public static class LcmDoClientNative2
 {
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
@@ -34,6 +34,13 @@ public static class LcmDoClientNative
     private static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder name, ref uint size);
     [DllImport("kernel32.dll")]
     private static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint QueryDosDevice(string name, StringBuilder target, uint size);
+    public static string Device(string drive)
+    {
+        var sb = new StringBuilder(1024);
+        return QueryDosDevice(drive, sb, 1024) == 0 ? null : sb.ToString();
+    }
     public static string ImagePath(uint pid)
     {
         IntPtr h = OpenProcess(0x1000, false, pid);
@@ -65,12 +72,17 @@ function Test-LcmDaemonListener {
     $conn = @(Get-NetTCPConnection -LocalAddress '127.0.0.1', '0.0.0.0' -LocalPort $Port -State Listen -ErrorAction Stop)[0]
     # Get-Process / CIM cannot read the image of the elevated daemon from a non-elevated shell;
     # QueryFullProcessImageName with PROCESS_QUERY_LIMITED_INFORMATION can (same as do.exe serverid.go).
-    $path = [LcmDoClientNative]::ImagePath([uint32]$conn.OwningProcess)
+    $path = [LcmDoClientNative2]::ImagePath([uint32]$conn.OwningProcess)
   } catch {
     return $false
   }
   if ([string]::IsNullOrWhiteSpace($path)) { return $false }
-  return ([System.IO.Path]::GetFullPath($path) -ieq [System.IO.Path]::GetFullPath($expected))
+  $expected = [System.IO.Path]::GetFullPath($expected)
+  # CRP-452: a process of a mounted image is reported by its device path, not by the drive letter.
+  if ($path.StartsWith('\Device\')) {
+    return ($path -ieq ([LcmDoClientNative2]::Device($expected.Substring(0, 2)) + $expected.Substring(2)))
+  }
+  return ([System.IO.Path]::GetFullPath($path) -ieq $expected)
 }
 
 function Get-LcmDaemonHeaders {

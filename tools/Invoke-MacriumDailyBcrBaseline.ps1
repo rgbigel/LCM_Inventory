@@ -675,7 +675,8 @@ function Start-LcmBCompareProcess {
         elevated = $false
         sync     = $false
       } | ConvertTo-Json
-      $resp = Invoke-RestMethod -Uri $daemonUrl -Method Post -Body $body -ContentType 'application/json' -TimeoutSec 5 -ErrorAction Stop
+      Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmDoClient.psm1')
+      $resp = Invoke-RestMethod -Uri $daemonUrl -Method Post -Headers (Get-LcmDaemonHeaders -Port ([uri]$daemonUrl).Port) -Body $body -ContentType 'application/json' -TimeoutSec 5 -ErrorAction Stop
       if ($resp.status -eq 'DISPATCHED') {
         $dispatchedViaDaemon = $true
         Write-BaselineLog -Level INFO -Message 'Dispatched Beyond Compare 5 to Session 1 via Desktop Daemon.'

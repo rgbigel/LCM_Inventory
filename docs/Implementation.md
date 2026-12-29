@@ -927,8 +927,8 @@ For every command the daemon runs (`/execute`, `/api/execute`, `/action`, `/api/
    non-elevated with the explorer token (`startUnelevated`).
 
 Authentication (`auth.go`): a key of 32 random bytes, new at every daemon start, in `%LOCALAPPDATA%\LCM\do.key`;
-browser requests without it are refused (401); local requests without it are accepted as unauthenticated and never
-elevated (`LCM_DO_REQUIRE_KEY=1` refuses them). `modules/LcmDoClient.psm1` sends the key for PowerShell callers.
+every request that changes state is refused without it (401), also from a local
+program (CRP-452). `modules/LcmDoClient.psm1` sends the key for PowerShell callers.
 Pages served by the daemon carry a key shim (`keyShimScript`) that adds the key to same-origin requests; after a
 daemon restart (new key) a request answered 401 makes the shim read its own page again, take the new key and repeat
 the request once (BUG-433), so an open page keeps working without a reload.

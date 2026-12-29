@@ -1,5 +1,7 @@
 # Implementation Plan: CRP-452 - DO Daemon Caller Authentication By Secret
 
-Date: 2026-12-26 13:43:49
+Date: 2026-12-29 17:51:46
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+- src/do/auth.go: refuse every state-changing request without the key; LCM_DO_REQUIRE_KEY removed.
+- Callers send the key through LcmDoClient.psm1 (build_do.py takes it before it replaces the binary).
+- Listener check of do.exe and LcmDoClient.psm1 accepts the device path of a mounted image.

@@ -95,7 +95,8 @@ if ($Action -eq 'start') {
 
 if ($Action -eq 'stop') {
   try {
-    $null = Invoke-RestMethod -Uri "$baseUrl/stop" -Method Post -TimeoutSec 2 -ErrorAction Stop
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmDoClient.psm1')
+    $null = Invoke-RestMethod -Uri "$baseUrl/stop" -Method Post -Headers (Get-LcmDaemonHeaders -Port ([uri]$baseUrl).Port) -TimeoutSec 2 -ErrorAction Stop
     Write-Host "✅ Stop signal sent to LCM Desktop Daemon." -ForegroundColor Green
     exit 0
   } catch {
@@ -214,7 +215,8 @@ if ($null -ne $RemainingArgs -and $RemainingArgs.Length -gt 0) {
 # 4. Dispatch Intent to Gateway
 $bodyJson = $intent | ConvertTo-Json -Depth 10 -Compress
 try {
-  $response = Invoke-RestMethod -Uri "$baseUrl/api/action" -Method Post -Body $bodyJson -ContentType "application/json; charset=utf-8" -TimeoutSec 300 -ErrorAction Stop
+  Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmDoClient.psm1')
+  $response = Invoke-RestMethod -Uri "$baseUrl/api/action" -Method Post -Headers (Get-LcmDaemonHeaders -Port ([uri]$baseUrl).Port) -Body $bodyJson -ContentType "application/json; charset=utf-8" -TimeoutSec 300 -ErrorAction Stop
 } catch {
   Write-Host "❌ Gateway dispatch error: $($_.Exception.Message)" -ForegroundColor Red
   exit 1

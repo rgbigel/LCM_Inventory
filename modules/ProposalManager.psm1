@@ -340,7 +340,8 @@ function Update-LcmControlHubAfterCompletion {
     } | ConvertTo-Json -Compress
 
     try {
-        $notification = Invoke-RestMethod -Uri 'http://127.0.0.1:9876/hub-refresh' -Method Post `
+        Import-Module -Name (Join-Path $PSScriptRoot 'LcmDoClient.psm1')
+        $notification = Invoke-RestMethod -Uri 'http://127.0.0.1:9876/hub-refresh' -Method Post -Headers (Get-LcmDaemonHeaders -Port 9876) `
             -ContentType 'application/json' -Body $payload -TimeoutSec 2 -ErrorAction Stop
         if ([string]$notification.status -ne 'OK') {
             throw "Daemon returned status '$($notification.status)'."

@@ -101,7 +101,20 @@ def daemon_status() -> dict | None:
         return None
 
 
+def daemon_headers() -> dict:
+    """Content type and daemon key (LcmDoClient.psm1 verifies the listener before it gives the key)."""
+    module = INVENTORY / 'modules' / 'LcmDoClient.psm1'
+    script = ("Import-Module -Name '" + str(module) + "'; (Get-LcmDaemonHeaders -Port " + str(PORT) + ")['X-LCM-Key']")
+    key = subprocess.run(['pwsh.exe', '-NoProfile', '-Command', script], capture_output=True, text=True).stdout.strip()
+    headers = {'Content-Type': 'application/json'}
+    if key:
+        headers['X-LCM-Key'] = key
+    return headers
+
+
 def deploy(built: Path, version: str) -> None:
+    # Before the binary is replaced: afterwards the running daemon no longer matches DoT/do.exe.
+    headers = daemon_headers()
     old = TARGET.with_name('do.exe.old')
     if old.exists():
         try:
@@ -113,7 +126,7 @@ def deploy(built: Path, version: str) -> None:
     shutil.copy2(built, TARGET)
     print('[DEPLOY] ' + str(TARGET.relative_to(ROOT)) + ' replaced (previous binary: ' + old.name + ')')
     request = urllib.request.Request('http://127.0.0.1:' + str(PORT) + '/stop', data=b'{}', method='POST',
-                                     headers={'Content-Type': 'application/json'})
+                                     headers=headers)
     try:
         urllib.request.urlopen(request, timeout=3).read()
     except OSError:

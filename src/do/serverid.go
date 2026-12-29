@@ -35,6 +35,7 @@ var (
 	modiphlpapi                = syscall.NewLazyDLL("iphlpapi.dll")
 	procGetExtendedTcpTable    = modiphlpapi.NewProc("GetExtendedTcpTable")
 	procQueryFullProcessImageW = modkernel32.NewProc("QueryFullProcessImageNameW")
+	procQueryDosDeviceW        = modkernel32.NewProc("QueryDosDeviceW")
 )
 
 // listenerPID returns the PID listening on 127.0.0.1 (or 0.0.0.0) at port.
@@ -84,6 +85,28 @@ func processImage(pid uint32) (string, error) {
 	return syscall.UTF16ToString(buf[:size]), nil
 }
 
+// dosDevice returns the device a drive such as "F:" stands for, or "".
+func dosDevice(drive string) string {
+	name, err := syscall.UTF16PtrFromString(drive)
+	if err != nil {
+		return ""
+	}
+	buf := make([]uint16, 1024)
+	r, _, _ := procQueryDosDeviceW.Call(uintptr(unsafe.Pointer(name)), uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+	if r == 0 {
+		return ""
+	}
+	return syscall.UTF16ToString(buf)
+}
+
+// sameImage reports whether image is self. A process of a mounted image is reported by its device path (CRP-452).
+func sameImage(image, self, device string) bool {
+	if strings.EqualFold(filepath.Clean(image), filepath.Clean(self)) {
+		return true
+	}
+	return device != "" && len(self) > 2 && strings.EqualFold(filepath.Clean(image), filepath.Clean(device+self[2:]))
+}
+
 // daemonIsGenuine reports whether the listener on port runs the same binary as this client.
 func daemonIsGenuine(port int) (bool, string) {
 	pid, err := listenerPID(port)
@@ -101,7 +124,7 @@ func daemonIsGenuine(port int) (bool, string) {
 	if s, err := filepath.EvalSymlinks(self); err == nil {
 		self = s
 	}
-	if !strings.EqualFold(filepath.Clean(img), filepath.Clean(self)) {
+	if !sameImage(img, self, dosDevice(filepath.VolumeName(self))) {
 		return false, fmt.Sprintf("listener PID %d runs %s, not %s", pid, img, self)
 	}
 	return true, ""

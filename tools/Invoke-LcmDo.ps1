@@ -104,7 +104,8 @@ $payload = [ordered]@{
 $uri = "http://127.0.0.1:$daemonPort/execute"
 
 try {
-  $res = Invoke-RestMethod -Uri $uri -Method Post -Body $payload -ContentType "application/json" -TimeoutSec ($TimeoutSec + 5)
+  Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmDoClient.psm1')
+  $res = Invoke-RestMethod -Uri $uri -Method Post -Headers (Get-LcmDaemonHeaders -Port $daemonPort) -Body $payload -ContentType "application/json" -TimeoutSec ($TimeoutSec + 5)
   if ($Sync) {
     if ($null -ne $res -and $null -ne $res.exitCode -and $res.exitCode -ne 0) {
       if ($res.stderr) { Write-Error $res.stderr }

@@ -969,7 +969,8 @@ function Send-LcmIncidentTelemetry {
 
   $daemonUri = "http://127.0.0.1:9876/report_incident"
   try {
-    $res = Invoke-RestMethod -Uri $daemonUri -Method Post -Body $payload -ContentType "application/json" -TimeoutSec 2 -ErrorAction Stop
+    Import-Module -Name (Join-Path $PSScriptRoot 'LcmDoClient.psm1')
+    $res = Invoke-RestMethod -Uri $daemonUri -Method Post -Headers (Get-LcmDaemonHeaders -Port 9876) -Body $payload -ContentType "application/json" -TimeoutSec 2 -ErrorAction Stop
     Write-Host "  -> [Incident Telemetry] Dispatched to Daemon (Occurrences: $($res.occurrenceCount), Priority: $($res.priority))" -ForegroundColor DarkCyan
     return $res
   } catch {

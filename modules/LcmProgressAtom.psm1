@@ -106,7 +106,8 @@ function Start-LcmProgressBatch {
 
   # Notify Desktop Daemon if accessible
   try {
-    Invoke-RestMethod -Uri "$($script:DaemonUrl)/progress/update" -Method Post -Body $jsonText -ContentType "application/json" -TimeoutSec 1 -ErrorAction SilentlyContinue | Out-Null
+    Import-Module -Name (Join-Path $PSScriptRoot 'LcmDoClient.psm1')
+    Invoke-RestMethod -Uri "$($script:DaemonUrl)/progress/update" -Method Post -Headers (Get-LcmDaemonHeaders -Port ([uri]$script:DaemonUrl).Port) -Body $jsonText -ContentType "application/json" -TimeoutSec 1 -ErrorAction SilentlyContinue | Out-Null
   } catch {
     # Non-blocking if daemon is not running
   }
@@ -185,7 +186,8 @@ function Update-LcmProgressItem {
 
   # Notify daemon
   try {
-    Invoke-RestMethod -Uri "$($script:DaemonUrl)/progress/update" -Method Post -Body $jsonText -ContentType "application/json" -TimeoutSec 1 -ErrorAction SilentlyContinue | Out-Null
+    Import-Module -Name (Join-Path $PSScriptRoot 'LcmDoClient.psm1')
+    Invoke-RestMethod -Uri "$($script:DaemonUrl)/progress/update" -Method Post -Headers (Get-LcmDaemonHeaders -Port ([uri]$script:DaemonUrl).Port) -Body $jsonText -ContentType "application/json" -TimeoutSec 1 -ErrorAction SilentlyContinue | Out-Null
   } catch { }
 }
 

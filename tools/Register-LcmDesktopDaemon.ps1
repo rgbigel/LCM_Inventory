@@ -128,7 +128,8 @@ if ($Status) {
 # 2. Stop Action
 # ------------------------------------------------------------------------------
 if ($Stop) {
-  try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "  -> No daemon answered on port $Port." }
+  Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmDoClient.psm1')
+  try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -Headers (Get-LcmDaemonHeaders -Port $Port) -TimeoutSec 2 } catch { Write-Host "  -> No daemon answered on port $Port." }
   return
 }
 
@@ -148,7 +149,8 @@ if ($Uninstall) {
   Write-Host "Removing LCM Desktop Daemon startup hooks..." -ForegroundColor Yellow
 
   # Stop daemon
-  try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "  -> No daemon answered on port $Port." }
+  Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmDoClient.psm1')
+  try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -Headers (Get-LcmDaemonHeaders -Port $Port) -TimeoutSec 2 } catch { Write-Host "  -> No daemon answered on port $Port." }
 
   # Remove HKCU Run key
   if (Test-Path $runKeyPath) {
@@ -214,7 +216,8 @@ if ($Install) {
   # 3. Start daemon in background via the scheduled task so it runs under the elevated token
   try {
     # Stop existing un-elevated instance if running
-    try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "  -> No daemon answered on port $Port." }
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmDoClient.psm1')
+    try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -Headers (Get-LcmDaemonHeaders -Port $Port) -TimeoutSec 2 } catch { Write-Host "  -> No daemon answered on port $Port." }
     Start-Sleep -Milliseconds 500
     Start-ScheduledTask -TaskName $taskName -ErrorAction Stop
     Write-Host "  -> Started daemon via elevated scheduled task ($taskName)." -ForegroundColor Green

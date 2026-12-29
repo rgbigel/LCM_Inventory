@@ -245,7 +245,8 @@ function Invoke-DaemonLogCleanupEngine {
 # ------------------------------------------------------------------------------
 if ($Stop -or $Restart) {
   Write-Host "Sending stop signal to daemon on port $Port..." -ForegroundColor Yellow
-  try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "No daemon answered on port $Port." }
+  Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmDoClient.psm1')
+  try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -Headers (Get-LcmDaemonHeaders -Port $Port) -TimeoutSec 2 } catch { Write-Host "No daemon answered on port $Port." }
   Start-Sleep -Milliseconds 600
 }
 
@@ -352,7 +353,8 @@ if ([System.Environment]::UserInteractive) {
     Invoke-DaemonLogCleanupEngine -LogsDirectory $logsDir -Days $MaxAgeDays -BypassPrompt $false
   } elseif ($key -match '^(r|restart)$') {
     Write-Host "Restarting daemon..." -ForegroundColor Yellow
-    try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -TimeoutSec 2 } catch { Write-Host "No daemon answered on port $Port." }
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmDoClient.psm1')
+    try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/stop" -Method Post -Headers (Get-LcmDaemonHeaders -Port $Port) -TimeoutSec 2 } catch { Write-Host "No daemon answered on port $Port." }
     Start-Sleep -Milliseconds 600
     $null = Start-LcmDaemon -Port $Port
     Start-Sleep -Milliseconds 800

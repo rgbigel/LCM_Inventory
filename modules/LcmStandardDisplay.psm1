@@ -59,7 +59,8 @@ function Open-LcmStandardDisplay {
     $prefix = if ($DisplayId -eq 'snapshot') { 'snapshots' } else { 'failure-analysis' }
     $url = "$origin/$prefix/$SnapshotId/index.html"
   } else {
-    $status = Invoke-RestMethod -Uri "$origin/displays/refresh/$DisplayId" -Method Post -TimeoutSec 5 -ErrorAction Stop
+    Import-Module -Name (Join-Path $PSScriptRoot 'LcmDoClient.psm1')
+    $status = Invoke-RestMethod -Uri "$origin/displays/refresh/$DisplayId" -Method Post -Headers (Get-LcmDaemonHeaders -Port ([uri]$origin).Port) -TimeoutSec 5 -ErrorAction Stop
     $deadline = [datetime]::UtcNow.AddSeconds($TimeoutSeconds)
     while ($status.state -ne 'Current') {
       if ($status.state -eq 'Failed') { throw "Display publication failed: $($status.error)" }
@@ -84,7 +85,8 @@ function Open-LcmStandardDisplay {
   if (-not $Pane) {
     try {
       $activateBody = @{ url = $url; waitMs = 1500 } | ConvertTo-Json -Compress
-      $tab = Invoke-RestMethod -Uri "$origin/displays/activate" -Method Post -ContentType 'application/json' -Body $activateBody -TimeoutSec 5 -ErrorAction Stop
+      Import-Module -Name (Join-Path $PSScriptRoot 'LcmDoClient.psm1')
+      $tab = Invoke-RestMethod -Uri "$origin/displays/activate" -Method Post -Headers (Get-LcmDaemonHeaders -Port ([uri]$origin).Port) -ContentType 'application/json' -Body $activateBody -TimeoutSec 5 -ErrorAction Stop
       if ($tab.found) {
         Write-Host "[ACTION] Standard Display already open in a browser tab, brought to the front: $url"
         return
@@ -96,7 +98,8 @@ function Open-LcmStandardDisplay {
   if (-not $Pane -and $windowTitle.Length -ge 6) {
     try {
       $body = @{ title = $windowTitle; waitMs = 0 } | ConvertTo-Json -Compress
-      $front = Invoke-RestMethod -Uri "$origin/foreground" -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 5 -ErrorAction Stop
+      Import-Module -Name (Join-Path $PSScriptRoot 'LcmDoClient.psm1')
+      $front = Invoke-RestMethod -Uri "$origin/foreground" -Method Post -Headers (Get-LcmDaemonHeaders -Port ([uri]$origin).Port) -ContentType 'application/json' -Body $body -TimeoutSec 5 -ErrorAction Stop
       if ($front.found) {
         Write-Host "[ACTION] Standard Display already open, brought to the front: $windowTitle ($url)"
         return

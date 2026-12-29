@@ -24,8 +24,7 @@ Implementation Choices (CRP-343):
     %LOCALAPPDATA%\LCM\do.key (per-user profile ACL). A web page cannot read files, so it
     cannot obtain the key; local processes of the operator account can, which is intended.
   - Browser requests (Origin or Sec-Fetch-* present) without the key are refused (401).
-    Non-browser local requests without the key are accepted as "unauthenticated local
-    caller" during the transition and are never elevated; LCM_DO_REQUIRE_KEY=1 refuses them.
+    Every other request that changes state is refused without the key too (CRP-452).
   - Pages served by the daemon get a small inline script that adds the key header to
     same-origin fetches; those HTML responses carry no Access-Control-Allow-Origin, so a
     foreign page cannot read the key out of them.
@@ -113,11 +112,6 @@ func hasValidKey(r *http.Request) bool {
 	return subtle.ConstantTimeCompare([]byte(presented), []byte(daemonKey)) == 1
 }
 
-// requireKeyEverywhere is true when LCM_DO_REQUIRE_KEY=1 (end of transition).
-func requireKeyEverywhere() bool {
-	return strings.TrimSpace(os.Getenv("LCM_DO_REQUIRE_KEY")) == "1"
-}
-
 // checkCaller returns (authenticated, status, reason); status 0 means the request may proceed.
 func checkCaller(r *http.Request) (bool, int, string) {
 	if hasValidKey(r) {
@@ -126,10 +120,7 @@ func checkCaller(r *http.Request) (bool, int, string) {
 	if isBrowserRequest(r) {
 		return false, http.StatusUnauthorized, "CRP-343: browser request without a valid daemon key refused"
 	}
-	if requireKeyEverywhere() {
-		return false, http.StatusUnauthorized, "CRP-343: request without a valid daemon key refused (LCM_DO_REQUIRE_KEY=1)"
-	}
-	return false, 0, ""
+	return false, http.StatusUnauthorized, "CRP-452: request without a valid daemon key refused"
 }
 
 // requireCaller authenticates state-changing requests and stores the result in the context.
