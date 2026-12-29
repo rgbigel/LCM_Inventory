@@ -2,4 +2,6 @@
 
 Date: 2026-12-01 16:45:53
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+- Generator: launch by file type, gateway rows, integrity check; dead scan folders removed.
+- Hand-written launchers as decided in Decisions BUG-391.md.
+- Dismount tool: the handover to a missing script removed.

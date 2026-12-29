@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 10.8.18  
 Status: Authoritative Reference  
-Updated: 2026-12-28 18:04:27  
+Updated: 2026-12-29 18:07:35  
 
 ---
 
@@ -93,6 +93,11 @@ TestWorkspaceReadiness
 | **BeyondCompareTabAtom** | [Select-BeyondCompareTab.ahk](file:///LCM_Inventory/tools/automation/Select-BeyondCompareTab.ahk) | Atom | LCM_Inventory | AutoHotkey | Beyond Compare Review | AHK atom: lists the tabs of one Beyond Compare window, activates the tab with a title prefix, or activates and refreshes it (CRP-346). | BeyondCompareTabAtom |
 | **MacriumBrowseDialogAtom** | [Mount-MacriumBrowseDialog.ahk](file:///LCM_Inventory/tools/automation/Mount-MacriumBrowseDialog.ahk) | Atom | LCM_Inventory | AutoHotkey | Macrium BCR Baseline | AHK atom: completes the Macrium Reflect Browse Image dialog (writable mount); elevated, called by Invoke-MacriumMountWorker.ps1. | MacriumBrowseDialogAtom |
 | **RegisterDaemon** | [Register-LcmDesktopDaemon.ps1](file:///LCM_Inventory/tools/Register-LcmDesktopDaemon.ps1) | Elevation | LCM_Inventory | PowerShell | Desktop Bridge | Registers the persistent LCM Desktop REST Bridge Daemon in Task Scheduler with automatic startup. | RegisterDaemon |
+| **do.exe** | [do.exe](file:///LCM_Inventory/DoT/do.exe) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | do.exe |
+| **Gateway-do** | [do.cmd](file:///LCM_Inventory/DoT/do.cmd) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | Gateway-do |
+| **Gateway-RenameProposal** | [RenameProposal.cmd](file:///LCM_Inventory/DoT/RenameProposal.cmd) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | Gateway-RenameProposal |
+| **Gateway-run** | [run.cmd](file:///LCM_Inventory/DoT/run.cmd) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | Gateway-run |
+| **Gateway-ShowCrpDates** | [ShowCrpDates.cmd](file:///LCM_Inventory/DoT/ShowCrpDates.cmd) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | Gateway-ShowCrpDates |
 | **ShowToolIndex** | [Show-ToolIndex.ps1](file:///LCM_Inventory/tools/Show-ToolIndex.ps1) | GUI | LCM_Inventory | PowerShell | Tool Discovery | Underlying generation engine for the interactive LCM Tool Explorer HTML application. | ShowToolIndex |
 | **lcmatomcalls** | [lcm_atom_calls.py](file:///LCM_Inventory/tools/lcm_atom_calls.py) | Internal | LCM_Inventory | Python | Internal Tool Store | Call scan of the tool store: fills atom_calls on every store write (CRP-363). | lcmatomcalls |
 | **lcmdisplayregistry** | [lcm_display_registry.py](file:///LCM_Inventory/tools/lcm_display_registry.py) | Internal | LCM_Inventory | Python | Internal Display Infrastructure | Standard display registry (tools.db standard_displays): seed rows, consistency check, export for the DO daemon; 'list' prints it (CRP-410). | lcmdisplayregistry |
@@ -166,6 +171,7 @@ TestWorkspaceReadiness
 | **ExportLCMRules** | [Export-LCMRules.ps1](file:///LCM_Inventory/tools/Export-LCMRules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Export-LCMRules execution tool. | ExportLCMRules |
 | **ExportOneNoteSectionToMarkdown** | [Export-OneNoteSectionToMarkdown.ps1](file:///General_Tools/tools/Export-OneNoteSectionToMarkdown.ps1) | Utility | General_Tools | PowerShell | Utility | Export-OneNoteSectionToMarkdown execution tool. | ExportOneNoteSectionToMarkdown |
 | **FindChangeRequest** | [Find-ChangeRequest.ps1](file:///LCM_Inventory/tools/Find-ChangeRequest.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Find-ChangeRequest execution tool. | FindChangeRequest |
+| **FindKeyContainers** | [search certificate stores for private key container Guids.ps1](file:///SystemConfiguration/Source/search certificate stores for private key container Guids.ps1) | Utility | SystemConfiguration | PowerShell | Utility | search certificate stores for private key container Guids execution tool. | FindKeyContainers |
 | **FixDocumentation** | [Fix-Documentation.ps1](file:///LCM_Inventory/tools/Fix-Documentation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Fix-Documentation execution tool. | FixDocumentation |
 | **FixLocalizedNames** | [Fix-LocalizedNames.ps1](file:///SystemConfiguration/Source/Fix-LocalizedNames.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Fix-LocalizedNames execution tool. | FixLocalizedNames |
 | **Forced USO Unlock** | [Forced USO Unlock.cmd](file:///SystemConfiguration/Source/Forced USO Unlock.cmd) | Utility | SystemConfiguration | Batch | Utility | Forced USO Unlock execution tool. | Forced USO Unlock |
@@ -305,7 +311,6 @@ TestWorkspaceReadiness
 | **SaveClipboard** | [Save-Clipboard.ps1](file:///SystemConfiguration/Source/Save-Clipboard.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Save-Clipboard execution tool. | SaveClipboard |
 | **SaveLCMRules** | [Save-LCMRules.ps1](file:///LCM_Inventory/tools/Save-LCMRules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Save-LCMRules execution tool. | SaveLCMRules |
 | **scancommunityissues** | [scan_community_issues.py](file:///HaSSD06/scan_community_issues.py) | Utility | HaSSD06 | Python | Utility | scan_community_issues execution tool. | scancommunityissues |
-| **search certificate stores for private key container Guids** | [search certificate stores for private key container Guids.ps1](file:///General_Tools/tools/search certificate stores for private key container Guids.ps1) | Utility | General_Tools | PowerShell | Utility | search certificate stores for private key container Guids execution tool. | search certificate stores for private key container Guids |
 | **SearchEverywhere** | [Search-Everywhere.cmd](file:///SystemConfiguration/Source/Search-Everywhere.cmd) | Utility | SystemConfiguration | Batch | Utility | Search-Everywhere execution tool. | SearchEverywhere |
 | **searchsyssensors** | [search_sys_sensors.py](file:///HaSSD06/search_sys_sensors.py) | Utility | HaSSD06 | Python | Utility | search_sys_sensors execution tool. | searchsyssensors |
 | **SetBluetoothAlwaysOn** | [Set-BluetoothAlwaysOn.ps1](file:///SystemConfiguration/Source/Set-BluetoothAlwaysOn.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Set-BluetoothAlwaysOn execution tool. | SetBluetoothAlwaysOn |
@@ -356,7 +361,6 @@ TestWorkspaceReadiness
 | **SystemConfigurationGetInternetConnectivityData** | [GetInternetConnectivityData.ps1](file:///SystemConfiguration/Source/GetInternetConnectivityData.ps1) | Utility | SystemConfiguration | PowerShell | Utility | GetInternetConnectivityData execution tool. | SystemConfigurationGetInternetConnectivityData |
 | **SystemConfigurationGetvEthernetData** | [GetvEthernetData.ps1](file:///SystemConfiguration/Source/GetvEthernetData.ps1) | Utility | SystemConfiguration | PowerShell | Utility | GetvEthernetData execution tool. | SystemConfigurationGetvEthernetData |
 | **SystemConfigurationGoAdm** | [GoAdm.ps1](file:///SystemConfiguration/Source/GoAdm.ps1) | Utility | SystemConfiguration | PowerShell | Utility | GoAdm execution tool. | SystemConfigurationGoAdm |
-| **SystemConfigurationsearch certificate stores for private key container Guids** | [search certificate stores for private key container Guids.ps1](file:///SystemConfiguration/Source/search certificate stores for private key container Guids.ps1) | Utility | SystemConfiguration | PowerShell | Utility | search certificate stores for private key container Guids execution tool. | SystemConfigurationsearch certificate stores for private key container Guids |
 | **SystemConfigurationSetBluetoothAlwaysOn** | [SetBluetoothAlwaysOn.ps1](file:///SystemConfiguration/Source/SetBluetoothAlwaysOn.ps1) | Utility | SystemConfiguration | PowerShell | Utility | SetBluetoothAlwaysOn execution tool. | SystemConfigurationSetBluetoothAlwaysOn |
 | **SystemConfigurationSetMachineWideExecutionPolicy** | [Set-MachineWideExecutionPolicy.ps1](file:///SystemConfiguration/Source/Set-MachineWideExecutionPolicy.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Set-MachineWideExecutionPolicy execution tool. | SystemConfigurationSetMachineWideExecutionPolicy |
 | **SystemConfigurationTestPowerShellHklmState** | [Test-PowerShellHklmState.ps1](file:///SystemConfiguration/Source/Test-PowerShellHklmState.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Test-PowerShellHklmState execution tool. | SystemConfigurationTestPowerShellHklmState |

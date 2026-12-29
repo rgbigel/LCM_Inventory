@@ -5,7 +5,7 @@ Purpose: BackgroundModifier Ingest Stranded June Branch Work Into Main
 Path: LCM_Inventory/docs/Proposals/394_CRP-BackgroundModifier-Ingest-Stranded-June-Branch-Wor/Specification CRP-394.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Held  
+Status: Suggested  
 Date: 2026-12-09 17:20:37
 
 ```yaml
@@ -16,9 +16,9 @@ Affected-Repos: BackgroundModifier
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 17:20:37
-Status: Held
-Plan-State: held
-Progress-State: blocked
+Status: Suggested
+Plan-State: suggested
+Progress-State: undecided
 Priority: 1
 App-ID: None
 ```
@@ -85,4 +85,4 @@ section 4). Reopened by the operator for a much later rework of BackgroundModifi
    `Source/`, `assets/`, `scripts/`; 35 added, 3 modified).
 2. New Pester 5 tests for the current modules (the June Pester v4 `Tests/` were removed from the
    merge and remain in history).
-3. Operator live test of BackgroundModifier.
+3. Operator live test of BackgroundModifier. DROPPED (operator 2026-12-29 18:12:52: only items 1 and 2).

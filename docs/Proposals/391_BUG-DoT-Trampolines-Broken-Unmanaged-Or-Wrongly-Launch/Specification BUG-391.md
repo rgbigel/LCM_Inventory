@@ -5,7 +5,7 @@ Purpose: DoT Trampolines Broken Unmanaged Or Wrongly Launched
 Path: LCM_Inventory/docs/Proposals/391_BUG-DoT-Trampolines-Broken-Unmanaged-Or-Wrongly-Launch/Specification BUG-391.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-01 16:47:04
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-01 16:47:04
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 6
 App-ID: None
 ```
@@ -64,4 +64,4 @@ Operator 2026-12-01: `LCM_Inventory/DoT` (the trampolines for all user-exposed f
 
 ## 4. Open Items
 
-- Final keep list of the 24 hand-written files: derived from `macro-definitions.md` and the tool catalog at implementation start; any file without a reference is listed for the operator before deletion.
+- Final keep list of the 24 hand-written files: derived from `macro-definitions.md` and the tool catalog at implementation start; any file without a reference is listed for the operator before deletion. DONE (operator 2026-12-29: all as proposed, Decisions BUG-391.md).

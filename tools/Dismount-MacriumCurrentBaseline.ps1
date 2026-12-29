@@ -58,23 +58,6 @@ if ($Sandbox -and [string]::IsNullOrWhiteSpace($DriveLetter)) {
   throw '-Sandbox needs -DriveLetter: a sandbox drive is only freed by name.'
 }
 
-# In-script elevation self-governance (RULE-ELEV-005)
-$isAdmin = [System.Security.Principal.WindowsPrincipal]::new([System.Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) {
-  $lcmCmd = Join-Path (Split-Path $PSScriptRoot -Parent) 'Cmd\run.cmd'
-  if (Test-Path -LiteralPath $lcmCmd) {
-    Write-Verbose "Standard user context detected. Delegating to elevated daemon via $lcmCmd..."
-    $delegatedArgs = @('do', 'DismountMacriumBaseline')
-    if (-not [string]::IsNullOrWhiteSpace($DriveLetter)) { $delegatedArgs += @('-DriveLetter', $DriveLetter) }
-    if ($ConfirmDetach) { $delegatedArgs += '-ConfirmDetach' }
-    if ($Force) { $delegatedArgs += '-Force' }
-    if ($Sandbox) { $delegatedArgs += '-Sandbox' }
-    if (-not [string]::IsNullOrWhiteSpace($ExpectedVolumeLabel)) { $delegatedArgs += @('-ExpectedVolumeLabel', $ExpectedVolumeLabel) }
-    & $lcmCmd @delegatedArgs
-    exit $LASTEXITCODE
-  }
-}
-
 # Baseline Modification Detection & Interactive Choice Guardrail (RULE-REV-013)
 $letters = if ([string]::IsNullOrWhiteSpace($DriveLetter)) { @('F', 'G', 'H', 'I') } else { @($DriveLetter) }
 $atomsModule = Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmMacriumAtoms.psm1'

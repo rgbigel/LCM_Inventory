@@ -25,11 +25,6 @@ function Get-LcmToolScanLocations {
     @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\Source'; Filter='@*' }
     @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\Source'; Filter='*.ps1' }
     @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\Source'; Filter='*.cmd' }
-    @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\Source\Invariants'; Filter='*.ps1' }
-    @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\Source\Customizations'; Filter='@*' }
-    @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\Source\Customizations'; Filter='*.ps1' }
-    @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\Source\Repair'; Filter='*.ps1' }
-    @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\Source\Repair'; Filter='*.cmd' }
     @{ Group='HaSSD06'; Domain='HaSSD06'; Path='HaSSD06\tools'; Filter='*.ps1' }
     @{ Group='HaSSD06'; Domain='HaSSD06'; Path='HaSSD06\tools'; Filter='*.py' }
     @{ Group='HaSSD06'; Domain='HaSSD06'; Path='HaSSD06\tools\subsystem'; Filter='*.ps1' }

@@ -1412,3 +1412,7 @@ Read from `src/do/daemon.go` and `tools/lcm_data_service.py`. State-changing met
 
 `Invoke-MacriumDailyBcrBaseline.ps1` reuses its review window only when the `_LCM` tab really shows the mounted baseline tree and the live tree (`Get-LcmWindowFolderPaths`, `Test-LcmReviewFolders` in `modules/LcmMacriumAtoms.psm1`). Otherwise the old window is left open, marked stale in its title, and a new one is launched.
 
+
+## DoT launchers (BUG-391)
+
+`tools/Update-ToolCatalog.ps1` owns `DoT`. A launcher is generated from its catalog row by file type: `.ps1` through `pwsh`, `.py` through the registered Python, `.cmd` through `call`, `.reg` through `regedit`, `.lnk` through `start`; manual instructions (`.txt`) get none. Hand-written gateways (`do`, `run`, `ShowCrpDates`, `RenameProposal`, `do.exe`) are rows of type `Gateway`: kept, never regenerated. Every catalog update reports missing targets and unowned launchers (`modules/LcmDotIntegrity.psm1`).
