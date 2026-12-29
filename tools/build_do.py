@@ -6,9 +6,9 @@ Purpose: Builds DoT/do.exe from src/do with the PE version resource taken from t
          DoT/do.exe and restarts the DO daemon, then checks FileVersion, ProductVersion and the /status version.
 Path: LCM_Inventory/tools/build_do.py
 Authors: Rolf, Claude
-Version: 10.8.0
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-24 00:00:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-430, operator 2026-12-24): go-winres (`simply`, manifest none, so the binary keeps its
          execution behaviour) is the resource tool; go and go-winres are requisite entries of the tools.db table
          runtimes (RULE-PY-010 lookup, no PATH guess). The .syso (rsrc_windows_amd64.syso) is kept in src/do so a

@@ -6,9 +6,9 @@ Purpose: Blob-free proposal ledger in proposals.db: import of the ledger documen
          and text files (docs/Proposals/_blobs/), export of the document from them, and the round-trip verification.
 Path: LCM_Inventory/tools/lcm_proposal_store.py
 Authors: Rolf, Claude
-Version: 10.8.5
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-19 17:38:43
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-358 proposals step; design docs/DataDesign-Proposals.md section 2.4 incl. delta
 2026-12-01, accepted by the operator 2026-12-01): import is idempotent and replaces the whole ledger content in one
 transaction (it is the one-time migration from proposals.json and, after the switch of ProposalManager.psm1, the

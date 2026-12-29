@@ -9,8 +9,8 @@ DESCRIPTION    : Intent call statistics (CRP-410 live test O10): every command r
                  PowerShell daemon recorded calls, so the counters of ShowToolIntents stayed 0.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-18 00:00:00
-LAST MODIFIED  : 2026-12-18 00:00:00
-VERSION        : 10.2.14
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================

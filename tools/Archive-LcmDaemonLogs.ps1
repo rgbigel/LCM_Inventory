@@ -13,8 +13,8 @@
 .NOTES
   Module: Archive-LcmDaemonLogs
   Path: LCM_Inventory/tools/Archive-LcmDaemonLogs.ps1
-  Version: 10.8.0
-  Date: 2026-10-13 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 
 [CmdletBinding(SupportsShouldProcess = $true)]

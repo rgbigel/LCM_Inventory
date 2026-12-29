@@ -3,8 +3,8 @@
 net session >nul 2>&1
 if %errorlevel% neq 0 goto :lcm_elevate
 echo # [LCM Launcher] %~nx0 - Goal: Configures and locks secure volume attributes and links for D: drive.
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\Source\Set-SecureDVolume.ps1" %*
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\tools\Set-SecureDVolume.ps1" %*
 exit /b %errorlevel%
 :lcm_elevate
-call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\SystemConfiguration\Source\Set-SecureDVolume.ps1\" %*"
+call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\SystemConfiguration\tools\Set-SecureDVolume.ps1\" %*"
 exit /b %errorlevel%

@@ -20,8 +20,8 @@
     Purpose: Renders the Strategy Engine standard display (display id strategies) and opens it through the daemon.
     Path: LCM_Inventory/tools/Show-Strategies.ps1
     Authors: Rolf, Claude
-    Version: 10.8.1
-    Date: 2026-12-19 18:48:06
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (CRP-382 S4): the page is a data-free template (render only on a format change); strategies
     and ledger come live from the data service (views strategies, proposals) through /displays/data/strategies. The
     display opens through the daemon (Open-LcmStandardDisplay) instead of the file.

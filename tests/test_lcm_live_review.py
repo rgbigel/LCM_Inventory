@@ -7,8 +7,8 @@ Purpose: Tests of the guided live review write path used by the live review page
          live_review; an invalid Base64 note is refused.
 Path: LCM_Inventory/tests/test_lcm_live_review.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-19 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 """
 
 import base64

@@ -10,8 +10,8 @@
            (Port 9876) for real-time web dashboard row mutations and console streaming.
   Path: LCM_Inventory/modules/LcmProgressAtom.psm1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.2
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 
 Set-StrictMode -Version Latest

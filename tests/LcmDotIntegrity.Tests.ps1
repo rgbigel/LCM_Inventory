@@ -4,8 +4,8 @@
   Purpose: Pester cases of the DoT integrity check (BUG-391).
   Path: tests/LcmDotIntegrity.Tests.ps1
   Authors: Rolf, Claude
-  Version: 10.8.0
-  Date: 2026-12-29 18:10:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 Describe 'Get-LcmDotIntegrity' {
   BeforeAll {

@@ -8,7 +8,7 @@
              Absorbs and consolidates Show-CmControlHub and Show-CrpDates into a single canonical tool.
     Path: tools/Show-LcmControl.ps1
     Authors: Rolf, LCM_AI Engine
-    Version: 10.8.8
+    Version: 11.0.0
     Implementation Choices (CRP-382 S3): the Control Hub and Dates artifacts are data-free templates (T1); the pages
     load the ledger and the document index from the daemon (/displays/data/<id>, data service views) and fetch a
     document, the activity log or review receipts on demand (/data/<view>). The render runs only on a format
@@ -16,7 +16,7 @@
     Implementation Choices (CRP-398 T4): the App catalog of the payload is the export of the catalog tables of proposals.db
     (tools/lcm_catalog_tables.py export-apps; data/catalog/apps.json retired), same shape as before.
     Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-    Date: 2026-12-19 17:23:27
+    Date: 2026-12-29 18:45:17
 .PARAMETER ReviewMode
     Opens the Control Hub filtered directly to pending visual reviews requiring Beyond Compare action.
 .PARAMETER DatesMode

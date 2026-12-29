@@ -7,8 +7,8 @@
 #          Phase 2 terminal outcome ACK (success with proposal ID or failure with error reason).
 # Path: LCM_Inventory/modules/InboxWatcher.psm1
 # Authors: Rolf, LCM_AI Engine
-# Version: 10.8.1
-# Date: 2026-12-14 00:00:00
+# Version: 11.0.0
+# Date: 2026-12-29 18:45:17
 # =====================================================================
 
 Set-StrictMode -Version Latest

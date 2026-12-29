@@ -3,8 +3,8 @@ Module: LcmDisplayVersion.Tests
 Purpose: Verify authoritative display provenance across all Standard Display renderers.
 Path: tests/LcmDisplayVersion.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.8.2
-Date: 2026-11-11 15:32:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 #>
 BeforeAll {
   $root = Split-Path $PSScriptRoot -Parent

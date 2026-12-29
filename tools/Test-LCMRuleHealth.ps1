@@ -10,8 +10,8 @@
     link targets are resolved against the link's folder before the comparison with LCM_AI\.agents. States say 'Link'.
     Implementation Choices (CRP-408): the result column JunctionState is LinkState (workspace links are relative
     symlinks, BUG-407; link is the umbrella term); its state values were already 'Link ...'.
-    Version: 10.8.4
-    Date: 2026-12-15 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
 #>
 
 [CmdletBinding()]

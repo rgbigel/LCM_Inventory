@@ -7,8 +7,8 @@
              adding fields, new rows and removing the transient status_note stay allowed.
     Path: LCM_Inventory/tests/ProposalStoreFieldGuard.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.8.5
-    Date: 2026-11-18 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
 #>
 
 Describe 'Ledger write guard (CRP-355 revision C)' {

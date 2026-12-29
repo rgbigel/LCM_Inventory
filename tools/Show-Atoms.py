@@ -7,8 +7,8 @@ Purpose: ShowAtoms Standard Display (CRP-363 T3): one row per atom of the tool s
          call scan (table atom_calls) and open consistency conflicts. Served on port 9876 (display id atoms).
 Path: LCM_Inventory/tools/Show-Atoms.py
 Authors: Rolf, Claude
-Version: 10.8.1
-Date: 2026-12-25 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 ShortName: ShowAtoms
 Implementation Choices (CRP-363 T3):
   - Reads tools.db read-only (mode=ro); writes only data/artifacts/SHOW_ATOMS.html (atomic replace).

@@ -3,8 +3,8 @@ Module: LcmPackageVersion.Tests
 Purpose: Verify the LCM method version gate (major.minor for every component of an LCM core repository, CRP-405).
 Path: tests/LcmPackageVersion.Tests.ps1
 Authors: Rolf, Copilot, Claude
-Version: 10.8.2
-Date: 2026-12-13 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 #>
 BeforeAll {
   Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmPackageVersion.psm1') -Force

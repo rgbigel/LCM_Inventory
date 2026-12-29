@@ -9,8 +9,8 @@
   Purpose: Prepares and opens retained failure-analysis snapshots through the LCM daemon.
   Path: LCM_Inventory/tools/Show-FailureAnalysis.ps1
   Authors: Rolf, Copilot
-  Version: 10.8.1
-  Date: 2026-11-08 17:34:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER ReportPath
   Exact retained Markdown or structured JSON report to display.
 .PARAMETER NoLaunch

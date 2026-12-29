@@ -6,8 +6,8 @@
   Purpose: Deterministic DoT integrity check (BUG-391), read only.
   Path: modules/LcmDotIntegrity.psm1
   Authors: Rolf, Claude
-  Version: 10.8.0
-  Date: 2026-12-29 18:10:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (BUG-391): a target is a file named relative to the launcher's own folder (%~dp0);
       owned means the launcher carries the generator marker.
 #>

@@ -5,9 +5,9 @@ Purpose: Removes temporary items of LCM_Inventory/scratch (temp session folders,
          older than the age limit and have no remaining user, together with what only they reference.
 Path: LCM_Inventory/tools/lcm_scratch_cleanup.py
 Authors: Rolf, Claude
-Version: 10.8.1
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-27 00:00:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-448, operator 2026-12-24):
   - Unit of removal: a direct child of scratch; in BC_Review one review folder; in claude one session folder
     (claude/<project>/<session>) or loose file. Age = newest file time inside the unit (never a folder's modification

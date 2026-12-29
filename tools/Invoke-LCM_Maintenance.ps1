@@ -8,8 +8,8 @@
            Designed to run standalone or as part of the pre-push pipeline in Invoke-LCM_Push.ps1.
   Path: LCM_Inventory/tools/Invoke-LCM_Maintenance.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.4
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-398 T1): step 4 reports, read-only, whether the lifecycle rule table, the other rules in
   place, the lifecycle tables of proposals.db and the code agree (tools/lcm_lifecycle_tables.py check --report); it
   never rebuilds or blocks (the refusing check runs at COMPLETE).

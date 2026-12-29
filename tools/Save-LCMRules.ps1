@@ -6,8 +6,8 @@
   Purpose: Consolidates and exports LCM rules and governance files to markdown and clipboard.
   Path: tools/Save-LCMRules.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.0
-  Date: 2026-10-13 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 
 [CmdletBinding()]

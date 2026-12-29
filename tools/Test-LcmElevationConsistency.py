@@ -6,8 +6,8 @@ Purpose: CheckElevation - compares the tool sources with the elevation permissio
          itself at every call.
 Path: LCM_Inventory/tools/Test-LcmElevationConsistency.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-27 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices: only calls count: a line with &, -File, do or Start-Process that names the atom; a Join-Path
   assignment only when its variable is run; an AHK atom by -Intent <key>. Comments (also block comments), Write-Host
   text, markup and string-literal assignments are mentions.

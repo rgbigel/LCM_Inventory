@@ -6,8 +6,8 @@ Purpose: new / init / deinit / relocate (sandbox setup, reversal and move), tran
     A sandbox is a mounted Macrium image or a saved copy of one restored on another drive.
 Path: LCM_Inventory/tools/lcm_sandbox.py
 Authors: Rolf, Claude (Anthropic)
-Version: 10.8.0
-Date: 2026-12-28 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-477):
     - System tools are not sandboxed: non-portable software (Go, Python) does not run complete from a mounted
       image, so D:\\Tools is never rewritten, the sandbox uses it, and the hook lets the sandbox AI name it.

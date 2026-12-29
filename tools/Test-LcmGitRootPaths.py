@@ -6,9 +6,9 @@ Purpose: CRP-371 T3: reports absolute paths into the git root (drive letter plus
          references inside the root must be relative to it (CRP-253 sandboxing). Paths outside the root stay allowed.
 Path: LCM_Inventory/tools/Test-LcmGitRootPaths.py
 Authors: Rolf, Claude
-Version: 10.8.5
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-14 18:30:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-371): the root is resolved from this file's location (two levels up), so the check itself
 holds no absolute root path; the pattern matches the root's own drive and name in either slash style, case-insensitive;
 scope = the five LCM repositories plus HaSSD06 and HaSSD06_Inventory (operator 2026-11-19); excluded: data/, logs/,
@@ -35,6 +35,10 @@ EXCEPTIONS = {
     "LCM_AI/.claude/settings.json": "hook commands of Claude Code",
     # Antigravity MCP configuration: no documented variable expansion
     "LCM_AI/.agents/mcp_config.json": "Antigravity MCP server path",
+    # The sandbox rewrites and refuses exactly the live root; its tool and the tests of it and of bcr name that path
+    "LCM_Inventory/tools/lcm_sandbox.py": "live root written in the workspace file of an image",
+    "LCM_Inventory/tests/test_lcm_sandbox.py": "fixtures of the live root",
+    "LCM_Inventory/tests/LcmMacriumAtoms.Tests.ps1": "fixtures of the live root",
 }
 
 

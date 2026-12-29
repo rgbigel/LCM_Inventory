@@ -24,7 +24,8 @@ Describe 'Macrium baseline atomic tools' {
     $mountTool | Should -Match ([regex]::Escape('[switch]$ConfirmMount'))
     $mountTool | Should -Match ([regex]::Escape("Mounting a writable Macrium baseline requires explicit -ConfirmMount."))
     $mountTool | Should -Match ([regex]::Escape('Invoke-MacriumDailyBcrBaseline.ps1'))
-    $mountTool | Should -Match ([regex]::Escape('-WhatIf:$WhatIfPreference'))
+    # CRP-477: the canonical tool has no -WhatIf, so a -WhatIf run ends before it is called
+    $mountTool | Should -Match ([regex]::Escape('WhatIf: would run {0} to mount the latest baseline.'))
   }
 
   It 'inspects and returns ImagePath and ImageFileName in baseline telemetry (CRP-328)' {

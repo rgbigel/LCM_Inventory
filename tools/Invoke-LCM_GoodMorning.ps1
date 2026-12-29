@@ -19,8 +19,8 @@
            5. Prints the confirmation the AI must give before working.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.8.11
-  Date: 2026-12-29 12:20:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-414): [BROWSER EXTENSION] reports whether the LCM Display Tabs extension is installed and
   active in the default browser (lcm_browser_extension.py status --quiet); a missing or inactive extension is an
   attention item (opening a display then opens a new tab instead of the open one).

@@ -22,8 +22,8 @@ param(
            Exit code 0 when every name is covered, 1 when undocumented names remain.
   Path: LCM_Inventory/tools/Test-LcmExternalToolDocumentation.ps1
   Authors: Rolf, Claude
-  Version: 10.8.7
-  Date: 2026-12-20 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
   Implementation Choices (BUG-368): an intent executable is compared by its file name (the registered Python
            interpreter is recorded as a full path).

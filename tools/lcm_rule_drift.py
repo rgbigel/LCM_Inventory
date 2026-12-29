@@ -5,9 +5,9 @@ Purpose: Drift check between the canonical rules (LCM_AI/.agents/rules/) and the
          file inventory and tier, adapter hash table, Source version citation, coverage of the defined rule IDs.
 Path: LCM_Inventory/tools/lcm_rule_drift.py
 Authors: Rolf, Claude
-Version: 10.8.7
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-29 00:00:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-477): in a sandbox the rule text is read back as live text, so init's rewrite is no drift.
 Implementation Choices (CRP-400, operator 2026-12-09): replaces the lost scratch Test-ClaudeAdapterDrift.ps1 named in the
          RULE-AUTH-001 [Claude] annotation. Run only where drift can arise: Submit-ReviewResult.ps1 calls it for an LCM_AI

@@ -6,8 +6,8 @@
   until each targeted drive letter is unavailable.
   Path: LCM_Inventory/tools/Dismount-MacriumCurrentBaseline.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
-  Date: 2026-11-10 20:30:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .NOTES
   Elevated Operations:
     - Dismount-MacriumBaseline: Detaches baseline candidate drive via elevated worker or daemon.

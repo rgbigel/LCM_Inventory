@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 10.8.40
+Version: 11.0.0
 Status: Authoritative Implementation  
-Date: 2026-12-29 12:37:55  
+Date: 2026-12-29 18:45:17  
 
 ---
 
@@ -762,7 +762,7 @@ The catalog build is the main writer of the store. Steps in order:
 
 1. Scan: every location of `Get-LcmToolScanLocations` (`modules/LcmToolScanLocations.psm1`): `LCM_Inventory\tools`
    (`*.ps1`, `*.py`), `LCM_Inventory\tools\automation` (`*.ahk`), `General_Tools\tools` (`*.ps1`),
-   `SystemConfiguration\Source` and its subfolders (`@*`, `*.ps1`, `*.cmd`), `HaSSD06`, `HaSSD06\tools`,
+   `SystemConfiguration\tools` and its subfolders (`@*`, `*.ps1`, `*.cmd`), `HaSSD06`, `HaSSD06\tools`,
    `HaSSD06_Inventory\tools`, `LCM_Supervision\tools`, `LCM_Supervision_Inventory\tools`; skipped: `scratch`, `.venv`,
    `__pycache__`, `LCM_Inventory\Cmd`, `LCM_Inventory\DoT`; a symbolic link counts once with its target. The type
    follows the extension (PowerShell, Python, Batch, Executable, Registry, Shortcut, Instruction, AutoHotkey).

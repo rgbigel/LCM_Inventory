@@ -3,8 +3,8 @@
 net session >nul 2>&1
 if %errorlevel% neq 0 goto :lcm_elevate
 echo # [LCM Launcher] %~nx0 - Goal: Repair-SystemAcl execution tool.
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\Source\Repair-SystemAcl.ps1" %*
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\tools\Repair-SystemAcl.ps1" %*
 exit /b %errorlevel%
 :lcm_elevate
-call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\SystemConfiguration\Source\Repair-SystemAcl.ps1\" %*"
+call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\SystemConfiguration\tools\Repair-SystemAcl.ps1\" %*"
 exit /b %errorlevel%

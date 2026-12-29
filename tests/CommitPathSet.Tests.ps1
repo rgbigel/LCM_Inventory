@@ -7,8 +7,8 @@
              2026-12-13 (a failed attempt left every path staged, the rerun found "no committable changes").
     Path: LCM_Inventory/tests/CommitPathSet.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.8.0
-    Date: 2026-12-13 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
 #>
 
 BeforeAll {

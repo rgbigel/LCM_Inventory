@@ -5,8 +5,8 @@ Purpose: Unit tests for CRP-363: call scan (tools/lcm_atom_calls.py), atom rows 
          horizontal table scrolling of the standard display templates.
 Path: LCM_Inventory/tests/test_lcm_atoms.py
 Authors: Rolf, Claude
-Version: 10.8.1
-Date: 2026-12-20 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-390 B3): the Inventory Explorer bounds its table area through the page layout (page =
   window height, no page scroll, the table area takes the rest: flex 1 1 auto, min-height 0) instead of a max-height;
   the test checks that layout (the requirement of T5 is unchanged).

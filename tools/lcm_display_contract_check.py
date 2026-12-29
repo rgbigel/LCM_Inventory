@@ -7,9 +7,9 @@ Purpose: Checks every registered standard display against the display contract (
          lcm-display-nav.js ran) and reports deviations.
 Path: LCM_Inventory/tools/lcm_display_contract_check.py
 Authors: Rolf, Claude
-Version: 10.8.0
+Version: 11.0.0
 Status: Draft
-Date: 2026-12-20 00:00:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-390 T3): only Python is a registered runtime (RULE-PY-010) and its standard library has no
   WebSocket client, so the check reads the DOM that headless Edge dumps after loading (--dump-dom; headless Edge as in
   RULE-DSP-007); Edge is found through the Windows App Paths entry. Checked per display: the standard control group

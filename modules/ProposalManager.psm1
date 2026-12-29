@@ -6,7 +6,7 @@
 #          batch operations, review granularity ('coarse' | 'tight'), repo review queue inspection,
 #          and persistent ledger storage in LCM_Inventory.
 # Authors: Rolf, Claude, LCM_AI Engine
-# Version: 10.8.19
+# Version: 11.0.0
 # Implementation Choices (CRP-358 step 4): the live ledger is proposals.db. Get-ProposalStore returns the export of the
 #          tables and item texts (lcm_proposal_store.py; export text cached per database write time); Set-ProposalStore
 #          imports into it. Step 5 (2026-12-01): proposals.json no longer exists in the live store; Get-ProposalStorePath
@@ -25,7 +25,7 @@
 #          '<nnn>_CRP-<Slug>' to '<nnn>_BUG-<Slug>' and its documents '<Prefix> CRP-<nnn>.md' to '<Prefix> BUG-<nnn>.md'
 #          (RULE-LCM-011), replaces the old identity and folder inside them and updates bundle_dir, docs, plan_path and
 #          walkthrough_path. The intake prefix ('BUG:' / 'CRP:') of a title no longer enters the bundle slug.
-# Date: 2026-12-14 00:00:00
+# Date: 2026-12-29 18:45:17
 # Implementation Choices (CRP-398 T1): the lifecycle vocabulary (states, actions, transitions, legacy state / progress
 #          aliases, legacy progress and disposition per state) is no longer held as code: it is read from the tables of
 #          proposals.db that tools/lcm_lifecycle_tables.py generates from the rule table of ProposalReviewFlowPolicy.md,

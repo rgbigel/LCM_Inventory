@@ -12,8 +12,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Show-LcmDaemon.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-24 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-430): the status card shows the PE version resource of DoT/do.exe (Binary) next to
            the /status version; both come from src/do/version.go (tools/build_do.py), so a difference means the
            running daemon is not the binary on disk.

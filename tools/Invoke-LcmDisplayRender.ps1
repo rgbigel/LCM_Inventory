@@ -6,8 +6,8 @@
   Purpose: Run an internal allowlisted display renderer with auditable completion.
   Path: tools/Invoke-LcmDisplayRender.ps1
   Authors: Rolf, Copilot
-  Version: 10.8.4
-  Date: 2026-12-15 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-410): any renderable display id of the registry; the registry's render arguments
   (e.g. -DatesMode, -Html) are passed as switches.
   Implementation Choices (CRP-363 T3): a renderer ending in .py (ShowAtoms) runs with the registered python runtime

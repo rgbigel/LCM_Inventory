@@ -6,8 +6,8 @@
   Purpose: Covers viewer snapshot creation, route contracts and non-launching safety.
   Path: LCM_Inventory/tests/ShowFailureAnalysis.Tests.ps1
   Authors: Rolf, Copilot
-  Version: 10.8.1
-  Date: 2026-11-19 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 Describe 'Retained failure-analysis viewer' {
   BeforeAll {

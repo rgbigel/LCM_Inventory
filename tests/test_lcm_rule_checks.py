@@ -4,8 +4,8 @@ Module: tests/test_lcm_rule_checks.py
 Purpose: Tests of the relevance-checked rule checks (CRP-373).
 Path: LCM_Inventory/tests/test_lcm_rule_checks.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-27 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 """
 
 import os

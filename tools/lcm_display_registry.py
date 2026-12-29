@@ -7,8 +7,8 @@ Purpose: Registry of the standard displays (CRP-410): table standard_displays of
          display modules (they have no SQLite access of their own).
 Path: LCM_Inventory/tools/lcm_display_registry.py
 Authors: Rolf, Claude
-Version: 10.8.4
-Date: 2026-12-20 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-410):
   - The table is owned by the database (like runtimes): seed rows are inserted only when a display id is missing,
     existing rows are never overwritten; rows are never deleted (archived_at).

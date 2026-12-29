@@ -7,8 +7,8 @@
            (generated data, logs, scratch, virtual environments, build output, temporary files).
   Path: LCM_Inventory/modules/LcmReviewCompletionAtoms.psm1
   Authors: Rolf, Claude
-  Version: 10.8.10
-  Date: 2026-12-20 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
   Implementation Choices (CRP-398 / BUG-407 completion): Get-LcmChangedGovernedRepositories ignores changes inside a
     submodule (--ignore-submodules=dirty): the parent repository cannot commit them, and a rerun after a partial

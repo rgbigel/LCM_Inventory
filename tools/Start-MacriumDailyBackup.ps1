@@ -9,8 +9,8 @@
   baseline mounting atom (-Mount) to mount the newly generated backup as the writable BCR baseline.
   Path: LCM_Inventory/tools/Start-MacriumDailyBackup.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.8.3
-  Date: 2026-12-28 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (BUG-402): today's completed image is taken from the backup directory on disk through the
   atom Get-MacriumBackupStatus (modules/LcmMacriumAtoms.psm1); Macrium HTML reports are no longer parsed.
   Implementation Choices (CRP-362): -BackupType Full|Diff|Inc (default Inc, operator 2026-11-19) is passed to Reflect as -full / -diff / -inc;

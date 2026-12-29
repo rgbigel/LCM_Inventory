@@ -6,8 +6,8 @@
   Purpose: Permanently deletes archived conversations older than a specified age threshold (e.g. 1m, 3d).
   Path: LCM_Inventory\tools\Archive-Clean.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 .PARAMETER Older
   Age threshold for archived conversations to delete. Default is '1m' (older than 1 month).

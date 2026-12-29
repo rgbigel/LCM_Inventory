@@ -7,9 +7,9 @@ Purpose: Generic store engine of the LCM SQLite stores: publish projection (dump
          between table rows and their text files.
 Path: LCM_Inventory/tools/lcm_db_store.py
 Authors: Rolf, Claude
-Version: 10.8.5
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-12 18:39:57
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-358, operator 2026-12-01 option A): one tool for every store replaces the hand-written
 proposals dump, the separate strategies.sql, the tools.db dump/restore and tools/lcm_db_backup.py (absorbed). The
 projection is generic (every table, index and view of sqlite_master, rows in rowid order, no generation timestamp)

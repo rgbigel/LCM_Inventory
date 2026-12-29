@@ -7,9 +7,9 @@ Purpose: Documentation check of the governed repositories (BUG-403): finds every
          no matching main-documentation change (gate, called by Complete-Review.ps1).
 Path: LCM_Inventory/tools/lcm_doc_check.py
 Authors: Rolf, Claude
-Version: 10.8.7
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-22 00:00:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-434): a subsystem keeps its own proposal store (RULE-SUB-008, e.g.
 SystemConfiguration/docs/Proposals); the bundle of an item is looked up in LCM_Inventory/docs/Proposals first,
 then in every <repository>/docs/Proposals below the git root (ledger IDs are unique across repositories).

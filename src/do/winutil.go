@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Windows platform utilities, process attributes, and Win32 interop.
 AUTHOR         : Rolf
 DATE CREATED   : 2026-11-11 00:00:00
-LAST MODIFIED  : 2026-12-21 00:00:00
-VERSION        : 10.2.6
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================

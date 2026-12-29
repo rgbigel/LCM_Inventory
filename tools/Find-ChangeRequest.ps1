@@ -3,8 +3,8 @@ Module: tools/Find-ChangeRequest.ps1
 Purpose: Queries and displays Change Requests from the central CM index and link-mirrored proposals.
 Path: tools/Find-ChangeRequest.ps1
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.1
-Date: 2026-12-14 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Changelog:
 - 2026-10-13: Initial versioned implementation with bundle and repo filtering.
 #>

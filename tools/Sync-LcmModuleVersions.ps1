@@ -4,8 +4,8 @@
 .DESCRIPTION
     Module: tools/Sync-LcmModuleVersions.ps1
     Authors: Rolf, LCM_AI Governance
-    Version: 10.8.3
-    Date: 2026-12-20 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
     Rule: RULE-DOC-005, RULE-PS-001 - RULE-PS-014
 #>

@@ -1,9 +1,18 @@
 {
-  "generated_at": "2026-12-28 18:04:27",
+  "generated_at": "2026-12-29 18:31:42",
   "generator": "LCM_Inventory/tools/Export-LcmElevationPolicy.py",
   "source": "LCM_Inventory/data/tools/tools.db",
   "rule": "CRP-427: elevated only for an atom in the list of a tool with admin 1 and an admin user; without a caller tool the atom lists itself",
   "elevated_atoms": [
+    {
+      "script": "AuthorizeMasterUser/Source/AuthorizeMasterUser.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "authorizemasteruser",
+        "authorizemasteruserauthorizemasteruser"
+      ],
+      "parameters": ""
+    },
     {
       "script": "General_Tools/tools/@Repair_Diagnose-OneDriveSync.ps1",
       "executable": "pwsh.exe",
@@ -19,15 +28,6 @@
       "intent_keys": [
         "@repair_test-onedrivesync",
         "lcmtools@repairtestonedrivesync"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "General_Tools/tools/asus-debloater.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "asus-debloater",
-        "asusdebloater"
       ],
       "parameters": ""
     },
@@ -60,14 +60,6 @@
       "executable": "pwsh.exe",
       "intent_keys": [
         "enable"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "General_Tools/tools/GoAdm.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "goadm"
       ],
       "parameters": ""
     },
@@ -107,15 +99,6 @@
       "parameters": ""
     },
     {
-      "script": "General_Tools/tools/Set-MachineWideExecutionPolicy.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "set-machinewideexecutionpolicy",
-        "setmachinewideexecutionpolicy"
-      ],
-      "parameters": ""
-    },
-    {
       "script": "General_Tools/tools/Toggle Windows Search on off.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
@@ -137,14 +120,6 @@
       "intent_keys": [
         "uninstallautodt_bg_info",
         "uninstallautodtbginfo"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "LCM_Inventory/tools/AuthorizeMasterUser.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "authorizemasteruser"
       ],
       "parameters": ""
     },
@@ -274,7 +249,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@00-RegKeyDefaultTypeSet.cmd",
+      "script": "SystemConfiguration/tools/@00-RegKeyDefaultTypeSet.cmd",
       "executable": "cmd.exe /c",
       "intent_keys": [
         "@00-regkeydefaulttypeset",
@@ -283,7 +258,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@00-Set_System_Font_Verdana-MedionPC.reg",
+      "script": "SystemConfiguration/tools/@00-Set_System_Font_Verdana-MedionPC.reg",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@00-set_system_font_verdana-medionpc",
@@ -292,7 +267,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@00-Set_System_Font_Verdana.reg",
+      "script": "SystemConfiguration/tools/@00-Set_System_Font_Verdana.reg",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@00-set_system_font_verdana",
@@ -301,7 +276,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@00-Skip_TPM_Check_on_Dynamic_Update.cmd",
+      "script": "SystemConfiguration/tools/@00-Skip_TPM_Check_on_Dynamic_Update.cmd",
       "executable": "cmd.exe /c",
       "intent_keys": [
         "@00-skip_tpm_check_on_dynamic_update",
@@ -310,7 +285,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@02-Set_the_date_and_time_format_(ADM_systemwide).ps1",
+      "script": "SystemConfiguration/tools/@02-Set_the_date_and_time_format_(ADM_systemwide).ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@02-set_the_date_and_time_format_(adm_systemwide)",
@@ -319,7 +294,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@04-Remove_Removable_Drive_Icon.reg",
+      "script": "SystemConfiguration/tools/@04-Remove_Removable_Drive_Icon.reg",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@04-remove_removable_drive_icon",
@@ -328,7 +303,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@05-Kill_Explorer_showing_friendly_names.reg",
+      "script": "SystemConfiguration/tools/@05-Kill_Explorer_showing_friendly_names.reg",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@05-kill_explorer_showing_friendly_names",
@@ -337,7 +312,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@14-SecureDesktopOff.ps1",
+      "script": "SystemConfiguration/tools/@14-SecureDesktopOff.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@14-securedesktopoff",
@@ -346,7 +321,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@16-GoAdm_changer.ps1",
+      "script": "SystemConfiguration/tools/@16-GoAdm_changer.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@16-goadm_changer",
@@ -355,7 +330,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@17-FiraFonts.ps1",
+      "script": "SystemConfiguration/tools/@17-FiraFonts.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@17-firafonts",
@@ -364,7 +339,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@19-DefineSecureD.ps1",
+      "script": "SystemConfiguration/tools/@19-DefineSecureD.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@19-definesecured",
@@ -373,7 +348,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@20-KillLogitechUpdateFull.ps1",
+      "script": "SystemConfiguration/tools/@20-KillLogitechUpdateFull.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@20-killlogitechupdatefull"
@@ -381,7 +356,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@21-DesktopSubFoldersLauncher.cmd",
+      "script": "SystemConfiguration/tools/@21-DesktopSubFoldersLauncher.cmd",
       "executable": "cmd.exe /c",
       "intent_keys": [
         "@21-desktopsubfolderslauncher",
@@ -390,7 +365,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/@22-FixMouseFlickerInvariants.ps1",
+      "script": "SystemConfiguration/tools/@22-FixMouseFlickerInvariants.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "@22-fixmouseflickerinvariants",
@@ -399,15 +374,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/AcronisMiniFilterCleanup.cmd",
-      "executable": "cmd.exe /c",
-      "intent_keys": [
-        "acronisminifiltercleanup"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "SystemConfiguration/Source/Apply-AllCustomizations.ps1",
+      "script": "SystemConfiguration/tools/Apply-AllCustomizations.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "apply-allcustomizations",
@@ -416,24 +383,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/asus-debloater.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "systemconfigurationasusdebloater"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "SystemConfiguration/Source/Diagnose-OneDriveSync.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "diagnose-onedrivesync",
-        "diagnoseonedrivesync"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "SystemConfiguration/Source/Enter-PSSystemPrivilege.cmd",
+      "script": "SystemConfiguration/tools/Enter-PSSystemPrivilege.cmd",
       "executable": "cmd.exe /c",
       "intent_keys": [
         "enter-pssystemprivilege",
@@ -442,7 +392,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Enter-XYSystemPrivilege.cmd",
+      "script": "SystemConfiguration/tools/Enter-XYSystemPrivilege.cmd",
       "executable": "cmd.exe /c",
       "intent_keys": [
         "enter-xysystemprivilege",
@@ -451,15 +401,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Forced USO Unlock.cmd",
-      "executable": "cmd.exe /c",
-      "intent_keys": [
-        "forced uso unlock"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "SystemConfiguration/Source/Get-SystemAclAudit.ps1",
+      "script": "SystemConfiguration/tools/Get-SystemAclAudit.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "get-systemaclaudit",
@@ -468,35 +410,35 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/GoAdm.ps1",
+      "script": "SystemConfiguration/tools/GoAdm.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
-        "systemconfigurationgoadm"
+        "goadm"
       ],
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Invoke-AcronisMiniFilterCleanup.cmd",
+      "script": "SystemConfiguration/tools/Invoke-AcronisMiniFilterCleanup.cmd",
       "executable": "cmd.exe /c",
       "intent_keys": [
+        "acronisminifiltercleanup",
         "invoke-acronisminifiltercleanup",
-        "invokeacronisminifiltercleanup",
-        "systemconfigurationacronisminifiltercleanup"
+        "invokeacronisminifiltercleanup"
       ],
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Invoke-AsusDebloater.ps1",
+      "script": "SystemConfiguration/tools/Invoke-AsusDebloater.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
+        "asusdebloater",
         "invoke-asusdebloater",
-        "invokeasusdebloater",
-        "systemconfigurationinvokeasusdebloater"
+        "invokeasusdebloater"
       ],
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Kill-LogitechUpdate.ps1",
+      "script": "SystemConfiguration/tools/Kill-LogitechUpdate.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "kill-logitechupdate",
@@ -506,16 +448,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/PS_SystemPrivilege.cmd",
-      "executable": "cmd.exe /c",
-      "intent_keys": [
-        "ps_systemprivilege",
-        "pssystemprivilege"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "SystemConfiguration/Source/Repair-EdgeWebViewRuntime.ps1",
+      "script": "SystemConfiguration/tools/Repair-EdgeWebViewRuntime.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "repair-edgewebviewruntime",
@@ -524,7 +457,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Repair-SystemAcl.ps1",
+      "script": "SystemConfiguration/tools/Repair-SystemAcl.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "repair-systemacl",
@@ -533,7 +466,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Reset-RecycleBin.ps1",
+      "script": "SystemConfiguration/tools/Reset-RecycleBin.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "reset-recyclebin",
@@ -542,7 +475,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Restore-EnvironmentRegistryKeys.ps1",
+      "script": "SystemConfiguration/tools/Restore-EnvironmentRegistryKeys.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "restore-environmentregistrykeys",
@@ -551,7 +484,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Set-BluetoothAlwaysOn.ps1",
+      "script": "SystemConfiguration/tools/Set-BluetoothAlwaysOn.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "set-bluetoothalwayson",
@@ -560,15 +493,16 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Set-MachineWideExecutionPolicy.ps1",
+      "script": "SystemConfiguration/tools/Set-MachineWideExecutionPolicy.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
-        "systemconfigurationsetmachinewideexecutionpolicy"
+        "set-machinewideexecutionpolicy",
+        "setmachinewideexecutionpolicy"
       ],
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Set-MouseFlickerInvariants.ps1",
+      "script": "SystemConfiguration/tools/Set-MouseFlickerInvariants.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "set-mouseflickerinvariants",
@@ -578,7 +512,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Set-SecureDVolume.ps1",
+      "script": "SystemConfiguration/tools/Set-SecureDVolume.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "set-securedvolume",
@@ -588,7 +522,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Set-WindowsSearchService.ps1",
+      "script": "SystemConfiguration/tools/Set-WindowsSearchService.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "set-windowssearchservice",
@@ -597,15 +531,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/SetBluetoothAlwaysOn.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "systemconfigurationsetbluetoothalwayson"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "SystemConfiguration/Source/Test-OneDriveSync.ps1",
+      "script": "SystemConfiguration/tools/Test-OneDriveSync.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "test-onedrivesync",
@@ -614,7 +540,7 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/ToggleSecure.ps1",
+      "script": "SystemConfiguration/tools/ToggleSecure.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "togglesecure"
@@ -622,25 +548,19 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/Source/Unlock-ForcedUSO.cmd",
+      "script": "SystemConfiguration/tools/Unlock-ForcedUSO.cmd",
       "executable": "cmd.exe /c",
       "intent_keys": [
         "unlock-forceduso",
         "unlockforceduso"
       ],
       "parameters": ""
-    },
-    {
-      "script": "SystemConfiguration/Source/XY_SystemPrivilege.cmd",
-      "executable": "cmd.exe /c",
-      "intent_keys": [
-        "xy_systemprivilege",
-        "xysystemprivilege"
-      ],
-      "parameters": ""
     }
   ],
   "tools": {
+    "AuthorizeMasterUser\\Source\\AuthorizeMasterUser.ps1": 0,
+    "BackgroundModifier\\Source\\BackgroundModifier.ps1": 0,
+    "BootEntryManager\\Source\\BootEntryManager.ps1": 0,
     "General_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": 1,
     "General_Tools\\tools\\@Repair_Test-OneDriveSync.ps1": 1,
     "General_Tools\\tools\\AHK\\CapsOff.ahk": 0,
@@ -674,7 +594,6 @@
     "General_Tools\\tools\\GetTailFileContent.ps1": 0,
     "General_Tools\\tools\\Get_SamurizeInfo.ps1": 0,
     "General_Tools\\tools\\Git_Restore_HubToLocal_All.ps1": 0,
-    "General_Tools\\tools\\GoAdm.ps1": 1,
     "General_Tools\\tools\\Install-GoEnvironment.ps1": 1,
     "General_Tools\\tools\\InstallAutoDT_BG_Info.ps1": 1,
     "General_Tools\\tools\\Invoke-CopilotReasoningAnalysis.ps1": 0,
@@ -699,7 +618,6 @@
     "General_Tools\\tools\\RunShell.ps1": 0,
     "General_Tools\\tools\\SafeCopy.ps1": 0,
     "General_Tools\\tools\\SafelyRepairUserProfile.ps1": 0,
-    "General_Tools\\tools\\Set-MachineWideExecutionPolicy.ps1": 1,
     "General_Tools\\tools\\SetUser_Env.ps1": 0,
     "General_Tools\\tools\\Set_PS_Env_Machine.ps1": 0,
     "General_Tools\\tools\\ShortPromptPS.ps1": 0,
@@ -708,15 +626,12 @@
     "General_Tools\\tools\\Split-TextFile.ps1": 0,
     "General_Tools\\tools\\Sync-LCMResearchSnapshot.ps1": 0,
     "General_Tools\\tools\\Test-FileReadIntegrity.ps1": 0,
-    "General_Tools\\tools\\Test-PowerShellHklmState.ps1": 0,
     "General_Tools\\tools\\Test-RepoReadiness.ps1": 0,
     "General_Tools\\tools\\Toggle Windows Search on off.ps1": 1,
     "General_Tools\\tools\\Uninstall.ps1": 1,
     "General_Tools\\tools\\UninstallAutoDT_BG_Info.ps1": 1,
     "General_Tools\\tools\\Verifyer.ps1": 0,
-    "General_Tools\\tools\\asus-debloater.ps1": 1,
     "General_Tools\\tools\\deactivate.ps1": 0,
-    "General_Tools\\tools\\search certificate stores for private key container Guids.ps1": 0,
     "HaSSD06\\analyze_lcm_components.py": 0,
     "HaSSD06\\build_matrix.py": 0,
     "HaSSD06\\check_specific.py": 0,
@@ -745,6 +660,11 @@
     "HaSSD06_Inventory\\tools\\Test-RepoReadiness.ps1": 0,
     "HaSSD06_Inventory\\tools\\Update-HaInventory.ps1": 0,
     "HaSSD06_Inventory\\tools\\extract_ha_central_registry.py": 0,
+    "LCM_Inventory\\DoT\\RenameProposal.cmd": 0,
+    "LCM_Inventory\\DoT\\ShowCrpDates.cmd": 0,
+    "LCM_Inventory\\DoT\\do.cmd": 0,
+    "LCM_Inventory\\DoT\\do.exe": 0,
+    "LCM_Inventory\\DoT\\run.cmd": 0,
     "LCM_Inventory\\tools\\APPLY.ps1": 0,
     "LCM_Inventory\\tools\\Absorb-LcmContextRemark.ps1": 0,
     "LCM_Inventory\\tools\\Advance-Governance.ps1": 0,
@@ -756,6 +676,7 @@
     "LCM_Inventory\\tools\\Complete-Review.ps1": 0,
     "LCM_Inventory\\tools\\Complete-ReviewCohort.ps1": 0,
     "LCM_Inventory\\tools\\Complete-ToolDocumentation.ps1": 0,
+    "LCM_Inventory\\tools\\ConvertTo-WorkspaceUtf8.ps1": 0,
     "LCM_Inventory\\tools\\Create-LCM_Baseline.ps1": 0,
     "LCM_Inventory\\tools\\Create-LcmTool.ps1": 1,
     "LCM_Inventory\\tools\\Disable-WakeDevices.ps1": 1,
@@ -765,6 +686,7 @@
     "LCM_Inventory\\tools\\Export-LcmKnowledgeBase.ps1": 0,
     "LCM_Inventory\\tools\\Find-ChangeRequest.ps1": 0,
     "LCM_Inventory\\tools\\Fix-Documentation.ps1": 1,
+    "LCM_Inventory\\tools\\Fix-LocalizedNames.ps1": 0,
     "LCM_Inventory\\tools\\Format-LcmMarkdownDiagrams.ps1": 0,
     "LCM_Inventory\\tools\\Generate-Log.ps1": 0,
     "LCM_Inventory\\tools\\Get-GeminiInboxStatus.ps1": 0,
@@ -834,6 +756,7 @@
     "LCM_Inventory\\tools\\Set-LcmMachineRegistry.ps1": 1,
     "LCM_Inventory\\tools\\Set-LcmReliefMode.ps1": 0,
     "LCM_Inventory\\tools\\Set-LcmWindowZone.py": 0,
+    "LCM_Inventory\\tools\\Set-OneDriveGitExclusions.ps1": 0,
     "LCM_Inventory\\tools\\Set-RealRepoTestPlan.ps1": 0,
     "LCM_Inventory\\tools\\Show-Actions.ps1": 0,
     "LCM_Inventory\\tools\\Show-Atoms.py": 0,
@@ -860,6 +783,7 @@
     "LCM_Inventory\\tools\\Show-ToolsExplorer.ps1": 0,
     "LCM_Inventory\\tools\\Start-MacriumDailyBackup.ps1": 1,
     "LCM_Inventory\\tools\\Start-RemoteBridge.ps1": 0,
+    "LCM_Inventory\\tools\\Stop-StuckGitProcess.ps1": 0,
     "LCM_Inventory\\tools\\Submit-ReviewResult.ps1": 0,
     "LCM_Inventory\\tools\\Sync-GeminiInbox.ps1": 0,
     "LCM_Inventory\\tools\\Sync-LcmAppCatalog.ps1": 0,
@@ -885,6 +809,7 @@
     "LCM_Inventory\\tools\\Test-RealRepoProposalCleanup.ps1": 0,
     "LCM_Inventory\\tools\\Test-RepoReadiness.ps1": 0,
     "LCM_Inventory\\tools\\Test-ReviewCommitGate.ps1": 0,
+    "LCM_Inventory\\tools\\Test-WorkspaceAsciiCompliance.ps1": 0,
     "LCM_Inventory\\tools\\Update-Gemini.ps1": 0,
     "LCM_Inventory\\tools\\Update-Proposal.ps1": 0,
     "LCM_Inventory\\tools\\Update-ToolCatalog.ps1": 0,
@@ -923,86 +848,87 @@
     "LCM_Supervision\\tools\\Show-Supervision.ps1": 0,
     "LCM_Supervision\\tools\\Test-RepoReadiness.ps1": 0,
     "LCM_Supervision_Inventory\\tools\\lcm_supervision_store.py": 0,
-    "SystemConfiguration\\Source\\@00-RegKeyDefaultTypeSet.cmd": 1,
-    "SystemConfiguration\\Source\\@00-Set_System_Font_Verdana-MedionPC.reg": 1,
-    "SystemConfiguration\\Source\\@00-Set_System_Font_Verdana.reg": 1,
-    "SystemConfiguration\\Source\\@00-Skip_TPM_Check_on_Dynamic_Update.cmd": 1,
-    "SystemConfiguration\\Source\\@01-Use_GPEDIT.msc_to_disable_Encryption.txt": 0,
-    "SystemConfiguration\\Source\\@02-Set_the_date_and_time_format_(ADM_systemwide).ps1": 1,
-    "SystemConfiguration\\Source\\@03-Set_the_date_and_time_format_(HKCU_and_Current).reg": 0,
-    "SystemConfiguration\\Source\\@04-Remove_Removable_Drive_Icon.reg": 1,
-    "SystemConfiguration\\Source\\@05-Kill_Explorer_showing_friendly_names.reg": 1,
-    "SystemConfiguration\\Source\\@06-ConfigureEasyContextMenu.lnk": 0,
-    "SystemConfiguration\\Source\\@07-Autorun_Entry_for_RenderLockScreen.cmd": 0,
-    "SystemConfiguration\\Source\\@08-WinSetView.lnk": 0,
-    "SystemConfiguration\\Source\\@09-Use_Stylefolder_for_Folder_Comments.txt": 0,
-    "SystemConfiguration\\Source\\@10-More_Options_OFF.reg": 0,
-    "SystemConfiguration\\Source\\@11-FileMenuTools.lnk": 0,
-    "SystemConfiguration\\Source\\@12-WinaeroTweaker.lnk": 0,
-    "SystemConfiguration\\Source\\@13-PowerToys.lnk": 0,
-    "SystemConfiguration\\Source\\@14-SecureDesktopOff.ps1": 1,
-    "SystemConfiguration\\Source\\@15-PS7AppKiller.ps1": 0,
-    "SystemConfiguration\\Source\\@16-GoAdm_changer.ps1": 1,
-    "SystemConfiguration\\Source\\@17-FiraFonts.ps1": 1,
-    "SystemConfiguration\\Source\\@18-ShellNewPS1.ps1": 0,
-    "SystemConfiguration\\Source\\@19-DefineSecureD.ps1": 1,
-    "SystemConfiguration\\Source\\@20-KillLogitechUpdateFull.ps1": 1,
-    "SystemConfiguration\\Source\\@21-DesktopSubFoldersLauncher.cmd": 1,
-    "SystemConfiguration\\Source\\@22-FixMouseFlickerInvariants.ps1": 1,
-    "SystemConfiguration\\Source\\AcronisMiniFilterCleanup.cmd": 1,
-    "SystemConfiguration\\Source\\Apply-AllCustomizations.ps1": 1,
-    "SystemConfiguration\\Source\\Build-MacriumScheduleTemplate.ps1": 0,
-    "SystemConfiguration\\Source\\ConvertTo-WorkspaceUtf8.ps1": 0,
-    "SystemConfiguration\\Source\\Diagnose-OneDriveSync.ps1": 1,
-    "SystemConfiguration\\Source\\DismItFromE.cmd": 0,
-    "SystemConfiguration\\Source\\Enter-CmdAdmin.cmd": 0,
-    "SystemConfiguration\\Source\\Enter-PSSystemPrivilege.cmd": 1,
-    "SystemConfiguration\\Source\\Enter-XYSystemPrivilege.cmd": 1,
-    "SystemConfiguration\\Source\\Fix-LocalizedNames.ps1": 0,
-    "SystemConfiguration\\Source\\Forced USO Unlock.cmd": 1,
-    "SystemConfiguration\\Source\\Get-ChkdskBootLog.ps1": 0,
-    "SystemConfiguration\\Source\\Get-DevicePathFromDeviceName.ps1": 0,
-    "SystemConfiguration\\Source\\Get-InternetConnectivityData.ps1": 0,
-    "SystemConfiguration\\Source\\Get-SystemAclAudit.ps1": 1,
-    "SystemConfiguration\\Source\\Get-vEthernetData.ps1": 0,
-    "SystemConfiguration\\Source\\GetInternetConnectivityData.ps1": 0,
-    "SystemConfiguration\\Source\\GetvEthernetData.ps1": 0,
-    "SystemConfiguration\\Source\\GoAdm.ps1": 1,
-    "SystemConfiguration\\Source\\Install-MermaidCli.ps1": 0,
-    "SystemConfiguration\\Source\\Install-OCRTools.ps1": 0,
-    "SystemConfiguration\\Source\\Install-PowerShell7Runtime.ps1": 0,
-    "SystemConfiguration\\Source\\Install-Tesseract.ps1": 0,
-    "SystemConfiguration\\Source\\Invoke-AcronisMiniFilterCleanup.cmd": 1,
-    "SystemConfiguration\\Source\\Invoke-AsusDebloater.ps1": 1,
-    "SystemConfiguration\\Source\\Invoke-BatchOcr.ps1": 0,
-    "SystemConfiguration\\Source\\Kill-LogitechUpdate.ps1": 1,
-    "SystemConfiguration\\Source\\PS_SystemPrivilege.cmd": 1,
-    "SystemConfiguration\\Source\\Repair-EdgeWebViewRuntime.ps1": 1,
-    "SystemConfiguration\\Source\\Repair-ExternalToolPaths.ps1": 1,
-    "SystemConfiguration\\Source\\Repair-NodeNpm.ps1": 0,
-    "SystemConfiguration\\Source\\Repair-SystemAcl.ps1": 1,
-    "SystemConfiguration\\Source\\Repair-UserProfile.ps1": 0,
-    "SystemConfiguration\\Source\\Reset-RecycleBin.ps1": 1,
-    "SystemConfiguration\\Source\\Restore-EnvironmentRegistryKeys.ps1": 1,
-    "SystemConfiguration\\Source\\Save-Clipboard.ps1": 0,
-    "SystemConfiguration\\Source\\Search-Everywhere.cmd": 0,
-    "SystemConfiguration\\Source\\Set-BluetoothAlwaysOn.ps1": 1,
-    "SystemConfiguration\\Source\\Set-MachineWideExecutionPolicy.ps1": 1,
-    "SystemConfiguration\\Source\\Set-MouseFlickerInvariants.ps1": 1,
-    "SystemConfiguration\\Source\\Set-OneDriveGitExclusions.ps1": 0,
-    "SystemConfiguration\\Source\\Set-SecureDVolume.ps1": 1,
-    "SystemConfiguration\\Source\\Set-WindowsSearchService.ps1": 1,
-    "SystemConfiguration\\Source\\SetBluetoothAlwaysOn.ps1": 1,
-    "SystemConfiguration\\Source\\Stop-StuckGitProcess.ps1": 0,
-    "SystemConfiguration\\Source\\Test-OneDriveSync.ps1": 1,
-    "SystemConfiguration\\Source\\Test-PowerShellHklmState.ps1": 0,
-    "SystemConfiguration\\Source\\Test-UserProfileHealth.ps1": 0,
-    "SystemConfiguration\\Source\\Test-WorkspaceAsciiCompliance.ps1": 0,
-    "SystemConfiguration\\Source\\ToggleSecure.ps1": 1,
-    "SystemConfiguration\\Source\\Unlock-ForcedUSO.cmd": 1,
-    "SystemConfiguration\\Source\\XY_SystemPrivilege.cmd": 1,
-    "SystemConfiguration\\Source\\asus-debloater.ps1": 1,
-    "SystemConfiguration\\Source\\search certificate stores for private key container Guids.ps1": 0
+    "SystemConfiguration\\tools\\-- 2 Remove 6 Extra Folders from Windows 10 This PC.reg": 0,
+    "SystemConfiguration\\tools\\-- 2a Remove 6 Extra Folders from Windows 10 This PC-MedionPC-2.reg": 0,
+    "SystemConfiguration\\tools\\-- 2b Remove_all_folders_from_This_PC_in_File_Explorer.reg": 0,
+    "SystemConfiguration\\tools\\--_2_Remove_6_Extra_Folders_from_Windows_10_This_PC.reg": 0,
+    "SystemConfiguration\\tools\\--_2a_Remove_6_Extra_Folders_from_Windows_10_This_PC-MedionPC-2.reg": 0,
+    "SystemConfiguration\\tools\\--_2b_Remove_all_folders_from_This_PC_in_File_Explorer.reg": 0,
+    "SystemConfiguration\\tools\\--_2c_Restore_System_Font_Segoe.reg": 0,
+    "SystemConfiguration\\tools\\11_Restore_the_classic_context_menus_in_Windows_11.reg": 0,
+    "SystemConfiguration\\tools\\9_Use_Stylefolder_for_Folder_Comments.txt": 0,
+    "SystemConfiguration\\tools\\@00-RegKeyDefaultTypeSet.cmd": 1,
+    "SystemConfiguration\\tools\\@00-Set_System_Font_Verdana-MedionPC.reg": 1,
+    "SystemConfiguration\\tools\\@00-Set_System_Font_Verdana.reg": 1,
+    "SystemConfiguration\\tools\\@00-Skip_TPM_Check_on_Dynamic_Update.cmd": 1,
+    "SystemConfiguration\\tools\\@01-Use_GPEDIT.msc_to_disable_Encryption.txt": 0,
+    "SystemConfiguration\\tools\\@02-Set_the_date_and_time_format_(ADM_systemwide).ps1": 1,
+    "SystemConfiguration\\tools\\@03-Set_the_date_and_time_format_(HKCU_and_Current).reg": 0,
+    "SystemConfiguration\\tools\\@04-Remove_Removable_Drive_Icon.reg": 1,
+    "SystemConfiguration\\tools\\@05-Kill_Explorer_showing_friendly_names.reg": 1,
+    "SystemConfiguration\\tools\\@06-ConfigureEasyContextMenu.lnk": 0,
+    "SystemConfiguration\\tools\\@07-Autorun_Entry_for_RenderLockScreen.cmd": 0,
+    "SystemConfiguration\\tools\\@08-WinSetView.lnk": 0,
+    "SystemConfiguration\\tools\\@09-Use_Stylefolder_for_Folder_Comments.txt": 0,
+    "SystemConfiguration\\tools\\@10-More_Options_OFF.reg": 0,
+    "SystemConfiguration\\tools\\@11-FileMenuTools.lnk": 0,
+    "SystemConfiguration\\tools\\@12-WinaeroTweaker.lnk": 0,
+    "SystemConfiguration\\tools\\@13-PowerToys.lnk": 0,
+    "SystemConfiguration\\tools\\@14-SecureDesktopOff.ps1": 1,
+    "SystemConfiguration\\tools\\@15-PS7AppKiller.ps1": 0,
+    "SystemConfiguration\\tools\\@16-GoAdm_changer.ps1": 1,
+    "SystemConfiguration\\tools\\@17-FiraFonts.ps1": 1,
+    "SystemConfiguration\\tools\\@18-ShellNewPS1.ps1": 0,
+    "SystemConfiguration\\tools\\@19-DefineSecureD.ps1": 1,
+    "SystemConfiguration\\tools\\@20-KillLogitechUpdateFull.ps1": 1,
+    "SystemConfiguration\\tools\\@21-DesktopSubFoldersLauncher.cmd": 1,
+    "SystemConfiguration\\tools\\@22-FixMouseFlickerInvariants.ps1": 1,
+    "SystemConfiguration\\tools\\Add_all_folders_to_This_PC_in_File_Explorer.reg": 0,
+    "SystemConfiguration\\tools\\Apply-AllCustomizations.ps1": 1,
+    "SystemConfiguration\\tools\\Build-MacriumScheduleTemplate.ps1": 0,
+    "SystemConfiguration\\tools\\DismItFromE.cmd": 0,
+    "SystemConfiguration\\tools\\Enter-CmdAdmin.cmd": 0,
+    "SystemConfiguration\\tools\\Enter-PSSystemPrivilege.cmd": 1,
+    "SystemConfiguration\\tools\\Enter-XYSystemPrivilege.cmd": 1,
+    "SystemConfiguration\\tools\\Get-ChkdskBootLog.ps1": 0,
+    "SystemConfiguration\\tools\\Get-DevicePathFromDeviceName.ps1": 0,
+    "SystemConfiguration\\tools\\Get-InternetConnectivityData.ps1": 0,
+    "SystemConfiguration\\tools\\Get-SystemAclAudit.ps1": 1,
+    "SystemConfiguration\\tools\\Get-vEthernetData.ps1": 0,
+    "SystemConfiguration\\tools\\GoAdm.ps1": 1,
+    "SystemConfiguration\\tools\\Install-MermaidCli.ps1": 0,
+    "SystemConfiguration\\tools\\Install-OCRTools.ps1": 0,
+    "SystemConfiguration\\tools\\Install-PowerShell7Runtime.ps1": 0,
+    "SystemConfiguration\\tools\\Install-Tesseract.ps1": 0,
+    "SystemConfiguration\\tools\\Invoke-AcronisMiniFilterCleanup.cmd": 1,
+    "SystemConfiguration\\tools\\Invoke-AsusDebloater.ps1": 1,
+    "SystemConfiguration\\tools\\Invoke-BatchOcr.ps1": 0,
+    "SystemConfiguration\\tools\\Kill-LogitechUpdate.ps1": 1,
+    "SystemConfiguration\\tools\\New Text Document.txt": 0,
+    "SystemConfiguration\\tools\\Repair-EdgeWebViewRuntime.ps1": 1,
+    "SystemConfiguration\\tools\\Repair-ExternalToolPaths.ps1": 1,
+    "SystemConfiguration\\tools\\Repair-NodeNpm.ps1": 0,
+    "SystemConfiguration\\tools\\Repair-SystemAcl.ps1": 1,
+    "SystemConfiguration\\tools\\Repair-UserProfile.ps1": 0,
+    "SystemConfiguration\\tools\\Reset-RecycleBin.ps1": 1,
+    "SystemConfiguration\\tools\\Restore Extra Folders in Windows 10 This PC.reg": 0,
+    "SystemConfiguration\\tools\\Restore-EnvironmentRegistryKeys.ps1": 1,
+    "SystemConfiguration\\tools\\Save-Clipboard.ps1": 0,
+    "SystemConfiguration\\tools\\Search-Everywhere.cmd": 0,
+    "SystemConfiguration\\tools\\Set-BluetoothAlwaysOn.ps1": 1,
+    "SystemConfiguration\\tools\\Set-MachineWideExecutionPolicy.ps1": 1,
+    "SystemConfiguration\\tools\\Set-MouseFlickerInvariants.ps1": 1,
+    "SystemConfiguration\\tools\\Set-SecureDVolume.ps1": 1,
+    "SystemConfiguration\\tools\\Set-WindowsSearchService.ps1": 1,
+    "SystemConfiguration\\tools\\Test-OneDriveSync.ps1": 1,
+    "SystemConfiguration\\tools\\Test-PowerShellHklmState.ps1": 0,
+    "SystemConfiguration\\tools\\Test-UserProfileHealth.ps1": 0,
+    "SystemConfiguration\\tools\\ToggleSecure.ps1": 1,
+    "SystemConfiguration\\tools\\Unlock-ForcedUSO.cmd": 1,
+    "SystemConfiguration\\tools\\Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3.txt": 0,
+    "SystemConfiguration\\tools\\force_office_links_desktop.reg": 0,
+    "SystemConfiguration\\tools\\search certificate stores for private key container Guids.ps1": 0,
+    "VolumeInventory\\src\\VolumeInventory.ps1": 0
   },
   "allowed_atoms": {
     "General_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": [
@@ -1028,9 +954,6 @@
     "General_Tools\\tools\\Enable.ps1": [
       "enable"
     ],
-    "General_Tools\\tools\\GoAdm.ps1": [
-      "goadm"
-    ],
     "General_Tools\\tools\\Install-GoEnvironment.ps1": [
       "install-goenvironment"
     ],
@@ -1043,9 +966,6 @@
     "General_Tools\\tools\\RenameTestFolders.ps1": [
       "renametestfolders"
     ],
-    "General_Tools\\tools\\Set-MachineWideExecutionPolicy.ps1": [
-      "set-machinewideexecutionpolicy"
-    ],
     "General_Tools\\tools\\Toggle Windows Search on off.ps1": [
       "toggle windows search on off"
     ],
@@ -1054,9 +974,6 @@
     ],
     "General_Tools\\tools\\UninstallAutoDT_BG_Info.ps1": [
       "uninstallautodt_bg_info"
-    ],
-    "General_Tools\\tools\\asus-debloater.ps1": [
-      "asus-debloater"
     ],
     "LCM_Inventory\\tools\\AuthorizeMasterUser.ps1": [
       "authorizemasteruser"
@@ -1136,133 +1053,112 @@
     "LCM_Inventory\\tools\\automation\\Mount-MacriumBrowseDialog.ahk": [
       "mount-macriumbrowsedialog"
     ],
-    "SystemConfiguration\\Source\\@00-RegKeyDefaultTypeSet.cmd": [
+    "SystemConfiguration\\tools\\@00-RegKeyDefaultTypeSet.cmd": [
       "@00-regkeydefaulttypeset"
     ],
-    "SystemConfiguration\\Source\\@00-Set_System_Font_Verdana-MedionPC.reg": [
+    "SystemConfiguration\\tools\\@00-Set_System_Font_Verdana-MedionPC.reg": [
       "@00-set_system_font_verdana-medionpc"
     ],
-    "SystemConfiguration\\Source\\@00-Set_System_Font_Verdana.reg": [
+    "SystemConfiguration\\tools\\@00-Set_System_Font_Verdana.reg": [
       "@00-set_system_font_verdana"
     ],
-    "SystemConfiguration\\Source\\@00-Skip_TPM_Check_on_Dynamic_Update.cmd": [
+    "SystemConfiguration\\tools\\@00-Skip_TPM_Check_on_Dynamic_Update.cmd": [
       "@00-skip_tpm_check_on_dynamic_update"
     ],
-    "SystemConfiguration\\Source\\@02-Set_the_date_and_time_format_(ADM_systemwide).ps1": [
+    "SystemConfiguration\\tools\\@02-Set_the_date_and_time_format_(ADM_systemwide).ps1": [
       "@02-set_the_date_and_time_format_(adm_systemwide)"
     ],
-    "SystemConfiguration\\Source\\@04-Remove_Removable_Drive_Icon.reg": [
+    "SystemConfiguration\\tools\\@04-Remove_Removable_Drive_Icon.reg": [
       "@04-remove_removable_drive_icon"
     ],
-    "SystemConfiguration\\Source\\@05-Kill_Explorer_showing_friendly_names.reg": [
+    "SystemConfiguration\\tools\\@05-Kill_Explorer_showing_friendly_names.reg": [
       "@05-kill_explorer_showing_friendly_names"
     ],
-    "SystemConfiguration\\Source\\@14-SecureDesktopOff.ps1": [
+    "SystemConfiguration\\tools\\@14-SecureDesktopOff.ps1": [
       "@14-securedesktopoff"
     ],
-    "SystemConfiguration\\Source\\@16-GoAdm_changer.ps1": [
+    "SystemConfiguration\\tools\\@16-GoAdm_changer.ps1": [
       "@16-goadm_changer"
     ],
-    "SystemConfiguration\\Source\\@17-FiraFonts.ps1": [
+    "SystemConfiguration\\tools\\@17-FiraFonts.ps1": [
       "@17-firafonts"
     ],
-    "SystemConfiguration\\Source\\@19-DefineSecureD.ps1": [
+    "SystemConfiguration\\tools\\@19-DefineSecureD.ps1": [
       "@19-definesecured"
     ],
-    "SystemConfiguration\\Source\\@20-KillLogitechUpdateFull.ps1": [
+    "SystemConfiguration\\tools\\@20-KillLogitechUpdateFull.ps1": [
       "@20-killlogitechupdatefull",
       "kill-logitechupdate"
     ],
-    "SystemConfiguration\\Source\\@21-DesktopSubFoldersLauncher.cmd": [
+    "SystemConfiguration\\tools\\@21-DesktopSubFoldersLauncher.cmd": [
       "@21-desktopsubfolderslauncher"
     ],
-    "SystemConfiguration\\Source\\@22-FixMouseFlickerInvariants.ps1": [
+    "SystemConfiguration\\tools\\@22-FixMouseFlickerInvariants.ps1": [
       "@22-fixmouseflickerinvariants",
       "set-mouseflickerinvariants"
     ],
-    "SystemConfiguration\\Source\\AcronisMiniFilterCleanup.cmd": [
-      "acronisminifiltercleanup"
-    ],
-    "SystemConfiguration\\Source\\Apply-AllCustomizations.ps1": [
+    "SystemConfiguration\\tools\\Apply-AllCustomizations.ps1": [
       "apply-allcustomizations"
     ],
-    "SystemConfiguration\\Source\\Diagnose-OneDriveSync.ps1": [
-      "diagnose-onedrivesync"
-    ],
-    "SystemConfiguration\\Source\\Enter-PSSystemPrivilege.cmd": [
+    "SystemConfiguration\\tools\\Enter-PSSystemPrivilege.cmd": [
       "enter-pssystemprivilege"
     ],
-    "SystemConfiguration\\Source\\Enter-XYSystemPrivilege.cmd": [
+    "SystemConfiguration\\tools\\Enter-XYSystemPrivilege.cmd": [
       "enter-xysystemprivilege"
     ],
-    "SystemConfiguration\\Source\\Forced USO Unlock.cmd": [
-      "forced uso unlock"
-    ],
-    "SystemConfiguration\\Source\\Get-SystemAclAudit.ps1": [
+    "SystemConfiguration\\tools\\Get-SystemAclAudit.ps1": [
       "get-systemaclaudit"
     ],
-    "SystemConfiguration\\Source\\GoAdm.ps1": [
-      "systemconfigurationgoadm"
+    "SystemConfiguration\\tools\\GoAdm.ps1": [
+      "goadm"
     ],
-    "SystemConfiguration\\Source\\Invoke-AcronisMiniFilterCleanup.cmd": [
+    "SystemConfiguration\\tools\\Invoke-AcronisMiniFilterCleanup.cmd": [
       "invoke-acronisminifiltercleanup"
     ],
-    "SystemConfiguration\\Source\\Invoke-AsusDebloater.ps1": [
+    "SystemConfiguration\\tools\\Invoke-AsusDebloater.ps1": [
       "invoke-asusdebloater"
     ],
-    "SystemConfiguration\\Source\\Kill-LogitechUpdate.ps1": [
+    "SystemConfiguration\\tools\\Kill-LogitechUpdate.ps1": [
       "kill-logitechupdate"
     ],
-    "SystemConfiguration\\Source\\PS_SystemPrivilege.cmd": [
-      "ps_systemprivilege"
-    ],
-    "SystemConfiguration\\Source\\Repair-EdgeWebViewRuntime.ps1": [
+    "SystemConfiguration\\tools\\Repair-EdgeWebViewRuntime.ps1": [
       "repair-edgewebviewruntime"
     ],
-    "SystemConfiguration\\Source\\Repair-ExternalToolPaths.ps1": [
+    "SystemConfiguration\\tools\\Repair-ExternalToolPaths.ps1": [
       "set-gitroot"
     ],
-    "SystemConfiguration\\Source\\Repair-SystemAcl.ps1": [
+    "SystemConfiguration\\tools\\Repair-SystemAcl.ps1": [
       "repair-systemacl"
     ],
-    "SystemConfiguration\\Source\\Reset-RecycleBin.ps1": [
+    "SystemConfiguration\\tools\\Reset-RecycleBin.ps1": [
       "reset-recyclebin"
     ],
-    "SystemConfiguration\\Source\\Restore-EnvironmentRegistryKeys.ps1": [
+    "SystemConfiguration\\tools\\Restore-EnvironmentRegistryKeys.ps1": [
       "restore-environmentregistrykeys"
     ],
-    "SystemConfiguration\\Source\\Set-BluetoothAlwaysOn.ps1": [
+    "SystemConfiguration\\tools\\Set-BluetoothAlwaysOn.ps1": [
       "set-bluetoothalwayson"
     ],
-    "SystemConfiguration\\Source\\Set-MachineWideExecutionPolicy.ps1": [
-      "systemconfigurationsetmachinewideexecutionpolicy"
+    "SystemConfiguration\\tools\\Set-MachineWideExecutionPolicy.ps1": [
+      "set-machinewideexecutionpolicy"
     ],
-    "SystemConfiguration\\Source\\Set-MouseFlickerInvariants.ps1": [
+    "SystemConfiguration\\tools\\Set-MouseFlickerInvariants.ps1": [
       "set-mouseflickerinvariants"
     ],
-    "SystemConfiguration\\Source\\Set-SecureDVolume.ps1": [
+    "SystemConfiguration\\tools\\Set-SecureDVolume.ps1": [
       "set-securedvolume"
     ],
-    "SystemConfiguration\\Source\\Set-WindowsSearchService.ps1": [
+    "SystemConfiguration\\tools\\Set-WindowsSearchService.ps1": [
       "set-windowssearchservice"
     ],
-    "SystemConfiguration\\Source\\SetBluetoothAlwaysOn.ps1": [
-      "systemconfigurationsetbluetoothalwayson"
-    ],
-    "SystemConfiguration\\Source\\Test-OneDriveSync.ps1": [
+    "SystemConfiguration\\tools\\Test-OneDriveSync.ps1": [
       "test-onedrivesync"
     ],
-    "SystemConfiguration\\Source\\ToggleSecure.ps1": [
+    "SystemConfiguration\\tools\\ToggleSecure.ps1": [
       "togglesecure"
     ],
-    "SystemConfiguration\\Source\\Unlock-ForcedUSO.cmd": [
+    "SystemConfiguration\\tools\\Unlock-ForcedUSO.cmd": [
       "unlock-forceduso"
-    ],
-    "SystemConfiguration\\Source\\XY_SystemPrivilege.cmd": [
-      "xy_systemprivilege"
-    ],
-    "SystemConfiguration\\Source\\asus-debloater.ps1": [
-      "systemconfigurationasusdebloater"
     ]
   }
 }

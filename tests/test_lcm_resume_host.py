@@ -2,8 +2,8 @@
 Purpose: Tests of tools/lcm_resume_host.py (CRP-451).
 Path: LCM_Inventory/tests/test_lcm_resume_host.py
 Authors: Rolf, Claude (Anthropic)
-Version: 10.8.0
-Date: 2026-12-26 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 """
 
 import contextlib

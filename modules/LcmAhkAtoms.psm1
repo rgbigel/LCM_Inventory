@@ -8,8 +8,8 @@
   and surface structured execution results.
   Path: LCM_Inventory/modules/LcmAhkAtoms.psm1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.8.2
-  Date: 2026-11-20 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-345): AHK runs only as registered atoms. Invoke-LcmAhkAtom resolves
   the intent in the tool store (tools.db table tool_intents, CRP-358; executable AutoHotkey64.exe, script *.ahk) and refuses
   anything else with a log line; it also refuses an intent whose elevated flag differs from the

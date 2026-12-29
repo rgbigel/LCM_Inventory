@@ -27,8 +27,8 @@ param(
              preserving each repository-relative path and never staging or editing live files.
     Path: tools/Invoke-CompactBCompareReview.ps1
     Authors: Rolf, GitHub Copilot
-    Version: 10.8.0
-    Date: 2026-10-13 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
 #>
 
 Set-StrictMode -Version Latest

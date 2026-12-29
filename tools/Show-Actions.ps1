@@ -9,8 +9,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), RULE-PS-010 (CLI Help), and RULE-PS-011 (Interactive Desktop Dispatch).
   Path: tools/Show-Actions.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER Count
   Number of recent actions to display (Default: 5).
 .PARAMETER Subsystem

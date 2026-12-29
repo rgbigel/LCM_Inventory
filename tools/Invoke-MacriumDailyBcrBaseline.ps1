@@ -25,7 +25,7 @@
   a remount of a newer image on the same drive - refreshes its _LCM tab through the registered AHK tab atom
   instead of launching; a new window is launched only when no reusable window or no _LCM tab exists. Windows
   started before CRP-346 are adopted when exactly one window shows the _LCM tab.
-  Version: 10.8.18
+  Version: 11.0.0
   Implementation Choices (CRP-461, operator 2026-12-27): -Unpin is replaced by -UseDrive <X:> (clear the pin, review
   the newest backup file on that drive, unmounting an older baseline there after the RULE-REV-013 check). Every date
   shown or recorded for a baseline is the backup file's time; the log entry inside the image stays only the key that
@@ -34,7 +34,7 @@
   Implementation Choices (CRP-398 T1): the open states for the review scope (main path up to in_review) come from the
   lifecycle tables (Get-LcmLifecycleStates), no state list literal.
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-  Date: 2026-12-22 00:00:00
+  Date: 2026-12-29 18:45:17
   Implementation Choices (BUG-432): when a window record exists, a window BCR did not start is never adopted (its
   baseline is unknown; 2026-12-22 a foreign window was taken over after the recorded one had closed); a recorded window
   that compares another baseline stays open and is marked "[STALE: compares <drive>, current baseline <drive> - close it]".

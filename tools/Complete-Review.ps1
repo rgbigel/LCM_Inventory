@@ -10,8 +10,8 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 10.8.20
-    Date: 2026-12-22 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (CRP-434): the origin repository of an item is committed too when it is outside the
     governed list of Get-LcmChangedGovernedRepositories (a subsystem such as SystemConfiguration) and has changes on
     disk; before, such an item completed with its own repository left uncommitted.

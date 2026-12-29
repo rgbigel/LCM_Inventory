@@ -3,8 +3,8 @@ Module: ToolIntentMetrics.Tests
 Purpose: Tests for the CRP-315 tool intent metrics (call count, millisecond timestamps, carry-over by the catalog generator).
 Path: LCM_Inventory/tests/ToolIntentMetrics.Tests.ps1
 Authors: Rolf, Claude
-Version: 10.8.5
-Date: 2026-11-20 17:29:46
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices (BUG-375, CRP-358): the metrics are written into an isolated copy of tools.db (LCM_TOOLS_DB_PATH in
 TestDrive), never into the live store; the carry-over through Update-ToolCatalog.ps1 is checked in its source instead of
 running the generator against the live catalog.

@@ -3,8 +3,8 @@ Module: LcmElevatedDaemon.Tests
 Purpose: Display delivery headers of LcmDisplayHttp.psm1 (CRP-309); the PowerShell daemon classes are removed (CRP-431).
 Path: LCM_Inventory/tests/LcmElevatedDaemon.Tests.ps1
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.4
-Date: 2026-11-20 17:29:46
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 #>
 
 BeforeAll {

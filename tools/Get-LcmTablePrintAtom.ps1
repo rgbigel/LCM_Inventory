@@ -9,8 +9,8 @@
   Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Get-LcmTablePrintAtom.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER Inline
   Returns the raw JavaScript content wrapped in <script> tags for direct single-file HTML inlining.
 .PARAMETER RawScriptOnly

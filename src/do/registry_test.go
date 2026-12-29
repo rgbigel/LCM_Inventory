@@ -6,8 +6,8 @@ DESCRIPTION    : Tests of the standard display registry (CRP-410): route and id 
                  containment, Back target injection, home page for browsers at /.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-15 00:00:00
-LAST MODIFIED  : 2026-12-18 00:00:00
-VERSION        : 10.2.14
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================

@@ -2,8 +2,8 @@
    LCM TOOL CATALOG CASCADED EXTENSION (LCMToolCatalog.css)
    Tool Explorer specific styles cascading over StandardTableDisplay.css.
    Governed Owner: LCM_Inventory/assets/LCMToolCatalog.css
-   Version: 10.8.1
-   Date: 2026-12-19 14:00:31
+   Version: 11.0.0
+   Date: 2026-12-29 18:45:17
    Implementation Choices (CRP-410 live test O14): every Tool Explorer color is a token (--te-*) defined once for dark
      mode (:root, the GitHub-dark values used before) and once for light mode (body.light-theme); light mode uses the
      canonical RULE-DSP-001 palette (Control Hub tokens: canvas, surface, ink, muted, line, blue, green, amber, red,

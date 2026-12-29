@@ -7,9 +7,9 @@ Purpose: Guided operator live review (CRP-386, option A): the AI guides the step
          section "Operator Live Test" and tells the acceptance review (AR) whether the live review is complete.
 Path: LCM_Inventory/tools/lcm_live_review.py
 Authors: Rolf, Claude
-Version: 10.8.7
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-22 15:02:49
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-386): the step script is the "Live Test" table of the item's Specification (columns #,
 Action, Expected, Gate 0); tables live_review_runs / live_review_steps in proposals.db (schema setup through
 guarded_schema_setup: automatic restructuring backup; publish projection in proposals.sql at push); a failed step

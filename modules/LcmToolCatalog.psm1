@@ -10,8 +10,8 @@
   Purpose: Loads the governed tool catalog and generates the HTTP-backed Tool Explorer.
   Path: tools/modules/LcmToolCatalog.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.11
-  Date: 2026-12-22 12:44:38
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (BUG-429): the details dialog labels the command as the one the DO daemon runs
   (/api/action, synchronous); the DO decides elevation.
 Implementation Choices (CRP-382 S4): the metric cards User, Admin, Invariants and Customizations carry ids, so the live

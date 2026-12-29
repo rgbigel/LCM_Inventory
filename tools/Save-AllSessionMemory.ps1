@@ -11,8 +11,8 @@
            The narrative parts of ACTIVE_CONTEXT.md are written by the agent, not by this script.
   Path: LCM_Inventory/tools/Save-AllSessionMemory.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-11-17 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Rule: RULE-PS-001 - RULE-PS-021, RULE-LCM-030 (5)
   Implementation Choices (CRP-350): ACTIVE_SESSION.md fields are written only inside section 1 through
            LcmSessionStateAtoms.psm1 (no "first match in the file"). Without -Quiescent only "Last Updated"

@@ -11,8 +11,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Show-LastLog.ps1
   Authors: Rolf, LCM Workspace Automation
-  Version: 10.8.1
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER ToolName
   Optional filter to locate the latest log for a specific tool (e.g. 'Start-RemoteBridge', 'Update-HaInventory', 'Diagnose-OneDriveSync').
 .PARAMETER Subsystem

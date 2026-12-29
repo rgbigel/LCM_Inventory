@@ -5,8 +5,8 @@ Purpose: Apply and check the per-repository link guard (non-cone sparse-checkout
     every linked path), check single-branch state, and raise the git hook alarm.
 Path: LCM_Inventory/tools/lcm_junction_guard.py
 Authors: Rolf, Claude
-Version: 10.8.6
-Date: 2026-12-14 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 
 Implementation Choices (BUG-407):
     - Workspace links are relative directory symlinks (a mounted Macrium baseline then resolves them inside

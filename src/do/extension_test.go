@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Tests of the daemon - browser extension channel (CRP-414).
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-20 00:00:00
-LAST MODIFIED  : 2026-12-20 00:00:00
-VERSION        : 10.2.18
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================

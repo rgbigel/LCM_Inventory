@@ -6,8 +6,8 @@
   Purpose: Recover the existing daemon and open verified HTTP displays without file fallbacks.
   Path: modules/LcmStandardDisplay.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.3
-  Date: 2026-12-20 15:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-414): first the daemon asks the LCM Display Tabs browser extension (POST
   /displays/activate): an open tab of the display, also a background tab, comes to the front and loads the asked URL
   when it differs; without the extension (or when no tab is open) the window lookup and the new tab follow as before.

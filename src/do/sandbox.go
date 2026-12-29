@@ -6,8 +6,8 @@ DESCRIPTION    : One binary for live and sandbox (CRP-477): the tree the binary 
                  and root. Never rewritten by the sandbox tool, which would change both ports at once.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-29 00:00:00
-LAST MODIFIED  : 2026-12-29 00:00:00
-VERSION        : 10.2.14
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================

@@ -7,8 +7,8 @@
            objects; none reads or writes a file, so tests never touch the live .agents files (BUG-336 lesson).
   Path: LCM_Inventory/modules/LcmSessionStateAtoms.psm1
   Authors: Rolf, Claude
-  Version: 10.8.4
-  Date: 2026-11-17 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Rule: RULE-LCM-030 (5), RULE-PS-025
   Implementation Choices (CRP-350):
     - Section 1 fields are replaced only inside section 1 ("## 1. ..." up to the next "## n." heading),

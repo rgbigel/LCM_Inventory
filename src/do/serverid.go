@@ -6,8 +6,8 @@ DESCRIPTION    : Client-side daemon identity check (CRP-343): the key is sent on
                  process listening on 127.0.0.1:<port> is this same do.exe binary.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17 00:00:00
-LAST MODIFIED  : 2026-11-17 00:00:00
-VERSION        : 10.2.4
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================

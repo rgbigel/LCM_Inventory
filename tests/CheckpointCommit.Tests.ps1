@@ -9,8 +9,8 @@
            and that Invoke-ProposalAction -Preview never mutates for an action other than bcr.
   Path: LCM_Inventory/tests/CheckpointCommit.Tests.ps1
   Authors: Rolf, Claude
-  Version: 10.8.0
-  Date: 2026-12-15 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 
 Set-StrictMode -Version Latest

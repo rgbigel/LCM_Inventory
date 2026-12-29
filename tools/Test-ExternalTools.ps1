@@ -11,8 +11,8 @@
 .EXAMPLE
   pwsh LCM_Inventory/tools/Test-ExternalTools.ps1
 .NOTES
-  Version: 10.8.2
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-371): includeFolderMustCover may be root-relative ('.' = the git root); it is resolved
            against the git root of this tool.
 #>

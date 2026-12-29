@@ -5,20 +5,20 @@ Purpose: BackgroundModifier Ingest Stranded June Branch Work Into Main
 Path: LCM_Inventory/docs/Proposals/394_CRP-BackgroundModifier-Ingest-Stranded-June-Branch-Wor/Specification CRP-394.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Suggested  
+Status: In Progress  
 Date: 2026-12-09 17:20:37
 
 ```yaml
 CRP-ID: CRP-394
-Title: BackgroundModifier Ingest Stranded June Branch Work Into Main
+Title: Onboard all repositories outside the governed set
 Scope: LCM_Inventory
 Affected-Repos: BackgroundModifier
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 17:20:37
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Progress
+Plan-State: in_progress
+Progress-State: in_progress
 Priority: 1
 App-ID: None
 ```
@@ -86,3 +86,42 @@ section 4). Reopened by the operator for a much later rework of BackgroundModifi
 2. New Pester 5 tests for the current modules (the June Pester v4 `Tests/` were removed from the
    merge and remain in history).
 3. Operator live test of BackgroundModifier. DROPPED (operator 2026-12-29 18:12:52: only items 1 and 2).
+
+## Onboarding of all repositories outside the governed set (operator 2026-12-29 18:19:46)
+
+Operator: after the current work, prepare the publish of the next major version of LCM. Every repository that is not
+governed or not checked as conforming to the current version goes into this one CRP with the work that is needed to
+get it properly onboarded. That step is top priority on the next day.
+
+Survey by file presence only (no content or readiness check yet), 18 repositories:
+
+| Repository | Missing | Version line in README | Uncommitted files |
+|:---|:---|:---|---:|
+| AuthorizeMasterUser | baseline reference | Version: 10.0.1 | 11 |
+| BackgroundModifier | Installation, baseline reference | Version: 10.0.1 | 13 |
+| BGMSAMVInv | Installation, baseline reference | - **Version**: `10.0.0` (LCM Governed 10.0.0 - Pre-Implement | 9 |
+| BootEntryManager | docs 2/3, Installation, baseline reference | Version: 10.0.1 (LCM Governed 10.0.0) | 7 |
+| HaSSD06 | AGENTS.md | Version: 12.0.1 (LCM Baseline: 10.8.4) | 3 |
+| HaSSD06_Inventory | AGENTS.md, Installation | Version: 12.0.1 (LCM Baseline: 10.8.4) | 2 |
+| InstallFonts | AGENTS.md, docs 0/3, Installation, readiness check, baseline reference | - | 0 |
+| MacriumTemplateUpdater | AGENTS.md, docs 1/3, Installation, readiness check, baseline reference | - | 0 |
+| MSG_file_conversion | AGENTS.md, docs 0/3, Installation, readiness check, README, baseline reference | - | 0 |
+| NextBootTray | AGENTS.md, docs 2/3, Installation, readiness check, baseline reference | # NextBootTray Version 3.0.0 | 0 |
+| OneDriveMaintenance | AGENTS.md, readiness check, baseline reference | Version: 1.0.1 | 15 |
+| OutlookVBAConversion | AGENTS.md, docs 0/3, Installation, readiness check, baseline reference | - | 1 |
+| ReEnableRadeonRx580 | AGENTS.md, docs 0/3, Installation, readiness check, baseline reference | - | 0 |
+| Rename_ByContent | Installation, readiness check | Version: 1.0.0 (LCM Baseline: 10.8.4) | 3 |
+| RollingCalendar | AGENTS.md, readiness check, baseline reference | - | 5 |
+| SystemConfiguration | readiness check, baseline reference | Version: 10.2.5 | 68 |
+| TimeStamper | AGENTS.md, docs 0/3, Installation, readiness check, baseline reference | - | 0 |
+| VolumeInventory | docs 1/3, Installation, baseline reference | Version: 10.0.1 | 9 |
+
+## Carried from CRP-392 (2026-12-29 18:34:36)
+
+- inventory.json classifies General_Tools and HaSSD06 as standard-git although both are used as governed tool sources.
+- Classification, path and version of the 8 external executables registered for documentation only (from CRP-345).
+- DiskAssignmentStatus.ps1 exists twice with different content (General_Tools, VolumeInventory): which one stays, and does it
+  need elevation? Until then only the General_Tools copy has a launcher.
+- AuthorizeMasterUser.ps1 has a second script of the same name in another repository; the new launcher of the repository
+  script carries the long name AuthorizeMasterUserAuthorizeMasterUser.
+- Publish gate (CRP-371) fails on 13 lines with the absolute git root in tests/LcmMacriumAtoms.Tests.ps1, tests/test_lcm_sandbox.py and tools/lcm_sandbox.py (from CRP-477 and BUG-482); fix or register as exceptions before the next publish.

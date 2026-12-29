@@ -4,8 +4,8 @@
 .DESCRIPTION
     Path: LCM_Inventory\tools\Disable-WakeDevices.ps1
     Authors: Rolf, Antigravity
-    Version: 10.8.1
-    Date: 2026-12-14 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
 #>
 
 [CmdletBinding()]

@@ -5,8 +5,8 @@
            theme state, a frozen header, browser history entries for item views and keyboard scrolling.
   Path: LCM_Inventory/assets/lcm-display-nav.js
   Authors: Rolf, Claude
-  Version: 10.8.1
-  Date: 2026-12-20
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-410): the DO daemon injects this script into every served display page, with
   <meta name="lcm-display-parent" content="<url>"> (target from table standard_displays; none for the home page) and,
   for a renderable display, <meta name="lcm-display-refresh-id" content="<display id>">.

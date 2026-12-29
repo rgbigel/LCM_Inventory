@@ -3,8 +3,8 @@
 net session >nul 2>&1
 if %errorlevel% neq 0 goto :lcm_elevate
 echo # [LCM Launcher] %~nx0 - Goal: Unlock-ForcedUSO execution tool.
-call "%~dp0..\..\SystemConfiguration\Source\Unlock-ForcedUSO.cmd" %*
+call "%~dp0..\..\SystemConfiguration\tools\Unlock-ForcedUSO.cmd" %*
 exit /b %errorlevel%
 :lcm_elevate
-call "%~dp0do.cmd" -elevated -noexit -command "\"%~dp0..\..\SystemConfiguration\Source\Unlock-ForcedUSO.cmd\" %*"
+call "%~dp0do.cmd" -elevated -noexit -command "\"%~dp0..\..\SystemConfiguration\tools\Unlock-ForcedUSO.cmd\" %*"
 exit /b %errorlevel%

@@ -7,8 +7,8 @@
 #          caller, so no state list, transition table or alias map is held as a literal in code.
 # Path: LCM_Inventory/modules/LcmLifecycleData.psm1
 # Authors: Rolf, Claude
-# Version: 10.8.1
-# Date: 2026-12-14 00:00:00
+# Version: 11.0.0
+# Date: 2026-12-29 18:45:17
 # Implementation Choices (CRP-398 T1): the rule table in LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md is the
 #          authority; the tables are its generated working copy (rebuilt by the tool when the rule file hash differs,
 #          local disk first). The export is cached per write time of proposals.db and of the rule file. Callers that

@@ -7,8 +7,8 @@
              The original predecessor implementation is archived at LCM_Inventory/data/archives/legacy_tools/Export-LcmKnowledgeBase.ps1.
     Path: LCM_Inventory/tools/Export-LcmKnowledgeBase.ps1
     Authors: Rolf, Antigravity AI
-    Version: 10.8.0-DEPRECATED
-    Date: 2026-11-19 00:00:00
+    Version: 11.0.0-DEPRECATED
+    Date: 2026-12-29 18:45:17
 .PARAMETER DestinationPath
     Mapped to TargetRoot for backward compatibility.
 .PARAMETER SourcePath

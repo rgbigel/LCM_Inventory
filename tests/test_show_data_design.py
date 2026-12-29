@@ -3,8 +3,8 @@ Module: tests/test_show_data_design.py
 Purpose: Tests of the data design display (CRP-411).
 Path: LCM_Inventory/tests/test_show_data_design.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-26 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 """
 
 import importlib.util

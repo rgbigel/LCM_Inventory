@@ -7,8 +7,8 @@ DESCRIPTION    : Routes the pages still call from the legacy PowerShell daemon (
                  the governed tools and the tables, plus the registry of running synchronous executions.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-09 00:00:00
-LAST MODIFIED  : 2026-12-22 00:00:00
-VERSION        : 10.2.12
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================

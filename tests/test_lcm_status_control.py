@@ -4,8 +4,8 @@ Module: tests/test_lcm_status_control.py
 Purpose: Tests of Status Control (CRP-266): availability with reasons, all-or-nothing cohorts, stale revision, execution, contracts.
 Path: LCM_Inventory/tests/test_lcm_status_control.py
 Authors: Rolf, Claude
-Version: 10.8.3
-Date: 2026-12-27 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 """
 
 import json

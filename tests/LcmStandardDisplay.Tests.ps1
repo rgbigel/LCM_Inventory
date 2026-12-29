@@ -3,8 +3,8 @@ Module: LcmStandardDisplay.Tests
 Purpose: Verify HTTP launch arguments, daemon readiness and explicit failure behavior.
 Path: tests/LcmStandardDisplay.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.8.1
-Date: 2026-11-19 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
   Implementation Choices (BUG-364): the desktop fast path is asserted at the daemon /open call (mocked), not at Start-Process.
 #>
 BeforeAll {
@@ -16,7 +16,8 @@ BeforeAll {
   @'
 function Start-LcmDaemon { param([int]$Port) [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'daemon-started.txt'), "$Port") }
 function Open-LcmDesktopTarget { param($Target, $Arguments, [switch]$Pane) [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'opened.txt'), "$Target|$Arguments") }
-Export-ModuleMember -Function Start-LcmDaemon, Open-LcmDesktopTarget
+function Get-LcmDaemonHeaders { param([int]$Port) @{} }  # CRP-452: the opener sends the daemon key
+Export-ModuleMember -Function Start-LcmDaemon, Open-LcmDesktopTarget, Get-LcmDaemonHeaders
 '@ | Set-Content -LiteralPath (Join-Path $fixture 'modules\LcmDoClient.psm1')
   Import-Module -Name $module -Force
 }

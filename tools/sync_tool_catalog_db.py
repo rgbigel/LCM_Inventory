@@ -6,9 +6,9 @@ Purpose: High-speed SQLite synchronization, canonical SQL text projection, and q
          for LCM Tool Catalog and Tool Intents under Dual-State Projection architecture.
 Path: LCM_Inventory/tools/sync_tool_catalog_db.py
 Authors: Rolf, LCM_AI Engine, Claude
-Version: 10.8.13
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-19 14:25:22
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-410 live test, Tool Intents counters): record-call matches a command with arguments by its
 first token ("BootIdentity -h" -> BootIdentity; a quoted first token is unquoted); before, the whole command line was
 compared with the intent key, so only bare names or calls naming a script file were counted.

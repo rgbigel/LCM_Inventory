@@ -7,8 +7,8 @@
              time read back through ConvertFrom-Json (DateTime) and as an ISO string, and rejects another instant.
     Path: LCM_Inventory/tests/BcrReviewWindowRecord.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.8.6
-    Date: 2026-12-22 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (BUG-432): Find-LcmReusableReviewWindow adopts no window of unknown baseline when a record exists
     and its window is gone; without any record the single _LCM window is still adopted (windows from before CRP-346).
 #>

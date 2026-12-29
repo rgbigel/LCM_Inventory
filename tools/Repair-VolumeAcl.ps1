@@ -17,8 +17,8 @@
            7. Conforms to RULE-PS-001 through RULE-PS-012, RULE-ELEV-002, and LCM structured logging.
   Path: General_Tools\Repair-VolumeAcl.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.1
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER TargetVolume
   The drive letter or root path to repair (e.g. 'D:', 'A:', 'E:'). Defaults to 'D:'.
 .PARAMETER SkipFolders

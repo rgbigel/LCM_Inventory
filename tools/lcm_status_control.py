@@ -5,8 +5,8 @@ Purpose: Status Control (APP-002, CRP-266): which lifecycle actions a target all
          change; execute runs it through Invoke-ProposalAction.ps1. Transitions and actions come from the lifecycle tables of proposals.db (CRP-398).
 Path: LCM_Inventory/tools/lcm_status_control.py
 Authors: Rolf, Claude
-Version: 10.8.5
-Date: 2026-12-27 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-266 step 1):
   - Targets: one item (CRP-nnn, BUG-nnn or nnn), one cohort (COH-nnn) or 'workspace' (the flow switches; the
     action names the switch, --value the wanted setting; the breaker is left only by reset-breaker).

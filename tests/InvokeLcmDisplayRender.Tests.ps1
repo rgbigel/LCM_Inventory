@@ -3,8 +3,8 @@ Module: InvokeLcmDisplayRender.Tests
 Purpose: Verify worker completion reflects renderer failures and preserves audit output.
 Path: tests/InvokeLcmDisplayRender.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.8.3
-Date: 2026-12-15 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 #>
 BeforeAll {
   $fixture = Join-Path $TestDrive 'worker'

@@ -6,8 +6,8 @@
   Purpose: Serve allowlisted display pages, revisions and retained evidence on port 9876.
   Path: modules/LcmDisplayHttp.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.3
-  Date: 2026-12-15 17:41:31
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-410): routes and display ids come from the display registry (Get-LcmDisplayRegistry).
   Implementation Choices (CRP-363 T3): display identity atoms (ShowAtoms).
 #>

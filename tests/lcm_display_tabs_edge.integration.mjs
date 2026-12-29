@@ -6,8 +6,8 @@
            a display that is not open answers found = false.
   Path: LCM_Inventory/tests/lcm_display_tabs_edge.integration.mjs
   Authors: Rolf, Claude
-  Version: 10.8.0
-  Date: 2026-12-20
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Run: python LCM_Inventory/tools/lcm_browser_extension.py pack, then
        node LCM_Inventory/tests/lcm_display_tabs_edge.integration.mjs  (needs the DO daemon 10.2.18+ and Edge)
   Implementation Choices (CRP-414): node fetch carries browser markers (Sec-Fetch-Mode), so the daemon refuses it

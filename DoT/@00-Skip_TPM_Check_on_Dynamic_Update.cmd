@@ -3,8 +3,8 @@
 net session >nul 2>&1
 if %errorlevel% neq 0 goto :lcm_elevate
 echo # [LCM Launcher] %~nx0 - Goal: Applies bypass registry keys for TPM and CPU compatibility checks during dynamic updates.
-call "%~dp0..\..\SystemConfiguration\Source\@00-Skip_TPM_Check_on_Dynamic_Update.cmd" %*
+call "%~dp0..\..\SystemConfiguration\tools\@00-Skip_TPM_Check_on_Dynamic_Update.cmd" %*
 exit /b %errorlevel%
 :lcm_elevate
-call "%~dp0do.cmd" -elevated -noexit -command "\"%~dp0..\..\SystemConfiguration\Source\@00-Skip_TPM_Check_on_Dynamic_Update.cmd\" %*"
+call "%~dp0do.cmd" -elevated -noexit -command "\"%~dp0..\..\SystemConfiguration\tools\@00-Skip_TPM_Check_on_Dynamic_Update.cmd\" %*"
 exit /b %errorlevel%

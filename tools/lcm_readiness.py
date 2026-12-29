@@ -5,8 +5,8 @@ Purpose: Readiness of an item for a forward state transition (BUG-467): bundle d
          checks. One check for every entry point (lifecycle module, Complete-Review, Status Control).
 Path: LCM_Inventory/tools/lcm_readiness.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-27 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices (BUG-467, operator 2026-12-27: all forward transitions require the rules checked, including
 docs): documentation gate and rule checks run over the governed repositories with uncommitted changes, for every
 forward transition; the Specification must exist; Implementation Plan and Walkthrough must be written from verified on

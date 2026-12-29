@@ -6,9 +6,9 @@ Purpose: High-speed SQLite synchronization, canonical SQL text projection, and q
          for LCM Proposals Ledger under Dual-State Projection architecture.
 Path: LCM_Inventory/tools/sync_proposals_db.py
 Authors: Rolf, LCM_AI Engine, Claude
-Version: 10.8.6
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-01 18:20:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-358, strategies step): the tables strategies / strategy_crps are the only strategy
 store; strategies.json is retired (no sync from it any more). export-strategies returns the former document
 shape read-only; check-strategies is the referential check (formerly inline Python in

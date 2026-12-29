@@ -5,8 +5,8 @@ Purpose: CheckRules - mechanical rule checks of the publish gate, each run only 
          name and check status of every rule entry come from the rule files (CRP-463).
 Path: LCM_Inventory/tools/lcm_rule_checks.py
 Authors: Rolf, Claude
-Version: 10.8.4
-Date: 2026-12-27 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-462): every rule entry has a check, is covered elsewhere, or states why it has none.
 Implementation Choices (CRP-373, operator 2026-12-27):
   - A file check is relevant when its rule file, or a file the rule applies to, changed on disk since its last passing

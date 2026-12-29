@@ -7,8 +7,8 @@
            and sortable LCM-standard HTML viewer, and optionally opens it.
   Path: tools/Show-LcmAnalysisViewer.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-14 18:17:27
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER ReportPath
   Path to the Level 1 JSON evidence report.
 .PARAMETER OutputPath

@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Unified entrypoint routing between LCM DO CLI client and desktop daemon.
 AUTHOR         : Rolf
 DATE CREATED   : 2026-11-11 00:00:00
-LAST MODIFIED  : 2026-11-19 00:00:00
-VERSION        : 10.2.1
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================

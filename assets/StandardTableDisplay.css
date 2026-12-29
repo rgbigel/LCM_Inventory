@@ -2,8 +2,8 @@
    STANDARD TABLE DISPLAY STYLESHEET (StandardTableDisplay.css)
    Canonical base design system for all LCM Show-* Standard Table Displays.
    Governed Owner: LCM_Inventory/assets/StandardTableDisplay.css
-   Version: 10.8.1
-   Date: 2026-12-20
+   Version: 11.0.0
+   Date: 2026-12-29 18:45:17
    Implementation Choices (CRP-390): the light palette is the canonical LCM light palette of RULE-DSP-001 (canvas
    #edf1ef, white surfaces, ink #172127, muted #5d6b72, line #ccd5d1), the same as the displays with their own
    palette; before, a cream (Solarized) palette made six displays look different from the others in light mode.

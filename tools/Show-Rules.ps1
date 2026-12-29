@@ -11,8 +11,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-Rules.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.8
-  Date: 2026-12-20 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-463): one row per rule entry with a filterable Check column (replaces
   docs/RuleChecks.md).
   Implementation Choices (CRP-390): the theme is the shared lcm_theme choice (light by default, RULE-DSP-002), no own

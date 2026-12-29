@@ -6,8 +6,8 @@ Purpose: ShowLiveReview Standard Display (CRP-419, CRP-386 option B): the guided
          port 9876; shows the latest run of each item with its steps and records the operator's answers.
 Path: LCM_Inventory/tools/Show-LiveReview.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-19 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 ShortName: ShowLiveReview
 Implementation Choices (CRP-419):
   - Live data (RULE-DSP-017): the page is written without data; the revision adapter loads the runs from the daemon

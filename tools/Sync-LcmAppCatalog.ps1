@@ -5,8 +5,8 @@
 .DESCRIPTION
     Module: tools/Sync-LcmAppCatalog.ps1
     Authors: Rolf, LCM_AI Engine, Claude
-    Version: 10.8.2
-    Date: 2026-12-14 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (CRP-398 T4): the catalog functions live in modules/LcmAppCatalog.psm1; the store is the
     catalog table set of proposals.db (data/catalog/apps.json retired).
 #>

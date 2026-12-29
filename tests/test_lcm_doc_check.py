@@ -3,8 +3,8 @@ Module: tests/test_lcm_doc_check.py
 Purpose: Unit tests for tools/lcm_doc_check.py (documentation subjects, audit findings, completion gate).
 Path: LCM_Inventory/tests/test_lcm_doc_check.py
 Authors: Rolf, Claude
-Version: 10.8.4
-Date: 2026-12-12 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices (BUG-403): stdlib unittest on throw-away git repositories; the module's workspace root and
   proposals folder are redirected to a temporary folder. Run: python -I -m unittest discover -s LCM_Inventory/tests -p "test_*.py"
 """

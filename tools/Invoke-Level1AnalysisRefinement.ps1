@@ -8,8 +8,8 @@
            CON definition without modifying the source baseline evidence.
   Path: tools/Invoke-Level1AnalysisRefinement.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.0
-  Date: 2026-10-13 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 
 [CmdletBinding()]

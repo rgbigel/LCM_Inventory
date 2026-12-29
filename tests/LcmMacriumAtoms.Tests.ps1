@@ -7,8 +7,8 @@
   read-only baseline telemetry extraction, and backup status evaluations.
   Path: LCM_Inventory/tests/LcmMacriumAtoms.Tests.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.8.3
-  Date: 2026-12-14 18:17:27
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .NOTES
   Part of CRP-308 verification suite; BUG-402 adds the disk-based completed-image cases; CRP-397 the identity and catalog cases.
 #>

@@ -6,8 +6,8 @@
     Purpose: Kept for one release so that launchers and habits keep working; the logic lives in Complete-Review.ps1.
     Path: LCM_Inventory/tools/Complete-ReviewCohort.ps1
     Authors: Rolf, Claude
-    Version: 10.8.5
-    Date: 2026-11-18 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (CRP-357): forwarding shim; retired with its launchers one release after CRP-357.
 #>
 [CmdletBinding()]

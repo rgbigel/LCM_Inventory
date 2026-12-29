@@ -21,8 +21,8 @@ param(
              JSON overlay without modifying repository state.
     Path: tools/Show-Repos.ps1
     Authors: Rolf, GitHub Copilot
-    Version: 10.8.1
-    Date: 2026-12-14 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
 #>
 
 Set-StrictMode -Version Latest

@@ -3,8 +3,8 @@
 net session >nul 2>&1
 if %errorlevel% neq 0 goto :lcm_elevate
 echo # [LCM Launcher] %~nx0 - Goal: Launches master customization applicator with optional trace, pause, and hidden parameters.
-call "%~dp0..\..\SystemConfiguration\Source\@21-DesktopSubFoldersLauncher.cmd" %*
+call "%~dp0..\..\SystemConfiguration\tools\@21-DesktopSubFoldersLauncher.cmd" %*
 exit /b %errorlevel%
 :lcm_elevate
-call "%~dp0do.cmd" -elevated -noexit -command "\"%~dp0..\..\SystemConfiguration\Source\@21-DesktopSubFoldersLauncher.cmd\" %*"
+call "%~dp0do.cmd" -elevated -noexit -command "\"%~dp0..\..\SystemConfiguration\tools\@21-DesktopSubFoldersLauncher.cmd\" %*"
 exit /b %errorlevel%

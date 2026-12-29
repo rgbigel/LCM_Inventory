@@ -6,8 +6,8 @@
   Purpose: Declare and fingerprint the inputs of each live Standard Display.
   Path: modules/LcmDisplayDependencies.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.6
-  Date: 2026-12-15 17:41:09
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-410): renderer, artifact and render arguments of every display come from the display
   registry (export data/tools/standard_displays.json of tools.db table standard_displays, Get-LcmDisplayRegistry);
   the map below only names the freshness inputs of displays that have more than the registry export.

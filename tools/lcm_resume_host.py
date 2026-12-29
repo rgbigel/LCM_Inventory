@@ -4,8 +4,8 @@ Purpose: Read, check and switch the AI host in which the next GoodMorning resume
          ACTIVE_SESSION.md, RULE-LCM-030 (7)).
 Path: LCM_Inventory/tools/lcm_resume_host.py
 Authors: Rolf, Claude (Anthropic)
-Version: 10.8.0
-Date: 2026-12-26 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 
 Usage:
   lcm_resume_host.py get

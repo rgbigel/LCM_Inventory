@@ -8,8 +8,8 @@ Purpose: Tests of the Content-Since part of the rule drift check (CRP-412, RULE-
          under the old Version is skipped, BUG-446), findings.
 Path: LCM_Inventory/tests/test_lcm_rule_drift.py
 Authors: Rolf, Claude
-Version: 10.8.1
-Date: 2026-12-24 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 """
 
 import os
@@ -32,7 +32,7 @@ name: X
 
 Module: X
 Version: 7.0.0
-Date: 2026-08-01 00:00:00
+Date: 2026-12-29 18:45:17
 
 ## Rule
 - **RULE-X-001** be precise.

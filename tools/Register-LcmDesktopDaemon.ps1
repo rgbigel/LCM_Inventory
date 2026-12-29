@@ -13,8 +13,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Register-LcmDesktopDaemon.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
-  Date: 2026-12-14 18:17:27
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER Install
   Installs the user scheduled task for automatic launch at user logon.
 .PARAMETER Uninstall

@@ -7,8 +7,8 @@
              REQ-WINV-014, placeholder marker and warning, bundle folder reuse, shortened-slug notice, version authority.
     Path: LCM_Inventory/tests/ProposalScaffold.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.8.5
-    Date: 2026-11-18 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
 #>
 
 Describe 'Proposal bundle scaffold (BUG-340)' {

@@ -3,8 +3,8 @@
 net session >nul 2>&1
 if %errorlevel% neq 0 goto :lcm_elevate
 echo # [LCM Launcher] %~nx0 - Goal: Installs and registers Fira Code and Fira Sans fonts system-wide in Windows Font Table.
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\Source\@17-FiraFonts.ps1" %*
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\tools\@17-FiraFonts.ps1" %*
 exit /b %errorlevel%
 :lcm_elevate
-call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\SystemConfiguration\Source\@17-FiraFonts.ps1\" %*"
+call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\SystemConfiguration\tools\@17-FiraFonts.ps1\" %*"
 exit /b %errorlevel%

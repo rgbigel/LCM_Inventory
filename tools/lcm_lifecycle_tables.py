@@ -8,9 +8,9 @@ Purpose: Lifecycle vocabulary tables of proposals.db, generated from the rule: p
          vocabulary for the module accessor, and checks rule = other rules in place = tables = code (COMPLETE gate).
 Path: LCM_Inventory/tools/lcm_lifecycle_tables.py
 Authors: Rolf, Claude
-Version: 10.8.2
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-20 15:58:23
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-339): the compact canonical rule states the revision route in one line (` einstate <CRP>:
   without `-Changes` -> `suggested`; with `-Changes` -> `in_progress` `); it is read when the former section
   '### Reinstating' (`MUST return to`) is absent; both forms give the same target states.

@@ -6,8 +6,8 @@ Purpose: Copies the table and column descriptions of the data design documents (
          table schema_descriptions of tools.db, read by the data design display (CRP-411).
 Path: LCM_Inventory/tools/lcm_schema_descriptions.py
 Authors: Rolf, Claude
-Version: 10.8.0
-Date: 2026-12-26 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Recognised forms (the documents stay the only source; nothing is invented):
   - a heading "Table: `name`": the first prose line under it describes the table
   - a "--" comment behind a column line of a CREATE TABLE statement

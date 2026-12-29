@@ -3,8 +3,8 @@
 net session >nul 2>&1
 if %errorlevel% neq 0 goto :lcm_elevate
 echo # [LCM Launcher] %~nx0 - Goal: Configures and switches GoAdm administrative privilege profiles.
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\Source\@16-GoAdm_changer.ps1" %*
+pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\SystemConfiguration\tools\@16-GoAdm_changer.ps1" %*
 exit /b %errorlevel%
 :lcm_elevate
-call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\SystemConfiguration\Source\@16-GoAdm_changer.ps1\" %*"
+call "%~dp0do.cmd" -elevated -noexit -command "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\SystemConfiguration\tools\@16-GoAdm_changer.ps1\" %*"
 exit /b %errorlevel%

@@ -4,9 +4,9 @@ Module: docs/DataDesign-Tools.md
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Tool Catalog.  
 Path: LCM_Inventory/docs/DataDesign-Tools.md  
 Authors: Rolf, LCM_AI Governance, Claude  
-Version: 10.8.13  
+Version: 11.0.0  
 Status: Authoritative Data Specification  
-Date: 2026-12-22 14:01:26  
+Date: 2026-12-29 18:45:17  
 
 ---
 
@@ -62,7 +62,7 @@ The whole table is replaced at every catalog build (`write_tools` deletes and re
 #### Constraints & Data Integrity:
 - **`intent_id` (UNIQUE)**: Structured integer block allocation (-99..-1 for catch-all, 1..99 for sequential run, 1000..9999 for categorized tiers).
   Status 2026-12-22: not present in the database (design never implemented).
-- **`relative_path` (UNIQUE)**: Canonical relative file path (e.g. `SystemConfiguration\Source\@00-RegKeyDefaultTypeSet.cmd`).
+- **`relative_path` (UNIQUE)**: Canonical relative file path (e.g. `SystemConfiguration\tools\@00-RegKeyDefaultTypeSet.cmd`).
 - **`short_name` (NOT NULL)**: Clean short alias used for command trampoline generation in `DoT/`.
 - **`subsystem` (TEXT NOT NULL)**: Enforces assignment to authoritative Subsystem, eliminating arbitrary folder grouping.
 - **`category` (TEXT NOT NULL)**: Restricts categories to condensed functional domains; eliminates legacy non-categories (`Utility`, `Role`).

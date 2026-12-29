@@ -3,8 +3,8 @@ Module: ToolExplorerVersion.Tests
 Purpose: Verify source-derived Tool Explorer version provenance.
 Path: tests/ToolExplorerVersion.Tests.ps1
 Authors: Rolf, Copilot
-Version: 10.8.2
-Date: 2026-11-09 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 #>
 BeforeAll {
   $root = Split-Path $PSScriptRoot -Parent

@@ -4,8 +4,8 @@
 # Module: Sync-LcmCatalogMacros.Tests
 # Purpose: Pester tests for Catalog-Synced Show Command Macros and Managed Alias Maintenance
 # Authors: Rolf, LCM_AI Engine, Claude
-# Version: 10.8.2
-# Date: 2026-12-19 00:00:00
+# Version: 11.0.0
+# Date: 2026-12-29 18:45:17
 # Implementation Choices (BUG-420): every write leaves LF only; Update finds its block in a CRLF file and writes LF.
 # =====================================================================
 
@@ -21,7 +21,7 @@ Describe 'Sync-LcmCatalogMacros (CRP-280)' {
 
     $sampleMacroContent = @"
 # macro-definitions.md
-# version: 10.8.0
+# version: 11.0.0
 # date: 2026-11-10
 
 MACRO: technical

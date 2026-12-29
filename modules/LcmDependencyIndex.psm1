@@ -7,8 +7,8 @@
            WIUD call evidence and inverting accepted production edges into WUD data.
   Path: modules/LcmDependencyIndex.psm1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 
 Set-StrictMode -Version Latest

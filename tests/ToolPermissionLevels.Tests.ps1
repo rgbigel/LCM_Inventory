@@ -8,8 +8,8 @@
              check of the launchers; the live catalog carries yes/no and the Macrium BCR lists.
     Path: LCM_Inventory/tests/ToolPermissionLevels.Tests.ps1
     Authors: Rolf, Claude
-    Version: 10.8.7
-    Date: 2026-12-25 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 #>
 

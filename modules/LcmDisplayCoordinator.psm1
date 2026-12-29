@@ -6,8 +6,8 @@
   Purpose: Publish only completed and validated display revisions without blocking rendering.
   Path: modules/LcmDisplayCoordinator.psm1
   Authors: Rolf, Copilot
-  Version: 10.8.2
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'

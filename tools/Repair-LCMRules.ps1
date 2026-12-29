@@ -4,8 +4,8 @@
 .DESCRIPTION
     Module: tools/Repair-LCMRules.ps1
     Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
-    Version: 10.8.2
-    Date: 2026-12-14 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (BUG-407): the rule link of a repository is the whole '.agents' folder as a relative
              directory symlink '..\LCM_AI\.agents' (a mounted Macrium baseline resolves it inside the image). A
              link or a link with another target is replaced by that symlink; a physical '.agents' folder is

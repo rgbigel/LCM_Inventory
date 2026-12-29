@@ -12,8 +12,8 @@
   Authors: GitHub Copilot, Claude
   Implementation Choices (CRP-406 revision 2): cases for the repositories of a completed item (origin plus completed
   review obligations), the widening of a narrower -Repositories list and the AheadRepositories basis of the pushed transition.
-  Version: 10.8.8
-  Date: 2026-12-15 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 
 Describe 'Workspace push eligibility' {

@@ -7,8 +7,8 @@
              and integrity verification of the tool store (CRP-358: no JSON input any more),
              data/tools/tools.db, and data/tools/tools.sql.
     Authors: Rolf, LCM_AI Engine
-    Version: 10.8.6
-    Date: 2026-11-20 17:29:46
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (CRP-366): the engine runs on the registered interpreter (RULE-PY-010).
 .PARAMETER Action
     Operation to perform:

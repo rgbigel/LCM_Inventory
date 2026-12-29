@@ -4,8 +4,8 @@ Module: docs/CM_POLICIES.md
 Purpose: Formal rules, policies, and invariants governing Configuration Management across the multi-repo workspace.
 Path: LCM_Inventory\docs\CM_POLICIES.md
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.2
-Date: 2026-12-26 14:00:31
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 
 ---
 

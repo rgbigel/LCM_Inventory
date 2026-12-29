@@ -3,8 +3,8 @@ Module: tools/Invoke-LCM_Audit.ps1
 Purpose: Runs a complete multi-repository Configuration Management audit across D:\Git_Repositories.
 Path: tools/Invoke-LCM_Audit.ps1
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.0
-Date: 2026-10-13 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Changelog:
 - 2026-10-13: Added -h / -Help parameter per RULE-PS-010.
 - 2026-10-13: Initial versioned implementation of the multi-repo CM audit runner.

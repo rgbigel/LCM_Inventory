@@ -8,9 +8,9 @@ Purpose: Governance catalog tables of proposals.db that ProposalManager formerly
          import of item kinds and of an App scan, and the two-way template link check.
 Path: LCM_Inventory/tools/lcm_catalog_tables.py
 Authors: Rolf, Claude
-Version: 10.8.1
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-14 13:20:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-398 T2-T4): storage rules of CRP-358: no blobs in tables, texts as files linked both ways
 (document_templates row -> file; file frontmatter template_id + kind -> row), schema changes behind the restructuring
 backup (lcm_db_store.guarded_schema_setup), no column dropped. Template files live in

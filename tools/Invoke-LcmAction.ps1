@@ -7,8 +7,8 @@
            Elevated Desktop Daemon and Security Authorization Gateway per CRP-309 Clause 9.
   Path: LCM_Inventory/tools/Invoke-LcmAction.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.4
-  Date: 2026-12-14 18:17:27
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .NOTES
   Implementation Choices (CRP-309):
   1. Serializes CLI flags and arguments into a typed Interface Object (Action Intent DTO).

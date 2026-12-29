@@ -10,8 +10,8 @@
   command line copying to Windows clipboard with toast notifications.
   Path: LCM_Inventory/tools/Show-ToolIntents.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
-  Date: 2026-12-19 18:48:06
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-382 S4): live data. The page is written without intents; the revision adapter loads them
 from the daemon (/displays/data/tool_intents, data service view intents = export_intents) at load and when tools.db
 changes, so the call counters update in the open page; the display opens through the daemon (Open-LcmStandardDisplay)

@@ -4,8 +4,8 @@ Purpose: Unit tests of the zone geometry of tools/Set-LcmWindowZone.py (CRP-361 
          Notepad window started by the test itself (skipped when no desktop is available).
 Path: LCM_Inventory/tests/test_set_lcm_window_zone.py
 Authors: Rolf, Claude
-Version: 10.8.4
-Date: 2026-11-19 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 """
 
 import importlib.util

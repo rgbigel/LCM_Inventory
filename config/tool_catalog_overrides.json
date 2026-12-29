@@ -82,17 +82,17 @@
     "Role": "GUI",
     "ShortName": "ShowLiveReview"
   },
-  "SystemConfiguration\\Source\\Install-MermaidCli.ps1": {
+  "SystemConfiguration\\tools\\Install-MermaidCli.ps1": {
     "Audience": "Developer",
     "Category": "Machine Setup",
     "Role": "Repair"
   },
-  "SystemConfiguration\\Source\\Repair-ExternalToolPaths.ps1": {
+  "SystemConfiguration\\tools\\Repair-ExternalToolPaths.ps1": {
     "Audience": "Developer",
     "Category": "Machine Setup",
     "Role": "Repair"
   },
-  "SystemConfiguration\\Source\\Repair-NodeNpm.ps1": {
+  "SystemConfiguration\\tools\\Repair-NodeNpm.ps1": {
     "Audience": "Developer",
     "Category": "Machine Setup",
     "Role": "Repair"
@@ -116,6 +116,33 @@
     "Category": "Internal Display Infrastructure",
     "Description": "Standard display registry (tools.db standard_displays): seed rows, consistency check, export for the DO daemon; 'list' prints it (CRP-410).",
     "Example": "lcmdisplayregistry list",
+    "Role": "Internal"
+  },
+  "SystemConfiguration\\tools\\-- 2 Remove 6 Extra Folders from Windows 10 This PC.reg": {
+    "Role": "Internal"
+  },
+  "SystemConfiguration\\tools\\-- 2a Remove 6 Extra Folders from Windows 10 This PC-MedionPC-2.reg": {
+    "Role": "Internal"
+  },
+  "SystemConfiguration\\tools\\-- 2b Remove_all_folders_from_This_PC_in_File_Explorer.reg": {
+    "Role": "Internal"
+  },
+  "SystemConfiguration\\tools\\--_2_Remove_6_Extra_Folders_from_Windows_10_This_PC.reg": {
+    "Role": "Internal"
+  },
+  "SystemConfiguration\\tools\\--_2a_Remove_6_Extra_Folders_from_Windows_10_This_PC-MedionPC-2.reg": {
+    "Role": "Internal"
+  },
+  "SystemConfiguration\\tools\\--_2b_Remove_all_folders_from_This_PC_in_File_Explorer.reg": {
+    "Role": "Internal"
+  },
+  "SystemConfiguration\\tools\\--_2c_Restore_System_Font_Segoe.reg": {
+    "Role": "Internal"
+  },
+  "SystemConfiguration\\tools\\9_Use_Stylefolder_for_Folder_Comments.txt": {
+    "Role": "Internal"
+  },
+  "SystemConfiguration\\tools\\New Text Document.txt": {
     "Role": "Internal"
   }
 }

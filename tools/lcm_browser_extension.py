@@ -6,9 +6,9 @@ Purpose: Builds, installs, removes and checks the LCM Display Tabs browser exten
          default browser.
 Path: LCM_Inventory/tools/lcm_browser_extension.py
 Authors: Rolf, Claude
-Version: 10.8.0
+Version: 11.0.0
 Status: Draft
-Date: 2026-12-20 00:00:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-414):
   - The browser is the Windows default browser (UserChoice ProgId of http -> its open command); LCM never chooses
     one (CRP-381 T4). A Firefox-based browser (omni.ja with the enterprise policy engine) gets the extension

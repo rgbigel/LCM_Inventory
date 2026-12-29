@@ -8,8 +8,8 @@
            all LCM-governed workspace repositories. Emits structured compliance diagnostics and summary.
   Path: LCM_Inventory/tools/Test-DocumentationCompleteness.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-20 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 .PARAMETER WorkspaceRoot
   Path to the root container of repositories. Defaults to 'Git_Repositories'.

@@ -6,8 +6,8 @@
   Purpose: Summarize retained workspace readiness receipts and optionally publish an HTTP snapshot.
   Path: tools/Show-LCM_Readiness.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.4
-  Date: 2026-12-19 19:45:35
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-419, RULE-DSP-017): the page carries the display id and the revision adapter, so its
   header badge shows time and source of its data (the render of this script).
   ShortName: ShowReadiness

@@ -3,8 +3,8 @@
 net session >nul 2>&1
 if %errorlevel% neq 0 goto :lcm_elevate
 echo # [LCM Launcher] %~nx0 - Goal: Configures default registry key types, associations, and type safety flags.
-call "%~dp0..\..\SystemConfiguration\Source\@00-RegKeyDefaultTypeSet.cmd" %*
+call "%~dp0..\..\SystemConfiguration\tools\@00-RegKeyDefaultTypeSet.cmd" %*
 exit /b %errorlevel%
 :lcm_elevate
-call "%~dp0do.cmd" -elevated -noexit -command "\"%~dp0..\..\SystemConfiguration\Source\@00-RegKeyDefaultTypeSet.cmd\" %*"
+call "%~dp0do.cmd" -elevated -noexit -command "\"%~dp0..\..\SystemConfiguration\tools\@00-RegKeyDefaultTypeSet.cmd\" %*"
 exit /b %errorlevel%

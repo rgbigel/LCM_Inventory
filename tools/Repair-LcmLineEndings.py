@@ -4,8 +4,8 @@ Purpose: Single source of the LCM line-ending policy: reports or converts text f
          (CRLF for Windows-native consumers that mis-parse LF, LF for every other text file).
 Path: LCM_Inventory/tools/Repair-LcmLineEndings.py
 Authors: Rolf, Claude
-Version: 10.8.7
-Date: 2026-12-22 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Rule: InvariantRules newline-lf (BUG-365; operator Option B 2026-11-16, CRP-332 section 0a)
 Implementation Choices (BUG-365):
   - Python rewrite of LcmLineEndingAtoms.psm1 / Repair-LcmLineEndings.ps1 (operator 2026-11-19: Python default,

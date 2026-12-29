@@ -13,8 +13,8 @@
     Implementation Choices (BUG-348): -DryRun skips every mutating pre-push step (Update-Gemini export commit,
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
-    Version: 10.8.17
-    Date: 2026-12-27 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (BUG-456, operator 2026-12-27): MRPushTimeStamp is written through DO by the elevated atom
     Set-LcmMachineRegistry.ps1; the post-push cleanup removes all BC_Review folders (Clear-BCReviewTemp -All), also
     while Beyond Compare runs.

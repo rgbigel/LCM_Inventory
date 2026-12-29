@@ -11,10 +11,10 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory\tools\Update-ToolCatalog.ps1
   Authors: Rolf, Claude, LCM_AI Engine
-  Version: 10.8.18
+  Version: 11.0.0
   Implementation Choices (CRP-427): Admin is 1 (eligible for elevation) or 0; AllowedAtoms lists the elevated
   actions of a tool. The stored value is kept across builds; a new tool starts as 0.
-  Date: 2026-12-22 00:00:00
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-358): the catalog and the intents are read from and written to tools.db through
   Get-LcmToolStoreDocument / Save-LcmToolStoreDocument (modules/LcmToolCatalog.psm1); the JSON files are retired.
   Implementation Choices (BUG-388): generated trampolines never start pwsh with -NoExit.
@@ -301,7 +301,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Registry Tweaks"
     Description = "Configures default registry key types, associations, and type safety flags."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@00-RegKeyDefaultTypeSet.cmd"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@00-RegKeyDefaultTypeSet.cmd"'
   }
   "@00-Set_System_Font_Verdana-MedionPC.reg" = @{
     ShortName   = "SetSystemFontVerdanaMedion"
@@ -309,7 +309,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "System Fonts"
     Description = "Sets system UI font to Verdana (Medion PC hardware profile)."
-    Example     = 'reg import "SystemConfiguration\Source\@00-Set_System_Font_Verdana-MedionPC.reg"'
+    Example     = 'reg import "SystemConfiguration\tools\@00-Set_System_Font_Verdana-MedionPC.reg"'
   }
   "@00-Set_System_Font_Verdana.reg" = @{
     ShortName   = "SetSystemFontVerdana"
@@ -317,7 +317,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "System Fonts"
     Description = "Sets system UI font to Verdana across all Windows desktop interface elements."
-    Example     = 'reg import "SystemConfiguration\Source\@00-Set_System_Font_Verdana.reg"'
+    Example     = 'reg import "SystemConfiguration\tools\@00-Set_System_Font_Verdana.reg"'
   }
   "@00-Skip_TPM_Check_on_Dynamic_Update.cmd" = @{
     ShortName   = "SkipTpmCheckDynamicUpdate"
@@ -327,7 +327,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "System Setup"
     Description = "Applies bypass registry keys for TPM and CPU compatibility checks during dynamic updates."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@00-Skip_TPM_Check_on_Dynamic_Update.cmd"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@00-Skip_TPM_Check_on_Dynamic_Update.cmd"'
   }
   "@01-Use_GPEDIT.msc_to_disable_Encryption.txt" = @{
     ShortName   = "DisableEncryptionGuide"
@@ -335,7 +335,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "System Security"
     Description = "Reference guide and instructions for disabling BitLocker and drive encryption via Group Policy."
-    Example     = 'notepad "SystemConfiguration\Source\@01-Use_GPEDIT.msc_to_disable_Encryption.txt"'
+    Example     = 'notepad "SystemConfiguration\tools\@01-Use_GPEDIT.msc_to_disable_Encryption.txt"'
   }
   "@02-Set_the_date_and_time_format_(ADM_systemwide).ps1" = @{
     ShortName   = "SetDateTimeFormatAdm"
@@ -345,7 +345,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Regional Settings"
     Description = "Configures ISO-standard date/time format (yyyy-MM-dd HH:mm:ss) system-wide across all user profiles."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@02-Set_the_date_and_time_format_(ADM_systemwide).ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@02-Set_the_date_and_time_format_(ADM_systemwide).ps1"'
   }
   "@03-Set_the_date_and_time_format_(HKCU_and_Current).reg" = @{
     ShortName   = "SetDateTimeFormatHkcu"
@@ -353,7 +353,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "Regional Settings"
     Description = "Applies ISO date/time format registry overrides for current user (HKCU)."
-    Example     = 'reg import "SystemConfiguration\Source\@03-Set_the_date_and_time_format_(HKCU_and_Current).reg"'
+    Example     = 'reg import "SystemConfiguration\tools\@03-Set_the_date_and_time_format_(HKCU_and_Current).reg"'
   }
   "@04-Remove_Removable_Drive_Icon.reg" = @{
     ShortName   = "RemoveRemovableDriveIcon"
@@ -361,7 +361,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "Explorer Tweaks"
     Description = "Removes redundant removable drive duplicate icons from Explorer navigation tree."
-    Example     = 'reg import "SystemConfiguration\Source\@04-Remove_Removable_Drive_Icon.reg"'
+    Example     = 'reg import "SystemConfiguration\tools\@04-Remove_Removable_Drive_Icon.reg"'
   }
   "@05-Kill_Explorer_showing_friendly_names.reg" = @{
     ShortName   = "KillExplorerFriendlyNames"
@@ -369,7 +369,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "Explorer Tweaks"
     Description = "Disables friendly dates and abstracted filenames in Windows Explorer for raw canonical names."
-    Example     = 'reg import "SystemConfiguration\Source\@05-Kill_Explorer_showing_friendly_names.reg"'
+    Example     = 'reg import "SystemConfiguration\tools\@05-Kill_Explorer_showing_friendly_names.reg"'
   }
   "@06-Configure_Easy_Context_Menu.lnk" = @{
     ShortName   = "ConfigureEasyContextMenu"
@@ -377,7 +377,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "Context Menus"
     Description = "Shortcut launcher for Easy Context Menu configuration utility."
-    Example     = 'start "SystemConfiguration\Source\@06-Configure_Easy_Context_Menu.lnk"'
+    Example     = 'start "SystemConfiguration\tools\@06-Configure_Easy_Context_Menu.lnk"'
   }
   "@07-Autorun_Entry_for_RenderLockScreen.cmd" = @{
     ShortName   = "AutorunRenderLockScreen"
@@ -386,7 +386,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Desktop Personalization"
     Description = "Configures autorun startup registry entry for lock screen rendering runner."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@07-Autorun_Entry_for_RenderLockScreen.cmd"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@07-Autorun_Entry_for_RenderLockScreen.cmd"'
   }
   "@08-WinSetView.lnk" = @{
     ShortName   = "WinSetView"
@@ -394,7 +394,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "Explorer Tweaks"
     Description = "Shortcut launcher for WinSetView folder view preferences customizer."
-    Example     = 'start "SystemConfiguration\Source\@08-WinSetView.lnk"'
+    Example     = 'start "SystemConfiguration\tools\@08-WinSetView.lnk"'
   }
   "@09-Use_Stylefolder_for_Folder_Comments.txt" = @{
     ShortName   = "StylefolderCommentsGuide"
@@ -402,7 +402,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "Explorer Tweaks"
     Description = "Instruction guide for configuring desktop.ini folder comments via Stylefolder."
-    Example     = 'notepad "SystemConfiguration\Source\@09-Use_Stylefolder_for_Folder_Comments.txt"'
+    Example     = 'notepad "SystemConfiguration\tools\@09-Use_Stylefolder_for_Folder_Comments.txt"'
   }
   "@10-More_Options_OFF.reg" = @{
     ShortName   = "MoreOptionsOff"
@@ -410,7 +410,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "Context Menus"
     Description = "Disables Windows 11 'Show more options' collapsed context menu to restore classic full menu."
-    Example     = 'reg import "SystemConfiguration\Source\@10-More_Options_OFF.reg"'
+    Example     = 'reg import "SystemConfiguration\tools\@10-More_Options_OFF.reg"'
   }
   "@11-FileMenuTools.lnk" = @{
     ShortName   = "FileMenuTools"
@@ -418,7 +418,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "Context Menus"
     Description = "Shortcut launcher for FileMenuTools context menu extension."
-    Example     = 'start "SystemConfiguration\Source\@11-FileMenuTools.lnk"'
+    Example     = 'start "SystemConfiguration\tools\@11-FileMenuTools.lnk"'
   }
   "@12-Winaero_Tweaker.lnk" = @{
     ShortName   = "WinaeroTweaker"
@@ -426,7 +426,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "System Personalization"
     Description = "Shortcut launcher for Winaero Tweaker Windows customization suite."
-    Example     = 'start "SystemConfiguration\Source\@12-Winaero_Tweaker.lnk"'
+    Example     = 'start "SystemConfiguration\tools\@12-Winaero_Tweaker.lnk"'
   }
   "@13-PowerToys.lnk" = @{
     ShortName   = "PowerToys"
@@ -434,7 +434,7 @@ $metadataOverrides = @{
     Role        = "Customization"
     Category    = "System Personalization"
     Description = "Shortcut launcher for Microsoft PowerToys suite."
-    Example     = 'start "SystemConfiguration\Source\@13-PowerToys.lnk"'
+    Example     = 'start "SystemConfiguration\tools\@13-PowerToys.lnk"'
   }
   "@14-SecureDesktopOff.ps1" = @{
     ShortName   = "SecureDesktopOff"
@@ -444,7 +444,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Security Tweaks"
     Description = "Disables UAC secure desktop dimming switch (PromptOnSecureDesktop=0) for automation workflows."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@14-SecureDesktopOff.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@14-SecureDesktopOff.ps1"'
   }
   "@15-PS7AppKiller.ps1" = @{
     ShortName   = "PS7AppKiller"
@@ -454,7 +454,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Process Management"
     Description = "Terminates lingering or frozen background PowerShell 7 host processes."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@15-PS7AppKiller.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@15-PS7AppKiller.ps1"'
   }
   "@16-GoAdm_changer.ps1" = @{
     ShortName   = "GoAdmChanger"
@@ -464,7 +464,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Administrative Privileges"
     Description = "Configures and switches GoAdm administrative privilege profiles."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@16-GoAdm_changer.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@16-GoAdm_changer.ps1"'
   }
   "@17-FiraFonts.ps1" = @{
     ShortName   = "FiraFonts"
@@ -474,7 +474,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "System Fonts"
     Description = "Installs and registers Fira Code and Fira Sans fonts system-wide in Windows Font Table."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@17-FiraFonts.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@17-FiraFonts.ps1"'
   }
   "@18-ShellNewPS1.ps1" = @{
     ShortName   = "ShellNewPS1"
@@ -484,7 +484,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Explorer Tweaks"
     Description = "Registers PowerShell (.ps1) script creation entry in Windows Explorer 'New' context menu."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@18-ShellNewPS1.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@18-ShellNewPS1.ps1"'
   }
   "@19-DefineSecureD.ps1" = @{
     ShortName   = "DefineSecureD"
@@ -494,7 +494,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Volume Security"
     Description = "Sets secure NTFS ACLs, volume labels, and link permissions on D: drive."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@19-DefineSecureD.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@19-DefineSecureD.ps1"'
   }
   "@20-KillLogitechUpdateFull.ps1" = @{
     ShortName   = "KillLogitechUpdateFull"
@@ -504,7 +504,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Hardware Stability"
     Description = "Enforces 54/54 Logitech updater suppressions across scheduled tasks, registry run keys, and services."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@20-KillLogitechUpdateFull.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@20-KillLogitechUpdateFull.ps1"'
   }
   "@21-FixMouseFlickerInvariants.ps1" = @{
     ShortName   = "FixMouseFlickerInvariants"
@@ -514,7 +514,7 @@ $metadataOverrides = @{
     NoExit      = $true
     Category    = "Hardware Stability"
     Description = "Enforces AMD Radeon RX 580 ULPS disabled, DWM MPO OverlayTestMode=5, and PowerToys hook locks."
-    Example     = 'pwsh -File "SystemConfiguration\Source\@21-FixMouseFlickerInvariants.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\@21-FixMouseFlickerInvariants.ps1"'
   }
   "@21-DesktopSubFoldersLauncher.cmd" = @{
     ShortName   = "DesktopSubFoldersLauncher"
@@ -636,7 +636,7 @@ $metadataOverrides = @{
     Role        = "Repair"
     Category    = "Hardware Stability"
     Description = "Suppresses unnecessary ASUS background services and scheduled updater tasks."
-    Example     = 'pwsh -File "SystemConfiguration\Source\Invoke-AsusDebloater.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\Invoke-AsusDebloater.ps1"'
   }
   "Show-HaInventory.ps1" = @{
     ShortName   = "ShowHaInventory"
@@ -693,7 +693,7 @@ $metadataOverrides = @{
     Role        = "Diagnostics"
     Category    = "Disk Diagnostics"
     Description = "Extracts and parses the most recent CHKDSK boot log from the Windows Event Log."
-    Example     = 'pwsh -File "SystemConfiguration\Source\Get-ChkdskBootLog.ps1"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\Get-ChkdskBootLog.ps1"'
   }
   "Get-SystemPortInventory.ps1" = @{
     ShortName   = "GetSystemPortInventory"
@@ -978,6 +978,7 @@ try {
 
     $files = @(Get-ChildItem -Path $targetDir -Filter $sd.Filter -File -ErrorAction SilentlyContinue)
     foreach ($f in $files) {
+      if ($sd.ContainsKey('Exclude') -and $f.Name -in $sd.Exclude) { continue }
       if ($f.FullName.Contains("\scratch\") -or $f.FullName.Contains("\.venv\") -or $f.FullName.Contains("\__pycache__\") -or $f.FullName.Contains("\LCM_Inventory\Cmd\") -or $f.FullName.Contains("\LCM_Inventory\DoT\")) {
         continue
       }
@@ -1269,6 +1270,7 @@ try {
   foreach ($t in $sortedTools) {
     if ($t.Type -eq 'Gateway') { continue }
     if ($t.Type -eq 'AutoHotkey') { continue }  # CRP-345: AHK atoms run only through Invoke-LcmAhkAtom
+    if ($t.Role -eq 'Internal') { continue }  # CRP-392: internal helpers are listed, without launcher
     if ($t.Type -eq 'Instruction') { continue }  # BUG-391: manual instructions are listed, never launched
     $namesToGenerate = [System.Collections.Generic.List[string]]::new()
     if (-not [string]::IsNullOrWhiteSpace($t.ShortName)) {

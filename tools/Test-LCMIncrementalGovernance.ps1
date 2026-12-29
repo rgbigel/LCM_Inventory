@@ -14,8 +14,8 @@
            Audits ALL sources against universal-header-modification-timestamp-invariant and single-commit-version-increment-invariant.
   Path: LCM_Inventory/tools/Test-LCMIncrementalGovernance.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
-  Date: 2026-12-20 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 .PARAMETER Path
   Explicit file or directory path(s) to audit.

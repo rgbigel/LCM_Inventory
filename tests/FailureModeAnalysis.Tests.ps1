@@ -6,8 +6,8 @@
   Purpose: Covers evidence selection, classification, serialization and analyzer integration.
   Path: LCM_Inventory/tests/FailureModeAnalysis.Tests.ps1
   Authors: Rolf, Copilot
-  Version: 10.8.2
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 Describe 'Session failure mode analysis' {
   BeforeAll {

@@ -20,8 +20,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Show-ToolsExplorer.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.4
-  Date: 2026-12-22 12:44:38
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (BUG-429): header corrected to the current dispatch (DO daemon, no Invoke-InteractiveDesktop,
   no elevation from the Admin column) and the staged edits.
   Implementation Choices (CRP-382 S4): the page is written without tool rows (cards, dropdown options and

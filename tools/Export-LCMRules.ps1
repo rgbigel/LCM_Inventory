@@ -14,8 +14,8 @@
   never be dropped silently (RULE-LCM-013). The export header states the LCM baseline from
   LCM_AI/.agents/version.json next to the exporter version.
   Authors: Rolf, LCM_AI Governance, Claude
-  Version: 10.8.3
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER OutputPath
   Target file path for the consolidated markdown artifact. Defaults to LCM_AI/docs/LCM_Rules_Gemini_Export.md.
 .PARAMETER ToClipboard

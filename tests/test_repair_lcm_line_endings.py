@@ -3,8 +3,8 @@ Module: tests/test_repair_lcm_line_endings.py
 Purpose: Unit tests for tools/Repair-LcmLineEndings.py (line-ending policy, byte-level conversion, skip rules).
 Path: LCM_Inventory/tests/test_repair_lcm_line_endings.py
 Authors: Rolf, Claude
-Version: 10.8.5
-Date: 2026-11-19 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Implementation Choices (BUG-365): replaces tests/LcmLineEndingAtoms.Tests.ps1; stdlib unittest (no pytest on the
   base interpreter). Run: python -I -m unittest discover -s LCM_Inventory/tests -p "test_*.py"
 """

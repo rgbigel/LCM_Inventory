@@ -4,8 +4,8 @@ Module: tests/test_lcm_sandbox.py
 Purpose: Guard, rewrite, init / transfer / pull round trip and link-safe clearing.
 Path: LCM_Inventory/tests/test_lcm_sandbox.py
 Authors: Rolf, Claude (Anthropic)
-Version: 10.8.0
-Date: 2026-12-28 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 """
 
 import importlib.util

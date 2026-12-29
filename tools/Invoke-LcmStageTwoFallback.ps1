@@ -8,8 +8,8 @@
            functional regression by delegating to established quality gates.
   Path: LCM_AI/tools/Invoke-LcmStageTwoFallback.ps1
   Authors: rgbig, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-14 18:17:27
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 #>
 
 [CmdletBinding()]

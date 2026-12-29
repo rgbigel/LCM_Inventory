@@ -1,5 +1,7 @@
-# Implementation Plan: CRP-392 - Governed Tool Discovery And SystemConfiguration tools Folder
+# Implementation Plan: CRP-392
 
-Date: 2026-12-01 16:45:56
+Date: 2026-12-29 18:34:36
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+- Retire, move and rename per Decisions CRP-392.md; rewrite references and tools.db paths.
+- Scan locations: application entries and the tools folders of governed repositories from inventory.json.
+- Role Internal gets no launcher.

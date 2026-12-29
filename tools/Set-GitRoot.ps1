@@ -10,8 +10,8 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: LCM_Inventory/tools/Set-GitRoot.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 10.8.2
-  Date: 2026-12-22 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-434): a Machine PATH entry that no longer exists and is a version sibling of a declared
   external tool folder (same parent folder, same name up to the first digit, at least 3 characters) is removed, e.g.
   D:\Tools\rg\ripgrep-15.2.0-... after an upgrade to ripgrep-16.0.0-...; other dead PATH entries are left alone.

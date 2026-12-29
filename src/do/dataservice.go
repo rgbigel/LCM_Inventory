@@ -8,8 +8,8 @@ DESCRIPTION    : Resident data service of the standard displays (CRP-382 decisio
                  pages). Live displays (registry column data_views) get their revision and payload from it.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-19 00:00:00
-LAST MODIFIED  : 2026-12-19 00:00:00
-VERSION        : 10.2.15
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================

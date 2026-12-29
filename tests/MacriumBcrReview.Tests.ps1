@@ -6,8 +6,8 @@
     Purpose: Verifies the governed Macrium BCR wrapper, baseline reuse, and lifecycle routing contracts.
     Path: LCM_Inventory/tests/MacriumBcrReview.Tests.ps1
     Authors: Rolf, LCM_AI Engine, Claude
-    Version: 10.8.3
-    Date: 2026-11-20 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
 #>
 
 Describe 'Macrium-backed lifecycle BCR review' {

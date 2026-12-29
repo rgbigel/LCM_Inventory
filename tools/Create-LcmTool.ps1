@@ -13,8 +13,8 @@
            4. Synchronizes the tool catalog (tools.db), README.md, and SHOW_TOOLS.html automatically.
   Path: tools/Create-LcmTool.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.2
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER Name
   The canonical tool file name or base name (e.g. 'Test-NetworkAdapter.ps1' or 'Test-NetworkAdapter').
 .PARAMETER ShortName
@@ -173,7 +173,7 @@ function Write-ToolLog {
 # Determine target directory
 $targetDir = switch ($Subsystem) {
   'LCM'                  { $toolsDir }
-  'SystemConfiguration'  { Join-Path $workspaceRoot 'SystemConfiguration\Source' }
+  'SystemConfiguration'  { Join-Path $workspaceRoot 'SystemConfiguration\tools' }
   'HaSSD06'              { Join-Path $workspaceRoot 'HaSSD06\tools' }
   'BackgroundModifier'   { Join-Path $workspaceRoot 'BackgroundModifier\tools' }
   'LCM_Inventory'  { Join-Path $workspaceRoot 'LCM_Inventory\tools' }

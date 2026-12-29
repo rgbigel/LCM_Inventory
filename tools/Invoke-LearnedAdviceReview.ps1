@@ -10,8 +10,8 @@
            -Check exits with code 1 when candidates are pending (used as the push gate).
   Path: LCM_Inventory/tools/Invoke-LearnedAdviceReview.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.1
-  Date: 2026-11-13 13:05:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Rule: RULE-CTX-005
 .PARAMETER Accept
   Candidate numbers (as listed) to accept.

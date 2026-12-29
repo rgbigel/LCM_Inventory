@@ -3,8 +3,8 @@ Module: tools/Create-LCM_Baseline.ps1
 Purpose: Captures a full configuration baseline snapshot of all workspace repositories.
 Path: tools/Create-LCM_Baseline.ps1
 Authors: Rolf, LCM_AI Engine
-Version: 10.8.0
-Date: 2026-10-13 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 Changelog:
 - 2026-10-13: Renamed to Create-WorkspaceBaseline conforming to Creator naming taxonomy.
 - 2026-10-13: Initial versioned implementation for multi-repo CM baseline capture.

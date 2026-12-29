@@ -9,8 +9,8 @@
            Ensures that all N newest conversations are active (unarchived if needed).
   Path: LCM_Inventory\tools\Archive-Conversations.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.4
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 .PARAMETER Older
   Number of newest conversations to preserve active (not archived). Default is 1 (leaves latest active).

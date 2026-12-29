@@ -5,8 +5,8 @@ Purpose: Sweep the bundles of closed ledger items for open items without a carry
     before verified / COMPLETE (completion gate: open items must be passed on).
 Path: LCM_Inventory/tools/lcm_open_items.py
 Authors: Rolf, Claude
-Version: 10.8.5
-Date: 2026-12-22 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 
 Implementation Choices (BUG-393):
     - An open item is (a) every list entry below a heading whose name (after its numbering) begins with "Open Item(s)"

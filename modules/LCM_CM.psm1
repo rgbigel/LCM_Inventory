@@ -5,8 +5,8 @@
 # Purpose: Deep multi-repository state auditing, classification, Git inspection,
 #          LCM version tracking, baseline management, and drift detection.
 # Authors: Rolf, LCM_AI Engine
-# Version: 10.8.1
-# Date: 2026-12-14 00:00:00
+# Version: 11.0.0
+# Date: 2026-12-29 18:45:17
 # =====================================================================
 
 Set-StrictMode -Version Latest

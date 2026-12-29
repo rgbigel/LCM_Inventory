@@ -70,3 +70,7 @@ Date: 2026-12-09 17:20:37
 - Result: 23 repositories on `main`, nothing pending; `origin/backup/local-snapshot-20260601_140543`
   and `origin/fix/flatten-root` are ancestors of BackgroundModifier `main` (divergence closed).
 - Then reinstated to `suggested`, priority 1 (operator: much later, low-priority resumption).
+
+- 2026-12-29 18:15:35: item 2: tests/Modules.Tests.ps1 (18 cases, temporary folders only). Found by them and fixed: the relaunch guard of StateTools never fired (stored time read back without its zone). Item 1: analysis in Decisions CRP-394.md.
+- Documentation impact: none (a defect fix and tests; no interface or behaviour is described differently).
+- 2026-12-29 18:42:39 (operator: delete all 9): 30 files deleted, the second half of StateTools.psm1 removed, ModeTools imports removed from renderer and setter. assets/LogonBase.jpg kept (Setup.ps1 installs it; operator to confirm). Parse clean, 18 of 18 tests, readiness OK. Not tried: a live run of BackgroundModifier (item 3 dropped by the operator).

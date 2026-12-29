@@ -9,8 +9,8 @@
            milestones for single and multi-item operations (PROCEED, COMPLETE, PUSH, do #n-#m).
   Path: LCM_Inventory/tools/Set-LcmActionProgress.ps1
   Authors: Rolf, LCM_AI Governance
-  Version: 10.8.2
-  Date: 2026-12-14 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 
 .PARAMETER Action
   Operation to execute: 'Start', 'Update', 'Complete', 'Stop', or 'Get'. Defaults to 'Get'.

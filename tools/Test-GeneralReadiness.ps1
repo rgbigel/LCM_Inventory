@@ -8,8 +8,8 @@
   reparse points, source file encoding, AST parser syntax, and secrets isolation.
   Path: LCM_Inventory/tools/Test-GeneralReadiness.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.7
-  Date: 2026-12-27 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-373, operator 2026-12-27): the gate on the $ElevatedOperations list is removed (no rule
   requires the list, the DO daemon enforces elevation); gate 7 runs the rule checks that are relevant for the changes
   (tools/lcm_rule_checks.py).
@@ -234,6 +234,7 @@ if ($repoName -match '^(LCM_|General_Tools$)' -and $repoName -ne 'LCM_Inventory'
 
 # Gate 7: relevance-checked rule checks (CRP-373); replaces the former elevation list gate
 Write-Host "`n[Gate 7/7] Rule checks (only where relevant)..." -ForegroundColor Yellow
+Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')  # BUG-483: not only when there are Python files
 $ruleChecks = Join-Path $PSScriptRoot 'lcm_rule_checks.py'
 & (Get-LcmRuntimePath -Key 'python') -I $ruleChecks --repo $repoPath
 if ($LASTEXITCODE -ne 0) {

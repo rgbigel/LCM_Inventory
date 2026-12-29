@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Unit tests for the BUG-347 request guard (no network, no live log writes).
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17 00:00:00
-LAST MODIFIED  : 2026-11-17 00:00:00
-VERSION        : 10.2.3
+LAST MODIFIED  : 2026-12-29 18:45:17
+VERSION        : 11.0.0
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================

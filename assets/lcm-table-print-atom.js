@@ -1,7 +1,7 @@
 /**
  * LCM Table Print & PDF Export Atom (LcmTablePrintAtom)
- * Version: 10.8.0
- * Date: 2026-12-19 14:00:31
+ * Version: 11.0.0
+ * Date: 2026-12-29 18:45:17
  * Implementation Choices (CRP-410 live test, print preview): the live preview lays the table out on sheets of the
  *   chosen paper size and orientation (width in mm, margins as padding) and marks every page break with a band and
  *   the repeated column header (rows measured, break rows inserted; removed before printing and on exit). Grayscale

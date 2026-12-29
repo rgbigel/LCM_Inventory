@@ -5,8 +5,8 @@
 # Purpose: Manages 1-file-per-CR Markdown documents mirrored via relative directory symlinks,
 #          CR bundling for batch test sequences, querying, and dashboard export.
 # Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
-# Version: 10.8.2
-# Date: 2026-12-14 00:00:00
+# Version: 11.0.0
+# Date: 2026-12-29 18:45:17
 # Implementation Choices (BUG-407): Update-CRJunctions links change_requests/<repo> to the repository's proposals folder
 #          as a relative directory symlink; a junction or a link with another target is replaced (a mounted image then
 #          resolves the link inside the image). Caveats: creating a symlink needs Windows Developer Mode or the

@@ -6,8 +6,8 @@ Purpose: Unit tests of the resident data service (CRP-382 S1, S4): caller authen
          document key check, payload revision and change detection, views of the tool and strategy displays.
 Path: LCM_Inventory/tests/test_lcm_data_service.py
 Authors: Rolf, Claude
-Version: 10.8.1
-Date: 2026-12-19 00:00:00
+Version: 11.0.0
+Date: 2026-12-29 18:45:17
 """
 
 import json

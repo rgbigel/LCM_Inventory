@@ -4,9 +4,9 @@ Module: docs/DataDesign-Proposals.md
 Purpose: Authoritative data architecture, SQLite schema, constraints, views, and dual-state projection invariants for the LCM Proposals ledger.  
 Path: LCM_Inventory/docs/DataDesign-Proposals.md  
 Authors: Rolf, LCM_AI Governance, Claude  
-Version: 10.8.11  
+Version: 11.0.0  
 Status: Authoritative Data Specification  
-Date: 2026-12-26 14:00:15
+Date: 2026-12-29 18:45:17
 
 ---
 

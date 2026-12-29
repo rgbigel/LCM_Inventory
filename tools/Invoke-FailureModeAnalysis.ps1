@@ -7,8 +7,8 @@
            session, without applying lifecycle actions or altering the source catalog.
   Path: LCM_Inventory/tools/Invoke-FailureModeAnalysis.ps1
   Authors: Rolf, Copilot
-  Version: 10.8.1
-  Date: 2026-10-21 00:00:00
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
 .PARAMETER Number
   Bare item number whose latest explicit conversation reference is the start anchor.
 .PARAMETER From

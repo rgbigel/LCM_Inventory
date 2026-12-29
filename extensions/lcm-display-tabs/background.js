@@ -4,8 +4,8 @@
            already open LCM standard display tab to the front when a local tool asks for it.
   Path: LCM_Inventory/extensions/lcm-display-tabs/background.js
   Authors: Rolf, Claude
-  Version: 10.8.0
-  Date: 2026-12-20
+  Version: 11.0.0
+  Date: 2026-12-29 18:45:17
   Implementation Choices (CRP-414, operator 2026-12-20: daemon endpoint): GET /ext/poll with the header X-LCM-Ext
   (the daemon's only extension route; GET passes its browser guard without an exception); the result of a request
   rides on the next poll (done, found, title). A display matches by host and path (/ and /home are one display);

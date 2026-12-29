@@ -7,9 +7,9 @@ Purpose: Resident read-only data service of the standard displays (CRP-382 decis
          DO daemon only (its client key); the daemon starts it, restarts it and stops it.
 Path: LCM_Inventory/tools/lcm_data_service.py
 Authors: Rolf, Claude
-Version: 10.8.4
+Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-20 00:00:00
+Date: 2026-12-29 18:45:17
 Implementation Choices (CRP-266 step 1): views control_state and control_preview answer from Status Control
   (lcm_status_control.py), read-only.
 Implementation Choices (CRP-266 step 3): POST /control/execute (forwarded by the daemon for authenticated callers) is

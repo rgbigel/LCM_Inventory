@@ -9,9 +9,9 @@
            and records an audit receipt.
   Path: LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 10.8.3
+  Version: 11.0.0
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-  Date: 2026-12-14 18:17:27
+  Date: 2026-12-29 18:45:17
 #>
 
 [CmdletBinding()]

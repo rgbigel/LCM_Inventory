@@ -7,8 +7,8 @@
              Safely preserves and unlinks Approach A directory links (ACTIVE_BASELINE and ACTIVE_LIVE) per RULE-PS-018.
     Path: tools/Clear-BCReviewTemp.ps1
     Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
-    Version: 10.8.3
-    Date: 2026-12-27 00:00:00
+    Version: 11.0.0
+    Date: 2026-12-29 18:45:17
     Implementation Choices (BUG-456, operator 2026-12-27): review folders are removed also while Beyond Compare runs;
              cohort folders stay while a cohort is open.
     Implementation Choices (BUG-407): directory symlinks are treated like links (never listed as review folders,
