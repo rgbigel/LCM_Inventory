@@ -1,7 +1,7 @@
 # Rename_ByContent - Operator Requirements Draft (verbatim)
 
 Module: docs/Proposals/396_CRP-New-repository-Rename-ByContent-content-based-file/reference/Requirements-draft-2026-12-09.md  
-Purpose: Verbatim operator first design of Rename_ByContent (chat, 2026-12-09); source for the CRP-396 Specification and the future Rename_ByContent/docs/Requirements.md.  
+Purpose: Verbatim operator first design of Rename_ByContent (chat, 2026-12-09 00:00:00); source for the CRP-396 Specification and the future Rename_ByContent/docs/Requirements.md.  
 Path: LCM_Inventory/docs/Proposals/396_CRP-New-repository-Rename-ByContent-content-based-file/reference/Requirements-draft-2026-12-09.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  

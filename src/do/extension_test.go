@@ -4,8 +4,8 @@ FILE NAME      : extension_test.go
 PACKAGE        : main
 DESCRIPTION    : Tests of the daemon - browser extension channel (CRP-414).
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-20
-LAST MODIFIED  : 2026-12-20
+DATE CREATED   : 2026-12-20 00:00:00
+LAST MODIFIED  : 2026-12-20 00:00:00
 VERSION        : 10.2.18
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)

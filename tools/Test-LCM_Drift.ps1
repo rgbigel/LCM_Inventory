@@ -4,7 +4,7 @@ Purpose: Evaluates workspace repositories for configuration drift (dirty copies,
 Path: tools/Test-LCM_Drift.ps1
 Authors: Rolf, LCM_AI Engine
 Version: 10.8.0
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 Changelog:
 - 2026-10-13: Added -h / -Help parameter per RULE-PS-010.
 - 2026-10-13: Initial versioned implementation of configuration drift tester.

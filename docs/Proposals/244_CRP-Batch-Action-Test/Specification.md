@@ -6,7 +6,7 @@
 | **Lifecycle State** | `SUPERSEDED` |
 | **Successor** | [CRP-251: Sandboxed Prototyping Mode](../251_CRP-Sandboxed-Prototyping-Mode/Specification.md) |
 | **Origin Repository** | `LCM_Inventory` |
-| **Date** | 2026-10-13 |
+| **Date** | 2026-10-13 00:00:00 |
 
 ## Supersession Decision
 

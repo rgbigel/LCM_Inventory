@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Complete-Review.ps1 counts the origin repository as changed on any git status output; with only excluded files and the item's code already committed, COMPLETE throws 'no committable changes' (seen with CRP-442, operator 2026-12-26, option A).
+Complete-Review.ps1 counts the origin repository as changed on any git status output; with only excluded files and the item's code already committed, COMPLETE throws 'no committable changes' (seen with CRP-442, operator 2026-12-26 00:00:00, option A).
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

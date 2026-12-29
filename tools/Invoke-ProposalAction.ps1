@@ -23,7 +23,7 @@
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Implementation Choices (CRP-359): bundle Specification paths come from Resolve-LcmBundleDocumentPath.
     Version: 10.8.15
-    Date: 2026-12-20
+    Date: 2026-12-20 00:00:00
     Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
     Implementation Choices (CRP-406 revision 1): -Preview is defined for bcr only; every other action refuses it before
     dispatch, so a preview never changes the ledger.

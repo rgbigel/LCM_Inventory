@@ -6,7 +6,7 @@
 #          CR bundling for batch test sequences, querying, and dashboard export.
 # Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
 # Version: 10.8.2
-# Date: 2026-12-14
+# Date: 2026-12-14 00:00:00
 # Implementation Choices (BUG-407): Update-CRJunctions links change_requests/<repo> to the repository's proposals folder
 #          as a relative directory symlink; a junction or a link with another target is replaced (a mounted image then
 #          resolves the link inside the image). Caveats: creating a symlink needs Windows Developer Mode or the
@@ -115,7 +115,7 @@ function ConvertFrom-CRFrontmatter {
         bundle_id          = 'unassigned'
         affected_repos     = @()
         author             = 'Rolf'
-        created_at         = (Get-Item $FilePath).CreationTime.ToString('yyyy-MM-dd')
+        created_at         = (Get-Item $FilePath).CreationTime.ToString('yyyy-MM-dd HH:mm:ss')
         file_path          = $FilePath
     }
     

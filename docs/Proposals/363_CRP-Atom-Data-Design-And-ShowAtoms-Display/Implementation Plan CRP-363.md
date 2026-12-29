@@ -10,7 +10,7 @@ Date: 2026-12-15 17:12:00
 
 ---
 
-## T1 / T2 (done 2026-11-20 with CRP-358)
+## T1 / T2 (done 2026-11-20 00:00:00 with CRP-358)
 
 - Tables `atoms`, `atom_permissions`, `atom_calls`, view `v_atoms`, column `tool_intents.atom_id` in
   `tools/sync_tool_catalog_db.py`; documented in `docs/DataDesign-Tools.md` section 2.4.

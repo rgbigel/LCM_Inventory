@@ -38,7 +38,7 @@ Date: 2026-12-20 15:46:22
 - **RULE-CTX-006** At session start Claude also reads `LCM_AI/.claude/translation/WORKPLAN.md`.
 - **RULE-REV-004** Includes Claude permission allowlists.
 - **RULE-REV-014** Claude never composes a BCompare command line.
-- **RULE-AUTH-002** Claude does not edit `.agents/rules` on its own; when the operator sets a goal that includes a rule change (CRP / BUG), Claude edits the rules by instruction and updates the items of RULE-AUTH-002 in the same change set (operator 2026-12-09).
+- **RULE-AUTH-002** Claude does not edit `.agents/rules` on its own; when the operator sets a goal that includes a rule change (CRP / BUG), Claude edits the rules by instruction and updates the items of RULE-AUTH-002 in the same change set (operator 2026-12-09 00:00:00).
 - **RULE-SUB-004** Claude never reads or prints `secrets.json` contents.
 - **RULE-SUB-007** Home Assistant MCP access is read-only and stays so.
 
@@ -49,7 +49,7 @@ Date: 2026-12-20 15:46:22
 - **universal-header-modification-timestamp-invariant** Claude gets the time from a tool call.
 - **RULE-DOC-003** Every file Claude produces carries a DOX header (WORKPLAN D-03).
 - **RULE-EFF-004** Per-tool prompts are governed by Claude permission settings.
-- **RULE-EFF-007** Where Claude's built-in tools are not suited, run `es.exe` (and every other named external tool) through DO: `LCM_Inventory\DoT\do.exe "<command>" -sync`; built-in Glob / Grep only as escape hatch, with the reason stated (operator 2026-11-14).
+- **RULE-EFF-007** Where Claude's built-in tools are not suited, run `es.exe` (and every other named external tool) through DO: `LCM_Inventory\DoT\do.exe "<command>" -sync`; built-in Glob / Grep only as escape hatch, with the reason stated (operator 2026-11-14 00:00:00).
 - **RULE-EFF-009** Use the catalog and `-h`; reading source is allowed only when the source itself is the subject (BUG, analysis).
 - **RULE-LANG-001..005** Chat replies to the operator are not governed artifacts; the policy applies to everything Claude writes to disk.
 
@@ -57,6 +57,6 @@ Date: 2026-12-20 15:46:22
 
 - **RULE-PS-019** Applies to every command Claude sends through its PowerShell tool.
 - **RULE-PY-010** Ad hoc: `& 'D:\Tools\Python314\python.exe' -I <script.py> <args>` (the registered `python`), logic in `.py` files in the scratchpad, no inline `-c`; `-I` when reading untrusted data; the hook command in `.claude/settings.json` holds the literal path (bootstrap exception).
-- **JSON comment-preservation** Never hand-edit mechanical JSON artifacts (RULE-EFF-003); JSON data files replaced by SQLite tables are fallback only, never relied on (operator 2026-11-14).
+- **JSON comment-preservation** Never hand-edit mechanical JSON artifacts (RULE-EFF-003); JSON data files replaced by SQLite tables are fallback only, never relied on (operator 2026-11-14 00:00:00).
 - **CMD syntax gate** The INVARIANT-RULES syntax gate names `*.cmd`, but no parser exists; Claude checks structure (`@echo off`, ASCII, CRLF).
 - **RULE-DSP-017** Claude does not publish LCM displays as claude.ai artifacts; displays are served via `127.0.0.1:9876`.

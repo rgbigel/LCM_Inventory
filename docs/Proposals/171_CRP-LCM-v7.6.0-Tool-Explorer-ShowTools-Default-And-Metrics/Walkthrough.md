@@ -5,7 +5,7 @@
 | :--- | :--- |
 | **Proposal ID** | `CRP-171` |
 | **Status** | `SUGGESTED` (Awaiting Operator Trigger) |
-| **Date** | 2026-10-13 |
+| **Date** | 2026-10-13 00:00:00 |
 
 ---
 

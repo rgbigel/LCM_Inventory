@@ -5,7 +5,7 @@ Purpose: The ledger database accepts a paused review cohort, also after rebuildi
 Path: LCM_Inventory/tests/test_lcm_cohort_states.py
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-27
+Date: 2026-12-27 00:00:00
 """
 
 import os

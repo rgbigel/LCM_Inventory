@@ -4,7 +4,7 @@ Date: 2026-12-24 14:58:19
 
 Not written yet: records the path taken (deviations, decisions made without the operator, issues on the way) and the test evidence during implementation.
 
-## Path Taken and Evidence (2026-12-24)
+## Path Taken and Evidence (2026-12-24 00:00:00)
 
 - `LCM_Inventory/tools/lcm_rule_drift.py` 10.8.7: new `file_revisions` / `accepted_reference`; `expected_content_since` compares with the accepted state of the previous version (oldest revision carrying the newest recorded Version other than the file's own), HEAD only when no other version exists; findings name the basis. Header Implementation Choices (BUG-446) and purpose text corrected.
 - `tests/test_lcm_rule_drift.py` 10.8.1: new `test_checkpoint_commit_with_unreviewed_text` (checkpoint with unreviewed text under the old Version, then raise and acceptance: no finding; a kept old Content-Since: one finding).

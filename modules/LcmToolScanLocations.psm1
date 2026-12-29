@@ -7,7 +7,7 @@
   Path: modules/LcmToolScanLocations.psm1
   Authors: Rolf, Copilot
   Version: 10.8.3
-  Date: 2026-12-20
+  Date: 2026-12-20 00:00:00
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 #>
 Set-StrictMode -Version Latest

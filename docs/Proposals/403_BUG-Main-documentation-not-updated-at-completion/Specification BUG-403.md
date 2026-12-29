@@ -29,7 +29,7 @@ Operator 2026-12-12: at the end of every CRP or BUG - in fact at every commit - 
 Target: (1) every completion commits code only together with the matching main-documentation change (or a recorded "no documentation impact" statement); (2) the existing divergence is measured and closed.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
-### Measurement 2026-12-12 (read-only; `git log --since=2026-10-01`, governed repositories)
+### Measurement 2026-12-12 00:00:00 (read-only; `git log --since=2026-10-01`, governed repositories)
 
 | Repository | Item commits with code | of these without any main-doc change | Items with a gap | Tracked code files not named in any main doc |
 |:---|---:|---:|---:|---:|
@@ -44,7 +44,7 @@ Target: (1) every completion commits code only together with the matching main-d
 - File-name presence is coarse: generated `DoT/*.cmd` trampolines are described by the tool catalog, and `LCM_Tools` is the governed bucket of mostly inherited scripts.
 - Method: scratch script `doc_divergence.py` (main documents = Architecture, Requirements, Implementation, README, Installation, DataDesign*; code = ps1/psm1/psd1/py/go/cmd/bat/js/css/html/ahk under tools, modules, assets, src, DoT, hooks).
 
-### Scope of "documentation" (operator 2026-12-12)
+### Scope of "documentation" (operator 2026-12-12 00:00:00)
 
 - Main documentation describes the actual functionality: what the code does (Architecture, Requirements, Implementation, README, Installation, DataDesign).
 - Runtime is never a documentation change: `DoT/` launchers and other runtime-only artifacts are not documentation subjects.
@@ -58,7 +58,7 @@ Target: (1) every completion commits code only together with the matching main-d
 ### Target State
 
 1. Every completion commits functional code only together with the matching main-documentation change of that
-   repository, or with a bundle statement `Documentation impact: none (<reason>)` (operator 2026-12-12 Q1 A):
+   repository, or with a bundle statement `Documentation impact: none (<reason>)` (operator 2026-12-12 00:00:00 Q1 A):
    `Complete-Review.ps1` refuses otherwise (`-Force` continues with a warning); RULE-DOC-011 (5) states the duty.
 2. The documentation check `tools/lcm_doc_check.py audit` locates every discrepancy between main documentation and
    functional code (UNDOCUMENTED, STALE), also those not fixed yet.

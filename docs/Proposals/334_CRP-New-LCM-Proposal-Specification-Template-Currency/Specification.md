@@ -29,7 +29,7 @@ App-ID: None
 
 ## 0. Registration Note
 
-Created and registered by Claude (operator instruction 2026-11-15, WORKPLAN D-29) via `New-LCM_Proposal`. `Implementation_Plan.md` and `Walkthrough.md` are tool placeholders. Found while registering CRP-332.
+Created and registered by Claude (operator instruction 2026-11-15 00:00:00, WORKPLAN D-29) via `New-LCM_Proposal`. `Implementation_Plan.md` and `Walkthrough.md` are tool placeholders. Found while registering CRP-332.
 
 ## 1. Gate 0 Contract (RULE-GOAL-002)
 
@@ -38,7 +38,7 @@ Created and registered by Claude (operator instruction 2026-11-15, WORKPLAN D-29
 - **Exit Criteria**: a test proposal created in a sandbox store shows `Baseline-Version` = `GlobalLCMVersion` of `inventory.json` and `Priority` equal to the ledger value; existing Specifications are still never overwritten; module parses and its Pester tests pass.
 - **Explicit Non-Goals**: no change to id allocation, bundle naming, ledger schema or lifecycle; no rewrite of existing bundles.
 
-## 2. Facts (2026-11-15, `ProposalManager.psm1`)
+## 2. Facts (2026-11-15 00:00:00, `ProposalManager.psm1`)
 
 - The Specification template (lines 271-308) hard-codes `Baseline-Version: 10.2.1` and `Priority: High`; the ledger row gets `priority = 5` (line 393) and `lcm_version` from `inventory.json` (lines 358-367; fallback `10.2.3`). Template and ledger therefore disagree on both values.
 - The template has no DOX header (Module, Purpose, Path, Authors, Version, Status, Date).

@@ -29,9 +29,9 @@ App-ID: None
 
 ## 0. Registration Note
 
-Created and registered by Claude (WORKPLAN D-29) on the operator's decision of 2026-11-16 (convergence question, option A): "keeping the rules short is something both .claude and .agents would profit from"; the low-quality parts of the canonical rules move into the docs. Fallback on trouble: daily Macrium backups, then Git.
+Created and registered by Claude (WORKPLAN D-29) on the operator's decision of 2026-11-16 00:00:00 (convergence question, option A): "keeping the rules short is something both .claude and .agents would profit from"; the low-quality parts of the canonical rules move into the docs. Fallback on trouble: daily Macrium backups, then Git.
 
-## 1. Problem (measured 2026-11-16)
+## 1. Problem (measured 2026-11-16 00:00:00)
 
 | | Files | Size | Loaded always |
 |:---|---:|---:|---:|
@@ -61,27 +61,27 @@ Created and registered by Claude (WORKPLAN D-29) on the operator's decision of 2
   3. Fresh session tests: Antigravity loads the rules unchanged in behaviour; Claude (`claude -p`) loads the always-on rules and a path-scoped language rule through the junction.
   4. `CANONICAL_HASHES.md`, the drift check and the Claude projection files are retired; `translation/` holds nothing that is still needed.
   5. `AGENTS.md` quick reference, `LCM-Rules-Cross-Reference.md`, `Update-Gemini.ps1` export and `Test-LCMRuleHealth.ps1` match the new layout (RULE-AUTH-002).
-  6. Antigravity loading (unknown `paths:` key, ignoring `.agents/hosts/`) is checked in the operator's Gate 2 live test; if Antigravity rejects or ignores the rules, the repair is decided in that review (operator 2026-11-16).
+  6. Antigravity loading (unknown `paths:` key, ignoring `.agents/hosts/`) is checked in the operator's Gate 2 live test; if Antigravity rejects or ignores the rules, the repair is decided in that review (operator 2026-11-16 00:00:00).
 - **Explicit Non-Goals**: no change of rule meaning (any semantic change is a separate CRP or an explicit line here); no change of the lifecycle or tools beyond the export/health/loading wiring; no work before the open cohort (CRP-331..336) is completed.
 
 ## 3. Procedure
 
-See `Implementation_Plan.md` (moved there 2026-11-16; the Specification states what, the plan how).
+See `Implementation_Plan.md` (moved there 2026-11-16 00:00:00; the Specification states what, the plan how).
 
 ## 4. Open Points
 
 - Location and naming of the rationale docs (`LCM_AI/docs/Rules/` proposed). DONE 2026-12-20: `LCM_AI/docs/Rules/<Policy>.md`.
 - Who writes which part: pilot by Claude; canonical edits require ADMINMODE (operator account).
 - `Update-Gemini.ps1` exports "21 files": does the Gemini mirror need the docs part too? DONE 2026-12-20: no; the rationale is non-normative, the export stays the 21 rule files.
-- Hooks (operator Gate 2 review 2026-11-20, item 1: "should hooks not be consolidated so they also work in
+- Hooks (operator Gate 2 review 2026-11-20 00:00:00, item 1: "should hooks not be consolidated so they also work in
   Antigravity?"): per target 5 every hook's logic becomes a shared LCM tool, the host hook file only a thin
   binding. Cases today: `.claude/hooks/invoke_claude_eol_hook.py` (line endings), `.claude/hooks/
   invoke_claude_session_title_hook.py` (BUG-384; the session title is a Claude Code feature, Antigravity has no
   known equivalent). Whether Antigravity offers hook points is checked in this CRP.
 
-- Changes to carry into the compact rule set (Claude, 2026-12-13):
-  - CRP-405 (operator 2026-12-13): `RULE-REV-007` item 1, `RULE-DOC-005` item 2 and the `single-commit-version-increment-invariant` now define the LCM method version `M.m` (patch digit per component, release resets it); the pilot line `RULE-REV-007` and the cross-reference rows (`Rule_Analysis/02`, `03`) are updated.
-  - BUG-404 (operator 2026-12-13): every dot-folder of `LCM_AI` exists in another repository only as a directory junction to it, never as a physical copy; `.git` and `.github` belong technically to their own repository and are exempt. Today stated in `LCM_AI/docs/LCM-Onboarding-Architecture.md` (Phase 2) and `docs/Architecture.md` section 5, not yet in a rule; the compact set codifies it next to `RULE-AUTH-001` (single physical source, junction projection).
+- Changes to carry into the compact rule set (Claude, 2026-12-13 00:00:00):
+  - CRP-405 (operator 2026-12-13 00:00:00): `RULE-REV-007` item 1, `RULE-DOC-005` item 2 and the `single-commit-version-increment-invariant` now define the LCM method version `M.m` (patch digit per component, release resets it); the pilot line `RULE-REV-007` and the cross-reference rows (`Rule_Analysis/02`, `03`) are updated.
+  - BUG-404 (operator 2026-12-13 00:00:00): every dot-folder of `LCM_AI` exists in another repository only as a directory junction to it, never as a physical copy; `.git` and `.github` belong technically to their own repository and are exempt. Today stated in `LCM_AI/docs/LCM-Onboarding-Architecture.md` (Phase 2) and `docs/Architecture.md` section 5, not yet in a rule; the compact set codifies it next to `RULE-AUTH-001` (single physical source, junction projection).
 
 ## 4a. Target 6 (accepted by the operator 2026-12-20 15:57:51: "continue with optimal choices"; proposed by Claude 2026-12-20 15:51:12, for the operator's acceptance)
 
@@ -101,4 +101,4 @@ exists nowhere else; a fresh Antigravity session finds each of them in `.agents`
 
 ## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
 
-- operator decision: lifecycle transition matrix (module, test and rule table differ in 10 transitions) (from BUG-364 section 3) [source: BUG-364 Specification BUG-364.md] DONE (already decided 2026-11-19, BUG-364 section 4: the rule table decides; the tables of CRP-398 T1 are generated from it; 2026-12-10)
+- operator decision: lifecycle transition matrix (module, test and rule table differ in 10 transitions) (from BUG-364 section 3) [source: BUG-364 Specification BUG-364.md] DONE (already decided 2026-11-19 00:00:00, BUG-364 section 4: the rule table decides; the tables of CRP-398 T1 are generated from it; 2026-12-10 00:00:00)

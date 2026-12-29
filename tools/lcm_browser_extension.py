@@ -8,7 +8,7 @@ Path: LCM_Inventory/tools/lcm_browser_extension.py
 Authors: Rolf, Claude
 Version: 10.8.0
 Status: Draft
-Date: 2026-12-20
+Date: 2026-12-20 00:00:00
 Implementation Choices (CRP-414):
   - The browser is the Windows default browser (UserChoice ProgId of http -> its open command); LCM never chooses
     one (CRP-381 T4). A Firefox-based browser (omni.ja with the enterprise policy engine) gets the extension

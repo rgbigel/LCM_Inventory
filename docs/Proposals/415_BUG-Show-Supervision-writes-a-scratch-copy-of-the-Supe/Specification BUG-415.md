@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-LCM_Supervision/tools/Show-Supervision.ps1 (lines 45-48, 95) creates LCM_Supervision/scratch/ and writes SUPERVISION_HUB.html there besides data/artifacts/SUPERVISION_HUB.html. RULE-LCM-034 / RULE-SUB-008 forbid scratch/ in child LCM_* repositories; the publish readiness check (Gate 7, LCM Inventory exclusivity) refused LCM_Supervision on 2026-12-19 (publish of CRP-363 / CRP-410). Workaround on 2026-12-19: the generated copy was deleted so the publish could finish; the next render recreates it. Fix: drop the scratch copy.
+LCM_Supervision/tools/Show-Supervision.ps1 (lines 45-48, 95) creates LCM_Supervision/scratch/ and writes SUPERVISION_HUB.html there besides data/artifacts/SUPERVISION_HUB.html. RULE-LCM-034 / RULE-SUB-008 forbid scratch/ in child LCM_* repositories; the publish readiness check (Gate 7, LCM Inventory exclusivity) refused LCM_Supervision on 2026-12-19 00:00:00 (publish of CRP-363 / CRP-410). Workaround on 2026-12-19: the generated copy was deleted so the publish could finish; the next render recreates it. Fix: drop the scratch copy.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

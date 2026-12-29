@@ -30,7 +30,7 @@ Date: 2026-11-19 17:56:58
 | `336_BUG-ProposalManager-Tests-Write-Into-Live-Workspace/Specification.md` | Status: Registered (DOIT) | Pushed |
 | `337_CRP-DO-Gateway-Elevation-Permits-per-Tool-Admin-State/Specification.md` | Status: Suggested (registered) | Superseded |
 | `338_BUG-Repository-Agents-Folders-Not-Junctioned/Specification.md` | Status: Registered (DOIT) | Pushed |
-| `339_CRP-Single-Compact-Canonical-Rule-Set-with-Host-Bindin/Specification CRP-339.md` | Status: Accepted (Gate 0, operator 2026-11-16) | Suggested |
+| `339_CRP-Single-Compact-Canonical-Rule-Set-with-Host-Bindin/Specification CRP-339.md` | Status: Accepted (Gate 0, operator 2026-11-16 00:00:00) | Suggested |
 | `340_BUG-New-LCM-Proposal-Placeholder-Slug-and-Version-Defe/Specification BUG-340.md` | Status: In Progress (DOIT) | Pushed |
 | `341_BUG-Cohort-BCR-Launches-Per-Member-With-Stale-Remount/Specification.md` | Status: In Progress | Pushed |
 | `342_BUG-LCM-AI-Package-Docs-Version-Not-Aligned-To-10-7-4/Specification.md` | Status: In Progress | Pushed |

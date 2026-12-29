@@ -5,7 +5,7 @@
     Module: tools/Merge-RepositoriesToApps.ps1
     Authors: Rolf, LCM_AI Engine
     Version: 10.2.0
-    Date: 2026-10-13
+    Date: 2026-10-13 00:00:00
     Purpose: High-Order Lifecycle Operator that consolidates independent single-purpose repositories
              into an umbrella system as distinct App: # slices with preserved tripartite history per RULE-DOC-007.
 #>

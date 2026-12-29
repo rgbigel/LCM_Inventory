@@ -1,7 +1,7 @@
 # Implementation Plan: CRP-419 - Live display data follow-up: display state rule, query action, guided live review page
 
 Module: docs/Proposals/419_CRP-Live-display-data-follow-up-display-state-rule-que/Implementation Plan CRP-419.md  
-Purpose: Segments and concrete changes per file of CRP-419 (operator GO 2026-12-19).  
+Purpose: Segments and concrete changes per file of CRP-419 (operator GO 2026-12-19 00:00:00).  
 Path: LCM_Inventory/docs/Proposals/419_CRP-Live-display-data-follow-up-display-state-rule-que/Implementation Plan CRP-419.md  
 Authors: Rolf, Claude  
 Version: 10.8.0  
@@ -46,7 +46,7 @@ Date: 2026-12-19 19:44:05
   (`--note-b64`, deviation from the first plan: no character filter, no text loss).
 - `macro-definitions.md` (RULE-LCM-021): ShowLiveReview among the managed Show macros; adapter in sync.
 
-## Segment Status (2026-12-19)
+## Segment Status (2026-12-19 00:00:00)
 
 - A done: RULE-DSP-017 and RULE-DSP-002 wording (canonical rule 10.8.1, Claude adapter 10.8.5, cross-reference
   10.8.12, root `AGENTS.md` quick reference row: it is the quick reference the Rules Explorer reads), drift hashes,

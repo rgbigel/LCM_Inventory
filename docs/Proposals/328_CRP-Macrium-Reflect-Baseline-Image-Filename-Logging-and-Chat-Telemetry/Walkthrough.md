@@ -4,7 +4,7 @@
 - **Proposal ID**: CRP-328
 - **Title**: Macrium Reflect Baseline Image Filename Logging and Chat Telemetry
 - **Author**: Rolf & Antigravity
-- **Date**: 2026-11-14
+- **Date**: 2026-11-14 00:00:00
 - **Status**: Completed / Verified
 
 ---

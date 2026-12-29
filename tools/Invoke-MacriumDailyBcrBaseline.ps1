@@ -34,7 +34,7 @@
   Implementation Choices (CRP-398 T1): the open states for the review scope (main path up to in_review) come from the
   lifecycle tables (Get-LcmLifecycleStates), no state list literal.
   Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
-  Date: 2026-12-22
+  Date: 2026-12-22 00:00:00
   Implementation Choices (BUG-432): when a window record exists, a window BCR did not start is never adopted (its
   baseline is unknown; 2026-12-22 a foreign window was taken over after the recorded one had closed); a recorded window
   that compares another baseline stays open and is marked "[STALE: compares <drive>, current baseline <drive> - close it]".

@@ -19,7 +19,7 @@ The displays and the CM Control Hub use two listeners on the loopback interface:
 | `127.0.0.1:9876` | DO daemon `LCM_Inventory/DoT/do.exe daemon` (Go, `src/do/`) | elevated (logon task, RunLevel Highest) | serves the display pages, runs commands (`/execute`: elevated only for an elevated atom of an admin tool, CRP-343; everything else with the operator's explorer token), forwards data requests (`/data/<view>`) |
 | `127.0.0.1:9877` | data service `LCM_Inventory/tools/lcm_data_service.py` | non-elevated (started by the daemon with the explorer token) | answers registered read-only views of `proposals.db` and `tools.db` and the proposal document files, only to the daemon |
 
-Why a second port (CRP-382 decision C, operator 2026-11-20): the Go daemon has no SQLite driver; a driver in the daemon
+Why a second port (CRP-382 decision C, operator 2026-11-20 00:00:00): the Go daemon has no SQLite driver; a driver in the daemon
 would be its first external dependency (option A). A Python query helper started per request (option B) costs about
 75 ms of process start per call while the query itself takes about 4 ms (measured on `tools.db`), and the open pages
 check their data every 2.5 s. The resident Python service (option C) keeps only the query cost, uses the SQLite support
@@ -59,7 +59,7 @@ Each proposal bundle retains its operator-authored intake in
 `Original_Proposal.md`. This record is distinct from `Specification.md`,
 `Implementation_Plan.md`, and `Walkthrough.md`: it preserves the original
 proposal wording, while those lifecycle documents capture subsequently approved
-requirements, implementation, and verification. Status (BUG-403, 2026-12-12): ShowCM's **Edit Original CRP** action
+requirements, implementation, and verification. Status (BUG-403, 2026-12-12 00:00:00): ShowCM's **Edit Original CRP** action
 was removed by CRP-354 revision 2; `Original_Proposal.md` remains only in a few legacy bundles (read-only history).
 Since CRP-354 the single document action is **Show CRP**: it opens the bundle's Specification, Implementation Plan
 and Walkthrough as Notepad++ tabs through a direct DO call (the former Show Specification / Plan / Walkthrough /
@@ -282,7 +282,7 @@ The review window changes nothing; the commit is made only at completion, after 
 
 ## 4. Multi-Repository Governance & Link Topology
 
-Status (BUG-407, 2026-12-14): the canonical physical storage of all 21 authoritative governance policies is `LCM_AI/.agents/rules/`. The workspace root and every other repository link their `.agents` folder to `LCM_AI/.agents` via a single-hop directory symlink with a relative target (`..\LCM_AI\.agents`; formerly NTFS junctions with absolute targets). A mounted Macrium baseline therefore resolves every link inside the image, so BCR compares the baseline rules against the live rules:
+Status (BUG-407, 2026-12-14 00:00:00): the canonical physical storage of all 21 authoritative governance policies is `LCM_AI/.agents/rules/`. The workspace root and every other repository link their `.agents` folder to `LCM_AI/.agents` via a single-hop directory symlink with a relative target (`..\LCM_AI\.agents`; formerly NTFS junctions with absolute targets). A mounted Macrium baseline therefore resolves every link inside the image, so BCR compares the baseline rules against the live rules:
 
 ```mermaid
 graph TD
@@ -414,7 +414,7 @@ flowchart LR
 
 A sandbox is a mounted Macrium image (or a saved copy of one) prepared by `tools/lcm_sandbox.py init` (CRP-253, CRP-477). Work done there reaches live only through `transfer` and `pull`. Its mechanics: `Implementation.md`, "Sandbox tool".
 
-**Start:** run `sandbox.cmd` in the sandbox root; it opens `Sandbox.code-workspace` there, shown as "Sandbox (Workspace)" on a light pink background. The sandbox IDE has its own profile and trust list; VS Code should open it trusted (not tried yet; sandboxes made before 2026-12-29 ask, and the answer is stored in the list the live VS Code uses too). Claude Code asks separately: check that the path is on the sandbox drive.
+**Start:** run `sandbox.cmd` in the sandbox root; it opens `Sandbox.code-workspace` there, shown as "Sandbox (Workspace)" on a light pink background. The sandbox IDE has its own profile and trust list; VS Code should open it trusted (not tried yet; sandboxes made before 2026-12-29 00:00:00 ask, and the answer is stored in the list the live VS Code uses too). Claude Code asks separately: check that the path is on the sandbox drive.
 
 **One awake sandbox:** several may be mounted, but only one runs a DO daemon. `lcmsandbox awake <drive:>` wakes one and puts the others to sleep, `lcmsandbox sleep <drive:>` stops it; a sandbox GoodMorning wakes its own. The daemon is not elevated.
 
@@ -430,6 +430,6 @@ A sandbox is a mounted Macrium image (or a saved copy of one) prepared by `tools
 | Dismount before `transfer` | The work exists only on the mounted drive |
 | Keep the copied VS Code profile anywhere else | `LCM_Inventory/scratch/vscode-data` holds sign-ins |
 
-**Sandboxes made before CRP-477** (first one: 2026-12-28): a GoodMorning tries to start the live DO daemon task, and `transfer` would copy the sign-ins of the VS Code profile. Do not run either there.
+**Sandboxes made before CRP-477** (first one: 2026-12-28 00:00:00): a GoodMorning tries to start the live DO daemon task, and `transfer` would copy the sign-ins of the VS Code profile. Do not run either there.
 
 **State 2026-12-29:** the CRP-477 changes have not run on a real image; `transfer`, `pull` and `relocate` have not run on a real drive.

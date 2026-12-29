@@ -18,7 +18,7 @@ Date: 2026-11-20 15:58:54
   targets every repository with commits ahead of its remote, governed or not. `origin_repo` / `affected_repos` no
   longer select targets. LCM_Inventory rides along whenever it is ahead (RULE-LCM-005).
 - Removed rule: "PUSH requires at least one completed proposal" (a push is maintenance and backup, operator
-  2026-11-20). Completed proposals only drive the `completed -> pushed` transition.
+  2026-11-20 00:00:00). Completed proposals only drive the `completed -> pushed` transition.
 - `tools/Invoke-LCM_Push.ps1` 10.2.7: plan from the discovered states; a remote without upstream tracking is
   reported and not pushed; section 4 refreshes the cohort after the pre-push commits (Update-Gemini, catalog,
   ledger projection) instead of adding only LCM_AI.
@@ -26,7 +26,7 @@ Date: 2026-11-20 15:58:54
   `proposals.db` on 2026-11-20: same 10 completed items); retirement belongs to CRP-358. The learned-advice gate in
   the push belongs to BUG-383.
 
-### Test Evidence (2026-11-20)
+### Test Evidence (2026-11-20 00:00:00)
 
 | Check | Result |
 |:---|:---|
@@ -34,7 +34,7 @@ Date: 2026-11-20 15:58:54
 | `tests/LCM_PushEligibility.Tests.ps1` (cases rewritten from the operator rule; the old cases encoded the retired rule) | 12 passed, 0 failed |
 | `Invoke-LCM_Push.ps1 -DryRun -NonInteractive` | lockstep preflight passed for 15 repositories (root, 9 non-governed, 5 LCM_*); 10 completed proposals would transition to `pushed`; exit 0 |
 
-### Review Item 10 (operator Gate 2 review 2026-11-20, corrected by the operator the same day)
+### Review Item 10 (operator Gate 2 review 2026-11-20 00:00:00, corrected by the operator the same day)
 
 Operator: pushing non-governed repositories can never fail by applying LCM rules (requirement). Correction:
 "BootEntryManager and VolumeInventory were put under LCM control, and maybe others, but not all of them. Do not
@@ -55,14 +55,14 @@ push if not brought to LCM convergence later."
 | `LCM_PushEligibility.Tests.ps1` | 15 passed (classification with inventory; held repositories) |
 | `Invoke-LCM_Push.ps1 -DryRun -NonInteractive` | held: AuthorizeMasterUser (3), BackgroundModifier (2), BGMSAMVInv (3), BootEntryManager (3), VolumeInventory (2), all LCM 10.6.3; pushed: root, HaSSD06, HaSSD06_Inventory, LCM_AI, LCM_Inventory, LCM_Shared, LCM_Supervision, LCM_Tools, OneDriveMaintenance, RollingCalendar; 10 proposals to `pushed`; exit 0 |
 
-## B14-B16 Priority Handling (released by the operator 2026-11-20, Q1 A / Q2 A)
+## B14-B16 Priority Handling (released by the operator 2026-11-20 00:00:00, Q1 A / Q2 A)
 
 ### Path Taken
 
 - B14 `modules/ProposalManager.psm1` 10.2.12: `New-LCM_Proposal` gives a BUG priority 6 unless `-Priority` is passed.
 - B15 `tools/Invoke-ProposalAction.ps1` 10.2.9: `-Priority` takes the ledger range 0-10; the letters C/H/M/L/D
   remain only as legacy aliases (older items and old command lines); new items and every new call use 0-10
-  (operator Gate 2 review 2026-11-20, item 2).
+  (operator Gate 2 review 2026-11-20 00:00:00, item 2).
 - B16 `modules/ProposalSpecificationState.psm1` 10.2.5: a priority change is mirrored into the YAML `Priority`.
 - Ledger (operator Q1 A / Q2 A): BUG-380 -> 7; CRP-385, CRP-386 -> 5 (creation presets no priority); BUG-384 stays 6.
   The three Specification `Priority:` lines were corrected once by hand (they went stale before B16).
@@ -77,7 +77,7 @@ push if not brought to LCM convergence later."
 | `ProposalSpecificationState`, `ProposalSpecificationFence`, `ProposalManager` tests | 35 passed (real ledger untouched: last id 386) |
 | CLI `-Action priority -TargetExpression 384 -Priority 6` | accepted (before: refused) |
 
-## B1 Inventory Viewer Documents (released 2026-11-20, Q1 A)
+## B1 Inventory Viewer Documents (released 2026-11-20 00:00:00, Q1 A)
 
 - `tools/Show-LCM_InventoryApp.ps1` 10.2.2: the embedded document list comes from the inventory
   (`RepositoryName` of every entry plus the workspace root) instead of a fixed list (which missed
@@ -97,7 +97,7 @@ push if not brought to LCM convergence later."
 - Viewer rule (`extractDocMeta`, first `Version:` match) reads 10.8.4 in all five READMEs.
 - `inventory.json` (`GlobalLCMVersion` 10.6.4) is refreshed by the audit tool at the push, never by hand (RULE-EFF-003).
 
-## B13 Control Hub Shows A State Older Than The Ledger (operator Q-B13 A, 2026-11-20)
+## B13 Control Hub Shows A State Older Than The Ledger (operator Q-B13 A, 2026-11-20 00:00:00)
 
 ### Cause (verified)
 
@@ -127,7 +127,7 @@ push if not brought to LCM convergence later."
 | Inline scripts of the hub template (`node --check`) | ok (the JSON data block is no script) |
 | Hub re-render (`Show-LcmControl.ps1 -NoLaunch`) | template 10.2.11 in the artifact; CRP-339 `in_progress` |
 
-## Operator Live Test And Review (2026-11-20)
+## Operator Live Test And Review (2026-11-20 00:00:00)
 
 - Daemon update (B13): "confirming that the Daemon updates did work" (operator, before the review).
 - Gate 2 review D: <-> G:: accepted with changes (items 1-10); corrections recorded in the bundles named there.

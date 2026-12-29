@@ -8,7 +8,7 @@
     Path: LCM_Inventory/tests/BcrReviewWindowRecord.Tests.ps1
     Authors: Rolf, Claude
     Version: 10.8.6
-    Date: 2026-12-22
+    Date: 2026-12-22 00:00:00
     Implementation Choices (BUG-432): Find-LcmReusableReviewWindow adopts no window of unknown baseline when a record exists
     and its window is gone; without any record the single _LCM window is still adopted (windows from before CRP-346).
 #>

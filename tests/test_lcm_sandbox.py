@@ -5,7 +5,7 @@ Purpose: Guard, rewrite, init / transfer / pull round trip and link-safe clearin
 Path: LCM_Inventory/tests/test_lcm_sandbox.py
 Authors: Rolf, Claude (Anthropic)
 Version: 10.8.0
-Date: 2026-12-28
+Date: 2026-12-28 00:00:00
 """
 
 import importlib.util

@@ -11,9 +11,9 @@ Date: 2026-11-15 15:56:40
 
 ## 1. Lifecycle
 
-- 2026-11-15 15:41:57 registered (`suggested`) by Claude; 2026-11-15 operator "ACCEPT 332, DOIT" -> `in_progress` (DOIT) via `Invoke-ProposalAction.ps1 -Action do`.
+- 2026-11-15 15:41:57 registered (`suggested`) by Claude; 2026-11-15 00:00:00 operator "ACCEPT 332, DOIT" -> `in_progress` (DOIT) via `Invoke-ProposalAction.ps1 -Action do`.
 
-## 2. Verification Evidence (2026-11-15)
+## 2. Verification Evidence (2026-11-15 00:00:00)
 
 | Check | Result |
 |:---|:---|

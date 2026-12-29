@@ -5,7 +5,7 @@ Purpose: Tests of the Claude PostToolUse line-ending hook (LCM_AI/.claude/hooks/
 Path: LCM_Inventory/tests/test_claude_eol_hook.py
 Authors: Rolf, Claude
 Version: 10.8.4
-Date: 2026-11-19
+Date: 2026-11-19 00:00:00
 """
 
 import json

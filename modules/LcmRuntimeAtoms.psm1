@@ -7,7 +7,7 @@
   Path: LCM_Inventory/modules/LcmRuntimeAtoms.psm1
   Authors: Rolf, Claude (Anthropic)
   Version: 10.8.5
-  Date: 2026-11-19
+  Date: 2026-11-19 00:00:00
 
   Implementation Choices (CRP-366):
   - PowerShell has no SQLite driver here, so the table is read by tools/Get-LcmRuntime.py. The interpreter that runs

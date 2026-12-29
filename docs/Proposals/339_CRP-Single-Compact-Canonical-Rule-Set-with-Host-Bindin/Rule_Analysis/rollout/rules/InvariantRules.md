@@ -26,7 +26,7 @@ Date: 2026-12-20 15:45:06
 - **no-verbosity-and-zero-padding** Minimal, direct, non-repetitive; no padding, greetings, pleasantries, preamble/postamble.
 - **explicit-reasoning** Clear technical rationale for actions, architecture, diagnostics.
 - **structure** Hierarchical sections, bullet lists, typed code blocks.
-- **timestamp-header-rule** `YYYYMMDD_HHMM "<task>"` header on every response; `@tsr` retired. Host Exception Provision: Claude Code is exempt by operator waiver (2026-11-13).
+- **timestamp-header-rule** `YYYYMMDD_HHMM "<task>"` header on every response; `@tsr` retired. Host Exception Provision: Claude Code is exempt by operator waiver (2026-11-13 00:00:00).
 
 ## Files
 

@@ -10,7 +10,7 @@
   Path: LCM_Inventory/tools/Start-MacriumDailyBackup.ps1
   Authors: Rolf, LCM_AI Engine, Claude
   Version: 10.8.3
-  Date: 2026-12-28
+  Date: 2026-12-28 00:00:00
   Implementation Choices (BUG-402): today's completed image is taken from the backup directory on disk through the
   atom Get-MacriumBackupStatus (modules/LcmMacriumAtoms.psm1); Macrium HTML reports are no longer parsed.
   Implementation Choices (CRP-362): -BackupType Full|Diff|Inc (default Inc, operator 2026-11-19) is passed to Reflect as -full / -diff / -inc;
@@ -189,7 +189,7 @@ $existingImage = Get-CompletedTodayImage -NotBefore (Get-Date).Date
 $imageToUse = $null
 
 if ($null -ne $existingImage -and -not $ForceNewBackup) {
-  Write-Host "`n[INFO] A completed Macrium backup already exists for today ($(Get-Date -Format 'yyyy-MM-dd')):" -ForegroundColor Green
+  Write-Host "`n[INFO] A completed Macrium backup already exists for today ($(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')):" -ForegroundColor Green
   Write-Host "       Image: $($existingImage.ImagePath)" -ForegroundColor Green
   Write-Host "       Completed: $($existingImage.CompletionTime.ToString('yyyy-MM-dd HH:mm:ss'))`n" -ForegroundColor Green
   $imageToUse = $existingImage

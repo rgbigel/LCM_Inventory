@@ -12,7 +12,7 @@
   Path: LCM_Inventory/tools/Remove-LcmShortName.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.3
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 
 .PARAMETER ShortName
   The short-name command alias to remove (with or without .cmd extension).

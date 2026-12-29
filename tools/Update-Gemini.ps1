@@ -12,7 +12,7 @@
   Path: LCM_Inventory/tools/Update-Gemini.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.1
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER Force
   Forces a full clean export of knowledge base files.
 .PARAMETER ToClipboard

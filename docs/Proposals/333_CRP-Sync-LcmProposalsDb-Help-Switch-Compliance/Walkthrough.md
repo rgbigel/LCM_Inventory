@@ -9,7 +9,7 @@ Date: 2026-11-15 16:32:18
 
 ---
 
-| Check (2026-11-15) | Result |
+| Check (2026-11-15 00:00:00) | Result |
 |:---|:---|
 | `Parser::ParseFile` | 0 errors |
 | `-Help`, `-h` (via `pwsh -File`) | tool's own help; generic "PowerShell Help System" no longer shown |

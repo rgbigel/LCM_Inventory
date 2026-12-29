@@ -9,7 +9,7 @@
   Path: LCM_Inventory/tools/New-RepositoryDocumentation.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.1
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER RepositoryName
   Name or folder path of the target repository.
 .PARAMETER WorkspaceRoot
@@ -99,7 +99,7 @@ if (-not (Test-Path -LiteralPath $docsDir)) {
   New-Item -ItemType Directory -Path $docsDir -Force | Out-Null
 }
 
-$today = (Get-Date).ToString("yyyy-MM-dd")
+$today = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
 
 # 1. Architecture.md
 $archPath = Join-Path $docsDir 'Architecture.md'

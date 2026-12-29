@@ -18,7 +18,7 @@ App-ID: None
 
 ## 1. Executive Summary & Historical Origin
 
-During forensic retrieval across Git history (commit `391c233`, 2026-10-03), the original definition and intent of **CRP-218** were recovered. 
+During forensic retrieval across Git history (commit `391c233`, 2026-10-03 00:00:00), the original definition and intent of **CRP-218** were recovered. 
 
 Originally created during early REST daemon bridge (Port 9876) integration and UI action development, CRP-218 was scoped to **`LCM_AI`** to formalize a rigorous, standardized diagnostic protocol for AI agents encountering UI-to-daemon command execution failures or architectural discrepancies.
 
@@ -58,7 +58,7 @@ flowchart TD
 
 ## 3. Operator Resolution & Implementation Record
 
-- **Resolution**: Operator accepted **Option B** (2026-11-14).
+- **Resolution**: Operator accepted **Option B** (2026-11-14 00:00:00).
 - **Implementation**:
   - Codified `RULE-EFF-010: Diagnostic Triage Protocol & UI-to-Daemon Execution Mismatch Escalation Invariant` in `MethodEfficiencyPolicy.md`.
   - Codified `RULE-LCM-033: Diagnostic Triage Protocol & Architecture Mismatch Escalation Invariant` in `ProposalReviewFlowPolicy.md`.

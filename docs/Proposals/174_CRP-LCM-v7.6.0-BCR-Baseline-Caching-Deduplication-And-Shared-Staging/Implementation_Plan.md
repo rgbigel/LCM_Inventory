@@ -6,7 +6,7 @@ Title: Beyond Compare Review Baseline Caching, Invocation Fix, UI Ergonomics, an
 Gate: Gate 2 (Visual Review Gate)
 Priority: High
 Author: Rolf, Antigravity AI Assistant
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 ```
 
 ---

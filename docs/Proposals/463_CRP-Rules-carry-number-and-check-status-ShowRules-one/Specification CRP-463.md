@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Operator 2026-12-27, in this order: (1) number the 38 named rule entries (RULE-INV/CMD/JSON/PSL), keep the name after the number, remove the duplicate entries; (2) each rule carries a short check tag, the engine lcm_rule_checks.py reads the tags instead of its own lists; a tag-only edit must not force a full rerun; the entry-by-entry review of the entries labelled in bulk (CRP-462) happens while tagging; (3) ShowRules shows one row per rule (ID, core invariant starting with the name, filterable check column), then docs/RuleChecks.md is deleted. Revert if the performance impact (rule size loaded per session) is large.
+Operator 2026-12-27 00:00:00, in this order: (1) number the 38 named rule entries (RULE-INV/CMD/JSON/PSL), keep the name after the number, remove the duplicate entries; (2) each rule carries a short check tag, the engine lcm_rule_checks.py reads the tags instead of its own lists; a tag-only edit must not force a full rerun; the entry-by-entry review of the entries labelled in bulk (CRP-462) happens while tagging; (3) ShowRules shows one row per rule (ID, core invariant starting with the name, filterable check column), then docs/RuleChecks.md is deleted. Revert if the performance impact (rule size loaded per session) is large.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

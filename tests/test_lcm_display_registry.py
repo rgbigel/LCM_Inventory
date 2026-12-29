@@ -5,7 +5,7 @@ Purpose: Unit tests for CRP-410: display registry (tools/lcm_display_registry.py
 Path: LCM_Inventory/tests/test_lcm_display_registry.py
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-19
+Date: 2026-12-19 00:00:00
 Implementation Choices (CRP-410): stdlib unittest on a throw-away tools.db with a minimal tools table. Run:
   python -I -m unittest discover -s LCM_Inventory/tests -p "test_*.py"
 """

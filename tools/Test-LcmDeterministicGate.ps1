@@ -9,7 +9,7 @@
   Path: LCM_AI/tools/Test-LcmDeterministicGate.ps1
   Authors: rgbig, LCM_AI Engine
   Version: 10.8.3
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
   Implementation Choices (BUG-407): the rule link check reads <repo>\.agents (relative symlink, link warned).
 #>
 

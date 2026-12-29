@@ -6,7 +6,7 @@ Purpose: Apply and check the per-repository link guard (non-cone sparse-checkout
 Path: LCM_Inventory/tools/lcm_junction_guard.py
 Authors: Rolf, Claude
 Version: 10.8.6
-Date: 2026-12-14
+Date: 2026-12-14 00:00:00
 
 Implementation Choices (BUG-407):
     - Workspace links are relative directory symlinks (a mounted Macrium baseline then resolves them inside

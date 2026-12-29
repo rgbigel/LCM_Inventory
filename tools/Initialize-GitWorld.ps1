@@ -13,7 +13,7 @@
   Path: LCM_Inventory/tools/Initialize-GitWorld.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
   Rule: RULE-PS-001 - RULE-PS-021, RULE-LCM-020
   Implementation Choices (BUG-407): the rules link is a directory symlink with a target relative to the link's
            folder (absolute only when Git World and the rule hub are on different drives), no Link: a

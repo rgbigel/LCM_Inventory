@@ -27,7 +27,7 @@ Root-Cause: executeAsynchronous ran a first word without .exe suffix through cmd
 ---
 
 ## 1. Defect
-Found in the CRP-371 Gate 2 live test (operator 2026-12-14). ShowRules "Edit" sends `notepad++ "<file>"` to the DO daemon (`/api/action`, asynchronous). The DO log shows the correct command, but Notepad++ reported `"D:\Git_Repositories\LCM_AI\.agents\rules\CMDRules.md\" cannot be opened: Folder ... doesn't exist`; through the `.agents` link it offered to open 737937 files.
+Found in the CRP-371 Gate 2 live test (operator 2026-12-14 00:00:00). ShowRules "Edit" sends `notepad++ "<file>"` to the DO daemon (`/api/action`, asynchronous). The DO log shows the correct command, but Notepad++ reported `"D:\Git_Repositories\LCM_AI\.agents\rules\CMDRules.md\" cannot be opened: Folder ... doesn't exist`; through the `.agents` link it offered to open 737937 files.
 
 Cause (`src/do/daemon.go`, `executeAsynchronous`): only a first word ending in `.exe` was run directly; `notepad++` went to `cmd.exe /c <command>`, and the start (`buildCommandLine` / Go `exec`) escaped `<command>` as one argument: `cmd.exe /c "notepad++ \"<file>\""`. `cmd.exe` does not understand `\"`, so Notepad++ received `"<file>\"`. The defect is older than CRP-371 / BUG-407 (it exists since the explorer-token dispatch, CRP-343).
 

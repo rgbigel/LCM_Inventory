@@ -16,7 +16,7 @@ Date: 2026-12-20 14:17:40
   `Invoke-InteractiveDesktop.ps1` names browsers only to recognise window titles. Unchanged.
 - Operator live remark 2026-12-20: "LCM Home, then start ShowCM: the home tab is replaced by ShowCM; expected a new
   tab". Open on the home page (and the failure-analysis report links) opens a new tab now.
-- Inventory Explorer live test remarks (2026-11-20): Close button of the documents window removed (Back closes it),
+- Inventory Explorer live test remarks (2026-11-20 00:00:00): Close button of the documents window removed (Back closes it),
   "n of m selected" in its top section, list scrolls and shares the height with the preview (with CRP-390 B8).
 
 ## Test Evidence (2026-12-20 14:17:40)
@@ -30,4 +30,4 @@ Date: 2026-12-20 14:17:40
     `?repo=LCM_AI&doc=README.md` opens the preview; Close then Back -> the document again.
   - Home: Open now carries `target="_blank"` (rendered page checked).
 - ControlHubLaunchFilters.test.cjs: new test "Hub applies a pending deep-link ITEM once the live ledger arrives"
-  passes; 8/9 overall (the restore test failure is the known one from 2026-12-14).
+  passes; 8/9 overall (the restore test failure is the known one from 2026-12-14 00:00:00).

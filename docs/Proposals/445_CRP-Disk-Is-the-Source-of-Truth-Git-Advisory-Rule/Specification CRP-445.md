@@ -31,7 +31,7 @@ Operator 2026-12-24: promote the accepted learned advice "Local disk first, git 
 
 ## 2. Gate 0 Contract
 ### Target State
-- The accepted learned advice "Local disk first, git is advisory" (2026-12-09) is a canonical rule: RULE-REV-015 in `LCM_AI/.agents/rules/ReviewCommitGovernancePolicy.md`. Text: the disk is the only source of truth; Git is advisory and never a gate; hooks always run in full and report; quality checks run by hooks are findings to fix.
+- The accepted learned advice "Local disk first, git is advisory" (2026-12-09 00:00:00) is a canonical rule: RULE-REV-015 in `LCM_AI/.agents/rules/ReviewCommitGovernancePolicy.md`. Text: the disk is the only source of truth; Git is advisory and never a gate; hooks always run in full and report; quality checks run by hooks are findings to fix.
 - RULE-AUTH-002 items in the same change set: `AGENTS.md` quick reference, `LCM_AI/docs/LCM-Rules-Cross-Reference.md`, Content-Since (`lcm_rule_drift.py --update-hashes`), link visibility (`Test-LCMRuleHealth.ps1`).
 - The learned advice entry is marked `[RECOGNIZED: CRP-445]` (RULE-LCM-031 stage 1) and retired on acceptance.
 

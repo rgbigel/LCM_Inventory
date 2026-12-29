@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Operator 2026-11-20 (live test): generated trampolines (Update-ToolCatalog, e.g. DoT/LCMPush.cmd, DoT/ProposalAction.cmd) start pwsh -NoExit, leaving a nested shell; trampolines hold no logic that needs debugging, so no -NoExit. Minor; fixed after the 10.8.4 push.
+Operator 2026-11-20 00:00:00 (live test): generated trampolines (Update-ToolCatalog, e.g. DoT/LCMPush.cmd, DoT/ProposalAction.cmd) start pwsh -NoExit, leaving a nested shell; trampolines hold no logic that needs debugging, so no -NoExit. Minor; fixed after the 10.8.4 push.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

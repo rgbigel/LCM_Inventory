@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-BootIdentity (LCM_Tools/tools/BootIdentity.ps1, trampoline BootIdentity.cmd) fails at start, also for -h: line 30 imports LCM_Tools\Modules\LoggingTools.psm1, which does not exist (Import-Module error, exit 1). Found 2026-12-19 by Claude while testing the Tool Intents call counters (CRP-410 live test). Not started; operator decides when.
+BootIdentity (LCM_Tools/tools/BootIdentity.ps1, trampoline BootIdentity.cmd) fails at start, also for -h: line 30 imports LCM_Tools\Modules\LoggingTools.psm1, which does not exist (Import-Module error, exit 1). Found 2026-12-19 00:00:00 by Claude while testing the Tool Intents call counters (CRP-410 live test). Not started; operator decides when.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

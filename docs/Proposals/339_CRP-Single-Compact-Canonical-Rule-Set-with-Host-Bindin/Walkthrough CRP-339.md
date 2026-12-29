@@ -4,13 +4,13 @@ Date: 2026-12-20 15:51:12
 
 ## Path Taken
 
-- 2026-12-12 / 13: pilot (`Rule_Analysis/03_CRP-339_Compact_Rules_Pilot_Draft.md`: Gemini draft reviewed, normative
+- 2026-12-12 00:00:00 / 13: pilot (`Rule_Analysis/03_CRP-339_Compact_Rules_Pilot_Draft.md`: Gemini draft reviewed, normative
   losses corrected), audit and cross-reference (`Rule_Analysis/01`, `02`).
 - 2026-12-20: operator format decision (pilot format, 60 KB target, 2-3 sentences for dense rules, no `paths:` in
   always-active files; workspace-relative patterns for every IDE and model), then rollout and switch.
-- Source of the compact text (decision without the operator): the maintained Claude adapter text of 2026-12-20 (drift
+- Source of the compact text (decision without the operator): the maintained Claude adapter text of 2026-12-20 00:00:00 (drift
   checked against the canonical rules, current with CRP-416), without its `[Claude]` notes and translation
-  references; the pilot of 2026-12-13 predates CRP-406 / CRP-412 / CRP-416, so it was the format reference, not the
+  references; the pilot of 2026-12-13 00:00:00 predates CRP-406 / CRP-412 / CRP-416, so it was the format reference, not the
   text source. Built in `Rule_Analysis/rollout/` (script-generated), then copied.
 - No normative loss: the complete former canonical text of every file is kept unchanged in
   `LCM_AI/docs/Rules/<Policy>.md` below a non-normative header (RULE-DOC-008 removal approval by the Gate 0
@@ -98,8 +98,8 @@ Date: 2026-12-20 15:51:12
   start by every host, RULE-CTX-005).
 - Found at `verify`: `lcm_lifecycle_tables.py` (CRP-398, the lifecycle tables are generated from the rule) parsed the former full text (section `### Reinstating`; first line with four arrows = main path) and stopped on the compact file, so every `verify` failed. Fixed inside this item: the revision route is read from the compact `reinstate` line (same states: `suggested`, `in_progress`), the main path is the arrow line that starts with `suggested` and reaches `pushed`. `--action check`: OK (rule table = rules in place = tables = code); `ProposalLifecycle.Tests.ps1` 52/52; `ControlHubLaunchFilters.test.cjs` 8/9 (known restore-test failure).
 
-## Delta 2026-12-24 (operator, option A: memory into learned advice, Antigravity entry points)
+## Delta 2026-12-24 00:00:00 (operator, option A: memory into learned advice, Antigravity entry points)
 
-- Target 6 (memory pointers only): the last two Claude memory notes with content (DO gateway, goals overview) reduced to pointers; the DO gateway facts became an Accepted LEARNED_ADVICE entry; all other memory files were already pointers (migrated 2026-12-20).
+- Target 6 (memory pointers only): the last two Claude memory notes with content (DO gateway, goals overview) reduced to pointers; the DO gateway facts became an Accepted LEARNED_ADVICE entry; all other memory files were already pointers (migrated 2026-12-20 00:00:00).
 - Target 4 (host bindings): `LCM_AI/.agents/hosts/Antigravity.md` and root `AGENTS.md` now name the session continuity files (ACTIVE_SESSION, ACTIVE_CONTEXT, LEARNED_ADVICE), the `/learn` route and the pointers-only memory, as `CLAUDE.md` already does for Claude. No rule text changed.
-- Learned advice removed by explicit operator deletion (RULE-LCM-031 (4)): the git bash entry (2026-11-17); operator 2026-12-24: Bash is not the standard shell.
+- Learned advice removed by explicit operator deletion (RULE-LCM-031 (4)): the git bash entry (2026-11-17 00:00:00); operator 2026-12-24: Bash is not the standard shell.

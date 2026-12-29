@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Security regression of the Go port (src/do, 2026-11-11): the running elevated daemon (do.exe daemon, task LCM_DesktopDaemon_rgbig, RunLevel Highest) executes any POST to /execute, /api/execute, /action, /api/action without caller check; the CRP-309 PowerShell gateway (LcmTokenVault, LcmSecurityGateway) was not ported. handleExecute parses any Content-Type as JSON and checks no Origin, so a preflight-free cross-site POST from a local browser page can run commands as Administrator. Operator 2026-11-17: top priority.
+Security regression of the Go port (src/do, 2026-11-11 00:00:00): the running elevated daemon (do.exe daemon, task LCM_DesktopDaemon_rgbig, RunLevel Highest) executes any POST to /execute, /api/execute, /action, /api/action without caller check; the CRP-309 PowerShell gateway (LcmTokenVault, LcmSecurityGateway) was not ported. handleExecute parses any Content-Type as JSON and checks no Origin, so a preflight-free cross-site POST from a local browser page can run commands as Administrator. Operator 2026-11-17: top priority.
 
 ## 2. Gate 0 Contract
 BUG: target inherent in the defect (RULE-GOAL-002); DOIT to Gate 2; operator priority: top.

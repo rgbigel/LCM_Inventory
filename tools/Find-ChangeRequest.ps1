@@ -4,7 +4,7 @@ Purpose: Queries and displays Change Requests from the central CM index and link
 Path: tools/Find-ChangeRequest.ps1
 Authors: Rolf, LCM_AI Engine
 Version: 10.8.1
-Date: 2026-12-14
+Date: 2026-12-14 00:00:00
 Changelog:
 - 2026-10-13: Initial versioned implementation with bundle and repo filtering.
 #>

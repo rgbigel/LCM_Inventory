@@ -7,7 +7,7 @@
   Path: LCM_Inventory/tools/Test-MacriumCurrentBaseline.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.0
-  Date: 2026-10-16
+  Date: 2026-10-16 00:00:00
 #>
 [CmdletBinding()]
 param(

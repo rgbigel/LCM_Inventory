@@ -6,7 +6,7 @@ Title: CRP-320: Unified Tool Gateway and Simplified Execution Architecture
 Scope: LCM_Inventory, LCM_Tools
 Baseline-Version: 10.2.4
 Author: Rolf, Antigravity
-Date: 2026-11-11
+Date: 2026-11-11 00:00:00
 Status: Pushed
 Plan-State: pushed
 Progress-State: pushed
@@ -20,7 +20,7 @@ Path: docs/Proposals/320_CRP-CRP-320-Unified-Tool-Gateway-and-Simplified-Execut/
 Authors: Rolf, Antigravity  
 Version: 1.1.0  
 Status: Authoritative Specification (Gate 1 Accepted)  
-Date: 2026-11-11  
+Date: 2026-11-11 00:00:00  
 
 ---
 

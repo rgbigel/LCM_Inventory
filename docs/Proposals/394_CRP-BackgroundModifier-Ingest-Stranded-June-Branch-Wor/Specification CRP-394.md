@@ -27,17 +27,17 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-Operator 2026-12-09: the BackgroundModifier work of 2026-05-29..06-05 lives only on the remote branch
+Operator 2026-12-09: the BackgroundModifier work of 2026-05-29 00:00:00..06-05 lives only on the remote branch
 `origin/backup/local-snapshot-20260601_140543` (38 commits; it fully contains `origin/fix/flatten-root`,
 3 commits). None of it is in `main`: `main` continued separately from merge base `186f165`
-(2026-06-12..2026-11-19, 91 commits). The work is to be ingested into `main`; later work wins. The
+(2026-06-12 00:00:00..2026-11-19, 91 commits). The work is to be ingested into `main`; later work wins. The
 divergences are decided by trying the actual merge result in a normal BCR review (Gate 2), not by
 analysis in advance.
 
 - Review: this Specification only (Plan and Walkthrough carry the merge evidence and the BCR outcome).
 - Sequence: top priority; BUG-395 (git writes through junctions) follows right after.
 
-Facts found 2026-12-09 (read-only, `git merge-tree`, `git cherry`):
+Facts found 2026-12-09 00:00:00 (read-only, `git merge-tree`, `git cherry`):
 
 - 0 of the 38 commits are patch-equivalent to a commit in `main`; 0 share a subject with one.
 - The dry merge reports content conflicts in about 25 files (Install, Modules, Source, docs).
@@ -77,7 +77,7 @@ Facts found 2026-12-09 (read-only, `git merge-tree`, `git cherry`):
 
 ## 3. Open Items (resumption, priority 1)
 
-Divergence closed 2026-12-09 (merge `9cee170`, completed without visual review, see Walkthrough
+Divergence closed 2026-12-09 00:00:00 (merge `9cee170`, completed without visual review, see Walkthrough
 section 4). Reopened by the operator for a much later rework of BackgroundModifier:
 
 1. Rework the repository after the 2026 crash recoveries (the June files merged in

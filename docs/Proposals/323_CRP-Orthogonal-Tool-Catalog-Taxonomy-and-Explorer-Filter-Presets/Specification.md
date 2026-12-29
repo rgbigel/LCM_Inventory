@@ -20,7 +20,7 @@ App-ID: None
 - **Title**: Orthogonal Tool Taxonomy: SubSystem Unification, Role Absorption into Category, and Explorer Filter Presets
 - **Author**: Rolf & Antigravity (LCM Governance)
 - **Status**: Draft (Awaiting Gate 1 Operator Review)
-- **Date**: 2026-11-12
+- **Date**: 2026-11-12 00:00:00
 - **Target Repository**: `LCM_Inventory`
 - **Impacted Subsystems**: `LCM_Inventory`, `LCM_Tools`, `SystemConfiguration`, `HaSSD06`, `ShowTools` (`ToolExplorer`), `ShowCM` (`CM_CONTROL_HUB`), SQLite Ledger (`proposals.db`)
 

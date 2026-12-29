@@ -10,7 +10,7 @@
   Path: LCM_Inventory/tools/Set-LcmActionProgress.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 
 .PARAMETER Action
   Operation to execute: 'Start', 'Update', 'Complete', 'Stop', or 'Get'. Defaults to 'Get'.

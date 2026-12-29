@@ -4,7 +4,7 @@ Purpose: Verify worker completion reflects renderer failures and preserves audit
 Path: tests/InvokeLcmDisplayRender.Tests.ps1
 Authors: Rolf, Copilot
 Version: 10.8.3
-Date: 2026-12-15
+Date: 2026-12-15 00:00:00
 #>
 BeforeAll {
   $fixture = Join-Path $TestDrive 'worker'

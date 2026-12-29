@@ -29,7 +29,7 @@ Root-Cause: tests behind operator-accepted behaviour (versions, template, endpoi
 
 ## 1. Executive Summary & Intent
 
-- The new LCM_Inventory readiness gate (CRP-343, 2026-11-19) runs all `tests/*.Tests.ps1`; 15 to 19 of 362 cases failed. Operator 2026-11-19: work through them.
+- The new LCM_Inventory readiness gate (CRP-343, 2026-11-19 00:00:00) runs all `tests/*.Tests.ps1`; 15 to 19 of 362 cases failed. Operator 2026-11-19: work through them.
 - Result: 361 of 362 pass in a clean run; the remaining case (lifecycle transition matrix) needs an operator decision (section 3).
 - Review: this Specification; the Walkthrough holds the evidence per case.
 
@@ -57,7 +57,7 @@ T4 The readiness gate runs the unit tests in a clean process.
 - No refactoring of the tests beyond the failing assertions.
 - Default: cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
-## 3. Open Item: Lifecycle Transition Matrix (operator decision) -> carried into CRP-339 (BUG-393, 2026-12-09)
+## 3. Open Item: Lifecycle Transition Matrix (operator decision) -> carried into CRP-339 (BUG-393, 2026-12-09 00:00:00)
 
 `Test-LcmProposalLifecycleTransition` (ProposalManager.psm1) allows 10 transitions the test forbids; the authoritative table (ProposalReviewFlowPolicy, CRP-261) differs from both:
 

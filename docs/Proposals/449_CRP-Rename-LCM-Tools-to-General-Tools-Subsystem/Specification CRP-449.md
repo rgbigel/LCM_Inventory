@@ -25,14 +25,14 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Draft written 2026-11-16 from an operator remark, registered 2026-12-24 as suggested (operator: there is no unregistered proposal). Rename LCM_Tools to the subsystem General_Tools, orthogonal split, one physical home per tool, operator-reviewed disposition list. Gate 0 not presented.
+Draft written 2026-11-16 00:00:00 from an operator remark, registered 2026-12-24 00:00:00 as suggested (operator: there is no unregistered proposal). Rename LCM_Tools to the subsystem General_Tools, orthogonal split, one physical home per tool, operator-reviewed disposition list. Gate 0 not presented.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 0. Registration Note and Operator Answers
 
-Drafted by Claude on 2026-11-16 from the operator remark: "Using LCM_ prefix when all this was intended to do is to note that they are governed is just wrong." Kept outside the ledger until 2026-12-24, then registered as CRP-449 (operator: there is no unregistered proposal).
+Drafted by Claude on 2026-11-16 00:00:00 from the operator remark: "Using LCM_ prefix when all this was intended to do is to note that they are governed is just wrong." Kept outside the ledger until 2026-12-24 00:00:00, then registered as CRP-449 (operator: there is no unregistered proposal).
 
-Operator answers (2026-11-16):
+Operator answers (2026-11-16 00:00:00):
 
 - Q1 C: folder and repository name `General_Tools`; display name "General Tools".
 - Q2 A: proposals stay in the single ledger in `LCM_Inventory`; the subsystem keeps only its own `data/subsystem_inventory.json` (RULE-SUB-002).
@@ -47,7 +47,7 @@ Operator answers (2026-11-16):
 - O-4.4: no manual subsystem edits have happened; the current values are best guesses by Antigravity, not operator decisions.
 - Weeding (operator idea): use this job to weed out redundant, often partial implementations through a review list with dispositions.
 
-## 1. Problem (measured 2026-11-16)
+## 1. Problem (measured 2026-11-16 00:00:00)
 
 - The operator counts LCM as LCM_AI, LCM_Inventory, LCM_Supervision (and LCM_Shared as far as it serves LCM). LCM_Tools is a bucket of tools that are only governed by LCM; its prefix says otherwise.
 - `tools.db` subsystems: LCM_Inventory 136, LCM_Tools 78, SystemConfiguration 72, HaSSD06 30, LCM_Supervision 3, LCM 1.

@@ -13,7 +13,7 @@ Date: 2026-12-21 13:53:35
   exit 0; t2 with the label and `exit /b %errorlevel%` outside a block: exit 1). Final template uses the label form.
 - Second draft assumed tool paths without spaces; the dry run refused `Forced USO Unlock.cmd` and
   `Toggle Windows Search on off.cmd`. Paths are now quoted as `\"...\"` (do.exe argument parsing).
-- `elevation_policy.json` was from 2026-11-20; regenerated with `Export-LcmElevationPolicy.py` before the dry run.
+- `elevation_policy.json` was from 2026-11-20 00:00:00; regenerated with `Export-LcmElevationPolicy.py` before the dry run.
 - Daemon rebuilt and restarted through its logon task (`Stop-` / `Start-ScheduledTask LCM_DesktopDaemon_rgbig`);
   the old binary deleted after the restart.
 
@@ -31,7 +31,7 @@ Date: 2026-12-21 13:53:35
   `foregroundNewConsole` finds the new console window by the started pid (default console host is conhost,
   `HKCU\Console\%%Startup` DelegationConsole `{B23D10C0-...}`) and raises it with `activateWindow` (CRP-354).
 
-## Test Evidence (2026-12-21)
+## Test Evidence (2026-12-21 00:00:00)
 
 | Check | Result |
 |:---|:---|

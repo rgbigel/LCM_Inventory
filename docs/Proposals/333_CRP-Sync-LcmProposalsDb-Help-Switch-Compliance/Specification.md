@@ -29,7 +29,7 @@ App-ID: None
 
 ## 0. Registration Note
 
-Created and registered by Claude (operator instruction 2026-11-15, WORKPLAN D-29) via `New-LCM_Proposal`. `Implementation_Plan.md` and `Walkthrough.md` are tool placeholders. Found while registering CRP-332.
+Created and registered by Claude (operator instruction 2026-11-15 00:00:00, WORKPLAN D-29) via `New-LCM_Proposal`. `Implementation_Plan.md` and `Walkthrough.md` are tool placeholders. Found while registering CRP-332.
 
 ## 1. Gate 0 Contract (RULE-GOAL-002)
 
@@ -38,7 +38,7 @@ Created and registered by Claude (operator instruction 2026-11-15, WORKPLAN D-29
 - **Exit Criteria**: all three switches show the tool's help; the script passes `Parser::ParseInput`; no other behaviour changes.
 - **Explicit Non-Goals**: no change to sync logic, parameters or outputs; no sweep of other tools (a separate CRP if wanted).
 
-## 2. Facts (2026-11-15)
+## 2. Facts (2026-11-15 00:00:00)
 
 - `pwsh -File Sync-LcmProposalsDb.ps1 -Help` and `-h` print the generic PowerShell topic "PowerShell Help System" instead of the tool's help.
 - Cause: line 122 calls `Get-Help -Path $PSCommandPath -Detailed`; `-Path` selects a help provider location, not the script. Correct form: `Get-Help -Name $PSCommandPath -Detailed` (or a hand-written usage block like other LCM tools).

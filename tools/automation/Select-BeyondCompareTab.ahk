@@ -6,7 +6,7 @@
 ; Path: LCM_Inventory/tools/automation/Select-BeyondCompareTab.ahk
 ; Authors: Rolf, Claude
 ; Version: 10.7.5
-; Date: 2026-11-18
+; Date: 2026-11-18 00:00:00
 ; Usage: AutoHotkey64.exe Select-BeyondCompareTab.ahk <hwnd> <list|activate|refresh> [titlePrefix]
 ;        Run only through Invoke-LcmAhkAtom (registered intent, non-elevated).
 ; Method (probe 2026-11-18): BC exposes no tab names to UI Automation/MSAA, but the

@@ -7,7 +7,7 @@
   Path: LCM_Inventory/modules/FailureModeAnalysis.psm1
   Authors: Rolf, Copilot
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
   Implementation Choices (CRP-398 T1): lifecycle states and the valid actions of a state come from the lifecycle tables
   (LcmLifecycleData.psm1); a typed action alias (reopen / resume on held) counts as its canonical action.
 #>

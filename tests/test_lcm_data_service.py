@@ -7,7 +7,7 @@ Purpose: Unit tests of the resident data service (CRP-382 S1, S4): caller authen
 Path: LCM_Inventory/tests/test_lcm_data_service.py
 Authors: Rolf, Claude
 Version: 10.8.1
-Date: 2026-12-19
+Date: 2026-12-19 00:00:00
 """
 
 import json

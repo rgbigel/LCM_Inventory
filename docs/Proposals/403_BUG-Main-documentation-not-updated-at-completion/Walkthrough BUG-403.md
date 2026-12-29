@@ -21,7 +21,7 @@ Date: 2026-12-12 20:24:46
 - Descriptions of the 38 components are taken from each file's own header (Purpose / SYNOPSIS) and checked against
   file names and known callers; files without a header (assets, Go sources) were read at their first lines.
 
-## 2. Test Evidence (2026-12-12)
+## 2. Test Evidence (2026-12-12 00:00:00)
 
 - `lcm_doc_check.py`, `test_lcm_doc_check.py`: py_compile 0, flake8 (E9,F63,F7,F82,F401,F541,F841) 0; unit tests 10/10 OK
   (classification, audit, gate refuse/pass, runtime only, header stamp only, bundle statement with and without reason).
@@ -31,7 +31,7 @@ Date: 2026-12-12 20:24:46
 - Audit before -> after segment 3a: LCM_Inventory UNDOCUMENTED 47 -> 0 (tests excluded: 44 functional); STALE 7, of which
   LcmMacriumAtoms, LcmReviewCompletionAtoms, legacy_routes are described in uncommitted documentation (resolve at commit).
 
-## 3. Segment 3b: LCM_Inventory STALE review (2026-12-12)
+## 3. Segment 3b: LCM_Inventory STALE review (2026-12-12 00:00:00)
 
 Changes after the describing documents, from the diffs since each document's last commit:
 
@@ -46,7 +46,7 @@ Changes after the describing documents, from the diffs since each document's las
   times, so they clear with the commit.
 - Operator 2026-12-12: pause after the inventory checks; review before the other repositories (segments 3c, 3d).
 
-## 4. Segments 3c, 3d and final audit (2026-12-12)
+## 4. Segments 3c, 3d and final audit (2026-12-12 00:00:00)
 
 - Operator: "finish all work on bugs and crps 400+, they are all ACCEPTed, complete them, then goodnight push".
 - 3c: Implementation "Tools (BUG-403)" sections in LCM_AI (`.githooks/lcm-preflight.ps1`), LCM_Shared

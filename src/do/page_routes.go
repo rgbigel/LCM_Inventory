@@ -6,8 +6,8 @@ DESCRIPTION    : Routes the pages still call from the legacy PowerShell daemon (
                  /set_priority, /query_all_short_names, /print, /abort, /sync_json (BUG-429), served through
                  the governed tools and the tables, plus the registry of running synchronous executions.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-09
-LAST MODIFIED  : 2026-12-22
+DATE CREATED   : 2026-12-09 00:00:00
+LAST MODIFIED  : 2026-12-22 00:00:00
 VERSION        : 10.2.12
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

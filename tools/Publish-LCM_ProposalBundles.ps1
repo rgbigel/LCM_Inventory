@@ -8,7 +8,7 @@
   Path: LCM_Inventory/tools/Publish-LCM_ProposalBundles.ps1
   Authors: GitHub Copilot
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
   Implementation Choices (CRP-358): proposals.json is retired; only docs/Proposals is published here.
 #>
 

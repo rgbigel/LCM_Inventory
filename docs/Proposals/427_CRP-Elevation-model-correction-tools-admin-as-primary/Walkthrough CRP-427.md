@@ -2,7 +2,7 @@
 
 Date: 2026-12-22 12:01:49
 
-## Path Taken (2026-12-25, Claude)
+## Path Taken (2026-12-25 00:00:00, Claude)
 
 - Converted from the accepted review: 76 tools yes (73 level 3, 3 level 2), 279 no, 86 permission rows, 22 elevated
   intent keys cleared (no eligible tool lists them). Backup `scratch/db-backups/tools-20261225_165758_020109.sql`;
@@ -17,7 +17,7 @@ Date: 2026-12-22 12:01:49
   `ToolPermissionLevels` and `LcmElevatedDaemon` 19 / 19, syntax checks clean (the two daemon class files report only
   their cross-file types when parsed alone).
 
-## Launchers (operator decision 2026-12-25, option A)
+## Launchers (operator decision 2026-12-25 00:00:00, option A)
 
 A script that runs another in the same process hides it from the daemon, so the outermost script is the caller. Made
 eligible with the actions they reach: `Invoke-MacriumBcrReview`, `Fix-Documentation`, `Invoke-ProposalAction`,
@@ -32,8 +32,8 @@ callers; refused for a not eligible caller and for an unlisted action. Pester 19
 
 | # | Action | Expected | Result |
 |--:|:--|:--|:--|
-| 1 | non-elevated console: `DiskAssignmentStatus` | an elevated console opens and shows the status | pass 2026-12-26 (operator) |
-| 2 | `do.cmd "pwsh.exe -File LCM_Inventory\tools\Make-Admin.ps1" -elevated -sync` | `REFUSED`, nothing runs | pass 2026-12-26 (run by Claude): exit 1, refused, nothing run; reason: the command names no elevated atom |
+| 1 | non-elevated console: `DiskAssignmentStatus` | an elevated console opens and shows the status | pass 2026-12-26 00:00:00 (operator) |
+| 2 | `do.cmd "pwsh.exe -File LCM_Inventory\tools\Make-Admin.ps1" -elevated -sync` | `REFUSED`, nothing runs | pass 2026-12-26 00:00:00 (run by Claude): exit 1, refused, nothing run; reason: the command names no elevated atom |
 
 ## Open Items
 

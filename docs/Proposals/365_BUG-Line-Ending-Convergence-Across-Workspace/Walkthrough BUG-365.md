@@ -9,7 +9,7 @@ Date: 2026-11-19 11:47:30
 
 ---
 
-## 1. Verification (2026-11-19)
+## 1. Verification (2026-11-19 00:00:00)
 
 | Check | Result |
 |:---|:---|
@@ -32,7 +32,7 @@ Operator 2026-11-19: "no gate, just DOIT" (IMMEDIATELY); a line-ending change cr
 
 ## 3. Renormalization Commits (2026-11-19 12:33:55)
 
-Operator 2026-11-19 option A: one-time commit per repository of the files whose only difference is line endings (direct
+Operator 2026-11-19 00:00:00 option A: one-time commit per repository of the files whose only difference is line endings (direct
 `git commit`, outside the governed tools; exception recorded here). Classification: HEAD blob and working file equal after
 `\r+\n -> \n`; plus the BUG-365 enforcer files `.gitattributes` / `.vscode/settings.json`. Literal pathspecs, `--only`.
 

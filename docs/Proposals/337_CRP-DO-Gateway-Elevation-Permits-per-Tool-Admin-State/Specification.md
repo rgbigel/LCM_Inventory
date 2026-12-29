@@ -29,15 +29,15 @@ App-ID: None
 
 ## 0. Registration Note
 
-Created and registered by Claude on operator instruction (2026-11-15): "If this is not the way things work now, make a CRP, but do not change the code here." No code was changed. Structural and security-relevant: needs a Gate 0 discussion before implementation (RULE-GOAL-002).
+Created and registered by Claude on operator instruction (2026-11-15 00:00:00): "If this is not the way things work now, make a CRP, but do not change the code here." No code was changed. Structural and security-relevant: needs a Gate 0 discussion before implementation (RULE-GOAL-002).
 
-## 1. Operator Model (2026-11-15)
+## 1. Operator Model (2026-11-15 00:00:00)
 
 - Elevation permits are controlled by the admin state of the atomic tool in the tools table (`tools.admin` in `LCM_Inventory/data/tools/tools.db`).
 - Elevated execution is available only to users in the Administrators group (SID `S-1-5-32-544`).
 - An earlier, inconclusive discussion considered two ports to separate permitted elevated from non-elevated dispatch.
 
-## 2. Observed Implementation (2026-11-15, read-only)
+## 2. Observed Implementation (2026-11-15 00:00:00, read-only)
 
 - One port: 9876 (`GetDaemonPort`, overridable by `LCM_DAEMON_PORT`); no second port exists in code, configuration or docs.
 - The daemon runs as scheduled task `LCM_DesktopDaemon_rgbig` with RunLevel Highest. Every dispatched command inherits that token: `do.exe "whoami /groups" -sync` without `-elevated` reports `High Mandatory Level`, the same as with `-elevated`.
@@ -57,7 +57,7 @@ Created and registered by Claude on operator instruction (2026-11-15): "If this 
 2. How a free-form command (not a catalog tool) is classified: always standard, or refused when `-elevated` is requested?
 3. Where the group check happens: in the daemon (caller identity over loopback is not authenticated) or by a separate elevated broker.
 
-## 5. Additional Evidence (2026-11-15, from Claude's Book 2 reading)
+## 5. Additional Evidence (2026-11-15 00:00:00, from Claude's Book 2 reading)
 
 - `LCM_Inventory/docs/Implementation of Security in LCM.md` (10.2.0, 2026-11-09) already specifies the target model: a security gateway in the daemon runs a tool elevated only if the catalog marks it admin, otherwise un-elevated; GUIs (Beyond Compare, editors, browsers) must never run elevated (anti-GUI-poisoning invariant); elevation is confined to the atomic operation. This was realized in the PowerShell daemon (`tools/LcmDesktopDaemon.ps1`), not in the Go `do` daemon now serving port 9876.
 - Consequence today: anything the Go daemon launches, including GUIs, runs at High integrity, which violates the anti-GUI-poisoning invariant.

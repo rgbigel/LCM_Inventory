@@ -9,7 +9,7 @@
     Path: LCM_Inventory/tests/ToolPermissionLevels.Tests.ps1
     Authors: Rolf, Claude
     Version: 10.8.7
-    Date: 2026-12-25
+    Date: 2026-12-25 00:00:00
     Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 #>
 

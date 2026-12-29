@@ -12,7 +12,7 @@
   Path: LCM_Inventory/tools/Test-RepoReadiness.ps1
   Authors: Rolf, Claude
   Version: 10.8.7
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
   Implementation Choices (CRP-371 T3): gate 3 fails on an absolute git-root path anywhere below the git root
            (Test-LcmGitRootPaths.py, whole root since CRP-371 final); it warned only until the repair sweep.
   Implementation Choices (CRP-343, operator 2026-11-19 option 2A): replaces a content copy of

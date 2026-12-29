@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Part 2 of CRP-449 (operator 2026-12-27: move the dispositions): apply the operator dispositions of Tool_Disposition.md (delete, move, combine, retire, check) and meet the subsystem obligations of General_Tools (install/Installation.md, data/subsystem_inventory.json, dashboard, inventory tool). The list dates from 2026-11-16 and needs a refresh first.
+Part 2 of CRP-449 (operator 2026-12-27: move the dispositions): apply the operator dispositions of Tool_Disposition.md (delete, move, combine, retire, check) and meet the subsystem obligations of General_Tools (install/Installation.md, data/subsystem_inventory.json, dashboard, inventory tool). The list dates from 2026-11-16 00:00:00 and needs a refresh first.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

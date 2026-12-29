@@ -8,7 +8,7 @@ Purpose: ShowHome Standard Display (CRP-410): the master home page of all standa
 Path: LCM_Inventory/tools/Show-Home.py
 Authors: Rolf, Claude
 Version: 10.8.3
-Date: 2026-12-26
+Date: 2026-12-26 00:00:00
 Implementation Choices (CRP-381, operator live test 2026-12-20): Open on the home page opens the display in a new
 tab; the home page stays (before, the display replaced the home tab).
 ShortName: ShowHome

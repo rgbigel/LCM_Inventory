@@ -5,7 +5,7 @@
 - **Title**: Governance Rules Harmonization, Lifecycle Consistency, and Authoritative Version Alignment
 - **Author**: Rolf & Antigravity (LCM Governance)
 - **Status**: Completed (Gate 2 Accepted by Operator)
-- **Date**: 2026-11-14
+- **Date**: 2026-11-14 00:00:00
 - **Target Repository**: `LCM_AI`, `LCM_Inventory`, Multi-Repository Workspace
 - **Impacted Subsystems**: `.agents/rules/`, `AGENTS.md`, `.agents/version.json`, `LCM_Inventory/data/proposals/`
 - **Scope Restriction**: Documentation and Governance Rules only (zero production code changes in this phase)
@@ -55,7 +55,7 @@ These inconsistencies create ambiguity for AI agents operating under LCM governa
 ### Item 1: `RULE-CTX-006` vs `LEARNED_ADVICE` vs `ACTIVE_CONTEXT` (GoodMorning Session Start)
 - **Defect**: 
   - `RepositoryContextPolicy.md` (`RULE-CTX-006`) states the AI agent *MUST* execute `Invoke-LCM_GoodMorning.ps1 -Auto` at session start.
-  - `LEARNED_ADVICE.md` (accepted 2026-11-09) explicitly establishes operator exclusivity: GoodMorning is only run by the operator, never by the AI as an envelope to obtain a baseline or perform multi-repo research.
+  - `LEARNED_ADVICE.md` (accepted 2026-11-09 00:00:00) explicitly establishes operator exclusivity: GoodMorning is only run by the operator, never by the AI as an envelope to obtain a baseline or perform multi-repo research.
   - `ACTIVE_CONTEXT.md` references a non-existent script name `Invoke-WorkspaceGoodMorning.ps1` instead of `Invoke-LCM_GoodMorning.ps1`.
 - **Planned Correction**:
   - Update `RULE-CTX-006` in `RepositoryContextPolicy.md` to reflect accepted learned advice: GoodMorning is an operator-executed tool; the AI's role at session start is purely read-only verification of attention items/flags already recorded in context files.
@@ -89,7 +89,7 @@ These inconsistencies create ambiguity for AI agents operating under LCM governa
 ### Item 5: Ledger Authority Ambiguity (`proposals.json` vs `proposals.db`)
 - **Defect**:
   - Canonical rules mandate writing directly to `LCM_Inventory/data/proposals/proposals.json`.
-  - `LEARNED_ADVICE.md` (2026-11-13) specifies that `proposals.db` is the authoritative store, with `proposals.json` to be eliminated once tooling is validated.
+  - `LEARNED_ADVICE.md` (2026-11-13 00:00:00) specifies that `proposals.db` is the authoritative store, with `proposals.json` to be eliminated once tooling is validated.
   - AI agents lack guidance on how to interact with the ledger during this transitional coexistence.
 - **Planned Correction**:
   - Document the transition protocol: agents must invoke canonical synchronization tools (`Sync-LcmProposalsDb.ps1`, `Update-Proposal.ps1`) rather than making ad-hoc manual writes, until the formal retirement milestone of `proposals.json` is completed.
@@ -120,7 +120,7 @@ These inconsistencies create ambiguity for AI agents operating under LCM governa
 ### Item 8: Missing `RULE-PS-025` in `PowerShellStandardsPolicy.md`
 - **Defect**:
   - `AGENTS.md`, `LCM-Rules-Cross-Reference.md`, and `CRP-310` all cite `RULE-PS-025: Model-Atom-Controller (MAC) Modular Implementation Invariant`.
-  - Accepted learned advice from 2026-11-09 defines the MAC architecture.
+  - Accepted learned advice from 2026-11-09 00:00:00 defines the MAC architecture.
   - However, `PowerShellStandardsPolicy.md` ends at `RULE-PS-024`; `RULE-PS-025` was never codified into the file.
 - **Planned Correction**:
   - Draft and append `RULE-PS-025` into `PowerShellStandardsPolicy.md` defining the MAC modular architecture (modular atom externalization, code segment bounding, and mandatory Pester test coverage).
@@ -154,9 +154,9 @@ These inconsistencies create ambiguity for AI agents operating under LCM governa
   - Release: `+0.1.0`.
   - GoodNight push: `+0.0.1` only for components that really changed; unchanged components keep their patch digit.
   - "Clean" state is required at release only, not at GoodNight pushes.
-  - Operator (2026-11-13, Q-06): a release does not change the patch digit at reset; the patch digit changes on completion (commit).
+  - Operator (2026-11-13 00:00:00, Q-06): a release does not change the patch digit at reset; the patch digit changes on completion (commit).
 - **Item 4**: the target list (`suggested`, `in_progress`, `in_review`, `completed`, `pushed` / `held`, `cancelled`) differs from the state machine in `LCM_Inventory/docs/Implementation.md` section 4.1 and from the `proposals.state` CHECK constraint in `LCM_Inventory/docs/DataDesign-Proposals.md`, which both have `suggested`, `in_progress`, `verified`, `in_review`, `completed`, `pushed`, `held`, `withdrawn`, `rejected`, `superseded` and no `cancelled`. The correction should use that list.
-- **Item 5**: the named tools exist (`Update-Proposal.ps1`, `Sync-LcmProposalsDb.ps1`, `sync_proposals_db.py`; checked 2026-11-13).
+- **Item 5**: the named tools exist (`Update-Proposal.ps1`, `Sync-LcmProposalsDb.ps1`, `sync_proposals_db.py`; checked 2026-11-13 00:00:00).
 
 ### 5.3 New Findings (Batch 1)
 
@@ -171,7 +171,7 @@ These inconsistencies create ambiguity for AI agents operating under LCM governa
 | F-07 | `INVARIANT-RULES/mandatory-pre-handoff-syntax-gate` | OPEN-END | Lists `*.cmd` without a parser; omits `*.go`, `*.psd1`, `*.md`, `*.html`, `*.js`, `*.sql`, `*.yaml`. Operator: simple, needs docs. | Name a verification command per type (Go: `go vet` / `go build`; psd1: `Import-PowerShellDataFile`) or state "no gate". |
 | F-08 | `INVARIANT-RULES/question-response` | IMPRECISE | The example of an instruction starts with a question; requests phrased as questions ("Can you fix X?", "Maybe you need to scan the docs first?") are unclassified. | Define: an imperative addressed to the AI is an instruction even inside a question; a request phrased only as a question is answered, then the AI asks whether to act. Operator to confirm. |
 | F-09 | `INVARIANT-RULES/english-default-language` vs `LanguagePolicy`; `no-verbosity` vs `zero-conversational-padding` | REDUNDANT | Same obligations stated twice. | One owner each; references elsewhere. |
-| F-10 | `RULE-CTX-002` (also `LCM-REQ-033`) | GAP | `<TargetRepo>/LCM_Inventory/config.json` exists in no repository (checked 2026-11-13); the rule cannot be followed. | State the current location of per-repository LCM configuration. |
+| F-10 | `RULE-CTX-002` (also `LCM-REQ-033`) | GAP | `<TargetRepo>/LCM_Inventory/config.json` exists in no repository (checked 2026-11-13 00:00:00); the rule cannot be followed. | State the current location of per-repository LCM configuration. |
 | F-11 | `RULE-CTX-002` note | OPEN-END | `Invoke-LCMOnboardRepo.ps1` does not exist; operator: onboarding as a whole is an open end. | Mark onboarding "planned, not available" until designed. |
 | F-12 | `RULE-CTX-004` | STALE | States baseline "(10.0.0)"; current 10.2.5. `LCM_Shared` described as PowerShell-only. | Reference `.agents/version.json` instead of a literal. |
 | F-13 | `RULE-CTX-001` (1) | HOST | Active IDE document assumed always available; absent in headless runs. | State fallback order for hosts without IDE metadata. |
@@ -201,7 +201,7 @@ F-17 (version increment semantics) is folded into Item 2 above.
 
 ## 6. Gate 1 Acceptance & Harmonization Implementation Record
 
-### 6.1 Operator Decisions (2026-11-14)
+### 6.1 Operator Decisions (2026-11-14 00:00:00)
 1. **Multi-Host Adapters Accepted**: Recognized host adapters are Antigravity, Claude Code, Gemini, VS Code, and Cursor (not just Claude/AGY). Derived adapters are authorized read-only projections of canonical rules.
 2. **Language Rules & Deference**: Language-specific standards (`PowerShellStandardsPolicy.md` / `PowerShellRules.md`, `PythonRules.md`, `GoRules.md`, `CMDRules.md`, `JsonRules.md`, `DisplayStandardsPolicy.md`) take precedence over generic quality defaults (`quality/`); any language may have a dedicated rule file.
 3. **Macro Waiver**: The standard datetime format (`YYYY-MM-DD HH:mm:ss[.fff]`) remains binding, but the `@tsr` macro is **permanently retired and dropped workspace-wide** due to VS Code changes.

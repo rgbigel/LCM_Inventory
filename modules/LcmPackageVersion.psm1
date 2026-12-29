@@ -4,7 +4,7 @@ Purpose: Validate that every versioned component of an LCM core repository decla
 Path: modules/LcmPackageVersion.psm1
 Authors: Rolf, Copilot, Claude
 Version: 10.8.4
-Date: 2026-12-20
+Date: 2026-12-20 00:00:00
 Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 Implementation Choices (CRP-405): the LCM method version is major.minor (authority LCM_AI/.agents/version.json);
   every component header (Version line within the first 30 lines) of LCM_AI, LCM_Inventory, LCM_Shared,

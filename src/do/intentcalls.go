@@ -8,8 +8,8 @@ DESCRIPTION    : Intent call statistics (CRP-410 live test O10): every command r
                  sync_tool_catalog_db.py); the daemon has no SQLite driver. Before, only the retired
                  PowerShell daemon recorded calls, so the counters of ShowToolIntents stayed 0.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-18
-LAST MODIFIED  : 2026-12-18
+DATE CREATED   : 2026-12-18 00:00:00
+LAST MODIFIED  : 2026-12-18 00:00:00
 VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

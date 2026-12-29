@@ -11,7 +11,7 @@
   Path: LCM_Inventory/tools/Format-LcmMarkdownDiagrams.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 
 .PARAMETER Scope
   Execution scope: 'Git_root', 'Repo', 'Folder', 'Document', or 'Auto' (default).

@@ -8,7 +8,7 @@
     Path: tools/Clear-BCReviewTemp.ps1
     Authors: Rolf, LCM_AI Engine, Claude (Anthropic)
     Version: 10.8.3
-    Date: 2026-12-27
+    Date: 2026-12-27 00:00:00
     Implementation Choices (BUG-456, operator 2026-12-27): review folders are removed also while Beyond Compare runs;
              cohort folders stay while a cohort is open.
     Implementation Choices (BUG-407): directory symlinks are treated like links (never listed as review folders,

@@ -7,7 +7,7 @@
     Path: LCM_Inventory/tests/MacriumBcrReview.Tests.ps1
     Authors: Rolf, LCM_AI Engine, Claude
     Version: 10.8.3
-    Date: 2026-11-20
+    Date: 2026-11-20 00:00:00
 #>
 
 Describe 'Macrium-backed lifecycle BCR review' {

@@ -4,7 +4,7 @@
 - **Proposal ID**: CRP-329
 - **Title**: Proposal Lifecycle Advance and Accept Harmonization, Switch Telemetry, and Daemon Action Alignment
 - **Author**: Rolf & Antigravity
-- **Date**: 2026-11-14
+- **Date**: 2026-11-14 00:00:00
 - **Status**: Completed / Verified
 
 ---

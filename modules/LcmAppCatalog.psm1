@@ -9,7 +9,7 @@
 # Path: LCM_Inventory/modules/LcmAppCatalog.psm1
 # Authors: Rolf, Claude, LCM_AI Engine
 # Version: 10.8.2
-# Date: 2026-12-14
+# Date: 2026-12-14 00:00:00
 # Implementation Choices (CRP-398 T4): moved out of ProposalManager.psm1 (a second domain in the ledger module). The
 #          catalog store is the table set apps / app_constituents / app_contracts in proposals.db (tools/lcm_catalog_tables.py),
 #          data/catalog/apps.json is retired; a scan replaces the rows of the scanned repositories only. Scaffold texts

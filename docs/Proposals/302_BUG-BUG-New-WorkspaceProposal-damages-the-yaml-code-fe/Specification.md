@@ -18,7 +18,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-`New-WorkspaceProposal` in `LCM_Inventory/modules/ProposalManager.psm1` builds the Specification template in an expandable here-string (`@"..."@`). In such a string the backtick is the escape character, so the fences on source lines 218 (opening yaml fence) and 230 (closing fence) are expanded to a single backtick (`` `yaml `` and `` ` ``). Every proposal bundle created by the function has a broken metadata block that renders as plain text. Found while creating CRP-301 (2026-10-21).
+`New-WorkspaceProposal` in `LCM_Inventory/modules/ProposalManager.psm1` builds the Specification template in an expandable here-string (`@"..."@`). In such a string the backtick is the escape character, so the fences on source lines 218 (opening yaml fence) and 230 (closing fence) are expanded to a single backtick (`` `yaml `` and `` ` ``). Every proposal bundle created by the function has a broken metadata block that renders as plain text. Found while creating CRP-301 (2026-10-21 00:00:00).
 
 A read-only scan of `docs/Proposals/*/Specification.md` in all top-level repositories found 18 damaged files out of 113 (list in section 5).
 
@@ -57,7 +57,7 @@ A read-only scan of `docs/Proposals/*/Specification.md` in all top-level reposit
 - Re-run the scan: expected result 0 damaged files (or only those the operator chose to leave).
 - Beyond Compare review of the complete change set.
 
-## 5. Evidence: damaged Specification files (scan 2026-10-21, read-only)
+## 5. Evidence: damaged Specification files (scan 2026-10-21 00:00:00, read-only)
 
 LCM_AI:
 - 270_CRP-LCM-Beta-10-0-0-Pass-1-Publication-LCM-AI

@@ -282,8 +282,18 @@ if ($eolConverted -gt 0) {
 
 git -C $targetRepoPath reset -q  # the index is no input (CRP-406)
 $commitPathSet = Get-LcmCommitPathSet -RepositoryPath $targetRepoPath
-$committablePaths = @($commitPathSet.Committable)
-if ($committablePaths.Count -eq 0 -and $null -eq $crossRepositoryObligation) {
+# BUG-480: the index reset above must not bring back a submodule reference that .gitignore excludes
+$droppedLinks = @(foreach ($entry in @(git -C $targetRepoPath ls-files -s)) {
+        if (-not ([string]$entry).StartsWith('160000')) { continue }
+        $linkPath = ([string]$entry -split "`t", 2)[1]
+        git -C $targetRepoPath check-ignore --no-index -q -- $linkPath
+        if (0 -ne $LASTEXITCODE) { continue }
+        git -C $targetRepoPath rm --cached -q -- $linkPath
+        if (0 -ne $LASTEXITCODE) { throw "Unable to remove the ignored submodule reference '$linkPath'." }
+        $linkPath
+    })
+$committablePaths = @($commitPathSet.Committable | Where-Object { $_ -notin $droppedLinks })
+if ($committablePaths.Count -eq 0 -and $droppedLinks.Count -eq 0 -and $null -eq $crossRepositoryObligation) {
     throw "The accepted review for '$repoName' has no committable changes on disk."
 }
 foreach ($relativePath in $committablePaths) {

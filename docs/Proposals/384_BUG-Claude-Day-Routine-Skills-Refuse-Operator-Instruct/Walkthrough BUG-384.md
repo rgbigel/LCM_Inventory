@@ -19,7 +19,7 @@ Date: 2026-11-20 15:58:54
 - The capability was verified in the installed Claude Code build (hook output schema of `SessionStart` and
   `UserPromptSubmit` carries `sessionTitle`), not assumed.
 
-## Test Evidence (2026-11-20)
+## Test Evidence (2026-11-20 00:00:00)
 
 | Check | Result |
 |:---|:---|
@@ -29,13 +29,13 @@ Date: 2026-11-20 15:58:54
 | Fresh session `claude -p` | transcript record `custom-title` = `2026-11-20 11:30:57` |
 | Skill listing after the flag removal (running session) | `goodmorning` and `goodnight` offered as invocable skills |
 
-## Operator Decision Q1 (2026-11-20, option A)
+## Operator Decision Q1 (2026-11-20 00:00:00, option A)
 
 - `LCM_AI/.claude/settings.json`: `permissions.defaultMode: "acceptEdits"` is the LCM default for every Claude
   session in the workspace (file edits without a per-edit prompt; shell commands keep their permission rules;
   commits still only through Gate 2 and COMPLETE). JSON parse clean.
 - `CLAUDE.md` section 4 (local, not in Git): when the first message is `goodmorning`, the GoodMorning reply is the
-  start check; no separate start report (operator 2026-11-20).
+  start check; no separate start report (operator 2026-11-20 00:00:00).
 
 ## Operator Live Test (2026-11-20 15:58:54)
 

@@ -10,7 +10,7 @@
   Path: LCM_Inventory/tests/CheckpointCommit.Tests.ps1
   Authors: Rolf, Claude
   Version: 10.8.0
-  Date: 2026-12-15
+  Date: 2026-12-15 00:00:00
 #>
 
 Set-StrictMode -Version Latest

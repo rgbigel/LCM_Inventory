@@ -9,7 +9,7 @@ Date: 2026-11-15 16:42:43
 
 ---
 
-| Check (2026-11-15) | Result |
+| Check (2026-11-15 00:00:00) | Result |
 |:---|:---|
 | Parse (`ProposalManager.psm1`, both test files) | 0 errors |
 | Pester `ProposalManager`, `ProposalSpecificationFence`, `Test-LcmProposalsDb`, `LCM_SwitchIntegration` | 39 passed, 0 failed |
@@ -19,6 +19,6 @@ Date: 2026-11-15 16:42:43
 
 Observation (not changed, design question for the operator): `Test-LcmProposalsDb.Tests.ps1` intentionally runs `Hydrate` and `Verify` against the live DB; content stays identical while the `.db` bytes change. If live-ledger tests are unwanted, that is a separate decision.
 
-Cleanup of the polluting run is recorded in Specification section 3. The committed `active_session.json` still carries the 2026-11-10 test App context "Telemetry Streamer / TestRepoSplit"; left for the operator.
+Cleanup of the polluting run is recorded in Specification section 3. The committed `active_session.json` still carries the 2026-11-10 00:00:00 test App context "Telemetry Streamer / TestRepoSplit"; left for the operator.
 
 Gate 2 review: the two test files (setup/teardown and the five `-WorkspaceRoot` additions) and the sync guard in `Set-ProposalStore`.

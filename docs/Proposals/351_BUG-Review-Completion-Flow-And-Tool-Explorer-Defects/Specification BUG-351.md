@@ -25,9 +25,9 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Completing an item that changed several repositories committed only one of them and then closed the item (CRP-350, 2026-11-17); a new BUG could not be registered through the governed action. This BUG fixes both.
+Completing an item that changed several repositories committed only one of them and then closed the item (CRP-350, 2026-11-17 00:00:00); a new BUG could not be registered through the governed action. This BUG fixes both.
 - Review: this Specification is sufficient. Read the Walkthrough only for the one design choice made without the operator (obligations are registered at completion, not at BCR launch) and for 3 pre-existing test failures.
-- Scope change at Gate 2 (operator 2026-11-18): the Tool Explorer items (Run Selection, Admin filter, ToolHelp) moved to BUG-352; the bundle name keeps the original title.
+- Scope change at Gate 2 (operator 2026-11-18 00:00:00): the Tool Explorer items (Run Selection, Admin filter, ToolHelp) moved to BUG-352; the bundle name keeps the original title.
 
 ## 2. Gate 0 Contract
 ### Target State

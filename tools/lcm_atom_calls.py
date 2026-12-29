@@ -7,7 +7,7 @@ Purpose: Call scan of the tool store (CRP-363 T3): finds every scanned call of a
 Path: LCM_Inventory/tools/lcm_atom_calls.py
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-15
+Date: 2026-12-15 00:00:00
 Implementation Choices (CRP-363 T3):
   - A call is a source line with a call marker (&, -File, do / do.exe / do.cmd, Start-Process, Join-Path), the same
     detection rules as the CRP-343 consistency check in Export-LcmElevationPolicy.py; comment lines, property

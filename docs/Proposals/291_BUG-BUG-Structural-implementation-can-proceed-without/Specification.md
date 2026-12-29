@@ -6,7 +6,7 @@ Path: D:\Git_Repositories\LCM_Inventory\docs\Proposals\291_BUG-BUG-Structural-im
 Authors: Rolf, Copilot  
 Version: 1.0.1  
 Status: Completed  
-Date: 2026-10-18
+Date: 2026-10-18 00:00:00
 
 ```yaml
 BUG-ID: BUG-291

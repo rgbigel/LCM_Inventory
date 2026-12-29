@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-The lifecycle sync (ProposalSpecificationState) updates the YAML block of a Specification (Status, Plan-State, Progress-State) but not the DOX header line Status:, which keeps the intake value (e.g. BUG-370: header Suggested, YAML In Review). Found by the operator during the Gate 2 review 2026-11-19. Fix: header Status follows the YAML on every sync; one-time alignment of existing bundles.
+The lifecycle sync (ProposalSpecificationState) updates the YAML block of a Specification (Status, Plan-State, Progress-State) but not the DOX header line Status:, which keeps the intake value (e.g. BUG-370: header Suggested, YAML In Review). Found by the operator during the Gate 2 review 2026-11-19 00:00:00. Fix: header Status follows the YAML on every sync; one-time alignment of existing bundles.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

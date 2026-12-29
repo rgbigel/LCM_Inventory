@@ -7,14 +7,14 @@
 | **Origin Repository** | `LCM_Inventory` |
 | **Target Scope** | Macrium daily BCR baseline workflow, especially `tools/Invoke-MacriumDailyBcrBaseline.ps1` |
 | **Author** | rgbig |
-| **Date** | 2026-10-20 |
+| **Date** | 2026-10-20 00:00:00 |
 | **Priority** | 5 (initial BUG intake priority) |
 
 ---
 
 ## 1. Observed Defect
 
-During the 2026-10-20 Macrium baseline mount attempt, the elevated worker exited with:
+During the 2026-10-20 00:00:00 Macrium baseline mount attempt, the elevated worker exited with:
 
 > Macrium Browse Image dialog did not become ready within 30 seconds.
 

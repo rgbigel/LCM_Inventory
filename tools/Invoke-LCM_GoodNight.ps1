@@ -16,7 +16,7 @@
   Path: LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.5
-  Date: 2026-12-29
+  Date: 2026-12-29 00:00:00
   Implementation Choices (BUG-478): the root repository is committed last and a repository with nothing staged is
            skipped without a warning.
   Implementation Choices (CRP-406 revision 1, operator 2026-12-15: a commit is a checkpoint of the state, not a

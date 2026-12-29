@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Caller identification for the elevation decision (CRP-343 D4, CRP-427):
                  loopback connection -> PID -> command line -> parent chain.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-11-19
+DATE CREATED   : 2026-11-17 00:00:00
+LAST MODIFIED  : 2026-11-19 00:00:00
 VERSION        : 10.2.7
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)

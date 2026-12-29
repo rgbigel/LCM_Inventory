@@ -10,15 +10,15 @@ Date: 2026-12-01 19:16:59
 - `config/tool_catalog.json`, `config/tool_intents.json` deleted; entries removed from `config/structure.lock.json` and `config/lcm-path-map.json`; `docs/DataDesign-Tools.md` 10.2.5.
 - Remaining steps of this CRP: `strategies.json`, `proposals.json` (with the 117 timestamps), BUG-348 item 1 (routes), `elevation_policy.json` (goes with the CRP-382 data service).
 
-## Step: proposals.json (started 2026-12-01; reopened to in_progress)
+## Step: proposals.json (started 2026-12-01 00:00:00; reopened to in_progress)
 
-- Design: `docs/DataDesign-Proposals.md` section 2.4 with the additive delta of 2026-12-01 (state history keys,
+- Design: `docs/DataDesign-Proposals.md` section 2.4 with the additive delta of 2026-12-01 00:00:00 (state history keys,
   `proposal_column_kinds`, `document_summary.json`, cohort audit items) and "As implemented"; accepted by the operator
-  2026-12-01 (option B), together with option A (generic store tool `tools/lcm_db_store.py`) and the review exemption
+  2026-12-01 00:00:00 (option B), together with option A (generic store tool `tools/lcm_db_store.py`) and the review exemption
   of `docs/Proposals/_blobs/`.
-- Migration order status: steps 1-3 done 2026-12-01 (backup; tables and text files written by the normal sync path,
+- Migration order status: steps 1-3 done 2026-12-01 00:00:00 (backup; tables and text files written by the normal sync path,
   which now calls `tools/lcm_proposal_store.py`; export equals proposals.json).
-- Step 4 done 2026-12-01 (store switched; direct readers and writers switched, see Walkthrough). Remaining was (step 4): `ProposalManager.psm1` `Get-` / `Set-ProposalStore` read the export and write through the
+- Step 4 done 2026-12-01 00:00:00 (store switched; direct readers and writers switched, see Walkthrough). Remaining was (step 4): `ProposalManager.psm1` `Get-` / `Set-ProposalStore` read the export and write through the
   import instead of proposals.json; then the other readers (about 31 files, `proposals.md` section 5), the Control Hub
   page, the Go daemon reference (BUG-348 item 1 routes). Step 5: delete proposals.json and its JSON code; stop writing
   `raw_json`. Then the live test script (verified ground rule c) and `verified`.

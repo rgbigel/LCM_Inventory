@@ -9,7 +9,7 @@ Purpose: Tests of the Content-Since part of the rule drift check (CRP-412, RULE-
 Path: LCM_Inventory/tests/test_lcm_rule_drift.py
 Authors: Rolf, Claude
 Version: 10.8.1
-Date: 2026-12-24
+Date: 2026-12-24 00:00:00
 """
 
 import os
@@ -32,7 +32,7 @@ name: X
 
 Module: X
 Version: 7.0.0
-Date: 2026-08-01
+Date: 2026-08-01 00:00:00
 
 ## Rule
 - **RULE-X-001** be precise.

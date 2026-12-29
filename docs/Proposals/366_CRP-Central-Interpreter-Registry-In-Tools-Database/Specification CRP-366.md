@@ -27,7 +27,7 @@ App-ID: None
 
 ## 1. Origin
 
-Operator 2026-11-19, option B of the interpreter question: "record the interpreter path once centrally (in tools.db, like the AutoHotkey executable), with tools and trampolines reading it from there instead of hard-coding it". Includes option A: binding launch rule. Background: the machine has `py.exe` twice (Windows and the WindowsApps install manager), the `python3` Store stub, `pyw`, the base 3.14 install and the workspace venv; bare `python` resolves through PATH to the venv, `py` defaults to the venv.
+Operator 2026-11-19 00:00:00, option B of the interpreter question: "record the interpreter path once centrally (in tools.db, like the AutoHotkey executable), with tools and trampolines reading it from there instead of hard-coding it". Includes option A: binding launch rule. Background: the machine has `py.exe` twice (Windows and the WindowsApps install manager), the `python3` Store stub, `pyw`, the base 3.14 install and the workspace venv; bare `python` resolves through PATH to the venv, `py` defaults to the venv.
 
 ## 2. Gate 0 Contract
 

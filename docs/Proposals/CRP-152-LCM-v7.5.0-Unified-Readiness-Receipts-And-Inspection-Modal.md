@@ -10,9 +10,9 @@
   - `tools/assets/StandardTableDisplay.css`, `tools/assets/lcm-table-engine.js`
   - `LCM_Inventory/tools/hub/Show-WorkspaceReadiness.ps1`
 - **Author**: Operator Directive / CRP Intake
-- **Date**: 2026-10-13
+- **Date**: 2026-10-13 00:00:00
 - **Status**: Completed (`completed`)
-- **Completed Date**: 2026-10-13
+- **Completed Date**: 2026-10-13 00:00:00
 
 ---
 

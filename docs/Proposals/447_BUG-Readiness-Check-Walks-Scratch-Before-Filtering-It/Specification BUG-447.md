@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Publish of 2026-12-24 took 293 s for minimal changes; Test-GeneralReadiness.ps1 gates 2 and 3 list the whole repository recursively (about 71 s per listing, 49.9k files, 45k of them old Claude temp files in scratch) and only then drop scratch. Fix: list the files once and never enter excluded folders or links.
+Publish of 2026-12-24 00:00:00 took 293 s for minimal changes; Test-GeneralReadiness.ps1 gates 2 and 3 list the whole repository recursively (about 71 s per listing, 49.9k files, 45k of them old Claude temp files in scratch) and only then drop scratch. Fix: list the files once and never enter excluded folders or links.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

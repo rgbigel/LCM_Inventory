@@ -3,7 +3,7 @@
 ```yaml
 CRP-ID: CRP-180
 Title: Tool Explorer Ergonomics: Column Realignment, Bulk Finalize, and Precompiled Dynamic Taxonomy Options
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 ```
 
 ---

@@ -57,12 +57,12 @@ predecessor (parent display), call-up (link to the display, or to its caller pag
 T3 Back: every standard display has a Back control that opens its parent display (the home page for top-level
 displays), not the browser history; the home page itself has none.
 
-T5 Subsystem level and App column (operator 2026-12-15, Q4 a): the home page groups the displays by subsystem (`tools.subsystem` of the renderer; group order by the lowest significance in the group), with displays of other subsystems as members (ShowHaInventoryApp of HaSSD06, ShowSupervision of LCM_Supervision); an App column with filter comes from the App catalog (`app_constituents` of `proposals.db`) and fills as Apps are registered. Back of a top-level display leads to its subsystem group on the home page (`/home#<subsystem>`), not to the page top.
+T5 Subsystem level and App column (operator 2026-12-15 00:00:00, Q4 a): the home page groups the displays by subsystem (`tools.subsystem` of the renderer; group order by the lowest significance in the group), with displays of other subsystems as members (ShowHaInventoryApp of HaSSD06, ShowSupervision of LCM_Supervision); an App column with filter comes from the App catalog (`app_constituents` of `proposals.db`) and fills as Apps are registered. Back of a top-level display leads to its subsystem group on the home page (`/home#<subsystem>`), not to the page top.
 
 T4 Registration from the registry: the daemon routes, the render list and the PowerShell display lists take the
 displays from the registry (export), so a new display is registered in one place.
 
-T6 Live-test corrections (operator 2026-12-18, items O1-O13 of the Implementation Plan; operator "GO"): every display
+T6 Live-test corrections (operator 2026-12-18 00:00:00, items O1-O13 of the Implementation Plan; operator "GO"): every display
 has Refresh and one uniform group of the standard header buttons (Theme, Print, Refresh, Help, Back), keyboard
 scrolling of its main area and a marker when columns lie to the right; ShowHome keeps title and filters frozen; an open
 display window is brought to the front instead of opening a second one; intent call counters count; the display
@@ -97,10 +97,10 @@ error counts) are fixed. Affected repositories widen to LCM_Inventory, HaSSD06_I
 | 9 | Readiness Explorer (`ShowLCMReadiness`) | readiness | `Show-LCM_Readiness.ps1` | inventory | - |
 | 10 | Failure Analysis (`ShowFailureAnalysis`) | failure-analysis | `Show-FailureAnalysis.ps1` (snapshot) | hub | needs a retained report: caller page (Q3) |
 
-## 4. Operator Decisions (Gate 0 signed off 2026-12-15 with the ShowHome prototype: "q1 a, q2 a, q3 a, do 410")
+## 4. Operator Decisions (Gate 0 signed off 2026-12-15 00:00:00 with the ShowHome prototype: "q1 a, q2 a, q3 a, do 410")
 
 - Q1 Registry: DECIDED a (table `standard_displays` in `tools.db` with T4).
 - Q2 Members, significance and parents: DECIDED a (section 3; plus ShowSupervision 11 and ShowHaInventoryApp 12 by Q4).
-- Q4 Further hierarchy: DECIDED 2026-12-15 (operator): subsystem level plus App column; Back of a top-level display goes to its subsystem group (T5).
-- Q5 Data design element per subsystem: DECIDED 2026-12-15 (operator, option a, now a placeholder only): each subsystem group of ShowHome ends with a placeholder row "Data design"; the display itself is passed on -> CRP-411.
+- Q4 Further hierarchy: DECIDED 2026-12-15 00:00:00 (operator): subsystem level plus App column; Back of a top-level display goes to its subsystem group (T5).
+- Q5 Data design element per subsystem: DECIDED 2026-12-15 00:00:00 (operator, option a, now a placeholder only): each subsystem group of ShowHome ends with a placeholder row "Data design"; the display itself is passed on -> CRP-411.
 - Q3 Failure Analysis: DECIDED a (the home page lists the retained reports; the row opens that list).

@@ -12,7 +12,7 @@
   - `tools/Show-HaInventoryApp.ps1`
   - `docs/SHOW_HA_INVENTORY.html`
 - **Author**: Operator Directive / BUG Intake
-- **Date**: 2026-10-13
+- **Date**: 2026-10-13 00:00:00
 - **Priority**: High (`H`)
 - **Status**: Completed (`completed`)
 

@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Operator 2026-12-26: carry out the gate rename commanded 2026-11-20 (Gate 1 = CDR, Gate 2 = AR; Gate 2A/2B = AR-A/AR-B; readiness check numbers, identifiers, parameters and ledger columns unchanged) in rules, documents and tool texts; correct RULE-LCM-001 and documents: proposals.json is retired and must no longer exist.
+Operator 2026-12-26: carry out the gate rename commanded 2026-11-20 00:00:00 (Gate 1 = CDR, Gate 2 = AR; Gate 2A/2B = AR-A/AR-B; readiness check numbers, identifiers, parameters and ledger columns unchanged) in rules, documents and tool texts; correct RULE-LCM-001 and documents: proposals.json is retired and must no longer exist.
 - Review: completed without review (operator IMMEDIATELY); the Walkthrough records where the result deviates from this text.
 
 ## 2. Gate 0 Contract

@@ -33,7 +33,7 @@ Operator 2026-11-20: multiple instances of lacking UX uniformity in the standard
 
 ## 2. Gate 0 Contract (draft, for operator acceptance at the CDR)
 
-### Instances Found (taken over from BUG-380, live tests 2026-11-20)
+### Instances Found (taken over from BUG-380, live tests 2026-11-20 00:00:00)
 
 | ID | Display | Instance | Uniform target |
 |:---|:---|:---|:---|
@@ -44,8 +44,8 @@ Operator 2026-11-20: multiple instances of lacking UX uniformity in the standard
 | B6 | Inventory Explorer table | column headings are not filter drop-downs | column headings work as filter drop-downs everywhere |
 | B7 | Inventory Explorer | contrast low in parts and not uniform | uniform, readable contrast in both themes |
 | B8 | Inventory Explorer, Docs of LCM_AI | document preview uses about 10 lines of the available height | previews use the available height |
-| L1 | Tool Explorer, source mode | subsystem drop-down changes nothing; the column header filters do the filtering (CRP-358 live test step 5, 2026-12-10) | shows the active filter choice as a plain display, no inert control |
-| L2 | Control Hub, Maintenance button | maintenance runs but shows no execution output to check what it did (CRP-358 live test step 9, 2026-12-10) | every action button shows its execution output |
+| L1 | Tool Explorer, source mode | subsystem drop-down changes nothing; the column header filters do the filtering (CRP-358 live test step 5, 2026-12-10 00:00:00) | shows the active filter choice as a plain display, no inert control |
+| L2 | Control Hub, Maintenance button | maintenance runs but shows no execution output to check what it did (CRP-358 live test step 9, 2026-12-10 00:00:00) | every action button shows its execution output |
 
 ### Target State
 
@@ -88,5 +88,5 @@ checklist in the live test), so new deviations are caught before the AR.
 
 ## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
 
-- operator choice: wire the window placement into the Notepad++ buttons (always beside VS Code?) (from CRP-361) [source: CRP-361 Implementation Plan CRP-361.md] -- DROPPED 2026-12-20 (operator decision: Notepad++ opens where Windows puts it).
+- operator choice: wire the window placement into the Notepad++ buttons (always beside VS Code?) (from CRP-361) [source: CRP-361 Implementation Plan CRP-361.md] -- DROPPED 2026-12-20 00:00:00 (operator decision: Notepad++ opens where Windows puts it).
 - Control Hub controls still labeled "Available in a later lifecycle-action release" (from CRP-212) [source: CRP-212 Specification.md] -- DONE 2026-12-20: no such label exists in the hub any more (search in CM_CONTROL_HUB.html).

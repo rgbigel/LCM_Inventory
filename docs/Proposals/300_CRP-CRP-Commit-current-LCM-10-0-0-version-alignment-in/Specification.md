@@ -5,7 +5,7 @@ CRP-ID: CRP-300
 Title: Commit current LCM 10.0.0 version alignment in non-LCM repositories
 Scope: AuthorizeMasterUser, BackgroundModifier, BGMSAMVInv, BootEntryManager, VolumeInventory
 Author: rgbig
-Date: 2026-10-20
+Date: 2026-10-20 00:00:00
 Status: In Progress
 Plan-State: in_progress
 Progress-State: in_progress
@@ -16,7 +16,7 @@ Priority: High
 
 ## 1. Executive Summary & Intent
 
-Complete the governed local commits for the already-implemented and operator-reviewed current-version alignment in exactly five non-LCM repositories. The operator accepted the full-workspace Beyond Compare review on 2026-10-20. Each repository must receive its own review receipt and local commit through `Submit-ReviewResult.ps1`. This proposal does not authorize a push.
+Complete the governed local commits for the already-implemented and operator-reviewed current-version alignment in exactly five non-LCM repositories. The operator accepted the full-workspace Beyond Compare review on 2026-10-20 00:00:00. Each repository must receive its own review receipt and local commit through `Submit-ReviewResult.ps1`. This proposal does not authorize a push.
 
 ## 2. Gate 0 Contract
 

@@ -8,7 +8,7 @@
     Path: tools/Show-SuperController.ps1
     Authors: Rolf, LCM_AI Engine
     Version: 10.8.1
-    Date: 2026-12-14
+    Date: 2026-12-14 00:00:00
 .PARAMETER Subsystem
     Workspace subsystem to scope tools and proposals to (e.g. LCM, LCM_Inventory, LCM_AI, HaSSD06, SystemConfiguration, LCM_Supervision, or ALL).
 .PARAMETER Tool

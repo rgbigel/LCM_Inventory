@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-Both AI hosts write `.agents/ACTIVE_SESSION.md`, but the same words mean different things to them. On 2026-11-17, Antigravity's good-morning reported Claude's host close (2026-11-16 22:02:57) as the workspace GoodNight. This CRP sets one written schema for the continuity layer, gives every section exactly one writer, and makes both hosts follow it.
+Both AI hosts write `.agents/ACTIVE_SESSION.md`, but the same words mean different things to them. On 2026-11-17 00:00:00, Antigravity's good-morning reported Claude's host close (2026-11-16 22:02:57) as the workspace GoodNight. This CRP sets one written schema for the continuity layer, gives every section exactly one writer, and makes both hosts follow it.
 
 The operator made two further decisions on 2026-11-17:
 
@@ -47,14 +47,14 @@ This CRP takes over CRP-331 section 9 SC-2 (common schema), SC-3 (per-host vs wo
 4. **Gaps**: the workspace gap is measured from item 1. Each host's gap is measured from its own `Last Activity`. Both are reported, each with its label.
 5. **Section ownership**: section 1 belongs to the workspace tooling: `Save-AllSessionMemory.ps1` writes `Last Updated`, and with `-Quiescent` also `Status` and `GoodNight Timestamp`; `Invoke-LCM_GoodMorning.ps1` writes `Status: Active (resumed at <ts>; ...)` and `Resumption Timestamp`. In section 2, each host owns its own block. Section 3 is generated from `proposals.db`, or marked "as of <ts>, not live".
 6. **Host-block fields**: a fixed list (Status, ID, Last Activity, Current Task, Next Step, Open Operator Decisions, Attention Items). GoodMorning reports all of them. It flags a block whose status is outside the vocabulary, or that is `Active` with a `Last Activity` older than the workspace GoodNight.
-7. **DO front-end liveness** (operator 2026-11-17): every good-morning routine checks that the DO front-end (Session 1 daemon on 127.0.0.1:9876, autostart) is running, and starts it if it is not. This covers `Invoke-LCM_GoodMorning.ps1` and every host's good-morning.
-8. **Day routines by AI hosts** (operator 2026-11-17, option A): any sanctioned AI host may run `Invoke-LCM_GoodMorning.ps1` and `Invoke-LCM_GoodNight.ps1 [-Push]` on operator instruction. On acceptance of this CRP the following are changed in the same change set (RULE-AUTH-002):
+7. **DO front-end liveness** (operator 2026-11-17 00:00:00): every good-morning routine checks that the DO front-end (Session 1 daemon on 127.0.0.1:9876, autostart) is running, and starts it if it is not. This covers `Invoke-LCM_GoodMorning.ps1` and every host's good-morning.
+8. **Day routines by AI hosts** (operator 2026-11-17 00:00:00, option A): any sanctioned AI host may run `Invoke-LCM_GoodMorning.ps1` and `Invoke-LCM_GoodNight.ps1 [-Push]` on operator instruction. On acceptance of this CRP the following are changed in the same change set (RULE-AUTH-002):
    - RULE-CTX-006: operator exclusivity is removed.
    - RULE-LCM-030 [Claude] annotation and macro table rows `GoodMorning` / `GoodNight`: the operator-only notes are removed.
-   - LEARNED_ADVICE Accepted entry "Operator exclusivity for GoodMorning" (2026-11-09): removed, citing CRP-350 (Non-Removal Invariant). Its remaining intent stays binding: GoodMorning is never used as an envelope for baseline or multi-repo research.
+   - LEARNED_ADVICE Accepted entry "Operator exclusivity for GoodMorning" (2026-11-09 00:00:00): removed, citing CRP-350 (Non-Removal Invariant). Its remaining intent stays binding: GoodMorning is never used as an envelope for baseline or multi-repo research.
    - Claude adapter: WORKPLAN D-26 / D-27 and the `goodmorning` / `goodnight` skills.
    - The Antigravity adapter, where it states the same exclusivity.
-9. **No host-exclusive open items** (operator 2026-11-17): while one host is working, every open item is executable by that host. A host may change another host's adapter files (e.g. `GEMINI.md`, `.agents/skills/workspace-governance`) to carry out an accepted CRP. It announces the change in its own block. RULE-LCM-030 (1) is amended accordingly. "No concurrent host work" stays in force.
+9. **No host-exclusive open items** (operator 2026-11-17 00:00:00): while one host is working, every open item is executable by that host. A host may change another host's adapter files (e.g. `GEMINI.md`, `.agents/skills/workspace-governance`) to carry out an accepted CRP. It announces the change in its own block. RULE-LCM-030 (1) is amended accordingly. "No concurrent host work" stays in force.
 
 ### Invariants and Exit Criteria
 
@@ -74,7 +74,7 @@ This CRP takes over CRP-331 section 9 SC-2 (common schema), SC-3 (per-host vs wo
 - No change to the commit/push gates. GoodNight -Push keeps its review and lockstep checks.
 - The default Non-Goal applies: cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
-## 3. Findings (verified 2026-11-17, read-only)
+## 3. Findings (verified 2026-11-17 00:00:00, read-only)
 
 | # | Fact | Evidence |
 |:---|:---|:---|
@@ -84,13 +84,13 @@ This CRP takes over CRP-331 section 9 SC-2 (common schema), SC-3 (per-host vs wo
 | F4 | Every `Save-AllSessionMemory.ps1` call bumps `Saved:` and the section 1 `Last Updated`, including a `learn` call. | `Save-AllSessionMemory.ps1` |
 | F5 | "Quiescent" is overloaded: RULE-LCM-030 (2) means the whole workspace, Claude used it per host. | `.agents/rules/ProposalReviewFlowPolicy.md` |
 | F6 | The GoodMorning host parser reads only Status, ID, Last Activity, Current Task and Next Step. | `Invoke-LCM_GoodMorning.ps1` |
-| F7 | Between GoodNights, nothing owns section 1 or section 3. Claude repaired them by hand on 2026-11-16 and again on 2026-11-17. | `.agents/ACTIVE_SESSION.md` |
+| F7 | Between GoodNights, nothing owns section 1 or section 3. Claude repaired them by hand on 2026-11-16 00:00:00 and again on 2026-11-17 00:00:00. | `.agents/ACTIVE_SESSION.md` |
 | F8 | Nothing writes Antigravity's block mechanically. | F2 |
 
-The open question of what the GoodMorning script printed in Antigravity's 2026-11-17 run is not followed up separately. Exits 1 and 2 test the same behaviour after the fix.
+The open question of what the GoodMorning script printed in Antigravity's 2026-11-17 00:00:00 run is not followed up separately. Exits 1 and 2 test the same behaviour after the fix.
 
 ## 4. Absorbed Operator Remarks
 
-- 2026-11-17 (Claude session): "remove the rule that prevents you from calling LCM_goodnight/goodmorning as soon as the convergence of the process has been completed" - answer: option A (this CRP).
+- 2026-11-17 00:00:00 (Claude session): "remove the rule that prevents you from calling LCM_goodnight/goodmorning as soon as the convergence of the process has been completed" - answer: option A (this CRP).
 - 2026-11-17: "While you are working, there can't be any open items that only Antigravity can perform. We now target for the convergence!"
 - 2026-11-17: the good-morning routine must make sure the DO front-end task is running.

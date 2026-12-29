@@ -29,9 +29,9 @@ Operator 2026-12-13: the LCM method version is governed by its first two digits 
 - Review: this Specification only (Plan and Walkthrough follow after Gate 1).
 
 ### Origin
-- 2026-12-13, during BUG-404: the LCM_AI version gate (`LcmPackageVersion.psm1`) required the main documents to declare the maximum component version; Claude first lowered components to 10.8.4, the operator corrected to "always maximum" (LCM_AI committed at 10.8.5, `3c080bc`), then considered a single version for all LCM_* parts, and revised it to the intent above: changing every header on each change has too much impact.
+- 2026-12-13 00:00:00, during BUG-404: the LCM_AI version gate (`LcmPackageVersion.psm1`) required the main documents to declare the maximum component version; Claude first lowered components to 10.8.4, the operator corrected to "always maximum" (LCM_AI committed at 10.8.5, `3c080bc`), then considered a single version for all LCM_* parts, and revised it to the intent above: changing every header on each change has too much impact.
 
-### Measurement 2026-12-13 (header `Version:` lines in the first 30 lines, git-tracked, without data, scratch, logs, docs/Proposals, templates)
+### Measurement 2026-12-13 00:00:00 (header `Version:` lines in the first 30 lines, git-tracked, without data, scratch, logs, docs/Proposals, templates)
 
 | Repository | Major.minor values (count) |
 |:---|:---|
@@ -69,7 +69,7 @@ About 400 components declare a major.minor other than the current method version
 - Q1 = A (release resets every patch digit: 10.8.x -> 10.9.0). Question was: Does a release (`+0.1.0`, e.g. 10.8 -> 10.9) reset every patch digit to 0 (10.9.0), or keep it (10.8.7 -> 10.9.7)? The current RULE-REV-007 keeps it.
 - Q2 = A (major.minor set to 10.8, patch digit kept: 10.2.4 -> 10.8.4). Question was: Alignment of the ~400 divergent components: A) `M.m` set to 10.8 and patch digit kept (10.2.4 -> 10.8.4), B) all set to 10.8.0.
 - Q3 (proposal, decided in review unless changed): `.agents/version.json` and the LCM_AI README state the method version `10.8`; the patch digits of LCM_AI's main documents follow their own changes like any component (the 10.8.5 of `3c080bc` stays valid within 10.8).
-## 3. Implementation Notes (DOIT, 2026-12-13)
+## 3. Implementation Notes (DOIT, 2026-12-13 00:00:00)
 - `.agents/version.json` holds `"version": "10.8"` (Q3 as proposed); its five readers use the string or the major digit only (`Export-LCMRules.ps1`, `Invoke-LCM_Push.ps1` report text, `Invoke-LcmMajorCleanup.ps1` major, `ProposalManager.psm1` baseline, `Submit-ReviewResult.ps1` log text).
 - Additional exemptions found: `.agents/ACTIVE_SESSION.md` (session state, administrative data); SemVer suffixes (`10.8.0-DEPRECATED`) are accepted; JSDoc (` * Version:`) and hash comment headers are component metadata.
 - LCM_Supervision main documents carried the non-core form `Version: x (LCM Baseline: 10.0.0)`; LCM_Supervision is core, so the suffix was dropped (alignment).

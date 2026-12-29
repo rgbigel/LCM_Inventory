@@ -27,13 +27,13 @@ App-ID: None
 ## 1. Executive Summary & Intent
 
 A collection point for small improvements ("goodies") found during work and live tests. The operator decides when
-they are packaged into a CRP of their own (operator 2026-11-19); until then nothing here is implemented.
+they are packaged into a CRP of their own (operator 2026-11-19 00:00:00); until then nothing here is implemented.
 
 ## 2. Goodies
 
 | # | Goodie | Origin | Notes |
 |:---|:---|:---|:---|
-| G1 | `Set-LcmWindowZone.py --activate`: bring the placed window to the foreground | CRP-361 live test 2026-11-19 (operator) | Windows limits foreground changes by background programs; route through the daemon's existing `/foreground` |
+| G1 | `Set-LcmWindowZone.py --activate`: bring the placed window to the foreground | CRP-361 live test 2026-11-19 00:00:00 (operator) | Windows limits foreground changes by background programs; route through the daemon's existing `/foreground` |
 
 ## 3. Gate 0 Contract
 

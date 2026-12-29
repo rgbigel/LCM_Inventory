@@ -10,7 +10,7 @@
   Path: LCM_Inventory/tools/Sync-LcmCatalogMacros.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.4
-  Date: 2026-12-20
+  Date: 2026-12-20 00:00:00
   Implementation Choices (CRP-339): the managed Show* section (a generated index of the tool catalog) lives in
   LCM_AI/docs/Rules/macro-definitions.md; the compact canonical .agents/rules/macro-definitions.md keeps the normative
   macro table and refers to the catalog, so the always-loaded rule text does not grow with the catalog.

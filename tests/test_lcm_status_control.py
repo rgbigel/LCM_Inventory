@@ -5,7 +5,7 @@ Purpose: Tests of Status Control (CRP-266): availability with reasons, all-or-no
 Path: LCM_Inventory/tests/test_lcm_status_control.py
 Authors: Rolf, Claude
 Version: 10.8.3
-Date: 2026-12-27
+Date: 2026-12-27 00:00:00
 """
 
 import json

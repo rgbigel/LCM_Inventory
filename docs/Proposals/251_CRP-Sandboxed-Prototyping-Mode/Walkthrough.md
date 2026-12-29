@@ -1,7 +1,7 @@
 # CRP-251 Walkthrough
 
 > [!NOTE]
-> **SUPERSEDED**: Formally merged into **`CRP-253`** on 2026-11-09 per operator instruction. All prototyping sandbox and isolation tiers are consolidated under `CRP-253`.
+> **SUPERSEDED**: Formally merged into **`CRP-253`** on 2026-11-09 00:00:00 per operator instruction. All prototyping sandbox and isolation tiers are consolidated under `CRP-253`.
 
 No standalone implementation started under CRP-251. This proposal is archived as superseded.
 

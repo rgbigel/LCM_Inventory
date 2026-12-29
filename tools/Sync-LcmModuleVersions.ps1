@@ -5,7 +5,7 @@
     Module: tools/Sync-LcmModuleVersions.ps1
     Authors: Rolf, LCM_AI Governance
     Version: 10.8.3
-    Date: 2026-12-20
+    Date: 2026-12-20 00:00:00
     Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
     Rule: RULE-DOC-005, RULE-PS-001 - RULE-PS-014
 #>
@@ -66,7 +66,7 @@ Write-Host " Target Major Baseline: v$TargetMajor.x.x (Active Release: v$TargetB
 Write-Host " Execution Mode       : $(if ($Apply -and -not $AuditOnly) { 'APPLY (Mutating)' } else { 'AUDIT ONLY (Read-Only)' })" -ForegroundColor Cyan
 Write-Host "==========================================================================" -ForegroundColor Cyan
 
-$today = (Get-Date).ToString('yyyy-MM-dd')
+$today = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
 $auditResults = [System.Collections.Generic.List[object]]::new()
 
 function Update-VersionString {
@@ -175,7 +175,7 @@ function ConvertTo-LcmReleaseBaseline {
         }
 
         $normalizedLine = [regex]::Replace($line, '(?<![\d.])v?\d+\.\d+\.\d+(?![\d.])', $Baseline)
-        $normalizedLine = [regex]::Replace($normalizedLine, '\b20\d{2}-\d{2}-\d{2}\b', $ReleaseDate)
+        $normalizedLine = [regex]::Replace($normalizedLine, '\b20\d{2}-\d{2}-\d{2}\b(?:[ T]\d{2}:\d{2}(?::\d{2})?)?', $ReleaseDate)
         $isReleaseMetadata = $line -match '(?i)^\s*(?:#\s*)?(?:LCM\s+)?(?:Release\s+)?(?:Version|Date|Last Updated|Modified Date)\s*[:=]'
         if ($normalizedLine -ne $line -or $isReleaseMetadata) {
             $normalizedLine = $normalizedLine.TrimEnd()
@@ -198,7 +198,7 @@ function Invoke-LcmFullBaselineSynchronization {
         [bool]$WriteChanges
     )
 
-    $releaseDate = (Get-Date).ToString('yyyy-MM-dd')
+    $releaseDate = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
     $utf8WithoutBom = [System.Text.UTF8Encoding]::new($false)
     $results = [System.Collections.Generic.List[object]]::new()
 

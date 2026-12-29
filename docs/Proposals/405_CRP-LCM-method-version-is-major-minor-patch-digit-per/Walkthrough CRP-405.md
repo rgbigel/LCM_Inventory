@@ -11,7 +11,7 @@ Date: 2026-12-13 16:44:27
 
 ## 1. Path Taken
 
-- Gate 1: Q1 A (release resets the patch digit), Q2 A (alignment keeps the patch digit), DOIT (operator 2026-12-13).
+- Gate 1: Q1 A (release resets the patch digit), Q2 A (alignment keeps the patch digit), DOIT (operator 2026-12-13 00:00:00).
 - Consumers of `.agents/version.json` checked before changing it to `10.8` (Specification section 3).
 - Gate rewritten from "LCM_AI main documents = maximum component version" to "every component of an LCM core repository within `M.m`"; callers extended to all five core repositories; the old tests (derived from the BUG-342 rule) replaced by tests of the new rule.
 - Interruption (operator): CRP-339 compact rule material updated for CRP-405 and the BUG-404 dot-folder principle (Specification CRP-339 section 4, `Rule_Analysis/02`, `03`).

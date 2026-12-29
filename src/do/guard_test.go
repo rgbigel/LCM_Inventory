@@ -4,8 +4,8 @@ FILE NAME      : guard_test.go
 PACKAGE        : main
 DESCRIPTION    : Unit tests for the BUG-347 request guard (no network, no live log writes).
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-11-17
+DATE CREATED   : 2026-11-17 00:00:00
+LAST MODIFIED  : 2026-11-17 00:00:00
 VERSION        : 10.2.3
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

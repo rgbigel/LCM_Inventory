@@ -6,7 +6,7 @@
 | **Proposal ID** | `BUG-172` |
 | **Status** | `REVIEW` (Gate 2 Review Gate) |
 | **Target Files** | `SystemConfiguration/Source/Apply-AllCustomizations.ps1`, `LCM_Inventory/tools/Update-ToolCatalog.ps1`, `LCM_Inventory/tools/Flush-LcmLegacyLogs.ps1` |
-| **Date** | 2026-10-13 |
+| **Date** | 2026-10-13 00:00:00 |
 
 ---
 

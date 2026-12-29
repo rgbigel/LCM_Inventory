@@ -9,7 +9,7 @@
   Path: LCM_Inventory/tools/Test-DocumentationCompleteness.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.2
-  Date: 2026-12-20
+  Date: 2026-12-20 00:00:00
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 .PARAMETER WorkspaceRoot
   Path to the root container of repositories. Defaults to 'Git_Repositories'.

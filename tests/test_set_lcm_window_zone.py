@@ -5,7 +5,7 @@ Purpose: Unit tests of the zone geometry of tools/Set-LcmWindowZone.py (CRP-361 
 Path: LCM_Inventory/tests/test_set_lcm_window_zone.py
 Authors: Rolf, Claude
 Version: 10.8.4
-Date: 2026-11-19
+Date: 2026-11-19 00:00:00
 """
 
 import importlib.util

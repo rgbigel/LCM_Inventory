@@ -10,7 +10,7 @@
   Path: tools/Start-RemoteBridge.ps1
   Authors: Rolf, LCM Workspace Automation
   Version: 10.8.1
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER BindIp
   IP address interface to bind the remote bridge daemon on (Defaults to detected LAN IP e.g. 192.168.10.2).
 .PARAMETER StartPort

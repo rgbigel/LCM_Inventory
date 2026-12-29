@@ -15,7 +15,7 @@ Date: 2026-12-12 18:52:24
 | same | Scope adds `LCM_Shared`, `LCM_Tools`; extensions add `.psd1`, `.py`, `.go`, `.cmd`, `.bat`, `.sql`, `.html`, `.js`, `.css`, `.toml`; excludes add `\scratch\`, `\data\artifacts\` (git-ignored). Help title version aligned (10.0.1 -> 10.2.2). | Target 2 |
 | `LCM_Inventory/tools/Export-LCMRules.ps1` (10.2.1 -> 10.2.2) | Section list adds `GoalFirstDesignPolicy.md`, `AnalysisGovernancePolicy.md`, `DecisionCascadeGovernancePolicy.md`, `GoRules.md`, `DisplayStandardsPolicy.md`; completeness guard appends any unlisted `*.md` in section 5 with WARN; header shows `LCM Baseline: <version.json> | Exporter: <version>`; `$scriptVersion` aligned (10.0.0 -> 10.2.2); help text no longer says "16". | Target 3; invariant 3 |
 
-Revision 1 (2026-12-12):
+Revision 1 (2026-12-12 00:00:00):
 
 | File | Change | Serves |
 |:---|:---|:---|

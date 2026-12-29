@@ -7,7 +7,7 @@
   Path: LCM_Inventory/tests/LcmRuntimeAtoms.Tests.ps1
   Authors: Rolf, Claude (Anthropic)
   Version: 10.8.5
-  Date: 2026-11-19
+  Date: 2026-11-19 00:00:00
 .NOTES
   Part of the CRP-366 verification suite; reads tools.db read-only through tools/Get-LcmRuntime.py.
 #>

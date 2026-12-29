@@ -36,7 +36,7 @@ param(
   Path: LCM_Inventory/tools/Invoke-LcmMajorCleanup.ps1
   Authors: Rolf, Claude
   Version: 10.7.5
-  Date: 2026-11-18
+  Date: 2026-11-18 00:00:00
   Implementation Choices (CRP-355): the release register is the Markdown table in Major_Version_Milestone_Rollup.md
            (no database table before CRP-358); the origin major of a proposal is derived from lcm_version
            ("Legacy (<10.0)" = before 10, and since 9 was never released, 8 or older). Protected regardless of major:
@@ -227,7 +227,7 @@ if ($Report) {
   $runId = 'CLEANUP-{0}' -f (Get-Date -Format 'yyyyMMdd_HHmmss')
   $data = [pscustomobject][ordered]@{
     run_id = $runId; created = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); workspace = $WorkspaceRoot
-    current_major = $currentMajor; cutoff_major = $cutoffMajor; date_cutoff = $dateCutoff.ToString('yyyy-MM-dd')
+    current_major = $currentMajor; cutoff_major = $cutoffMajor; date_cutoff = $dateCutoff.ToString('yyyy-MM-dd HH:mm:ss')
     reconciliation = $reconciliation; protected_kept = @($kept); entries = @($entries); ledger = @($ledger)
   }
   $hash = Get-ManifestHash $data
@@ -239,7 +239,7 @@ if ($Report) {
   $sel = @($entries | Where-Object { $_.selected })
   $md = [System.Collections.Generic.List[string]]::new()
   $md.Add("# Cleanup manifest $runId"); $md.Add('')
-  $md.Add("Major $currentMajor, items of major $cutoffMajor and older, date cutoff $($dateCutoff.ToString('yyyy-MM-dd')). Reconciliation: $reconciliation"); $md.Add('')
+  $md.Add("Major $currentMajor, items of major $cutoffMajor and older, date cutoff $($dateCutoff.ToString('yyyy-MM-dd HH:mm:ss')). Reconciliation: $reconciliation"); $md.Add('')
   $md.Add('| Kind | Selected | Entries | Files | Bytes | Untracked |'); $md.Add('|:---|:---|---:|---:|---:|---:|')
   foreach ($g in @($entries | Group-Object kind, selected)) {
     $grp = @($g.Group); $md.Add(('| {0} | {1} | {2} | {3} | {4} | {5} |' -f $grp[0].kind, $grp[0].selected, $grp.Count, (Get-CleanupSum $grp 'files'), (Get-CleanupSum $grp 'bytes'), @($grp | Where-Object { -not $_.tracked }).Count))

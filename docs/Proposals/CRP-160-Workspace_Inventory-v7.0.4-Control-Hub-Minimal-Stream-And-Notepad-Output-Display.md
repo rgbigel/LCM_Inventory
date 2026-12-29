@@ -8,7 +8,7 @@
 | **Origin Repository** | `LCM_Inventory` |
 | **Target Scope** | CM Control Hub UI (`LCM_Inventory/assets/CM_CONTROL_HUB.html`, `LCM_Inventory/tools/LcmDesktopDaemon.ps1`, `LCM_Inventory/tools/Show-CmControlHub.ps1`) |
 | **Author** | Rolf, LCM_AI Intake |
-| **Date** | 2026-10-13 |
+| **Date** | 2026-10-13 00:00:00 |
 | **Version Impact** | `10.0.0` |
 | **Severity / Priority** | Medium / Normal |
 

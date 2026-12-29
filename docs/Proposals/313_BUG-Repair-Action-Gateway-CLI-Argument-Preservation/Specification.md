@@ -43,7 +43,7 @@ In addition, transfer client-side review completion logic out of `CM_CONTROL_HUB
 
 ---
 
-## 4. Reopening Scope Delta (2026-11-10 Operator Directive)
+## 4. Reopening Scope Delta (2026-11-10 00:00:00 Operator Directive)
 Per `RULE-LCM-025`, BUG-313 is reopened to absorb the following structural corrections:
 
 1. **Macrium Reflect CLI Syntax Alignment**:

@@ -10,7 +10,7 @@
     Path: LCM_Inventory/tools/Invoke-ReasoningAnalysis.ps1
     Authors: Rolf, LCM_AI Engine, Copilot, Antigravity
     Version: 10.8.1
-    Date: 2026-12-14
+    Date: 2026-12-14 00:00:00
 .PARAMETER TranscriptPath
     Optional offline fallback: path to an exported JSON or JSONL transcript file. During normal
     chat use, the active IDE host supplies its session transcript automatically.

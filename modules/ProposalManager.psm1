@@ -25,7 +25,7 @@
 #          '<nnn>_CRP-<Slug>' to '<nnn>_BUG-<Slug>' and its documents '<Prefix> CRP-<nnn>.md' to '<Prefix> BUG-<nnn>.md'
 #          (RULE-LCM-011), replaces the old identity and folder inside them and updates bundle_dir, docs, plan_path and
 #          walkthrough_path. The intake prefix ('BUG:' / 'CRP:') of a title no longer enters the bundle slug.
-# Date: 2026-12-14
+# Date: 2026-12-14 00:00:00
 # Implementation Choices (CRP-398 T1): the lifecycle vocabulary (states, actions, transitions, legacy state / progress
 #          aliases, legacy progress and disposition per state) is no longer held as code: it is read from the tables of
 #          proposals.db that tools/lcm_lifecycle_tables.py generates from the rule table of ProposalReviewFlowPolicy.md,

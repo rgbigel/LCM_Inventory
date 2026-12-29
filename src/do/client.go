@@ -4,8 +4,8 @@ FILE NAME      : client.go
 PACKAGE        : main
 DESCRIPTION    : CLI Client dispatcher connecting to the Port 9876 LCM Desktop Daemon.
 AUTHOR         : Rolf
-DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-24
+DATE CREATED   : 2026-11-11 00:00:00
+LAST MODIFIED  : 2026-12-24 00:00:00
 VERSION        : 10.2.22
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

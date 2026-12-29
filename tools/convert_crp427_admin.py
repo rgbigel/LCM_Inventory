@@ -5,7 +5,7 @@ Purpose: One-time conversion of tools.admin from the CRP-343 levels 0..3 to yes/
 Path: LCM_Inventory/tools/convert_crp427_admin.py
 Authors: Rolf, Claude (Anthropic)
 Version: 10.8.0
-Date: 2026-12-25
+Date: 2026-12-25 00:00:00
 Usage: convert_crp427_admin.py [--apply] [--db <tools.db>] [-h]; without --apply nothing is written.
 Implementation Choices (CRP-427): levels 0 / 1 -> no; level 2 -> yes with its list; level 3 -> the answer of the review
   table (Override, else Proposed) with the actions named there. The elevated flag of an intent no eligible tool lists

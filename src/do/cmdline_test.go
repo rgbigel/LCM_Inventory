@@ -4,8 +4,8 @@ FILE NAME      : cmdline_test.go
 PACKAGE        : main
 DESCRIPTION    : BUG-409 command line of cmd.exe /c|/k dispatch stays raw; other programs keep escaping.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-14
-LAST MODIFIED  : 2026-12-14
+DATE CREATED   : 2026-12-14 00:00:00
+LAST MODIFIED  : 2026-12-14 00:00:00
 VERSION        : 10.2.12
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

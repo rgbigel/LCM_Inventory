@@ -5,7 +5,7 @@
 # Purpose: Pester tests for Catalog-Synced Show Command Macros and Managed Alias Maintenance
 # Authors: Rolf, LCM_AI Engine, Claude
 # Version: 10.8.2
-# Date: 2026-12-19
+# Date: 2026-12-19 00:00:00
 # Implementation Choices (BUG-420): every write leaves LF only; Update finds its block in a CRLF file and writes LF.
 # =====================================================================
 

@@ -8,7 +8,7 @@
     Path: LCM_Inventory/tests/CommitPathSet.Tests.ps1
     Authors: Rolf, Claude
     Version: 10.8.0
-    Date: 2026-12-13
+    Date: 2026-12-13 00:00:00
 #>
 
 BeforeAll {

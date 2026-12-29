@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Tests of the live display rules (CRP-382): live versus rendered display, format change
                  detection (artifact older than renderer or template), /data view name check.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-19
-LAST MODIFIED  : 2026-12-19
+DATE CREATED   : 2026-12-19 00:00:00
+LAST MODIFIED  : 2026-12-19 00:00:00
 VERSION        : 10.2.16
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

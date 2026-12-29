@@ -1,7 +1,7 @@
 # CRP-182 Walkthrough: Tool Explorer Ergonomics, Bulk Taxonomy & App Grouping
 
 * **Proposal**: CRP-182
-* **Date**: 2026-10-13
+* **Date**: 2026-10-13 00:00:00
 * **Status**: Complete / Ready for Gate 2 Review
 
 ## Execution Walkthrough

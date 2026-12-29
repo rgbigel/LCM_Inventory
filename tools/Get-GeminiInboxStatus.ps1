@@ -9,7 +9,7 @@
   Path: LCM_Inventory/tools/Get-GeminiInboxStatus.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.1
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER CorrelationId
   The exact correlation identifier of the inbox submission (e.g. INBOX-BUG-20261110-12345).
 .PARAMETER InboxPath

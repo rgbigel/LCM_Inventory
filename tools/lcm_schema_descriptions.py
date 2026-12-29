@@ -7,7 +7,7 @@ Purpose: Copies the table and column descriptions of the data design documents (
 Path: LCM_Inventory/tools/lcm_schema_descriptions.py
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-26
+Date: 2026-12-26 00:00:00
 Recognised forms (the documents stay the only source; nothing is invented):
   - a heading "Table: `name`": the first prose line under it describes the table
   - a "--" comment behind a column line of a CREATE TABLE statement

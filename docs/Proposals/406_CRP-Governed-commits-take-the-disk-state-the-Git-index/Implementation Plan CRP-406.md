@@ -14,11 +14,11 @@ Date: 2026-12-15 15:00:51
 | LCM_Inventory | `modules/LcmReviewCompletionAtoms.psm1` | new atom `Get-LcmCommitPathSet` (committable = disk state plus index minus exclusions; stale = excluded non-administrative index leftovers) |
 | LCM_Inventory | `tools/Submit-ReviewResult.ps1` | staging step uses the atom, stages the disk state itself, takes stale leftovers back out; `-StagedOnly` removed |
 | LCM_Inventory | `tools/Complete-Review.ps1` | `-StagedOnly` removed (no staged-manifest repository filter, no pass-through) |
-| LCM_Inventory | `tests/CommitPathSet.Tests.ps1` | new (5 tests incl. the 2026-12-13 deadlock) |
+| LCM_Inventory | `tests/CommitPathSet.Tests.ps1` | new (5 tests incl. the 2026-12-13 00:00:00 deadlock) |
 | LCM_Inventory | `docs/Implementation.md` | section 3.2 (commit content = disk state), atoms row || LCM_AI | `.vscode/Invoke-LcmTask.ps1` (new), `.vscode/tasks.json`, `.vscode/settings.json`, `docs/Implementation.md` | root-relative `.vscode` (Q2 A) |
 | LCM_Inventory | `docs/Proposals/253_*`, `371_*` Specifications | operator remark and Q1 B recorded |
 
-## Revision 1 (2026-12-15): checkpoint commits
+## Revision 1 (2026-12-15 00:00:00): checkpoint commits
 
 Per file, beyond Specification section 3:
 - `LCM_AI/.agents/rules/ReviewCommitGovernancePolicy.md` 10.8.7: REV-001 item 1 names review-acceptance commits, new item 7 "Checkpoint Commits"; REV-003, REV-004, REV-007 (patch on the review-acceptance commit).
@@ -32,7 +32,7 @@ Per file, beyond Specification section 3:
 - Main docs: `LCM_Inventory/docs/Implementation.md` 3.2, `Requirements.md` REQ-WINV-001.
 - Test: `LCM_Inventory/tests/CheckpointCommit.Tests.ps1` (new).
 
-## Revision 2 (operator 2026-12-15, Q7 a)
+## Revision 2 (operator 2026-12-15 00:00:00, Q7 a)
 
 | File | Change |
 |:---|:---|
@@ -41,9 +41,9 @@ Per file, beyond Specification section 3:
 | `tests/LCM_PushEligibility.Tests.ps1` (10.8.5) | 3 cases: widening (held and foreign repositories excluded), still-local transition basis, push tool wiring. |
 | `docs/Requirements.md` (10.8.8), `docs/Implementation.md` (10.8.10) | Requirement and module description. |
 
-Riding along (operator Q4 a, 2026-12-15): `LCM_AI/docs/LCM_Subsystem_Architecture.md` 10.8.2, contradictions with the implementation removed, status Draft.
+Riding along (operator Q4 a, 2026-12-15 00:00:00): `LCM_AI/docs/LCM_Subsystem_Architecture.md` 10.8.2, contradictions with the implementation removed, status Draft.
 
-## Revision 3 (operator 2026-12-15, Q9 a)
+## Revision 3 (operator 2026-12-15 00:00:00, Q9 a)
 
 | File | Change |
 |:---|:---|
@@ -52,7 +52,7 @@ Riding along (operator Q4 a, 2026-12-15): `LCM_AI/docs/LCM_Subsystem_Architectur
 | `tests/LCM_PushEligibility.Tests.ps1` (10.8.6) | Remote creation (private, `push -u`, array), obligation recording. |
 | `docs/Requirements.md`, `docs/Implementation.md` | Requirement and description. |
 
-## Revision 4 (operator 2026-12-15, Q11 b, Q12 b)
+## Revision 4 (operator 2026-12-15 00:00:00, Q11 b, Q12 b)
 
 | File | Change |
 |:---|:---|

@@ -11,18 +11,18 @@ Date: 2026-12-09 22:58:17
 
 ## 1. Path Taken
 
-1. Operator instruction 2026-12-09 after BUG-399: put the versioning detail into the relevant rule. Registered as
+1. Operator instruction 2026-12-09 00:00:00 after BUG-399: put the versioning detail into the relevant rule. Registered as
    CRP-400 and run in DOIT (an operator goal that includes a rule change; RULE-AUTH-002 [Claude] annotation).
 2. Placement: DocumentationStandardsPolicy (DOX headers, versions); new ID RULE-DOC-013 per the operator decision of
-   2026-11-19 (new obligations get new rule IDs); RULE-DOC-005.4 got one pointer clause, no text removed.
+   2026-11-19 00:00:00 (new obligations get new rule IDs); RULE-DOC-005.4 got one pointer clause, no text removed.
 3. Sync: root AGENTS.md (DOC range 001-013, summary), Cross-Reference 10.7.5 (ID list, bullet), Claude adapter 10.6.5
    (Source line, DOC-005 pointer, DOC-013 line), adapter hash table 10.6.5 (DocumentationStandardsPolicy.md
    1853775E6D7A3B7D -> 45ADB8033095BEDA). GEMINI.md (root and LCM_AI) only point to the rules: unchanged. The root
    AGENTS.md has no Version/Date header.
 
-4. Operator question 2026-12-09 on the lost drift script, option A: T4 added in the same CRP (reopened from
+4. Operator question 2026-12-09 00:00:00 on the lost drift script, option A: T4 added in the same CRP (reopened from
    in_review). `lcm_rule_drift.py` written; first version counted 142 defined IDs (headings with the ID inside and
-   list items starting with a backtick were missed); widened to 159 (= the 158 of COVERAGE 2026-11-14 plus
+   list items starting with a backtick were missed); widened to 159 (= the 158 of COVERAGE 2026-11-14 00:00:00 plus
    RULE-DOC-013) and a second, global check added (every mentioned ID, sub-clauses folded to the base ID).
    `Submit-ReviewResult.ps1` 10.2.10 runs it next to the ADMINMODE check; adapter RuleAuthority.md 10.6.5 names it.
    Tool catalog: picked up by the next `Update-ToolCatalog.ps1` scan (not run now: it also rewrites README and

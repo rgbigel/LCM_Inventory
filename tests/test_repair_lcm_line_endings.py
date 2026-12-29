@@ -4,7 +4,7 @@ Purpose: Unit tests for tools/Repair-LcmLineEndings.py (line-ending policy, byte
 Path: LCM_Inventory/tests/test_repair_lcm_line_endings.py
 Authors: Rolf, Claude
 Version: 10.8.5
-Date: 2026-11-19
+Date: 2026-11-19 00:00:00
 Implementation Choices (BUG-365): replaces tests/LcmLineEndingAtoms.Tests.ps1; stdlib unittest (no pytest on the
   base interpreter). Run: python -I -m unittest discover -s LCM_Inventory/tests -p "test_*.py"
 """

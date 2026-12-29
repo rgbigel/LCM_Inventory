@@ -14,7 +14,7 @@
     tool catalog snapshot commit, the second full maintenance run); before, a dry run committed and deleted
     186 script logs.
     Version: 10.8.17
-    Date: 2026-12-27
+    Date: 2026-12-27 00:00:00
     Implementation Choices (BUG-456, operator 2026-12-27): MRPushTimeStamp is written through DO by the elevated atom
     Set-LcmMachineRegistry.ps1; the post-push cleanup removes all BC_Review folders (Clear-BCReviewTemp -All), also
     while Beyond Compare runs.

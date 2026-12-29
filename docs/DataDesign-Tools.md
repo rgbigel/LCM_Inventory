@@ -10,7 +10,7 @@ Date: 2026-12-22 14:01:26
 
 ---
 
-Status (CRP-422 Part 1, 2026-12-22): corrected to the live database (`sqlite_master` of `data/tools/tools.db`);
+Status (CRP-422 Part 1, 2026-12-22 00:00:00): corrected to the live database (`sqlite_master` of `data/tools/tools.db`);
 evidence `data/analysis/CRP-422/Part1-Inventory-R001.md`. Behaviour of the writers and readers: Implementation 3.19.
 Places marked "⚠ **REVIEW** current behaviour, under review (CRP-<nnn>)" describe the data as it is; the correction is planned there.
 
@@ -18,7 +18,7 @@ Places marked "⚠ **REVIEW** current behaviour, under review (CRP-<nnn>)" descr
 
 The **LCM Tool Catalog Database** (`tools.db`) serves as the structured relational catalog powering **`ShowTools`** (`ToolExplorer.html` / `Show-ToolIntents.ps1`), command trampolines (`DoT/`), and execution gateway lookups (`run.cmd`). Governed by `CRP-323`, this store replaces the heavy in-memory parsing of `tool_catalog.json` (~6,000 lines) with a high-performance SQLite engine operating under the **Dual-State Projection Architecture**:
 - **Binary Runtime Engine (`data/tools/tools.db`)**: Local, git-ignored SQLite database enabling microsecond filter preset execution and column filtering.
-- **Publish Projection (`data/tools/tools.sql`)**: written only at push (`Invoke-LCM_Push.ps1` step 2a) so the pushed state can be rebuilt from the remote; rebuilt into `tools.db` at pull (`--action restore`, git hooks `post-checkout` / `post-merge`); no other use (operator 2026-11-20). Status (CRP-358, 2026-11-20 17:31:10): `config/tool_catalog.json` and `config/tool_intents.json` are retired and deleted; the tables are the only tool store.
+- **Publish Projection (`data/tools/tools.sql`)**: written only at push (`Invoke-LCM_Push.ps1` step 2a) so the pushed state can be rebuilt from the remote; rebuilt into `tools.db` at pull (`--action restore`, git hooks `post-checkout` / `post-merge`); no other use (operator 2026-11-20 00:00:00). Status (CRP-358, 2026-11-20 17:31:10): `config/tool_catalog.json` and `config/tool_intents.json` are retired and deleted; the tables are the only tool store.
 - **Go Engine Target**: Structured specifically for zero-copy memory mapping and native Go CLI compilation (`showtools.exe`).
   Status 2026-12-22: not implemented; no Go code reads `tools.db` (the DO daemon reads the exports
   `elevation_policy.json` and `standard_displays.json`).
@@ -153,9 +153,9 @@ Additive columns; no field was dropped.
 | `tools` | `parameters_json`, `dependencies_json` | legacy JSON text, kept (never drop) but no longer written; superseded by the child tables below |
 | `tool_intents` | `parameters` | legacy JSON text, kept but no longer written; superseded by `intent_parameters` |
 | `tool_intents` | `atom_id` INTEGER | the atom that runs the intent (`atoms.atom_id`) |
-| `_lcm_tools_db_metadata` | keys `intents_version`, `intents_description`, `intents_updated_at`; `intent_call_statistics_reliable_since` (CRP-358 / BUG-375, operator 2026-12-09 Q1 B) | header of the intents document; the intent call statistics (`tool_intents.call_count`, `last_called_at`, `last_duration_ms`) recorded before that timestamp are polluted by test runs and kept as they are, marked unreliable |
+| `_lcm_tools_db_metadata` | keys `intents_version`, `intents_description`, `intents_updated_at`; `intent_call_statistics_reliable_since` (CRP-358 / BUG-375, operator 2026-12-09 00:00:00 Q1 B) | header of the intents document; the intent call statistics (`tool_intents.call_count`, `last_called_at`, `last_duration_ms`) recorded before that timestamp are polluted by test runs and kept as they are, marked unreliable |
 
-No document blobs (operator 2026-11-20): lists are child tables; text belongs in `.md` / small `.json` files linked two-way from the tables.
+No document blobs (operator 2026-11-20 00:00:00): lists are child tables; text belongs in `.md` / small `.json` files linked two-way from the tables.
 
 ```sql
 CREATE TABLE IF NOT EXISTS tool_aliases (tool_id INTEGER NOT NULL, position INTEGER NOT NULL, alias TEXT NOT NULL,
@@ -199,7 +199,7 @@ behaviour, under review (CRP-427).
 - Derived on every store write (`rebuild_atoms`): one atom per intent script, owned by the `tools` row of the same file; an atom whose script disappeared is archived; `atom_permissions` maps the catalog list `tool_atom_permissions` (intent keyed, kept) to atoms.
 - `atom_calls` holds the full call graph: every store write (`rebuild_atoms`) replaces it with the call scan of `tools/lcm_atom_calls.py` (scanned calls of atoms in the catalog tool sources, CRP-363 T3; state 2026-12-15: 179 calls from 71 tools to 81 atoms).
 - View `v_atoms`: one row per atom with owning tool, level (0 TBD, 1 granted, 2 controlled, 3 admin), intent keys, permitted callers, scanned callers (`callers`, CRP-363 T3) and the conflict flag (`elevated = 1` while the owning tool is below level 3). Readers: `Show-Atoms.py` (ShowAtoms), the intents export (`tool_level`, `tool_level_text`, `atom_elevated` per intent for ShowToolIntents, CRP-363 T4).
-- State at migration (2026-11-20): 330 atoms, 85 elevated, 6 permissions, 0 conflicts.
+- State at migration (2026-11-20 00:00:00): 330 atoms, 85 elevated, 6 permissions, 0 conflicts.
 - State 2026-12-22: 350 atoms, 85 elevated, 6 permissions, 184 scanned calls, 0 conflicts.
 
 ### 2.6 Standard Display Registry (CRP-410, `tools/lcm_display_registry.py`)
@@ -236,17 +236,17 @@ CREATE TABLE IF NOT EXISTS standard_displays (
 - Check (`lcm_display_registry.py`, part of `sync_tool_catalog_db.py --action verify`): home row present, parents
   and callers exist, no parent cycle, routes and ids unique, renderable rows have an artifact.
 - State 2026-12-15: 13 rows (home + 12 listed: 10 LCM_Inventory, 1 LCM_Supervision, 1 HaSSD06), 0 findings.
-- `data_views` (CRP-382, added 2026-12-19 by `ensure_schema` with `hub` = `proposals,documents` and `dates` =
+- `data_views` (CRP-382, added 2026-12-19 00:00:00 by `ensure_schema` with `hub` = `proposals,documents` and `dates` =
   `proposals`; restructuring backup `scratch/db-backups/tools-20261219_172304_387868.sql`): a display with data
   views is live (data from the data service `tools/lcm_data_service.py`, no render on a data change). The export
   also carries `data_views` as a list and `template_path` (the file after ' / ' in `template`, below the assets
   folder of the renderer's repository, when it exists).
-- S4 (2026-12-19): every store write fills `data_views` where it is NULL (`DATA_VIEWS`: `tools` = `tool_catalog`,
+- S4 (2026-12-19 00:00:00): every store write fills `data_views` where it is NULL (`DATA_VIEWS`: `tools` = `tool_catalog`,
   `tool_intents` = `intents`, `atoms` = `atoms`, `home` = `home`, `strategies` = `strategies,proposals`); a value in
   the table, also an empty one (display not live), is kept. The export carries `format_paths` (`FORMAT_SOURCES` in
   `lcm_display_registry.py`, e.g. `LCM_Inventory/modules/LcmToolCatalog.psm1` for `tools`): further files whose change
   is a format change. Check: every format source exists.
-- CRP-419 (2026-12-19): seed row `live_review` (Live Review, `ShowLiveReview`, `tools/Show-LiveReview.py`,
+- CRP-419 (2026-12-19 00:00:00): seed row `live_review` (Live Review, `ShowLiveReview`, `tools/Show-LiveReview.py`,
   `/live_review,/livereview`, significance 13, parent `hub`, `data_views` = `live_review`); 14 rows, 0 findings.
 ### 2.7 Table: `schema_descriptions` (CRP-411)
 
@@ -455,7 +455,7 @@ Section 2.4 (one row per atom with owning tool, level word, intent keys, permitt
 | Tool | Path | Responsibility |
 | :--- | :--- | :--- |
 | **`Update-ToolCatalog.ps1`** | [`tools/Update-ToolCatalog.ps1`](../tools/Update-ToolCatalog.ps1) | Primary AST scanner discovering scripts, extracting parameters, and generating `DoT/` trampolines. |
-| **`sync_tool_catalog_db.py`** | `tools/sync_tool_catalog_db.py` | The only writer and reader of the tool store (CRP-358): `export` / `import` (`--store catalog\|intents`), `record-call`, `sync` (schema, atoms), `verify` (integrity), `dump` (`tools.sql`, at push only), `restore` (`tools.sql` -> `tools.db`, at pull), `migrate` (one-time JSON reconciliation from `--json-dir`, done 2026-11-20). `LCM_TOOLS_DB_PATH` redirects it to an isolated copy for tests. PowerShell callers use `Get-LcmToolStoreDocument` / `Save-LcmToolStoreDocument` (`modules/LcmToolCatalog.psm1`). |
+| **`sync_tool_catalog_db.py`** | `tools/sync_tool_catalog_db.py` | The only writer and reader of the tool store (CRP-358): `export` / `import` (`--store catalog\|intents`), `record-call`, `sync` (schema, atoms), `verify` (integrity), `dump` (`tools.sql`, at push only), `restore` (`tools.sql` -> `tools.db`, at pull), `migrate` (one-time JSON reconciliation from `--json-dir`, done 2026-11-20 00:00:00). `LCM_TOOLS_DB_PATH` redirects it to an isolated copy for tests. PowerShell callers use `Get-LcmToolStoreDocument` / `Save-LcmToolStoreDocument` (`modules/LcmToolCatalog.psm1`). |
 | **`lcm_db_store.py`** | `tools/lcm_db_store.py` | Restructuring backups and rebuilds of the stores (absorbed `lcm_db_backup.py`, CRP-358). |
 | **`Sync-LcmToolCatalogDb.ps1`** | `tools/Sync-LcmToolCatalogDb.ps1` | PowerShell quality gate and CI/CD wrapper for the tool catalog database. Status 2026-12-22: PowerShell front end of the engine actions (Implementation 3.19.3). |
 | **`Show-ToolIntents.ps1`** | [`tools/Show-ToolIntents.ps1`](../tools/Show-ToolIntents.ps1) | CLI entrypoint querying `tools.db` directly to render text tables or launch `ToolExplorer.html`. Status 2026-12-22: reads the intents document through the engine (`Get-LcmToolStoreDocument -Store intents`), not the database directly. |

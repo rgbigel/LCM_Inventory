@@ -13,7 +13,7 @@
   Path: tools/Show-LcmDaemon.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.2
-  Date: 2026-12-24
+  Date: 2026-12-24 00:00:00
   Implementation Choices (CRP-430): the status card shows the PE version resource of DoT/do.exe (Binary) next to
            the /status version; both come from src/do/version.go (tools/build_do.py), so a difference means the
            running daemon is not the binary on disk.
@@ -203,7 +203,7 @@ function Invoke-DaemonLogCleanupEngine {
   Write-Host "==========================================================================" -ForegroundColor Cyan
   Write-Host "  Log Directory    : $LogsDirectory"
   Write-Host "  Total Daemon Logs: $($allDaemonLogs.Count)"
-  Write-Host "  Age Threshold    : Older than $Days days (< $($cutoff.ToString('yyyy-MM-dd')))"
+  Write-Host "  Age Threshold    : Older than $Days days (< $($cutoff.ToString('yyyy-MM-dd HH:mm:ss')))"
   Write-Host "  Purge Candidates : $($purgeCandidates.Count) files ($totalMB MB / $totalBytes bytes)"
 
   if ($purgeCandidates.Count -eq 0) {

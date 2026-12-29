@@ -35,5 +35,5 @@ BUG-433 (completed), CRP-430, CRP-431, BUG-432; machine procedures CRP-434 (Syst
 
 ## Operator Review (Gate 2)
 
-Read in the preview (VS Code Insiders renders Mermaid since 2026-12-22): Implementation 3.19, DataDesign-Tools,
+Read in the preview (VS Code Insiders renders Mermaid since 2026-12-22 00:00:00): Implementation 3.19, DataDesign-Tools,
 Architecture 7, Requirements REQ-WINV-019, inventory R002.

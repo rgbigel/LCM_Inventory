@@ -36,7 +36,7 @@ Details:
 - 5: explorer token + `CreateProcessWithTokenW` for `/execute`, `/open`, `/open_editor`, display rendering.
 - 10: the generator no longer derives `elevated` from `Admin`; BCR tools `Admin = false`, their 6 intents `elevated = false`; mount intents `elevated = false`; new worker tool (admin) with an elevated intent.
 - 11: `auth_test.go` covers key, shim, CORS, decision table, composite commands; `MacriumBcrReview.Tests.ps1` 5 assertions on the BCR implementation set plus one structure test.
-## 3. Verification Evidence (2026-11-17)
+## 3. Verification Evidence (2026-11-17 00:00:00)
 
 - Probe (scratch): `CreateProcessAsUser` with the explorer token fails (privilege not held); the linked token cannot be made primary; `CreateProcessWithTokenW` with the explorer token yields `Medium Mandatory Level`.
 - `go vet` 0 findings; `go test` ok; parse gate 0 errors for every changed `.ps1`/`.psm1`; `py_compile` ok.
@@ -54,11 +54,11 @@ Details:
 
 | Date       | Check                                          | Result                                                      |
 |:-----------|:-----------------------------------------------|:------------------------------------------------------------|
-| 2026-11-17 | Operator live test, Control Hub / Tool Explorer | buttons work; defects found -> BUG-352 (completed)          |
-| 2026-11-18 | BCR mount through the elevated worker atom     | F: remounted, browse-dialog atom SUCCESS (CRP-344 evidence) |
-| 2026-11-18 | Beyond Compare launched by BCR                  | non-elevated, one window (PID 40376)                        |
+| 2026-11-17 00:00:00 | Operator live test, Control Hub / Tool Explorer | buttons work; defects found -> BUG-352 (completed)          |
+| 2026-11-18 00:00:00 | BCR mount through the elevated worker atom     | F: remounted, browse-dialog atom SUCCESS (CRP-344 evidence) |
+| 2026-11-18 00:00:00 | Beyond Compare launched by BCR                  | non-elevated, one window (PID 40376)                        |
 
-- Items still open moved to the Specification (T3 key transition, T4 cross-reference basis) and the Implementation Plan (steps 3 and 7), 2026-11-18 (operator: open items are specified, not walked through).
+- Items still open moved to the Specification (T3 key transition, T4 cross-reference basis) and the Implementation Plan (steps 3 and 7), 2026-11-18 00:00:00 (operator: open items are specified, not walked through).
 
 ## 5. Segment 2, core (2026-11-18 23:44:31)
 
@@ -82,7 +82,7 @@ Details:
 
 ## 6. Consistency check: catalog data false positives (2026-11-19 09:16:39)
 
-- Operator option C (2026-11-19): fix only the scanner false positives now; the other conflicts wait for step 7.
+- Operator option C (2026-11-19 00:00:00): fix only the scanner false positives now; the other conflicts wait for step 7.
 - Cause: `CALL_MARKERS` matched `-file` inside the catalog seed strings `Example = 'pwsh -File ...'` of `Update-ToolCatalog.ps1` (13 hits), against the documented intent that catalog data is ignored.
 - Change: `Export-LcmElevationPolicy.py` skips property assignments of a string literal (`DATA_LITERAL`, `Name = '...'` / `Name = "..."`); `$var = join-path ...` and `& '...'` still count.
 - Found on the way: the first pattern `["'']` was two adjacent Python literals (class held only `"`); corrected to `[\x27"]`.
@@ -146,8 +146,8 @@ Details:
 
 ## 10. Ingestion copies in LCM_Inventory\tools (2026-11-19 10:00:41)
 
-- Operator 2026-11-19, choice C for the 11 copies identical to `LCM_Tools\tools` files: deleted (git tracked; originals verified intact; no caller on the `LCM_Inventory` path, `Invoke-LcmDo.ps1:40` is a help example resolved by name). Catalog 359 -> 348 tools, 690 -> 684 intents, 82 -> 81 elevated atoms, 0 stale trampolines, 13 violations.
-- Correction: the "General_Tools" draft (`scratch/CRP-draft-General_Tools-Subsystem/`) was written by Claude on 2026-11-16 from the operator remark on the LCM_ prefix; never registered, Gate 0 never presented; no operator decision exists under that name.
+- Operator 2026-11-19 00:00:00, choice C for the 11 copies identical to `LCM_Tools\tools` files: deleted (git tracked; originals verified intact; no caller on the `LCM_Inventory` path, `Invoke-LcmDo.ps1:40` is a help example resolved by name). Catalog 359 -> 348 tools, 690 -> 684 intents, 82 -> 81 elevated atoms, 0 stale trampolines, 13 violations.
+- Correction: the "General_Tools" draft (`scratch/CRP-draft-General_Tools-Subsystem/`) was written by Claude on 2026-11-16 00:00:00 from the operator remark on the LCM_ prefix; never registered, Gate 0 never presented; no operator decision exists under that name.
 - The 15 other same-named files (HaSSD06 / HaSSD06_Inventory) are byte-identical in content to their subsystem originals; only line endings differ (inventory copies CRLF, originals LF since CRP-332). Not name collisions: stale ingestion copies.
 - `Test-RepoReadiness.ps1` is a per-repository convention (11 versions, called as `<repo>\tools\Test-RepoReadiness.ps1` by `Show-LCM_Readiness.ps1` and `Invoke-LcmStageTwoFallback.ps1`). The `LCM_Inventory` version is content-identical to `HaSSD06\tools\Test-RepoReadiness.ps1` (labels and gates for HaSSD06, root = `LCM_Inventory`): LCM_Inventory has no readiness gate of its own. Reported; not changed.
 - `asus-debloater`: three implementations of one function: `LCM_Tools\tools\asus-debloater.ps1` (234 lines, no header), `SystemConfiguration\Source\asus-debloater.ps1` (v1.1.0, header path `D:\OneDrive\cmd\@Repair\`), `SystemConfiguration\Source\Invoke-AsusDebloater.ps1` (287 lines, governed header, self-elevating). The catalog labels the SystemConfiguration rows subsystem `LCM_Tools`. Reported; not changed.

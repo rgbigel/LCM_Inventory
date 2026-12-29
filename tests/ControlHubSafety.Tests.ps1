@@ -9,7 +9,7 @@
   Path: tests/ControlHubSafety.Tests.ps1
   Authors: Rolf, Copilot, Claude
   Version: 10.8.5
-  Date: 2026-12-19
+  Date: 2026-12-19 00:00:00
   Implementation Choices (CRP-382 S3): the stale checks are rebuilt from the display requirements: the artifact is a
   data-free template (T1: no ledger, documents, logs or receipts baked in); the page reads the ledger and document keys
   from the daemon and fetches documents, the activity log and review receipts on demand (T2); hub and dates are live

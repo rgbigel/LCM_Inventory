@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-- Finding (2026-11-19, read-only check): 9 different `.vscode/settings.json` versions. The root file has 28 settings; the repository copies have 4-12 and are mostly stale partial copies of it. `Solution.code-workspace` has `D:/Git_Repositories` as the only workspace folder for the repositories, so VS Code applies only the root file (plus the workspace file's settings) to every repository file; the repository copies are used only when a repository is opened on its own.
+- Finding (2026-11-19 00:00:00, read-only check): 9 different `.vscode/settings.json` versions. The root file has 28 settings; the repository copies have 4-12 and are mostly stale partial copies of it. `Solution.code-workspace` has `D:/Git_Repositories` as the only workspace folder for the repositories, so VS Code applies only the root file (plus the workspace file's settings) to every repository file; the repository copies are used only when a repository is opened on its own.
 - Operator decision 2026-11-19: option A (one source); OutlookVBAConversion is ignored entirely (not LCM governed; the operator may drop Outlook).
 
 ## 2. Gate 0 Contract
@@ -46,7 +46,7 @@ T3 A setting that exists only in a repository copy and is still wanted moves int
 
 ### Explicit Non-Goals
 
-- OutlookVBAConversion (untouched, operator 2026-11-19).
+- OutlookVBAConversion (untouched, operator 2026-11-19 00:00:00).
 - `.vscode` files other than `settings.json` (launch, tasks, extensions).
 - Junctions for `.vscode` (option C rejected).
 - Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.

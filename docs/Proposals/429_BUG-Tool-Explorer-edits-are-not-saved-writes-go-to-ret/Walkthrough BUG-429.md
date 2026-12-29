@@ -17,7 +17,7 @@ Date: 2026-12-22 12:45:35
 `Stop-ScheduledTask LCM_DesktopDaemon_rgbig` -> `DoT/do.exe` replaced -> `Start-ScheduledTask` -> `/status`: ONLINE,
 version 10.2.20.
 
-## Live Probes (2026-12-22, key header, live daemon)
+## Live Probes (2026-12-22 00:00:00, key header, live daemon)
 
 | Request | Answer |
 |:--|:--|

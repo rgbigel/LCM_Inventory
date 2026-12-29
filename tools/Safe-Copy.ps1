@@ -7,7 +7,7 @@
   Path: tools/Safe-Copy.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.1
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER SourcePath
   Source directory path to copy files from (default 'F:\OneDrive').
 .PARAMETER TargetPath

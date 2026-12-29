@@ -6,7 +6,7 @@ Path: D:\Git_Repositories\LCM_Inventory\docs\Proposals\CRP-2026-10-13-LCM-Superv
 Authors: LCM documentation reconciliation  
 Version: 10.2.0  
 Status: Suggested  
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 
 ---
 

@@ -1,6 +1,6 @@
 # CRP-253 Walkthrough
 
-## Initial Exploratory & Setup Steps Completed (2026-10-13)
+## Initial Exploratory & Setup Steps Completed (2026-10-13 00:00:00)
 
 1. **Physical Copy**:
    - Initialized `D:\Git_World` via `robocopy /E /XJ` from `D:\Git_Repositories` (32,562 files transferred, 879.26 MB).
@@ -22,7 +22,7 @@
 
 ---
 
-## 5. Status & Design Update (2026-11-09)
+## 5. Status & Design Update (2026-11-09 00:00:00)
 - **Status**: Postponed (`HELD`), actively retained in the proposal registry.
 - **Operator Direction**: The proposal will incorporate an exposed/configurable `Git_Root` variable pointing to sandbox copies, integrating the operator's existing scripts that switch internal junctions to sandbox targets.
 
@@ -36,4 +36,4 @@ Test evidence: `tests/test_lcm_sandbox.py` 16 of 16; `tests/LcmSandboxDrive.Test
 
 Not tested live: no command has run against a real sandbox drive. The open items are carried by the follow-up proposal.
 
-Accepted by the operator 2026-12-28 ("accept 253") after the `bcr` review.
+Accepted by the operator 2026-12-28 00:00:00 ("accept 253") after the `bcr` review.

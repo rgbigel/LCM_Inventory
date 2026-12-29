@@ -12,7 +12,7 @@
   Path: LCM_Inventory/tools/Show-LCM_InventoryApp.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.2
-  Date: 2026-11-20
+  Date: 2026-11-20 00:00:00
   Implementation Choices (BUG-380 B1): the repositories whose documents the viewer embeds come from the
   inventory (RepositoryName of every entry, plus the workspace root), no longer from a fixed list in code.
   ShortName: ShowLCMExplorer

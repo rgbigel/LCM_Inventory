@@ -36,6 +36,6 @@ unnecessary complexity.** Written non-goals remain required for structural,
 cross-cutting, materially ambiguous, or scope-expanding work.
 
 ## 6. Specification Acceptance
-The operator formally accepted `Specification.md` on 2026-10-17. The
+The operator formally accepted `Specification.md` on 2026-10-17 00:00:00. The
 Implementation Plan and Walkthrough remain supplementary information and do not
 constitute separate acceptance gates.

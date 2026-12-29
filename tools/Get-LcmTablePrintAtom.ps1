@@ -10,7 +10,7 @@
   Path: tools/Get-LcmTablePrintAtom.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.1
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER Inline
   Returns the raw JavaScript content wrapped in <script> tags for direct single-file HTML inlining.
 .PARAMETER RawScriptOnly

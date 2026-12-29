@@ -1,7 +1,7 @@
 # Walkthrough: CRP-410 - Display Home Page And Display Hierarchy
 
 Module: docs/Proposals/410_CRP-Display-Home-Page-And-Display-Hierarchy/Walkthrough CRP-410.md  
-Purpose: Evidence of the CRP-410 implementation (DOIT 2026-12-15).  
+Purpose: Evidence of the CRP-410 implementation (DOIT 2026-12-15 00:00:00).  
 Path: LCM_Inventory/docs/Proposals/410_CRP-Display-Home-Page-And-Display-Hierarchy/Walkthrough CRP-410.md  
 Authors: Rolf, Claude  
 Version: 10.8.0  
@@ -40,10 +40,10 @@ Date: 2026-12-19 15:03:16
 - Pester display suites 68 run: the fixtures of LcmDisplayFreshness / LcmStandardDisplay / ToolExplorerVersion built
   workspaces without the registry export; `Get-LcmDisplayRegistry` now falls back to the module's registry and the
   opener checks only the id format (the daemon refuses unknown ids); afterwards 2 failures remain, both
-  `ControlHubSafety` (pre-existing, attention item 2026-12-14).
+  `ControlHubSafety` (pre-existing, attention item 2026-12-14 00:00:00).
 - `lcm_doc_check.py gate` LCM_Inventory: exit 0; `lcm_rule_drift.py`: no drift.
 
-## Live-test corrections O1-O13 (operator "GO" 2026-12-18, Specification T6)
+## Live-test corrections O1-O13 (operator "GO" 2026-12-18 00:00:00, Specification T6)
 
 - Daemon 10.2.14 rebuilt (`go build`, task `LCM_DesktopDaemon_rgbig` restarted twice, `/health` ONLINE); home, tools,
   rules, dates, ha_inventory, supervision, tool_intents refreshed through `POST /displays/refresh/<id>` (all Current).
@@ -71,7 +71,7 @@ Date: 2026-12-19 15:03:16
   Show-Rules.ps1, Show-HaInventoryApp.ps1); `py_compile` and flake8 clean (Show-Home.py); `node --check`
   lcm-display-nav.js, lcm-tool-explorer.js.
 
-## Live-test corrections round 2 (O14, O15; operator GO 2026-12-19)
+## Live-test corrections round 2 (O14, O15; operator GO 2026-12-19 00:00:00)
 
 - O14 cause: `LCMToolCatalog.css` and inline styles carried dark-mode hex colors (light blue / light green text,
   `#161b22` button background, `#0d1117` reset / set buttons) without light values; the light base palette
@@ -86,7 +86,7 @@ Date: 2026-12-19 15:03:16
   UTF-8 without BOM, LF; `POST /displays/refresh/tools` state Current.
 - Operator live test 2026-12-19: light colors look ok where available (O14 accepted in the live test).
 
-## Live-test corrections round 2 (O16, O17; operator GO 2026-12-19)
+## Live-test corrections round 2 (O16, O17; operator GO 2026-12-19 00:00:00)
 
 - O16 cause: the Inventory Explorer button toggled `body.light-theme`, but the page had no light rules and never read
   the saved choice. Fix: light token block, `#30363d` / `#79c0ff` / row line as tokens, `applyThemeLocal` on load and
@@ -95,7 +95,7 @@ Date: 2026-12-19 15:03:16
   set in the head from `lcm_theme`; `:root[data-theme="dark"]` remaps the tokens and overrides the fixed light
   surfaces (filter inputs, row hover / selection, passive buttons) and chips (states, switches, cohorts).
 - Checks: inline scripts of both pages compile (node vm); UTF-8 without BOM, LF; ControlHubLaunchFilters.test.cjs 7 of
-  8 (the failing restore-state test is known, listed since 2026-12-14; the Inventory test my first version broke
+  8 (the failing restore-state test is known, listed since 2026-12-14 00:00:00; the Inventory test my first version broke
   passes again); ControlHubSafety 9 of 11 (both failures also with the committed template: `{{REPO_NAME}}` from
   LCM_Shared docs, missing `if (prio === 0) return false;`); test_lcm_display_registry 9 of 9 (the nav script test
   expected the wording before the O4 rework: `meta[name="lcm-display-parent"]` and `data-lcm-back`; now `meta('lcm-display-parent')`
@@ -103,7 +103,7 @@ Date: 2026-12-19 15:03:16
 - Operator live test 2026-12-19: theme switch works in Control Hub and Inventory Explorer (O16, O17 accepted in the
   live test).
 
-## Live-test corrections round 2 (print preview; operator GO 2026-12-19)
+## Live-test corrections round 2 (print preview; operator GO 2026-12-19 00:00:00)
 
 - Grayscale cause: `filter: grayscale(100%)` on badges and cells turned colored text on tinted chips into grey on
   light grey; in dark mode the column headers printed white on light grey. Fix: black text, white chips and headers
@@ -131,9 +131,9 @@ Date: 2026-12-19 15:03:16
   no sheet width, no zoom; PDF printed inside the preview landscape 19 pages = preview, portrait 9 pages = preview;
   portrait PDF rendered: full lines, all columns, black on white. Cosmetic: page 1 shows the title twice (page margin
   header on every page plus the display's own print header block).
-## Live test 2026-12-19, round 3
+## Live test 2026-12-19 00:00:00, round 3
 
-- Tool Intents counters: tools.db had 6 of 711 intents counted, newest 2026-12-18 20:52. `do.exe "BootIdentity -h"`
+- Tool Intents counters: tools.db had 6 of 711 intents counted, newest 2026-12-18 20:52:00. `do.exe "BootIdentity -h"`
   left bootidentity at 1. `Update-LcmToolIntentCall` against a scratch copy of tools.db: not counted. Cause in
   `record_call`: name = whole command line. Fix: first token (quoted first token unquoted); the script regex over the
   whole line stays. No intent key equals a plain program name (pwsh, cmd, python, git, ...), so first-token matching
@@ -145,7 +145,7 @@ Date: 2026-12-19 15:03:16
 - Window reuse: running browser windows: Zen Browser, title "LCM Atoms Explorer - Zen Browser" (active tab only);
   `Open-LcmStandardDisplay` asks `/foreground` with the page title; displays in background tabs are not found.
 
-## Live test 2026-12-19, round 4 (print footer; operator: remaining behaviour OK)
+## Live test 2026-12-19 00:00:00, round 4 (print footer; operator: remaining behaviour OK)
 
 - Zen check (headless Zen 1.27b, WebDriver BiDi, own temporary profile, portrait PDF of the Tool Explorer): 9 pages,
   column header repeated on every page, no page-margin header or footer (Firefox-based browsers do not render CSS
@@ -154,7 +154,7 @@ Date: 2026-12-19 15:03:16
   and header / footer from the saved print settings (a first version read the dialog fields and printed Zen in the
   wrong orientation, 19 instead of 9 pages; corrected, 9 pages again).
 - Edge PDF printed from inside the preview, portrait: 9 pages; page 1 rendered: header block once ("LCM Tool Explorer",
-  "Short-Names", "SHOW_TOOLS.html"), footer "Printed 2026-12-19 14:55 | Data 2026-12-19 13:55:45",
+  "Short-Names", "SHOW_TOOLS.html"), footer "Printed 2026-12-19 14:55:00 | Data 2026-12-19 13:55:45",
   "LCM Tool Explorer - LCM", "1 / 9".
 - Tests: LcmDisplayFreshness + ToolExplorerVersion 21 of 21; test_lcm_atoms, test_lcm_display_registry,
   test_tool_intent_record_call OK; `node --check`; UTF-8 without BOM, LF.

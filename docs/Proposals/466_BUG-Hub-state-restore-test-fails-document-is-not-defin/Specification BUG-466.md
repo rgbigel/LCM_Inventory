@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-tests/ControlHubLaunchFilters.test.cjs, test 'Hub publication and presentation restore retain repo, review mode, state/event and selection': LcmDisplayRestoreState uses document, the test context has none (ReferenceError at line 102), so the restore comparison never runs. Fails the same way with the committed Hub template. No readiness gate runs this test file. Registered and fix ordered by operator 2026-12-27.
+tests/ControlHubLaunchFilters.test.cjs, test 'Hub publication and presentation restore retain repo, review mode, state/event and selection': LcmDisplayRestoreState uses document, the test context has none (ReferenceError at line 102), so the restore comparison never runs. Fails the same way with the committed Hub template. No readiness gate runs this test file. Registered and fix ordered by operator 2026-12-27 00:00:00.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

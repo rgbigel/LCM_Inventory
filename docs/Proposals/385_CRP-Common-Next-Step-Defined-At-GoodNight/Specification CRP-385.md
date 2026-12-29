@@ -33,8 +33,8 @@ Operator 2026-11-20:
 > picked up by the first Agent that does the next GoodMorning task, with a ticket that the other agent can absorb.
 
 Today every host block in `.agents/ACTIVE_SESSION.md` carries its own "Next Step". The Antigravity block held a
-step Claude had written (2026-11-17) that Antigravity could have acted on without operator permission (removed
-2026-11-20 on operator instruction). Host-private next steps drift apart and contradict the convergence target
+step Claude had written (2026-11-17 00:00:00) that Antigravity could have acted on without operator permission (removed
+2026-11-20 00:00:00 on operator instruction). Host-private next steps drift apart and contradict the convergence target
 "no open item may be executable only by one host" (CRP-350 item 9, D-38).
 
 - Review: this Specification only.

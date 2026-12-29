@@ -2,7 +2,7 @@
 
 Date: 2026-12-19 15:33:33
 
-## Evidence (2026-12-19, DOIT)
+## Evidence (2026-12-19 00:00:00, DOIT)
 
 - Cause: `Show-Supervision.ps1` ended with `Start-Process <artifact file>`; `Show-HaInventoryApp.ps1` handed the
   artifact file path to `Invoke-InteractiveDesktop.ps1`. Both pages opened as files, not served. The daemon serves

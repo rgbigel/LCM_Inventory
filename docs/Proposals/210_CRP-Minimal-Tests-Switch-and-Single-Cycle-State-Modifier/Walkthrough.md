@@ -3,7 +3,7 @@
 ```yaml
 CRP-ID: CRP-210
 Author: rgbig
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 ```
 
 ## 1. Summary of Delivered Changes

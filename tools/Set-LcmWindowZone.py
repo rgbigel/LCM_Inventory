@@ -5,7 +5,7 @@ Purpose: Window-placement atom (CRP-361 T6): places a visible top-level window i
 Path: LCM_Inventory/tools/Set-LcmWindowZone.py
 Authors: Rolf, Claude
 Version: 10.8.4
-Date: 2026-11-19
+Date: 2026-11-19 00:00:00
 Rule: RULE-PY-010 (registered interpreter), CRP-361 T6
 Implementation Choices (CRP-361):
   - Python with ctypes (Win32 user32 only, no packages; operator 2026-11-19: Python default for new tools).

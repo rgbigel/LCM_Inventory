@@ -20,7 +20,7 @@ App-ID: None
 - **Title**: BCR and Macrium Baseline Admin Flag Alignment and Headless Elevation Hang Remediation
 - **Author**: Rolf & Antigravity (LCM Governance)
 - **Status**: in_progress
-- **Date**: 2026-11-14
+- **Date**: 2026-11-14 00:00:00
 - **Target Repository**: `LCM_Inventory`
 - **Impacted Subsystems**: `tool_catalog.json`, `tools.sql`, `DoT/BCR.cmd`, `DoT/MacriumDailyBcrBaseline.cmd`, `tools/Invoke-MacriumDailyBcrBaseline.ps1`
 - **Priority**: High (Runtime Blocker on Gate 2 Visual Review)

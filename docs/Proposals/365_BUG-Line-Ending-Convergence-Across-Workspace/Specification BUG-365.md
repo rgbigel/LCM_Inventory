@@ -34,12 +34,12 @@ Line endings flip-flopped between LF and CRLF. Target state: one table by file t
 
 Operator 2026-11-19: "DO IT IMMEDIATELY. This change can't possibly break any rules and only improve our situation." and "no gate, just DOIT" (recorded as IMMEDIATELY, RULE-LCM-008 / RULE-REV-001 exception 1). Re-signing a signed script is pure maintenance, not a breaker.
 
-## 2. Evidence of Flip-Flop (2026-11-19)
+## 2. Evidence of Flip-Flop (2026-11-19 00:00:00)
 
 | Enforcer | Policy found |
 |:---|:---|
 | Canonical rule `InvariantRules.md` `newline-crlf` | CRLF for Windows text files |
-| Operator Option B (2026-11-16, CRP-332 0a, WORKPLAN D-28) | LF, CRLF only `*.cmd` / `*.bat`; never written into the canonical rule |
+| Operator Option B (2026-11-16 00:00:00, CRP-332 0a, WORKPLAN D-28) | LF, CRLF only `*.cmd` / `*.bat`; never written into the canonical rule |
 | `.gitattributes` in LCM_AI, LCM_Inventory, LCM_Shared, LCM_Tools, LCM_Supervision, root | `* text=auto eol=crlf`: every checkout writes CRLF |
 | HaSSD06 and 13 other repositories | no `.gitattributes` |
 | VS Code `files.eol` (root and 7 repositories) | CRLF for new files |
@@ -57,5 +57,5 @@ Live during the fix: the old hook turned a new Python file into CRLF seconds aft
 
 ## 4. Non-Goals
 
-- Rewriting the 76 PowerShell writers now (they are rewritten in Python when touched; operator 2026-11-19).
+- Rewriting the 76 PowerShell writers now (they are rewritten in Python when touched; operator 2026-11-19 00:00:00).
 - Converting live logs.

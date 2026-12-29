@@ -16,7 +16,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 CRP-266 was accepted and pushed with design documents only (`Requirements.md`, `Architecture.md`, `Implementation.md`);
-the design was not built. Reinstated and ordered by the operator 2026-12-27.
+the design was not built. Reinstated and ordered by the operator 2026-12-27 00:00:00.
 Review: this Specification.
 
 State on disk, 2026-12-27:
@@ -33,7 +33,7 @@ State on disk, 2026-12-27:
 ### Target State
 - A controller offers three typed operations on a target (CRP, COH, workspace): state, preview, execute; with the
   expected state revision and structured errors. Contracts in `config/contracts.json` (operator
-  2026-12-27; the requirement named `data/catalog/`, which review commits skip).
+  2026-12-27 00:00:00; the requirement named `data/catalog/`, which review commits skip).
 - Eligibility of every lifecycle, cohort, flow-switch and FIX action comes from one tested status module.
 - The Control Hub renders that state and sends typed requests; it assembles no command strings.
 

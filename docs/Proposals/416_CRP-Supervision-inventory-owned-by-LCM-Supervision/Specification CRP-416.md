@@ -57,7 +57,7 @@ Operator 2026-12-19: LCM_Supervision (the supervision box) gets an inventory of 
 - Live test: run a task, see the run in the hub; add / modify / delete a task through the tool.
 
 ### Explicit Non-Goals
-- No work before the operator starts this CRP. (Started 2026-12-20.)
+- No work before the operator starts this CRP. (Started 2026-12-20 00:00:00.)
 - No supervised-object inventory in this item (T2, later step) unless the operator decides otherwise.
 - No change to the supervision tasks themselves (BLE, hardware invariants).
 

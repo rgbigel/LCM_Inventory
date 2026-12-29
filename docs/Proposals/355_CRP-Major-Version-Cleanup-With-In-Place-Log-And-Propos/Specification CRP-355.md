@@ -26,10 +26,10 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 Operator 2026-11-18: a manually triggered cleanup with a new design, because earlier partial cleanups left dead code. After two changes of the major version (current M, delete items of M-2 and older), old items are deleted completely in logs and Proposals; what remains is an in-place log and a proposal ledger, the latter listing the completed proposals. Proposals that are held or otherwise unfinished business are kept regardless of their major version. The cleanup is triggered manually. Include suggestions for further deletions at cleanup.
-- Specification accepted by operator instruction 2026-11-18 ("crp 346 and 355", full review on return).
-- Review: this Specification (new section 4: rule-text drafts) and the Walkthrough (three deviations from the Gate 0 text, one known gap). Design option A (operator 2026-11-18): two phases, prerequisites first.
+- Specification accepted by operator instruction 2026-11-18 00:00:00 ("crp 346 and 355", full review on return).
+- Review: this Specification (new section 4: rule-text drafts) and the Walkthrough (three deviations from the Gate 0 text, one known gap). Design option A (operator 2026-11-18 00:00:00): two phases, prerequisites first.
 
-## 2. Gate 0 Contract (option A, operator 2026-11-18)
+## 2. Gate 0 Contract (option A, operator 2026-11-18 00:00:00)
 
 ### Target State
 Phase 1 - prerequisites:
@@ -57,13 +57,13 @@ Phase 2 - the cleanup:
 - Automatic or scheduled cleanup.
 - Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
-## 3. Further Deletion Candidates (analysis 2026-11-18, to be confirmed per run)
+## 3. Further Deletion Candidates (analysis 2026-11-18 00:00:00, to be confirmed per run)
 - Direct: `Invoke-PrivilegedTool.ps1` + `PrivilegedTool.cmd`; `RunShell.cmd` / `RunShell.ps1` (unreferenced); dangling launchers `DismountMacriumBaseline.cmd`, `SystemPrivilegeXY.cmd`; duplicate launchers (`ArchiveClean.cmd` / `archive-Clean.cmd`, `LCM_Maintenance.cmd`) and duplicate intents; `proposals.json.bak`, `data/proposals/CRP-20260825-*.json`; test bundles CRP-243..246; old `.copilot/History/Logs`; regenerable `data/artifacts` HTML and old rollback copies in `scratch/`.
 - After moving callers to `do.exe`: `Invoke-InteractiveDesktop.ps1` (14 referencing files), `Invoke-LcmAction.ps1` with `run.cmd` / `LcmAction.cmd`, `lcmdo.cmd` / `InvokeLcmDo.cmd`, the legacy `-ElevatedWorker` path.
 - Consolidation: four overlapping daemon-log purgers into one atom.
-## 3a. Operator Decisions 2026-11-18 (Q1-Q3)
+## 3a. Operator Decisions 2026-11-18 00:00:00 (Q1-Q3)
 
-- The one-time part (everything of major 8 and older, incl. ids below 150) was applied on 2026-11-18 as test (operator: "let it rip"); the regular run follows at the move to the next release.
+- The one-time part (everything of major 8 and older, incl. ids below 150) was applied on 2026-11-18 00:00:00 as test (operator: "let it rip"); the regular run follows at the move to the next release.
 - Q1: review receipts that git does not track are deleted like the others ("anything before version 8.x.x is generally dead meat").
 - Q2: the further candidates get no special treatment; the regular run at the bump to 11 handles them.
 - Q3: ids below 150 count as major 8 (one-time rule, removed after the first apply run): the 10.0.0 migration overwrote their version and dates (all 2026-10-13 at round times), so their real age cannot be read. Open items stay protected.
@@ -80,13 +80,13 @@ Phase 2 - the cleanup:
 > The cleanup will be triggered manually.
 > Start a CRP for this, and make suggestions for further deletions at cleanup
 
-(Operator, 2026-11-18. Gate 0 contract to follow from the read-only inventory and design analysis started the same day.)
+(Operator, 2026-11-18 00:00:00. Gate 0 contract to follow from the read-only inventory and design analysis started the same day.)
 
 > you did not do the temporary deletes now? that would be a good test to use.
 
 > but the code for the temp deletes is not meant as being permanent in the tool. And, since we are at V 10, it would not touch anything older than 8.x.x anyway. So in my mind we can "let it rip".
 
-(Operator, 2026-11-18.)
+(Operator, 2026-11-18 00:00:00.)
 
 > how is this even possible? dropping fields on a table is absolutely unforgivable.
 
@@ -94,4 +94,4 @@ Phase 2 - the cleanup:
 
 > new rule: another safeguard: when restructuring any table, preceede it with a dump so we have a .sql backup before you start. Only after completion checks those dumps may be and should be deleted. Apply this for future crps, not the current run.
 
-(Operator, 2026-11-18; source of revision A/B/C. The dump rule applies from the next CRP on.)
+(Operator, 2026-11-18 00:00:00; source of revision A/B/C. The dump rule applies from the next CRP on.)

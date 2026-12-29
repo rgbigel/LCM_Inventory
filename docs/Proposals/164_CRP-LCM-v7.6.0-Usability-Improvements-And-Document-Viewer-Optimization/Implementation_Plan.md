@@ -6,7 +6,7 @@ Title: Usability Improvements & Interactive Document Viewer Optimization
 Scope: LCM Governance, CM Control Hub, Documentation Review Engine & Tools Catalog
 Baseline-Version: 10.2.0
 Author: Rolf, LCM_AI Engine
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 Status: Suggested
 Plan-State: suggested
 Progress-State: queued

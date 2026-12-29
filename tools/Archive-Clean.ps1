@@ -7,7 +7,7 @@
   Path: LCM_Inventory\tools\Archive-Clean.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 .PARAMETER Older
   Age threshold for archived conversations to delete. Default is '1m' (older than 1 month).

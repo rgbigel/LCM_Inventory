@@ -6,7 +6,7 @@ Title: Consolidate Canonical Rules in LCM_AI and Migrate Root .lcm Subsystem to 
 Scope: LCM_AI, LCM_Inventory, Git_Repositories, LCM_Shared, Workspace Repositories
 Baseline-Version: 10.2.0
 Author: rgbig
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided

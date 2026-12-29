@@ -5,7 +5,7 @@
     Module: tools/Split-LcmAppDocs.ps1
     Authors: Rolf, LCM_AI Engine
     Version: 10.2.0
-    Date: 2026-10-13
+    Date: 2026-10-13 00:00:00
     Purpose: High-Order Lifecycle Operator that parses monolithic in-document App: # sections
              from root Architecture.md, Requirements.md, and Implementation.md and extracts
              them into dedicated docs/App#<N>-<Title>/ subdirectories per RULE-DOC-007.

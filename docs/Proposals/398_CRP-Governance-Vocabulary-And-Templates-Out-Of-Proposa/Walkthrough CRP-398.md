@@ -2,7 +2,7 @@
 
 Date: 2026-12-14 13:30:00
 
-## 1. Path taken (operator `do 398`, 2026-12-14)
+## 1. Path taken (operator `do 398`, 2026-12-14 00:00:00)
 
 1. T1 lifecycle tables: parser of the rule table written first and run against a copy of `proposals.db`; the generated
    transitions equal the former module literal for all ten states (including the symbolic cells: revision route ->
@@ -21,7 +21,7 @@ Date: 2026-12-14 13:30:00
 
 ## 2. Decisions made without the operator
 
-- **Rule table vs. former module actions (T1)**: the rule decides (BUG-364 section 4, operator 2026-11-19). Held offers
+- **Rule table vs. former module actions (T1)**: the rule decides (BUG-364 section 4, operator 2026-11-19 00:00:00). Held offers
   `continue` (the module listed `reopen`); `reopen` and `resume` are action aliases (`lifecycle_aliases`, kind `action`),
   so a typed `reopen` on a held item stays valid. `create-linked-bug` on rejected is kept as a model action (kind
   `model_action`): the rule cell delegates "view-only actions defined by the lifecycle model", and BUG-364 kept it.
@@ -47,7 +47,7 @@ Date: 2026-12-14 13:30:00
 - **Implementation.md lifecycle diagram** corrected in place to the generated tables: held -> `continue`; the edges
   withdrawn / rejected -> superseded removed (terminal since BUG-364); reinstate and supersede edges added.
 
-## 3. Test evidence (2026-12-14)
+## 3. Test evidence (2026-12-14 00:00:00)
 
 - Mechanical: every changed `*.ps1` / `*.psm1` parses (0 errors); `py_compile` and flake8 (`E9,F63,F7,F82,F401,F541,F841`)
   clean for both new tools; `lcm_lifecycle_tables.py --action check`: `OK: rule table = rules in place = lifecycle tables
@@ -60,7 +60,7 @@ Date: 2026-12-14 13:30:00
   `ProposalSpecificationFence`: 105 passed, 0 failed. Full suite `tests/`: 376 passed, 11 failed before the fence test
   rewrite; the 3 BUG-302 fence failures were this CRP (the test inspected the moved here-string) and pass now; the other
   8 exist without this CRP: ControlHubSafety 2 (`if (prio === 0)` expectation, CRP-382; `{{REPO_NAME}}` in the rendered hub
-  comes from `LCM_Shared/docs/Implementation.md`, committed 2026-12-13), FailureModeAnalysis 2 and ShowFailureAnalysis 1
+  comes from `LCM_Shared/docs/Implementation.md`, committed 2026-12-13 00:00:00), FailureModeAnalysis 2 and ShowFailureAnalysis 1
   (stale 10.0.1 expectations), Complete-Review CRP-346 R1 (known since 2026-12-12), TrampolineBanner 2
   (`Cmd/ShowTools.cmd` no longer exists).
 - node: `ControlHubLaunchFilters.test.cjs` 7 pass / 1 fail, the committed version fails the same test (restore state,

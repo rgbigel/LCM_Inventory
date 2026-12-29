@@ -1,7 +1,7 @@
 # Specification: CRP-335
 
 Module: docs/Proposals/335_CRP-CM-Control-Hub-Refresh-Shows-Stale-Page/Specification.md  
-Purpose: Record that the CM Control Hub (ShowCM) can show a stale page after ledger changes; observation only, no code analysis yet (operator 2026-11-15).  
+Purpose: Record that the CM Control Hub (ShowCM) can show a stale page after ledger changes; observation only, no code analysis yet (operator 2026-11-15 00:00:00).  
 Path: LCM_Inventory/docs/Proposals/335_CRP-CM-Control-Hub-Refresh-Shows-Stale-Page/Specification.md  
 Authors: Rolf, Claude (Anthropic)  
 Version: 10.6.4  
@@ -38,7 +38,7 @@ Created and registered by Claude (WORKPLAN D-29). The operator classified the be
 - **Exit Criteria**: a proposal registered or transitioned through the governed tools appears with its current state after one press of the hub refresh, without running ShowCM again.
 - **Explicit Non-Goals**: no front-end redesign under this CRP; may be superseded by the operator's alternative front-end path.
 
-## 2. Observations (2026-11-15)
+## 2. Observations (2026-11-15 00:00:00)
 
 - CRP-332 (15:41:57), CRP-333 and CRP-334 (15:45) were in `proposals.db` and `proposals.json` (last write 15:57:32).
 - `LCM_Inventory/data/artifacts/CM_CONTROL_HUB.html` was last rendered at 15:20:41 and did not contain CRP-333; the operator's refresh in the hub did not change it, and no ShowCM render was logged after 15:20.

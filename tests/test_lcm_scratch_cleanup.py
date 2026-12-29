@@ -6,7 +6,7 @@ Purpose: Tests of the scratch cleanup (CRP-448): age limit, kept items, users (s
 Path: LCM_Inventory/tests/test_lcm_scratch_cleanup.py
 Authors: Rolf, Claude
 Version: 10.8.1
-Date: 2026-12-27
+Date: 2026-12-27 00:00:00
 """
 
 import os

@@ -3,7 +3,7 @@ Module: tools/build_offline_docs.py
 Purpose: Converts Markdown specifications and runbooks into standalone, beautifully styled HTML documents for offline travel reading.
 Authors: Rolf, Workspace_AI Engine
 Version: 10.8.1
-Date: 2026-12-14
+Date: 2026-12-14 00:00:00
 """
 
 import os

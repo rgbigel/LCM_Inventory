@@ -5,7 +5,7 @@ Purpose: Single source of the LCM line-ending policy: reports or converts text f
 Path: LCM_Inventory/tools/Repair-LcmLineEndings.py
 Authors: Rolf, Claude
 Version: 10.8.7
-Date: 2026-12-22
+Date: 2026-12-22 00:00:00
 Rule: InvariantRules newline-lf (BUG-365; operator Option B 2026-11-16, CRP-332 section 0a)
 Implementation Choices (BUG-365):
   - Python rewrite of LcmLineEndingAtoms.psm1 / Repair-LcmLineEndings.ps1 (operator 2026-11-19: Python default,

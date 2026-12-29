@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-Operator (live test 2026-11-20): "we must define a standard hierarchy of the fundamental tools of LCM (not the other
+Operator (live test 2026-11-20 00:00:00): "we must define a standard hierarchy of the fundamental tools of LCM (not the other
 tools)." Found because the Inventory Explorer offers no way back to the Tools Explorer, unlike other displays, which
 show "Back" or sometimes "Close" (BUG-380 B10).
 
@@ -49,7 +49,7 @@ empty Id). Target: every item view has its own URL (`history.pushState`, e.g. `/
 that item (deep link); Back returns to the previous view.
 
 T4 LCM displays open in the Windows default browser (`cmd /c start`); LCM neither chooses, overrides nor checks the
-browser (operator Gate 2 review 2026-11-20, item 3: the operator prefers Zen for LCM work and sets it as the Windows
+browser (operator Gate 2 review 2026-11-20 00:00:00, item 3: the operator prefers Zen for LCM work and sets it as the Windows
 default; this switch is not LCM's task to doubt or correct). No browser path or browser choice in LCM code.
 
 ### Invariants and Exit Criteria
@@ -67,10 +67,10 @@ default; this switch is not LCM's task to doubt or correct). No browser path or 
 
 - Which displays count as fundamental, and which one is the root? ANSWERED by CRP-410: the registered standard displays
   (table `standard_displays`), root = the home page ShowHome.
-- One control name: ANSWERED (operator Gate 2 review 2026-11-20, item 4): the top control is "Back" (to the parent
+- One control name: ANSWERED (operator Gate 2 review 2026-11-20 00:00:00, item 4): the top control is "Back" (to the parent
   display); closing is done with the browser's own controls and never performs a back operation.
 
-## Operator Remarks From The Live Test (2026-11-20, Inventory Explorer Docs)
+## Operator Remarks From The Live Test (2026-11-20 00:00:00, Inventory Explorer Docs)
 
 > the contrast is such that the entire top section is unreadable in dark mode, and the switch to get into light
 > mode is missing. The area should be frozen, which it may be, but when the height of the display is reduced, it
@@ -83,25 +83,25 @@ Mapping: contrast and theme switch = B2, B5, B7; frozen area = B3; preview heigh
 the Close button of the document window; "n of m selected" moves into the frozen section; the document list
 scrolls and shares the height with the view area.
 
-## Absorbed From BUG-380 (operator 2026-11-20, Q1 A: cohort with this CRP)
+## Absorbed From BUG-380 (operator 2026-11-20 00:00:00, Q1 A: cohort with this CRP)
 
 Original rows quoted unchanged; they are closed with this CRP (RULE-LCM-031).
 
 | # | Found | What the operator saw | Cause (verified) | Requirement |
 |:---|:---|:---|:---|:---|
-| B2 | Inventory Viewer in dark mode (live test 2026-11-20) | text in the top third barely readable | contrast of the dark theme too low (not yet analysed) | Displays must be readable in both themes (DisplayStandardsPolicy) |
-| B3 | Inventory Explorer (live test 2026-11-20) | the header part is not frozen; it scrolls away | not analysed | header and filters stay visible while the table scrolls (DisplayStandardsPolicy) |
+| B2 | Inventory Viewer in dark mode (live test 2026-11-20 00:00:00) | text in the top third barely readable | contrast of the dark theme too low (not yet analysed) | Displays must be readable in both themes (DisplayStandardsPolicy) |
+| B3 | Inventory Explorer (live test 2026-11-20 00:00:00) | the header part is not frozen; it scrolls away | not analysed | header and filters stay visible while the table scrolls (DisplayStandardsPolicy) |
 | B4 | Inventory Explorer | the boxes (cards/fields) are far too big | not analysed | compact layout as in the other standard displays |
 | B5 | Inventory Explorer and standard displays in general | the dark/light mode switch is missing; it has not been showing in the standard displays for some time | not analysed | every standard display offers the theme switch |
 | B6 | Inventory Explorer table | the column headings are not selection drop-downs (no column filters) | not analysed | column headings work as filter drop-downs like in the other tables |
 | B7 | Inventory Explorer | contrast is low in some parts and not uniform (extends B2) | not analysed | uniform, readable contrast in both themes |
 | B8 | Inventory Explorer, Docs of LCM_AI | the document preview shows only about 10 lines, the space below stays mostly empty; one more line "0 of 4 selected" | not analysed | the preview uses the available height |
-| B10 | Inventory Explorer (live test 2026-11-20) | no button back to the Tools Explorer ("Back", in other displays sometimes "Close"), unlike the other displays | not analysed | uniform navigation to the parent display; the hierarchy itself is defined by CRP-381 |
+| B10 | Inventory Explorer (live test 2026-11-20 00:00:00) | no button back to the Tools Explorer ("Back", in other displays sometimes "Close"), unlike the other displays | not analysed | uniform navigation to the parent display; the hierarchy itself is defined by CRP-381 |
 
 ## Outcome (2026-12-20 14:17:56)
 
 - T1 / T2: delivered by CRP-410 (registry, home page, Back to the registered parent); this item adds: Open on the home
-  page opens a new tab (operator live remark 2026-12-20).
+  page opens a new tab (operator live remark 2026-12-20 00:00:00).
 - T3: item views with their own URL and title: hub `?Item=`, Inventory Explorer `?repo=` / `?repo=&doc=`,
   Rules Explorer `?Rule=`; browser Back and deep links (`window.LcmNav` in `assets/lcm-display-nav.js`).
 - T4: checked; the daemon opens displays with the Windows default browser, no LCM code chooses one.

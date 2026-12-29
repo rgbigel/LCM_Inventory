@@ -12,7 +12,7 @@
   Path: LCM_Inventory/tools/Show-Rules.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 10.8.8
-  Date: 2026-12-20
+  Date: 2026-12-20 00:00:00
   Implementation Choices (CRP-463): one row per rule entry with a filterable Check column (replaces
   docs/RuleChecks.md).
   Implementation Choices (CRP-390): the theme is the shared lcm_theme choice (light by default, RULE-DSP-002), no own

@@ -14,7 +14,7 @@
   Module: Archive-LcmDaemonLogs
   Path: LCM_Inventory/tools/Archive-LcmDaemonLogs.ps1
   Version: 10.8.0
-  Date: 2026-10-13
+  Date: 2026-10-13 00:00:00
 #>
 
 [CmdletBinding(SupportsShouldProcess = $true)]

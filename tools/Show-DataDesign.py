@@ -9,7 +9,7 @@ Purpose: ShowDataDesign Standard Display (CRP-411): per subsystem the live schem
 Path: LCM_Inventory/tools/Show-DataDesign.py
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-26
+Date: 2026-12-26 00:00:00
 ShortName: ShowDataDesign
 Implementation Choices (CRP-411):
   - One registered display (data_design) with the parameters ?subsystem=<name> (without it, all subsystems) and

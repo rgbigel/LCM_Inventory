@@ -5,7 +5,7 @@ Purpose: After a git operation a store is never rebuilt unasked; equal content n
 Path: LCM_Inventory/tests/test_lcm_db_store_after_git.py
 Authors: Rolf, Claude
 Version: 10.8.0
-Date: 2026-12-27
+Date: 2026-12-27 00:00:00
 """
 
 import os

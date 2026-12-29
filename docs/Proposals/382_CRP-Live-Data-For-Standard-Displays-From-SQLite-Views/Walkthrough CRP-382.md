@@ -1,7 +1,7 @@
 # Walkthrough: CRP-382 - Live Data For Standard Displays From SQLite Views
 
 Module: docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-SQLite-Views/Walkthrough CRP-382.md  
-Purpose: Path taken and test evidence of CRP-382 (segments S1-S3, operator GO 2026-12-19).  
+Purpose: Path taken and test evidence of CRP-382 (segments S1-S3, operator GO 2026-12-19 00:00:00).  
 Path: LCM_Inventory/docs/Proposals/382_CRP-Live-Data-For-Standard-Displays-From-SQLite-Views/Walkthrough CRP-382.md  
 Authors: Rolf, Claude  
 Version: 10.8.0  
@@ -10,7 +10,7 @@ Date: 2026-12-21 14:20:36
 
 ---
 
-## 1. Path Taken (S1-S3, 2026-12-19)
+## 1. Path Taken (S1-S3, 2026-12-19 00:00:00)
 
 - Sizing before the design: the ledger export in-process (`lcm_proposal_store.export_document`) takes about 150 ms
   for 391 rows (about 1 MB JSON); the document scan (1,254 keys, 635 folders) about 50 ms; `cm_activity.log` 278 KB;
@@ -20,7 +20,7 @@ Date: 2026-12-21 14:20:36
   so the service opens a short read-only connection per query instead of a resident one, and detects changes by file
   time and size. WAL is not switched on: a WAL side file left next to a replaced database can be applied to the new
   one. Operator decision 2026-12-19: WAL stays off.
-- Two read-path flaws found while answering the WAL question, fixed on operator instruction (2026-12-19): (1) the
+- Two read-path flaws found while answering the WAL question, fixed on operator instruction (2026-12-19 00:00:00): (1) the
   store writes the ledger text files (`docs/Proposals/_blobs`) after its commit, and the ledger revision covered only
   the database file, so an export taken in between kept old prose until the next ledger write: the revision now
   includes newest time and entry count of `_blobs`; (2) `export_document` ran its queries without one enclosing read
@@ -97,7 +97,7 @@ Date: 2026-12-21 14:20:36
 
 ## 4. Operator Live Test (S3)
 
-- 2026-12-19 operator: "382 ok". Finding: the hub's Strategies button showed the browser's JSON viewer (JSON / Raw
+- 2026-12-19 00:00:00 operator: "382 ok". Finding: the hub's Strategies button showed the browser's JSON viewer (JSON / Raw
   Data / Headers) without exit, Back or other buttons. Cause: the button pointed to `ShowStrategies.html`, no daemon
   route; the daemon answers an unknown path with its status JSON. Fixed: button -> `/strategies` (template 10.8.14,
   same cycle). Check of every rendered display page for `.html` targets that are no route: only this one.
@@ -106,7 +106,7 @@ Date: 2026-12-21 14:20:36
   items have none); completions since then name the item in the receipt message, which the hub finds. No change.
 - Rule title finding RULE-DSP-002: open item for S5 (Specification).
 
-## 5. Segment 4 (operator GO 2026-12-19)
+## 5. Segment 4 (operator GO 2026-12-19 00:00:00)
 
 ### Path Taken
 
@@ -157,7 +157,7 @@ Date: 2026-12-21 14:20:36
 - Operator 2026-12-19: "accept 382 segments 1-4, then publish" (acceptance without a separate S4 live test report).
   CRP-382 completes with S1-S4; S5, S6 and the open items moved to CRP-419.
 
-## Revision 1 (2026-12-21): Documentation Correction
+## Revision 1 (2026-12-21 00:00:00): Documentation Correction
 
 ### Path Taken
 
@@ -171,7 +171,7 @@ Date: 2026-12-21 14:20:36
   (`Invoke-ProposalAction.ps1` through the daemon); `-h` of `Invoke-LCM_Push.ps1`, `Invoke-LCM_Audit.ps1`,
   `Show-LCM_Readiness.ps1`, `Submit-ReviewResult.ps1`; `Set-LcmMachineRegistry.ps1` namespace check; no
   `.agents/hooks.json`.
-- Documentation gap audit (operator request 2026-12-21): 161 completed / pushed items from 200; 21 with commits changing
+- Documentation gap audit (operator request 2026-12-21 00:00:00): 161 completed / pushed items from 200; 21 with commits changing
   code without a main document; operator decisions Q2 A (confirmed gaps carried here), Q3 yes (mechanical rows marked).
 - Edits as one scripted pass with marker-bounded block replacements; dry run first (all anchors matched), then written.
 

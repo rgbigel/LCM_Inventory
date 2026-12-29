@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Tests of the standard display registry (CRP-410): route and id lookup, artifact path
                  containment, Back target injection, home page for browsers at /.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-15
-LAST MODIFIED  : 2026-12-18
+DATE CREATED   : 2026-12-15 00:00:00
+LAST MODIFIED  : 2026-12-18 00:00:00
 VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

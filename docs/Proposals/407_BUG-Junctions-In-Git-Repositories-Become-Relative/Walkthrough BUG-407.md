@@ -11,7 +11,7 @@ Date: 2026-12-14 17:44:09
 ---
 
 ## Gate bypass (RULE-REV-001 exception 1, RULE-LCM-008)
-Operator 2026-12-14 ("register an Immediate BUG ... force all changes, shortcutting LCM rules ... do no formal review"): explicit IMMEDIATELY / FORCE. Visual review (BCR) waived; no full test suite. Logged here and in the ledger details. Syntax, language rules and targeted tests still ran (an exception waives only visual inspection).
+Operator 2026-12-14 00:00:00 ("register an Immediate BUG ... force all changes, shortcutting LCM rules ... do no formal review"): explicit IMMEDIATELY / FORCE. Visual review (BCR) waived; no full test suite. Logged here and in the ledger details. Syntax, language rules and targeted tests still ran (an exception waives only visual inspection).
 
 ## Deviations and decisions
 - First `-Immediately` attempt failed (ShapeError `identity_history`); the item ran as CRP-407 until the fix. Operator correction: IMMEDIATELY is an order to change, nothing is made conditional on it. After the fix the item is `BUG-407` (bundle and documents renamed by the new `Rename-LcmProposalBundleToBug`).
@@ -34,7 +34,7 @@ Operator 2026-12-14 ("register an Immediate BUG ... force all changes, shortcutt
 - `lcm_rule_drift.py`: no drift (7 hash rows updated); `lcm_lifecycle_tables.py --action check`: OK; `lcm_doc_check.py audit`: 0 discrepancies.
 - Smoke-test residue removed: the `ReplaceByJunction.ps1` test had appended its run to `LCM_Tools/tools/ReplaceByJunction_History.json`; entry removed, file equal to HEAD.
 
-## Change Inventory (git, 2026-12-14)
+## Change Inventory (git, 2026-12-14 00:00:00)
 
 Source: `git status --porcelain --untracked-files=all` and `git diff --numstat HEAD` per repository, taken before the commits of CRP-398 and BUG-407 (both uncommitted in the same working tree). Tag = item the file belongs to (`both` = changed by both items; `admin` = administration and session data, RULE-EFF-001/002, and changes made by neither item: `bcr_baselines.json`, the `Updated:` stamp of `LCM_Inventory/docs/README.md`). Lines of new files = file length. Links are not tracked by Git; their effect is in the link table. The root repository also tracks five files below `LCM_Tools/` (README and docs), so the two changed `LCM_Tools/docs` files appear under `(root)` and `LCM_Tools` (pre-existing double tracking).
 

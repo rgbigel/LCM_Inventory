@@ -5,7 +5,7 @@ Purpose: Sandbox open items carried from CRP-477
 Path: LCM_Inventory/docs/Proposals/479_CRP-Sandbox-open-items-carried-from-CRP-477/Specification CRP-479.md  
 Authors: rgbig, Claude  
 Version: 10.8  
-Status: Suggested  
+Status: Withdrawn  
 Date: 2026-12-29 16:46:19
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: rgbig, Claude
 Date: 2026-12-29 16:46:19
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: Withdrawn
+Plan-State: withdrawn
+Progress-State: deferred
 Priority: 5
 App-ID: None
 ```
@@ -52,8 +52,8 @@ than invent or infer, and avoid unnecessary complexity.
 - init still builds do.exe; remove that step now that the live do.exe holds the sandbox logic. Ports chosen at run time instead of rewritten.
 - Completion can re-add a removed submodule reference in the root repository (seen with BUG-478).
 - Unit test test_lcm_atoms.test_scan_records_real_calls_only: one unexplained error in a combined run.
-- Found in code reading 2026-12-29 (not tried; predates CRP-477): a single command that only names a listed atom as an argument is judged like a call of it, so another program could be run elevated (src/do/elevation.go namedAtoms / verifyLegalElevation). Needs an operator decision (BUG).
-- Many lcm_data_service.py processes serve port 9877 at once (nine seen 2026-12-29).
+- Found in code reading 2026-12-29 00:00:00 (not tried; predates CRP-477): a single command that only names a listed atom as an argument is judged like a call of it, so another program could be run elevated (src/do/elevation.go namedAtoms / verifyLegalElevation). Needs an operator decision (BUG).
+- Many lcm_data_service.py processes serve port 9877 at once (nine seen 2026-12-29 00:00:00).
 
 - Recheck the d:\Tools to sandbox drive rewrite (files, tools.db, PATH) for non-portable tools; live-check the Copilot D: guard and the Python extension message.
-- Cause of the re-added reference: tools/Submit-ReviewResult.ps1 'git reset -q' undoes a staged 'git rm --cached'; a removal-only change then has nothing to commit and stops the completion (seen 2026-12-29 at CRP-477).
+- Cause of the re-added reference: tools/Submit-ReviewResult.ps1 'git reset -q' undoes a staged 'git rm --cached'; a removal-only change then has nothing to commit and stops the completion (seen 2026-12-29 00:00:00 at CRP-477).

@@ -4,8 +4,8 @@ FILE NAME      : winutil.go
 PACKAGE        : main
 DESCRIPTION    : Windows platform utilities, process attributes, and Win32 interop.
 AUTHOR         : Rolf
-DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-12-21
+DATE CREATED   : 2026-11-11 00:00:00
+LAST MODIFIED  : 2026-12-21 00:00:00
 VERSION        : 10.2.6
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

@@ -11,7 +11,7 @@
   Path: tools/Show-CmdFolderAnalysis.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.1
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER Path
   Target directory to analyze (default: D:\OneDrive\cmd). Supports D:\@cmd, D:\OneDrive\cmd\@Repair, etc.
 .PARAMETER NoLaunch

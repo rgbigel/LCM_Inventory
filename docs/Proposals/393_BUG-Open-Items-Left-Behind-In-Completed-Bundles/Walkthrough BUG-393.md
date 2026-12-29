@@ -20,9 +20,9 @@ Date: 2026-12-09 18:35:00
 - Sweep result before the carry-over: 29 entries in 9 closed bundles (plus 10 work-list entries of the
   Specification with wording outside the patterns, judged by hand).
 
-## 2. T1 / T2: dispositions (2026-12-09)
+## 2. T1 / T2: dispositions (2026-12-09 00:00:00)
 
-Decided by Claude under the operator's general acceptance of 2026-11-20 (carry or DONE with evidence); no DROP was
+Decided by Claude under the operator's general acceptance of 2026-11-20 00:00:00 (carry or DONE with evidence); no DROP was
 needed, so no operator decision was required.
 
 | Disposition | Entries |
@@ -38,7 +38,7 @@ needed, so no operator decision was required.
 | -> CRP-343 | CRP-361 admin level of `Set-LcmWindowZone.py` |
 | -> CRP-371 | BUG-370 absolute hook path in `.claude/settings.json` |
 | -> CRP-374 | CRP-366 inline Python `-c` in four PowerShell tools |
-| -> CRP-382 | CRP-386 display page (B) (already carried 2026-12-01; pointer added) |
+| -> CRP-382 | CRP-386 display page (B) (already carried 2026-12-01 00:00:00; pointer added) |
 
 - Mechanics: `scratchpad/bug393/carry_open_items.py` (exact fragment check per line, nothing written unless all
   entries match): pointer or DONE marker appended to the source line in 20 closed bundles (no other change);

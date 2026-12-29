@@ -7,8 +7,8 @@ DESCRIPTION    : Resident data service of the standard displays (CRP-382 decisio
                  restarts it, stops it on /stop and forwards GET /data/<view> to it (same origin as the
                  pages). Live displays (registry column data_views) get their revision and payload from it.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-19
-LAST MODIFIED  : 2026-12-19
+DATE CREATED   : 2026-12-19 00:00:00
+LAST MODIFIED  : 2026-12-19 00:00:00
 VERSION        : 10.2.15
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

@@ -3,7 +3,7 @@
 ## 1. Executive Summary & Problem Context
 Invoke-ProposalAction -Action bcr COH-331 (6 members) ran one BCR per member instead of one joint cohort BCR (RULE-LCM-002): 6 remounts of the same 07-07 image and 6 Beyond Compare windows within 6 min. Staleness check compares snapshotSaved 2026-11-14 22:37:12 instead of the mounted image date, so F: is always stale (RULE-REV-012). Members were not moved to in_review.
 
-Corrected cause (2026-11-17): the decision uses the newest internal log inside the image, not `snapshotSaved` (see Specification section 1).
+Corrected cause (2026-11-17 00:00:00): the decision uses the newest internal log inside the image, not `snapshotSaved` (see Specification section 1).
 
 ## 2. Gate 0 Traceability
 - Map each implementation component and verification activity to the accepted Gate 0 target-state clause.

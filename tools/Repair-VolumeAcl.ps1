@@ -18,7 +18,7 @@
   Path: General_Tools\Repair-VolumeAcl.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 10.8.1
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER TargetVolume
   The drive letter or root path to repair (e.g. 'D:', 'A:', 'E:'). Defaults to 'D:'.
 .PARAMETER SkipFolders

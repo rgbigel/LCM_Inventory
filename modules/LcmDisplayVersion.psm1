@@ -4,7 +4,7 @@ Purpose: Read authoritative constructing-script and template semantic versions.
 Path: modules/LcmDisplayVersion.psm1
 Authors: Rolf, Copilot
 Version: 10.8.1
-Date: 2026-10-21
+Date: 2026-10-21 00:00:00
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'

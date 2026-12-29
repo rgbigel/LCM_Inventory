@@ -42,7 +42,7 @@ than invent or infer, and avoid unnecessary complexity.
 ## 3. Technical Requirements & Invariants
 - Invariant 1: Must conform to LCM governance standards.
 
-## 4. Operator Correction and Rule Codification (2026-11-17)
+## 4. Operator Correction and Rule Codification (2026-11-17 00:00:00)
 > correction for bug-342: corrections for version alignments NEVER need CRP or BUG generation. Reason: the consistency mechanism of CM mandate these changes automatically. So while BUG 342 is superfluous, it does no harm, so I ask you to codify this rule limitation IMMEDIATELY under BUG 342, then DOIT 342 = Complete 342
 
 - Codified as `RULE-REV-007` item 4 (Version Alignment Exemption, `ReviewCommitGovernancePolicy.md` 10.3.1) and `RULE-LCM-010` item 4 (exception pointer, `ProposalReviewFlowPolicy.md` 10.3.1); synced per `RULE-AUTH-002`: root `AGENTS.md`, `LCM_AI/docs/LCM-Rules-Cross-Reference.md`, Claude adapter `.claude/rules/process/` (2 files), `.claude/translation/CANONICAL_HASHES.md`. `GEMINI.md` carries no REV-007/LCM-010 text (export refreshed at push, `RULE-LCM-013`).

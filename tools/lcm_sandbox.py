@@ -6,7 +6,7 @@ Purpose: new / init / deinit / relocate (sandbox setup, reversal and move), tran
 Path: LCM_Inventory/tools/lcm_sandbox.py
 Authors: Rolf, Claude (Anthropic)
 Version: 10.8.0
-Date: 2026-12-28
+Date: 2026-12-28 00:00:00
 Implementation Choices (CRP-477):
     - System tools are not sandboxed: non-portable software (Go, Python) does not run complete from a mounted
       image, so D:\\Tools is never rewritten, the sandbox uses it, and the hook lets the sandbox AI name it.

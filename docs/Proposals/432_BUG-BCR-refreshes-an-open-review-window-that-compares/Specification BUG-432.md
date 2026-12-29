@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Operator 2026-12-22 (BUG-429 review): bcr_baselines.json names the newest baseline on G: (identity 2026-12-21 14:29:52), but BCR for BUG-429 refreshed the review window opened yesterday against F: (identity 2026-12-20 16:15:12), so the review compared the older baseline. RULE-REV-012: without a pin the newest completed image is the baseline; a refresh is only for the same review (same compare roots). Target: an open window whose baseline is not the one BCR resolves is not refreshed; BCR opens the review against the resolved baseline (the old window is left to the operator, never closed by the tool).
+Operator 2026-12-22 00:00:00 (BUG-429 review): bcr_baselines.json names the newest baseline on G: (identity 2026-12-21 14:29:52), but BCR for BUG-429 refreshed the review window opened yesterday against F: (identity 2026-12-20 16:15:12), so the review compared the older baseline. RULE-REV-012: without a pin the newest completed image is the baseline; a refresh is only for the same review (same compare roots). Target: an open window whose baseline is not the one BCR resolves is not refreshed; BCR opens the review against the resolved baseline (the old window is left to the operator, never closed by the tool).
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract
@@ -40,7 +40,7 @@ Operator 2026-12-22 (BUG-429 review): bcr_baselines.json names the newest baseli
 ### Invariants and Exit Criteria
 
 - RULE-REV-012 unchanged: refresh instead of relaunch for the same review (same compare roots); no window closed by a tool.
-- Logs 2026-12-22 (evidence): 10:03 the F: window (PID 2472) was correctly not reused, a G: window (PID 2724) was opened;
+- Logs 2026-12-22 00:00:00 (evidence): 10:03 the F: window (PID 2472) was correctly not reused, a G: window (PID 2724) was opened;
   14:47 a window BCR had not started (PID 31012) was adopted by the title fallback after the recorded one had closed.
 - Parser clean; Pester BcrReviewWindowRecord (new cases) and MacriumBcrReview green.
 

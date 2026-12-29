@@ -10,7 +10,7 @@
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.3
   Implementation Choices (CRP-358 step 4): the ledger is read and written through Read-/Write-LcmProposalDocument (live path = proposals.db).
-  Date: 2026-12-01
+  Date: 2026-12-01 00:00:00
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 #>
 

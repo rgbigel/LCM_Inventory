@@ -6,7 +6,7 @@ Title: Operator-Authorized Lifecycle Switches and Flow Traceability (Consolidate
 Scope: LCM_AI and LCM_Inventory
 Baseline-Version: 10.2.0
 Author: rgbig
-Date: 2026-10-17
+Date: 2026-10-17 00:00:00
 Status: Superseded
 Plan-State: superseded
 Progress-State: superseded

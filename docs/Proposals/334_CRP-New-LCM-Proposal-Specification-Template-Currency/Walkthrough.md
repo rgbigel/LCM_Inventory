@@ -9,7 +9,7 @@ Date: 2026-11-15 16:42:43
 
 ---
 
-| Check (2026-11-15) | Result |
+| Check (2026-11-15 00:00:00) | Result |
 |:---|:---|
 | Parse `ProposalManager.psm1` | 0 errors |
 | Sandbox (temp workspace + `LCM_PROPOSAL_STORE_PATH`), `-Priority 7`, version only in `version.json` | ledger priority 7 / version 10.6.4; Specification `Priority: 7`, `Baseline-Version: 10.6.4`, DOX `Module:` and `Version:` lines present |

@@ -28,7 +28,7 @@ App-ID: None
 
 - Every call goes through `do.exe`; `do.exe` decides whether the daemon is needed. Simple calls (same rights, same desktop) run locally; the daemon stays the back end for the cases only it can serve.
 - Why: more control (one entry point, one log, one intent registry) without the daemon's cost for simple cases (round trip, key, token duplication, dependency on a running daemon).
-- Relation to CRP-343: CRP-343 segment 2 provides the decision function this CRP reuses; planned back-to-back (operator 2026-11-18).
+- Relation to CRP-343: CRP-343 segment 2 provides the decision function this CRP reuses; planned back-to-back (operator 2026-11-18 00:00:00).
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract
@@ -74,4 +74,4 @@ T6 Window-placement atom: a registered intent places a started window in a named
 
 > A, register DO-Little as new CRP. but think of this as an intended goal that crp 343 makes simpler rather than more complex. we will do them back-to-back if possible
 
-(Operator, 2026-11-18.)
+(Operator, 2026-11-18 00:00:00.)

@@ -2,7 +2,7 @@
 
 ## Current Lifecycle Position
 
-- `SUGGESTED`: registered on 2026-10-13.
+- `SUGGESTED`: registered on 2026-10-13 00:00:00.
 - `SCOPED`: entered by the operator command `Proceed`.
 - `IN_PROGRESS`: activated by the operator command `DO 247`.
 

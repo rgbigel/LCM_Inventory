@@ -26,14 +26,14 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-The operator wrote "show date ... first, then: /goodmorning" (2026-11-20). Claude could not run the skill: the
+The operator wrote "show date ... first, then: /goodmorning" (2026-11-20 00:00:00). Claude could not run the skill: the
 frontmatter of `LCM_AI/.claude/skills/goodmorning/SKILL.md` and `.../goodnight/SKILL.md` carries
-`disable-model-invocation: true`. Claude set this flag on 2026-11-14 (commit `0b5b6f2`) to enforce the then
-operator-exclusive GoodMorning (RULE-CTX-006 at `2bebbaa`). CRP-350 (2026-11-17) allowed AI hosts to run
+`disable-model-invocation: true`. Claude set this flag on 2026-11-14 00:00:00 (commit `0b5b6f2`) to enforce the then
+operator-exclusive GoodMorning (RULE-CTX-006 at `2bebbaa`). CRP-350 (2026-11-17 00:00:00) allowed AI hosts to run
 GoodMorning / GoodNight on explicit operator instruction (RULE-LCM-030 (6)), but the flag was not removed. It now
 blocks exactly what the rule allows; "never on the AI's own initiative" is a behavioural rule and needs no flag.
 
-Carried along (operator 2026-11-20, decision B): every newly started Claude session is named after its start
+Carried along (operator 2026-11-20 00:00:00, decision B): every newly started Claude session is named after its start
 timestamp (`YYYY-MM-DD HH:mm:ss`) by a SessionStart hook.
 
 - Review: this Specification and the two changed skill files, the new hook and `.claude/settings.json`.

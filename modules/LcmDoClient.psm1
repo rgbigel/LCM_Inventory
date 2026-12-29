@@ -9,7 +9,7 @@
   Path: LCM_Inventory/modules/LcmDoClient.psm1
   Authors: Rolf, Claude
   Version: 10.8.5
-  Date: 2026-11-17
+  Date: 2026-11-17 00:00:00
   Rule: RULE-ELEV-006, RULE-PS-025 (CRP-343 D2)
   Implementation Choices (CRP-343): the key is never logged or returned to callers; a listener
            that is not the expected do.exe gets no key (the request is still sent, unauthenticated,

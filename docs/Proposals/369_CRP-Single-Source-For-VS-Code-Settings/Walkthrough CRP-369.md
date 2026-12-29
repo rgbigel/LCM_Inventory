@@ -13,7 +13,7 @@ Date: 2026-11-19 17:43:45
 
 | Repository copy | Keys not in the root file | Disposition |
 |:---|:---|:---|
-| AuthorizeMasterUser | `powershell.pester.pesterVersion`, `powershell.scriptAnalysis.enable` | dropped (operator 2026-11-19) |
+| AuthorizeMasterUser | `powershell.pester.pesterVersion`, `powershell.scriptAnalysis.enable` | dropped (operator 2026-11-19 00:00:00) |
 | BGMSAMVInv | none | - |
 | BackgroundModifier | none | - |
 | BootEntryManager | none | - |
@@ -26,5 +26,5 @@ Date: 2026-11-19 17:43:45
 | Check | Result |
 |:---|:---|
 | `settings.json` files below the git root after the change | root and OutlookVBAConversion only (exit criterion) |
-| Root file | unchanged, parses as JSONC (checked 2026-11-19 with all settings files) |
+| Root file | unchanged, parses as JSONC (checked 2026-11-19 00:00:00 with all settings files) |
 | Workspace behaviour | unchanged: `Solution.code-workspace` has the git root as the only repository folder, so VS Code applied only the root file before and after |

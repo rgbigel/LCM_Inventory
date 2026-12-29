@@ -4,7 +4,7 @@ Purpose: Verify HTTP launch arguments, daemon readiness and explicit failure beh
 Path: tests/LcmStandardDisplay.Tests.ps1
 Authors: Rolf, Copilot
 Version: 10.8.1
-Date: 2026-11-19
+Date: 2026-11-19 00:00:00
   Implementation Choices (BUG-364): the desktop fast path is asserted at the daemon /open call (mocked), not at Start-Process.
 #>
 BeforeAll {

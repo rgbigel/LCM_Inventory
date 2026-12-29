@@ -6,8 +6,8 @@ DESCRIPTION    : Caller authentication for the DO daemon (CRP-343, decision D2 A
                  per-boot key file, key check on state-changing routes, key injection
                  into the daemon's own HTML pages.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-12-22
+DATE CREATED   : 2026-11-17 00:00:00
+LAST MODIFIED  : 2026-12-22 00:00:00
 VERSION        : 10.2.5
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)

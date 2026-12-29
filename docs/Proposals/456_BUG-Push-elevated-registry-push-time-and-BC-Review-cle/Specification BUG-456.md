@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Operator 2026-12-27, two corrections to the publish run:
+Operator 2026-12-27 00:00:00, two corrections to the publish run:
 1. Beyond Compare does not need the `BC_Review` scratch folders; they are cleaned up also while it runs.
 2. The push time write to `HKLM\SOFTWARE\LCM\MRPushTimeStamp` is authorized and goes through DO.
 
@@ -35,7 +35,7 @@ Review: this Specification and the Walkthrough (live test open).
 ### Target State
 - The post-push cleanup removes all `BC_Review` folders; neither it nor the scratch cleanup skips them because Beyond Compare runs.
 - `review-window.json` and, while a cohort is open, the cohort review folders stay.
-- `Invoke-LCM_Push.ps1` writes the push time through DO with `Set-LcmMachineRegistry.ps1` and warns when DO reports a refusal or an error; no read-back (operator 2026-12-27).
+- `Invoke-LCM_Push.ps1` writes the push time through DO with `Set-LcmMachineRegistry.ps1` and warns when DO reports a refusal or an error; no read-back (operator 2026-12-27 00:00:00).
 
 ### Invariants and Exit Criteria
 - `tests/test_lcm_scratch_cleanup.py` passes.

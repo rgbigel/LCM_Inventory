@@ -28,7 +28,7 @@ App-ID: None
 
 Create the new LCM-governed repository `Rename_ByContent` in `Git_Repositories`. It renames files (account statements first, any text-based source later) from values extracted from their content and filename, driven only by `NamePatterns.json`; new banks, accounts or document types need no code change.
 
-The operator first design is stored verbatim in [reference/Requirements-draft-2026-12-09.md](reference/Requirements-draft-2026-12-09.md) and becomes `Rename_ByContent/docs/Requirements.md` with the adaptations in section 3. The live configuration `D:\OneDrive\Documents\Briefe\Auszüge\NamePatterns.json` already exists and equals the draft example (checked 2026-12-09).
+The operator first design is stored verbatim in [reference/Requirements-draft-2026-12-09.md](reference/Requirements-draft-2026-12-09.md) and becomes `Rename_ByContent/docs/Requirements.md` with the adaptations in section 3. The live configuration `D:\OneDrive\Documents\Briefe\Auszüge\NamePatterns.json` already exists and equals the draft example (checked 2026-12-09 00:00:00).
 
 - Review: this Specification (sections 5 and 6 new at Gate 2) and the Walkthrough (deviations made without the
   operator: interpreter, `.githooks` junction, root `.gitignore` entry). No Implementation Plan (nothing beyond
@@ -125,7 +125,7 @@ The operator first design is stored verbatim in [reference/Requirements-draft-20
 | 4 | Run step 2 again | 37 `Skipped`, nothing renamed (SkipOKNames) | T2 |
 | 5 | After Q2: `Rename_ByContent.cmd --dry-run --profile BankPSD` | Matches the Q2 result (option A/B), or unchanged warnings (C) | E4 |
 
-## 7. Operator Acceptance (2026-12-09)
+## 7. Operator Acceptance (2026-12-09 00:00:00)
 
 - Live test accepted (run 2, steps 1-4 passed, step 5 skipped by Q2). Removed on instruction (option A): the duplicates
   `2026-05 Visa-01.pdf` and `2026-06 Visa-01.pdf` (byte-identical to their originals, checked again right before

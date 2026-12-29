@@ -15,10 +15,10 @@ Date: 2026-12-26 14:44:54
 1. **PowerShell Runtime**: Must execute on **PowerShell 7.4+ (`pwsh`)** with `Set-StrictMode -Version Latest` and `$ErrorActionPreference = 'Stop'`. Windows PowerShell 5.1 is prohibited.
 2. **Operating System**: Windows 11 64-bit with NTFS file system supporting directory symbolic links (workspace links, relative targets; Windows Developer Mode or SeCreateSymbolicLinkPrivilege to create them) and volume mount points.
 3. **Execution Privilege**: Default un-elevated (User) context. Tools requiring administrator privileges must route through `Start-ScriptProcessElevated.ps1` with the non-auto-close invariant (`RULE-ELEV-001` - `006`).
-   Status 2026-12-22 (CRP-422 Part 1): elevation goes through the DO gateway (`DoT/do.exe -elevated`, RULE-ELEV-006);
+   Status 2026-12-22 00:00:00 (CRP-422 Part 1): elevation goes through the DO gateway (`DoT/do.exe -elevated`, RULE-ELEV-006);
    `Start-ScriptProcessElevated.ps1` is not used; requirements in REQ-WINV-016 and REQ-WINV-019.
 4. **Encoding & Line Endings**: UTF-8 without BOM, CRLF line endings, 2-space JSON and Markdown indentation (`INVARIANT-RULES`).
-   Status 2026-12-22 (CRP-422): LF line endings; CRLF only for `*.cmd`, `*.bat`, ANSI `*.reg` and VBA exports
+   Status 2026-12-22 00:00:00 (CRP-422): LF line endings; CRLF only for `*.cmd`, `*.bat`, ANSI `*.reg` and VBA exports
    (INVARIANT-RULES newline-lf, canonical since BUG-365).
 5. **Build Requisites of `DoT/do.exe` (CRP-430)**: the Go toolchain (`go`) and go-winres (`go-winres`,
    `go install github.com/tc-hib/go-winres@v0.3.3`) `MUST` be registered in the tools.db table `runtimes`; every build
@@ -61,7 +61,7 @@ Date: 2026-12-26 14:44:54
 
 ### REQ-WINV-005: Lockstep Multi-Repository Push (`RULE-LCM-013`)
 - `Invoke-LCM_Push.ps1` `MUST` conduct pre-push validation (Gemini rules export and tool catalog synchronization).
-- It `MUST` iterate across all ahead repositories, execute `git push origin <branch>`, log structured audit records to `logs/cm_activity.log`, and transition completed proposals to `pushed`. A completed proposal `MUST NOT` become `pushed` while one of its repositories (origin plus completed review obligations) still holds local commits; a `-Repositories` list narrower than those repositories `MUST` widen to them (lockstep; repositories held until LCM convergence excepted; CRP-406 revision 2). A repository with commits but without a remote `MUST` get a private GitHub remote (owner of the `LCM_Inventory` remote) created by the push, whose first push sets the upstream; held repositories excepted (operator 2026-12-15, CRP-406 revision 3). A remote without upstream `MUST` get it with the push. `-OverwriteRemote` `MUST` replace a remote history only for explicitly named repositories outside the LCM core (operator decision per case) and `MUST` refuse the LCM core (CRP-406 revision 4). Publish is not push: every `PUBLISH` `MUST` pass the general readiness check (`Test-GeneralReadiness.ps1`, own files only) for each repository before its remote is created or pushed; a failing repository `MUST NOT` be published (RULE-LCM-013 item 4).
+- It `MUST` iterate across all ahead repositories, execute `git push origin <branch>`, log structured audit records to `logs/cm_activity.log`, and transition completed proposals to `pushed`. A completed proposal `MUST NOT` become `pushed` while one of its repositories (origin plus completed review obligations) still holds local commits; a `-Repositories` list narrower than those repositories `MUST` widen to them (lockstep; repositories held until LCM convergence excepted; CRP-406 revision 2). A repository with commits but without a remote `MUST` get a private GitHub remote (owner of the `LCM_Inventory` remote) created by the push, whose first push sets the upstream; held repositories excepted (operator 2026-12-15 00:00:00, CRP-406 revision 3). A remote without upstream `MUST` get it with the push. `-OverwriteRemote` `MUST` replace a remote history only for explicitly named repositories outside the LCM core (operator decision per case) and `MUST` refuse the LCM core (CRP-406 revision 4). Publish is not push: every `PUBLISH` `MUST` pass the general readiness check (`Test-GeneralReadiness.ps1`, own files only) for each repository before its remote is created or pushed; a failing repository `MUST NOT` be published (RULE-LCM-013 item 4).
 - **Directional Lockstep Invariant (`LCM_Shared` <-> `LCM_Inventory`)**: Any code, atom, or documentation change in `LCM_Shared` updates its repository version and commit hash, which `MUST` be reflected in `LCM_Inventory` (`inventory.json`). Therefore, pushing `LCM_Shared` without simultaneously pushing `LCM_Inventory` is prohibited. Conversely, pushing `LCM_Inventory` in isolation is valid for routine inventory data, audit receipts, and telemetry commits, *unless* an inventory tool change or contract update modifies/inspects `LCM_Shared`, which again couples both in lockstep.
 
 ### REQ-WINV-006: Runtime Presentation Artifact Isolation (`RULE-DSP-008` / `CRP-156`)
@@ -81,7 +81,7 @@ All interactive viewers in `LCM_Inventory` (such as `Show-LcmControl.ps1`, `Show
 6. **Home Page And Hierarchy (CRP-410)**: Every standard display is registered once (table `standard_displays`) and reachable from the home page `ShowHome` (`/`, `/home`), grouped by subsystem and ordered by significance; a display that needs outside settings first is called up through its caller page. A click on a display name on the home page does what its call-up does. Back `MUST` lead to the registered parent display (a top-level display to its subsystem group on the home page), not to the browser history.
 7. **Display Contract (CRP-390)**: Every standard display `MUST` follow one contract: one theme choice for all displays (`localStorage` `lcm_theme`, light by default, `RULE-DSP-002`; a change applies to every open display), the canonical light palette (`RULE-DSP-001`) and a readable dark palette; one group of standard controls at the right end of the header with one label set in the order Theme, Print, Refresh, Help, Back (Back not on the home page); a header that stays visible while the content scrolls (frozen); compact layout; tables with filter drop-downs in the column headings where the columns hold values to choose from; preview areas that use the available height; every action control shows its execution output. `tools/lcm_display_contract_check.py` checks the mechanical part of the contract on every registered display; readability, contrast and layout stay a live test.
 8. **Item Views In The Browser History (CRP-381)**: An item view inside a display (a CRP or cohort selected in the Control Hub, the documents of a repository and one document in the Inventory Explorer, a rule file in the Rules Explorer) `MUST` have its own URL and page title naming the item, so the browser history lists it; opening that URL `MUST` show the item (deep link) and browser Back `MUST` return to the previous view. Displays open in the Windows default browser; LCM `MUST NOT` choose, override or check the browser. Open on the home page opens the display in a new tab; the home page stays.
-9. **Open Display Tab To The Front (CRP-414)**: Opening a standard display through LCM (`Open-LcmStandardDisplay`, the `Show*` macros) while it is already open in a browser tab, also a background tab, `MUST` switch to that tab (loading the asked URL when it differs) and bring its window to the front instead of opening a new tab, provided the browser extension LCM Display Tabs is installed (prerequisite, `install/Installation.md`); without it the display opens in a new tab as before, never an error. The extension `MUST` read or change only tabs of the daemon's own address. When Edge is the default browser or has an open window, the check `MUST` also verify the extension in Edge, and an Edge variant that works the same way `MUST` be available (operator 2026-12-20).
+9. **Open Display Tab To The Front (CRP-414)**: Opening a standard display through LCM (`Open-LcmStandardDisplay`, the `Show*` macros) while it is already open in a browser tab, also a background tab, `MUST` switch to that tab (loading the asked URL when it differs) and bring its window to the front instead of opening a new tab, provided the browser extension LCM Display Tabs is installed (prerequisite, `install/Installation.md`); without it the display opens in a new tab as before, never an error. The extension `MUST` read or change only tabs of the daemon's own address. When Edge is the default browser or has an open window, the check `MUST` also verify the extension in Edge, and an Edge variant that works the same way `MUST` be available (operator 2026-12-20 00:00:00).
 
 ---
 
@@ -102,7 +102,7 @@ All interactive viewers in `LCM_Inventory` (such as `Show-LcmControl.ps1`, `Show
 
 ### REQ-WINV-009: Granular Atom Inventory (`ShowAtoms`)
 - `LCM_Inventory` `MUST` host `Show-Atoms.py` (`ShowAtoms`) to catalogue pure, reusable atomic functions ("Atoms") with their test coverage, Pester test links, and consumption metrics.
-- Status 2026-12-15 (CRP-363): `ShowAtoms` exists as `tools/Show-Atoms.py` for the atoms of the tool store (`tools.db`): each atom with its elevation, the owning tool and its level as text, intent keys, permitted callers, the callers found by the call scan and open CRP-343 consistency conflicts. The catalogue of atomic functions with test coverage above stays a draft concept.
+- Status 2026-12-15 00:00:00 (CRP-363): `ShowAtoms` exists as `tools/Show-Atoms.py` for the atoms of the tool store (`tools.db`): each atom with its elevation, the owning tool and its level as text, intent keys, permitted callers, the callers found by the call scan and open CRP-343 consistency conflicts. The catalogue of atomic functions with test coverage above stays a draft concept.
 
 ### REQ-WINV-010: Constituent Component Version Registry
 - `LCM_Inventory` `MUST` maintain an authoritative registry (`inventory.json`) recording the exact versions, commit hashes, and dependency states of all external satellite modules (e.g., `LCM_Shared`), while allowing each satellite module repository to maintain its own independent source code versioning lifecycle.
@@ -182,7 +182,7 @@ commit.
   resolved target, member dispositions, synchronization/no-op result, BCR
   result, and failure reason in both result UI and append-only audit evidence.
 
-### REQ-WINV-014: Proposal Bundle Document Roles (operator 2026-11-18)
+### REQ-WINV-014: Proposal Bundle Document Roles (operator 2026-11-18 00:00:00)
 
 - Each bundle document MUST have its own content and MUST NOT repeat the text
   of another bundle document:
@@ -193,7 +193,7 @@ commit.
   - `Walkthrough.md`: the path actually taken (deviations, decisions made
     without the operator, issues on the way) and the test evidence.
 - Open items MUST be specified (Specification target state or Implementation
-  Plan step), never left in the Walkthrough (operator 2026-11-18).
+  Plan step), never left in the Walkthrough (operator 2026-11-18 00:00:00).
 - Operator live tests are guided step by step in the chat; they are not part of
   the bundle documents. The Walkthrough records their results (date, check,
   result).
@@ -208,7 +208,7 @@ commit.
 - The Executive Summary of `Specification.md` MUST state briefly whether, and
   why, the Implementation Plan or the Walkthrough needs review. Without such a
   statement the operator reviews only the Specification.
-- Rule candidate: RULE-LCM-009 (learned advice, accepted 2026-11-18).
+- Rule candidate: RULE-LCM-009 (learned advice, accepted 2026-11-18 00:00:00).
 
 ### REQ-WINV-015: BCR Baseline Choice, Pin and Side-by-Side Mounts (`RULE-REV-012`, CRP-397)
 
@@ -312,7 +312,7 @@ Elevation (CRP-427, RULE-ELEV-001):
 - Daemon pages MUST carry the daemon key only for same-origin requests; after a daemon restart a page MUST renew its key
   and repeat a refused request at most once; a foreign origin MUST NOT obtain the key (BUG-433).
 
-### REQ-WINV-020: Publish Criterion (CRP-439, operator 2026-12-22)
+### REQ-WINV-020: Publish Criterion (CRP-439, operator 2026-12-22 00:00:00)
 
 - PUBLISH MUST push every governed repository (LCM core or classified governed) with commits not on its remote when it
   passes the general readiness check; there is no held repository.

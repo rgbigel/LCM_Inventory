@@ -52,4 +52,4 @@ BUG: target inherent in the defect (RULE-GOAL-002). Operator 2026-11-17: bookkee
 > "data/proposals/proposals.sql changed during the push run ", well it must, but this is clearly and case of an artifact (used only in the case of a Pull to get back at an older version). Since we will not ever use this, force .sql files to be pushed in the final state corresponding to the tables.
 > I do not understand the bug blocker 349 reasoning. you did find what the wrong location is at fault, which is bookkeeping. bookkeeping changes are not reviewable, not usable as a cause to abort anything: you can't change the bible using the bible.
 
-(Operator, 2026-11-17.)
+(Operator, 2026-11-17 00:00:00.)

@@ -29,7 +29,7 @@ The operator copied the original `D:\Git_Repositories\docs` content into `LCM_AI
 3. Every reference to those file names in the `LCM_*` repositories points to the new location.
 4. A detailed report lists every file changed, with the old and new text.
 
-### Original files in scope (inventory taken 2026-10-21)
+### Original files in scope (inventory taken 2026-10-21 00:00:00)
 
 | Original path | Expected new location |
 |:---|:---|

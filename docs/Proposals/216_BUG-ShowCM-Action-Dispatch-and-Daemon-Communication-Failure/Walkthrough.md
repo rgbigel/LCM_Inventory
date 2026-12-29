@@ -5,7 +5,7 @@ Purpose: Operational verification walkthrough and evidence receipt for BUG-216 r
 Path: LCM_Inventory/docs/Proposals/216_BUG-ShowCM-Action-Dispatch-and-Daemon-Communication-Failure/Walkthrough.md  
 Authors: rgbig, LCM_AI Engine  
 Version: 10.2.0  
-Date: 2026-10-13  
+Date: 2026-10-13 00:00:00  
 App: App: 1 - CM Interactive Control Hub  
 
 ---
@@ -49,7 +49,7 @@ App: App: 1 - CM Interactive Control Hub
   <!--
     Template: CM_CONTROL_HUB.html
     Version: 10.2.0
-    Date: 2026-10-13
+    Date: 2026-10-13 00:00:00
   -->
   ```
 * **Verification Status**: PASSED. Live daemon is actively serving the updated artifact with deterministic command dispatch and error trapping.

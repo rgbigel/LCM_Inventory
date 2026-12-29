@@ -2,7 +2,7 @@
 
 ## 1. Origin
 
-CRP-278 was split from CRP-277 on 2026-10-15 so the accepted Macrium/Beyond
+CRP-278 was split from CRP-277 on 2026-10-15 00:00:00 so the accepted Macrium/Beyond
 Compare baseline implementation could complete without claiming that GoodNIGHT
 receipt/recovery behavior already existed.
 

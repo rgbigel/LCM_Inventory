@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 Operator 2026-12-01: CRP-386 was pushed while its Walkthrough still said "Not done: a display page (option B) can follow after the CRP-382 data service"; nothing carried it on. Open items must be passed on: a completion must never leave an open item only in a closed bundle. Fix: sweep existing bundles and carry every open item into a live CRP; completion gate (verified / COMPLETE) refuses while a bundle names an open item without a carry-over pointer.
-- Review: this Specification only (Plan and Walkthrough not written yet). DOIT (BUG), started 2026-12-01; the full sweep output is reproducible with the read-only sweep described in T2.
+- Review: this Specification only (Plan and Walkthrough not written yet). DOIT (BUG), started 2026-12-01 00:00:00; the full sweep output is reproducible with the read-only sweep described in T2.
 
 ## 2. Gate 0 Contract
 ### Target State
@@ -50,7 +50,7 @@ excluded); the `verified` ground rule (CRP-374) gets item (e): every open item i
 - Rewriting closed bundles beyond the pointer lines.
 - Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
-## 3. Work List From The Sweep (2026-12-01)
+## 3. Work List From The Sweep (2026-12-01 00:00:00)
 
 Read-only sweep of the bundles of 349 closed items: 67 lines with open-item wording, 61 without a pointer to another
 item. Most are problem descriptions (false positives). Candidates for real open items left behind, to be judged one by
@@ -58,7 +58,7 @@ one:
 
 | Item | Where | Wording |
 |:---|:---|:---|
-| CRP-386 | Walkthrough | display page (option B) - carried into CRP-382 on 2026-12-01 (the case that found this BUG) |
+| CRP-386 | Walkthrough | display page (option B) - carried into CRP-382 on 2026-12-01 00:00:00 (the case that found this BUG) |
 | CRP-332 | Implementation Plan section 3 | "Not Done (deliberately)" |
 | CRP-345 | Walkthrough | 8 external executables only "registered for documentation" (classification, path, version still open) |
 | CRP-346 | Specification | post-mount image identity verification (follow-up) |

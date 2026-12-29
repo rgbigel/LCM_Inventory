@@ -7,7 +7,7 @@
   Path: LCM_Inventory/tests/ShowFailureAnalysis.Tests.ps1
   Authors: Rolf, Copilot
   Version: 10.8.1
-  Date: 2026-11-19
+  Date: 2026-11-19 00:00:00
 #>
 Describe 'Retained failure-analysis viewer' {
   BeforeAll {

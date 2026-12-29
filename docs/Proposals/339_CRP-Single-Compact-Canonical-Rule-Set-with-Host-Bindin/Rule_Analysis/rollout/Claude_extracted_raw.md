@@ -55,7 +55,7 @@ Date: 2026-12-20 15:45:06
 
 ## JsonRules
 
-- **comment-preservation** Never hand-edit mechanical JSON artifacts (RULE-EFF-003). JSON data files being replaced by SQLite tables (`proposals.json`, `tool_catalog.json`) are fallback only; never rely on them (operator 2026-11-14).
+- **comment-preservation** Never hand-edit mechanical JSON artifacts (RULE-EFF-003). JSON data files being replaced by SQLite tables (`proposals.json`, `tool_catalog.json`) are fallback only; never rely on them (operator 2026-11-14 00:00:00).
 
 ## LanguagePolicy
 
@@ -99,8 +99,8 @@ Date: 2026-12-20 15:45:06
 
 ## RuleAuthority
 
-- **RULE-AUTH-001** Annotations are marked `[Claude]`; Claude's adapter-specific drift check: `LCM_Inventory/tools/lcm_rule_drift.py` (inventory and tier, hash table `translation/CANONICAL_HASHES.md`, Source version, rule ID coverage; `--update-hashes` after a canonical change), run by `Submit-ReviewResult.ps1` for LCM_AI commits touching rule files (CRP-400; the former scratch `Test-ClaudeAdapterDrift.ps1` was lost); condition 5 met since 2026-11-14 (F-52 A).
-- **RULE-AUTH-002** Claude does not edit `.agents/rules` on its own; when the operator sets a goal that includes a rule change (CRP/BUG), Claude edits the rules by instruction and updates the items above in the same change set (operator 2026-12-09). Unrequested findings go to `translation/FINDINGS.md`.
+- **RULE-AUTH-001** Annotations are marked `[Claude]`; Claude's adapter-specific drift check: `LCM_Inventory/tools/lcm_rule_drift.py` (inventory and tier, hash table `translation/CANONICAL_HASHES.md`, Source version, rule ID coverage; `--update-hashes` after a canonical change), run by `Submit-ReviewResult.ps1` for LCM_AI commits touching rule files (CRP-400; the former scratch `Test-ClaudeAdapterDrift.ps1` was lost); condition 5 met since 2026-11-14 00:00:00 (F-52 A).
+- **RULE-AUTH-002** Claude does not edit `.agents/rules` on its own; when the operator sets a goal that includes a rule change (CRP/BUG), Claude edits the rules by instruction and updates the items above in the same change set (operator 2026-12-09 00:00:00). Unrequested findings go to `translation/FINDINGS.md`.
 - **RULE-AUTH-004** Mirrored 1:1 by file name in `.claude/rules/{process,quality,lang}/`.
 - **RULE-AUTH-004** No skill yet (COVERAGE).
 

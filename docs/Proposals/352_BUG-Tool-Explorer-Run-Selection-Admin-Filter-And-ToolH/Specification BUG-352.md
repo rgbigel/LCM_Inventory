@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Tool Explorer defects from the CRP-343 live tests (split from BUG-351) plus two review-completion items merged from the 2026-11-18 analysis (operator option B).
+Tool Explorer defects from the CRP-343 live tests (split from BUG-351) plus two review-completion items merged from the 2026-11-18 00:00:00 analysis (operator option B).
 - Review: this Specification only; the Walkthrough holds the evidence and the browser tests still to be done by the operator. DONE (BUG-393 2026-12-09: accepted at Gate 2 and pushed)
 
 ## 2. Gate 0 Contract
@@ -44,4 +44,4 @@ Tool Explorer defects from the CRP-343 live tests (split from BUG-351) plus two 
 - Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 ## Merged Findings
 
-- [merged 2026-11-18 15:41:05] From analysis 2026-11-18 (topic B, operator option B): the BCR exclusion regex is copied in Submit-ReviewResult.ps1, Invoke-ProposalAction.ps1 and Complete-ReviewCohort.ps1 (the last copy is dead code) - keep one shared copy; the Control Hub calls Submit-ReviewResult.ps1 directly in two places (synthetic COH complete, "reviewed" action), bypassing the multi-repository completion of BUG-351 - route both through Invoke-ProposalAction.
+- [merged 2026-11-18 15:41:05] From analysis 2026-11-18 00:00:00 (topic B, operator option B): the BCR exclusion regex is copied in Submit-ReviewResult.ps1, Invoke-ProposalAction.ps1 and Complete-ReviewCohort.ps1 (the last copy is dead code) - keep one shared copy; the Control Hub calls Submit-ReviewResult.ps1 directly in two places (synthetic COH complete, "reviewed" action), bypassing the multi-repository completion of BUG-351 - route both through Invoke-ProposalAction.

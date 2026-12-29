@@ -18,7 +18,7 @@ App-ID: None
 - **Proposal ID**: CRP-328
 - **Title**: Macrium Reflect Baseline Image Filename Logging and Chat Telemetry
 - **Author**: Rolf & Antigravity
-- **Date**: 2026-11-14
+- **Date**: 2026-11-14 00:00:00
 - **Status**: In Progress
 - **Scope**: `LCM_Inventory` (Macrium Baseline, BCR Review, Baseline Telemetry Atoms, GoodMorning, Learned Advice)
 - **Lifecycle Mode**: DOIT (Autonomous Velocity)

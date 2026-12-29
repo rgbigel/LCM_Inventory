@@ -78,9 +78,9 @@ non-elevated verdicts came from the elevation policy, not from the daemon token)
 
 1. `TestExternalTools.cmd`: admin level 3 in the catalog, but `Test-ExternalTools.ps1` has no elevated intent, so its
    elevated dispatch is refused (now with a clear error instead of a loop). Catalog decision needed: lower the
-   level or mark the intent elevated. -> carried into CRP-373 (BUG-421, 2026-12-21)
+   level or mark the intent elevated. -> carried into CRP-373 (BUG-421, 2026-12-21 00:00:00)
 2. `Export-LcmElevationPolicy.py` reports pre-existing catalog violations
    (`non-admin-tool-invokes-elevated-atom`: `Show-Actions.ps1`, `Show-LastLog.ps1` -> `Invoke-InteractiveDesktop.ps1`;
-   `Show-LcmDaemon.ps1` -> `LcmDesktopDaemon.ps1`); not caused by this BUG. -> carried into CRP-373 (BUG-421, 2026-12-21)
+   `Show-LcmDaemon.ps1` -> `LcmDesktopDaemon.ps1`); not caused by this BUG. -> carried into CRP-373 (BUG-421, 2026-12-21 00:00:00)
 3. The refusal message repeated the verdict suffix `: runs non-elevated` after `refused, nothing was run`. DONE
-   (BUG-421, 2026-12-21): `elevationRefusal` drops the suffix.
+   (BUG-421, 2026-12-21 00:00:00): `elevationRefusal` drops the suffix.

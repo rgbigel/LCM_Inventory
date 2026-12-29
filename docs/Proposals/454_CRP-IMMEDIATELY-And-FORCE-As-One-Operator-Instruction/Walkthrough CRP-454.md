@@ -20,4 +20,4 @@ Date: 2026-12-26 16:01:11
 
 ## Not Verified / Left
 
-- DROPPED (operator 2026-12-26): live run of `IMMEDIATELY` on a single cohort member; `complete COH-<prime> -Immediately` through `Invoke-ProposalAction.ps1`; the item action Force / Immediately.
+- DROPPED (operator 2026-12-26 00:00:00): live run of `IMMEDIATELY` on a single cohort member; `complete COH-<prime> -Immediately` through `Invoke-ProposalAction.ps1`; the item action Force / Immediately.

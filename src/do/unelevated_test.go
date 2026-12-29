@@ -4,8 +4,8 @@ FILE NAME      : unelevated_test.go
 PACKAGE        : main
 DESCRIPTION    : Launch path of non-elevated children (CRP-477).
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-29
-LAST MODIFIED  : 2026-12-29
+DATE CREATED   : 2026-12-29 00:00:00
+LAST MODIFIED  : 2026-12-29 00:00:00
 VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)

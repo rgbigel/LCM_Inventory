@@ -39,7 +39,7 @@ for active CMD launchers and Git-root configuration.
 ## 4. Disposition (operator 2026-12-01 17:16:35)
 - Dropped on purpose. The ledger marked this CRP superseded by BUG-313
   (2026-11-10 15:41:31), but BUG-313 did not take over its goal, and the
-  2026-11-08 conflict C (registry-only launchers vs multi-boot portability)
+  2026-11-08 00:00:00 conflict C (registry-only launchers vs multi-boot portability)
   was never decided.
 - Decision: the `%~dp0`-relative launchers (`DoT\*.cmd`) stay as they are;
   no registry-only launcher authority. The registry-authority goal

@@ -157,7 +157,7 @@ lifecycle state, stage, commit, or publish.
 
 ### 3.4 BCR Baseline Selection, Records, Pin And Review Safety (CRP-397; before: BUG-348 item 6)
 
-Status (CRP-397, 2026-12-12): the currency decision of BUG-348 item 6 is superseded. Before, `Invoke-MacriumDailyBcrBaseline.ps1`
+Status (CRP-397, 2026-12-12 00:00:00): the currency decision of BUG-348 item 6 is superseded. Before, `Invoke-MacriumDailyBcrBaseline.ps1`
 decided whether a mounted baseline is current with `Test-MountedBaselineCurrency` (`modules/LcmMacriumAtoms.psm1`): the last
 `cm_activity.log` entry inside the mounted image was compared with the append-only live log, with a 36 h tolerance, and the
 newest-log candidate was chosen; a newer image of the day led to detaching every baseline and remounting. The atom
@@ -242,7 +242,7 @@ The authorization model is described in `Architecture.md` section 6; this sectio
 | VS Code task "Initialize ADMINMODE" | `.vscode/tasks.json` (workspace root; physically `LCM_AI/.vscode/tasks.json` through the root link, BUG-404; relative symlink since BUG-407) | Runs `Initialize-AdminMode.ps1` on `folderOpen`, hidden panel |
 | Rule gate | review submission (`Submit-ReviewResult.ps1`) | Calls `Assert-AdminModeForRuleChange` for staged rule paths |
 
-State file `data/adminmode.json` (local state, git-ignored since 2026-12-01; recreated at every workspace open):
+State file `data/adminmode.json` (local state, git-ignored since 2026-12-01 00:00:00; recreated at every workspace open):
 
 | Column | Type | Meaning |
 |:---|:---|:---|
@@ -257,10 +257,10 @@ State file `data/adminmode.json` (local state, git-ignored since 2026-12-01; rec
 - Fail closed: a missing state file means no rule change is authorized (`RULE_CHANGE_DENIED`).
 - Audit: every write and every rule-change decision appends one line to `logs/cm_activity.log`:
   `[<time>] [ADMINMODE] [Action: ADMINMODE_INITIALIZED|ADMINMODE_SET|ADMINMODE_DENIED|RULE_CHANGE_AUTHORIZED|RULE_CHANGE_DENIED] [User: ...] [SID: ...] [CRP: ...] <details>`.
-- Rationale (operator 2026-12-01, CRP-358): the file holds machine-local identity data (account, SID) and changes at
+- Rationale (operator 2026-12-01 00:00:00, CRP-358): the file holds machine-local identity data (account, SID) and changes at
   every workspace open; it is local state, not a versioned artifact, and is therefore not committed or pushed.
 
-### 3.6 Module, Asset And DO Daemon Inventory (BUG-403, 2026-12-12)
+### 3.6 Module, Asset And DO Daemon Inventory (BUG-403, 2026-12-12 00:00:00)
 
 Functional code that no main document described before BUG-403 (found by `tools/lcm_doc_check.py audit`). One line per
 component, at section level; details stay in each file's header.
@@ -472,7 +472,7 @@ No file below the git root names the root by its absolute path (drive and root f
   (anchor = subsystem), rows by home number (`<group>-<position>`) with title, technical name, App (`app_constituents` of `proposals.db`),
   predecessor and call-up; a display with a caller opens the caller section (retained failure-analysis reports, read
   from `data/artifacts/failure-analysis/<id>/`); hierarchy tree.
-- `assets/lcm-display-nav.js` (common layer of every display page, operator live test 2026-12-18):
+- `assets/lcm-display-nav.js` (common layer of every display page, operator live test 2026-12-18 00:00:00):
   - Back to `meta lcm-display-parent`; redirects existing page-level Back controls (`btn-back-nav` or text starting
     with "Back"; not inside a dialog, drawer or table, not `data-lcm-keep`), adds one otherwise; none on the home page.
   - Refresh: keeps a page's own Refresh control (text "Refresh"), adds one otherwise: the page's revision adapter
@@ -483,7 +483,7 @@ No file below the git root names the root by its absolute path (drive and root f
     `.header-container`; a page without a header gets the group fixed at the top right).
   - Keyboard: when the page itself does not scroll, the largest scrolling area gets the focus at load (Up / Down /
     Page Up / Page Down / Home / End scroll it).
-  - More columns: removed on 2026-12-19 (the operator dropped the requirement; the arrow was not visible in the
+  - More columns: removed on 2026-12-19 00:00:00 (the operator dropped the requirement; the arrow was not visible in the
     live test).
 - DO daemon 10.2.14 (`src/do/registry.go`): routes, `/displays/<kind>/<id>`, artifacts and the render list come from
   the export (re-read when it changes; no restart for a new display); `GET /` with `Accept: text/html` serves the
@@ -547,7 +547,7 @@ No file below the git root names the root by its absolute path (drive and root f
     atomic replace of a database file; results are cached until the revision (file time and size) changes. The
     ledger revision also covers `docs/Proposals/_blobs` (newest time and entry count, about 15 ms): the store writes
     the text files after its commit. `lcm_proposal_store.export_document` reads in one read transaction (no mix of
-    rows from before and after a write; a writer waits for the export). WAL stays off (operator 2026-12-19).
+    rows from before and after a write; a writer waits for the export). WAL stays off (operator 2026-12-19 00:00:00).
   - Ends itself when the daemon does not answer `/ping` three times (20 s apart) or its code (or the imported store
     code: store engines, `sync_tool_catalog_db.py`, `sync_proposals_db.py`, `lcm_display_registry.py`, `Show-Atoms.py`,
     `Show-Home.py`) changes; log `data/logs/lcm/lcm_data_service-<start>.log` (start, stop reason, errors).
@@ -593,7 +593,7 @@ No file below the git root names the root by its absolute path (drive and root f
   `DoT/lcmlivereview.cmd` (`lcm_live_review.py record|dispose|start|render`) synchronously through `/api/action`,
   then the page reloads its data (read-after-write); item ids `CRP-nnn` / `BUG-nnn` only, results and dispositions
   fixed words, note text Base64 (`--note-b64`).
-- Measured 2026-12-19 (Walkthrough CRP-382): refresh hub 5071 ms -> 3 ms, dates 4619 ms -> 3 ms; page hub 5.29 MB ->
+- Measured 2026-12-19 00:00:00 (Walkthrough CRP-382): refresh hub 5071 ms -> 3 ms, dates 4619 ms -> 3 ms; page hub 5.29 MB ->
   220 KB, dates 5.08 MB -> 13 KB; data hub about 20 ms (1 MB). S4: refresh 3-18 ms (before: tools 1785, tool_intents
   1281, atoms 953, home 1392 ms); data 37-209 ms, cached 4-73 ms.
 ### 3.14 Catalog Macro Sync (CRP-280, BUG-420)
@@ -694,7 +694,7 @@ No file below the git root names the root by its absolute path (drive and root f
   `Preferences` `xpinstall.signatures.required` false locked into `distribution/policies.json` (backup
   `policies.json.lcm-backup`); `status` reads `extensions.json` of the profile named in `profiles.ini`
   `[Install<ProgId suffix>]` and `/ext/status`. `pack` writes a deterministic archive (fixed entry times).
-- Edge (operator 2026-12-20): one `background.js` for both builds (`api = browser || chrome`); the Chromium build
+- Edge (operator 2026-12-20 00:00:00): one `background.js` for both builds (`api = browser || chrome`); the Chromium build
   (`manifest.chromium.json` -> `data/artifacts/extensions/chromium/lcm-display-tabs/manifest.json`, Manifest V3
   service worker, permission `alarms`) is woken by a 30 s alarm that restarts the poll loop when the worker was
   suspended. `status` checks Edge when it is the default browser or owns a visible window (EnumWindows +
@@ -722,7 +722,7 @@ No file below the git root names the root by its absolute path (drive and root f
 ### 3.19 Tool Catalog And Elevation (CRP-422 Part 1)
 
 This section describes the tool catalog and the elevation decision as one mechanism, as the code works on
-2026-12-22. Sections 3.7 (DO route decision, BUG-421 refusal and admin trampolines) and 3.11 (atoms, call scan,
+2026-12-22 00:00:00. Sections 3.7 (DO route decision, BUG-421 refusal and admin trampolines) and 3.11 (atoms, call scan,
 ShowAtoms) keep their change details. A place marked "⚠ **REVIEW** current behaviour, under review (CRP-<nnn>)" is described
 as it is; its correction is planned in the named item. Evidence: `data/analysis/CRP-422/Part1-Inventory-R001.md`.
 
@@ -981,7 +981,7 @@ the request once (BUG-433), so an open page keeps working without a reload.
 
 ### Proposal Ledger Schema (retired document shape)
 
-Since CRP-358 (2026-12-01) the ledger is `data/proposals/proposals.db` only; `proposals.json` is deleted. The
+Since CRP-358 (2026-12-01 00:00:00) the ledger is `data/proposals/proposals.db` only; `proposals.json` is deleted. The
 tables, child tables, text files (`docs/Proposals/_blobs/`) and tools are specified in `DataDesign-Proposals.md`
 section 2.4. `tools/lcm_proposal_store.py --action export` still produces the document shape below (the shape
 every reader of `Get-ProposalStore` receives); `ProposalManager.psm1` `Read-` / `Write-` / `Test-LcmProposalDocument`

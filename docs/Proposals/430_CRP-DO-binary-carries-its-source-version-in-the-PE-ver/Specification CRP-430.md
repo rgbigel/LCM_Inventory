@@ -31,7 +31,7 @@ Operator 2026-12-22 (BUG-429 review): the DO display shows the PE header of DoT/
 ## 2. Gate 0 Contract
 ### Target State
 - `src/do/version.go` holds the one version constant; GET `/status`, `do -v` and the PE version resource of `DoT/do.exe` (FileVersion, ProductVersion) report it.
-- `tools/build_do.py` builds the binary with go-winres (operator 2026-12-24) and deploys it; `go` and `go-winres` are requisite entries of the tools.db table `runtimes` (operator 2026-12-24) and of Requirements section 1.
+- `tools/build_do.py` builds the binary with go-winres (operator 2026-12-24 00:00:00) and deploys it; `go` and `go-winres` are requisite entries of the tools.db table `runtimes` (operator 2026-12-24 00:00:00) and of Requirements section 1.
 - The DO display (ShowDaemon) shows the binary's version next to the `/status` version.
 
 ### Invariants and Exit Criteria

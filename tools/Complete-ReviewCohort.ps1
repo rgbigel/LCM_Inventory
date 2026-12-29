@@ -7,7 +7,7 @@
     Path: LCM_Inventory/tools/Complete-ReviewCohort.ps1
     Authors: Rolf, Claude
     Version: 10.8.5
-    Date: 2026-11-18
+    Date: 2026-11-18 00:00:00
     Implementation Choices (CRP-357): forwarding shim; retired with its launchers one release after CRP-357.
 #>
 [CmdletBinding()]

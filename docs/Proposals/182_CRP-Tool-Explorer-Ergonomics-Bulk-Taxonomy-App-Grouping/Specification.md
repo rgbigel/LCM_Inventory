@@ -3,7 +3,7 @@
 * **Proposal ID**: CRP-182
 * **Target Scope**: `LCM_Inventory/assets/lcm-tool-explorer.js`, `LCM_Inventory/tools/Show-ToolsExplorer.ps1`, `LCM_Inventory`
 * **Author**: Rolf, LCM_AI Engine
-* **Date**: 2026-10-13
+* **Date**: 2026-10-13 00:00:00
 * **Status**: In-Review / Gated
 
 ---

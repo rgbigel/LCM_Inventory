@@ -8,7 +8,7 @@
 # Path: LCM_Inventory/modules/LcmLifecycleData.psm1
 # Authors: Rolf, Claude
 # Version: 10.8.1
-# Date: 2026-12-14
+# Date: 2026-12-14 00:00:00
 # Implementation Choices (CRP-398 T1): the rule table in LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md is the
 #          authority; the tables are its generated working copy (rebuilt by the tool when the rule file hash differs,
 #          local disk first). The export is cached per write time of proposals.db and of the rule file. Callers that

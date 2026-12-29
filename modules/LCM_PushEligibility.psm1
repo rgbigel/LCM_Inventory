@@ -27,7 +27,7 @@
   the ones still ahead (lockstep, RULE-LCM-016), and the plan exposes AheadRepositories so the pushed transition only
   happens once none of the item's repositories is still ahead. Held repositories are never ahead targets.
   Version: 10.8.6
-  Date: 2026-12-22
+  Date: 2026-12-22 00:00:00
   Implementation Choices (CRP-439, operator 2026-12-22: "there is no such thing as a held repository"): the hold of
   governed repositories outside the core (BUG-389) is removed; readiness (Test-GeneralReadiness.ps1, step 4a of the
   push) decides. A repository that is not governed is no push target any more (it was backup, BUG-380 review item

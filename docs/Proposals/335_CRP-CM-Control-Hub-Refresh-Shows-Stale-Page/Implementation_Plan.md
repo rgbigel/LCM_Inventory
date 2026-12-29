@@ -11,7 +11,7 @@ Date: 2026-11-15 16:49:09
 
 ## 1. Root Cause
 
-The `do` daemon (`src/do/daemon.go`, listener on 9876) answers `POST /displays/refresh/<id>` with `state: Current` and a revision derived from the existing artifact's timestamp; it never re-renders. The re-render logic of the PowerShell coordinator (`modules/LcmDisplayCoordinator.psm1`, fingerprints + `Invoke-LcmDisplayRender.ps1`) was not ported when the Go daemon took over port 9876. The hub front end (`assets/CM_CONTROL_HUB.html` Refresh -> `lcm-display-freshness.js` -> `POST /displays/refresh/hub`) is correct. Last coordinator render log: 2026-11-13 16:22.
+The `do` daemon (`src/do/daemon.go`, listener on 9876) answers `POST /displays/refresh/<id>` with `state: Current` and a revision derived from the existing artifact's timestamp; it never re-renders. The re-render logic of the PowerShell coordinator (`modules/LcmDisplayCoordinator.psm1`, fingerprints + `Invoke-LcmDisplayRender.ps1`) was not ported when the Go daemon took over port 9876. The hub front end (`assets/CM_CONTROL_HUB.html` Refresh -> `lcm-display-freshness.js` -> `POST /displays/refresh/hub`) is correct. Last coordinator render log: 2026-11-13 16:22:00.
 
 ## 2. Change
 

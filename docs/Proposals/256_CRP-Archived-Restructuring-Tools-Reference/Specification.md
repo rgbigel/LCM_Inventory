@@ -2,7 +2,7 @@
 
 State: suggested
 Origin: LCM_Inventory
-Created: 2026-10-13
+Created: 2026-10-13 00:00:00
 
 ## Purpose
 

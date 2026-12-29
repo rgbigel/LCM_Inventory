@@ -22,7 +22,7 @@ param(
     Path: tools/Show-Repos.ps1
     Authors: Rolf, GitHub Copilot
     Version: 10.8.1
-    Date: 2026-12-14
+    Date: 2026-12-14 00:00:00
 #>
 
 Set-StrictMode -Version Latest

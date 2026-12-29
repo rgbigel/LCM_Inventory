@@ -5,7 +5,7 @@
 # Purpose: Pester tests for Durable Documentation Completeness for LCM and Governed Repositories
 # Authors: Rolf, LCM_AI Engine
 # Version: 10.8.1
-# Date: 2026-12-14
+# Date: 2026-12-14 00:00:00
 # =====================================================================
 
 Set-StrictMode -Version Latest
@@ -30,7 +30,7 @@ Purpose: Testing compliance
 Path: docs/Sample.md
 Authors: Test Engine
 Version: 1.0.0
-Date: 2026-11-10
+Date: 2026-11-10 00:00:00
 "@
     [System.IO.File]::WriteAllText((Join-Path $goodRepo 'docs\Architecture.md'), $header, [System.Text.UTF8Encoding]::new($false))
     [System.IO.File]::WriteAllText((Join-Path $goodRepo 'docs\Requirements.md'), $header, [System.Text.UTF8Encoding]::new($false))
@@ -43,7 +43,7 @@ Purpose: Installation runbook
 Path: install/Installation.md
 Authors: Test Engine
 Version: 1.0.0
-Date: 2026-11-10
+Date: 2026-11-10 00:00:00
 
 ## Phase 1: Prerequisites & Environmental Dependencies
 ## Phase 2: Target Destination Layout

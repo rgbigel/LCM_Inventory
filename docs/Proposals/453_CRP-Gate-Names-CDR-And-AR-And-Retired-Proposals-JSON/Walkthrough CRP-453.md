@@ -12,5 +12,5 @@ Date: 2026-12-26 16:01:11
 
 ## Not Verified / Left
 
-- DROPPED (operator 2026-12-26): `tools/Fix-Documentation.ps1` still builds a path to `data/proposals/proposals.json`; not changed.
+- DROPPED (operator 2026-12-26 00:00:00): `tools/Fix-Documentation.ps1` still builds a path to `data/proposals/proposals.json`; not changed.
 - Generated rule exports still show the old names until the next PUBLISH rebuilds them.

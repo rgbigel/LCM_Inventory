@@ -9,7 +9,7 @@
   Path: LCM_Inventory/tools/Test-GeneralReadiness.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.7
-  Date: 2026-12-27
+  Date: 2026-12-27 00:00:00
   Implementation Choices (CRP-373, operator 2026-12-27): the gate on the $ElevatedOperations list is removed (no rule
   requires the list, the DO daemon enforces elevation); gate 7 runs the rule checks that are relevant for the changes
   (tools/lcm_rule_checks.py).

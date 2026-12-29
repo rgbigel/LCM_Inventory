@@ -13,7 +13,7 @@
   - `LCM_Inventory/assets/lcm-table-engine.js`
   - `LCM_Inventory/.agents/rules/DisplayStandardsPolicy.md`
 - **Author**: Operator Directive / CRP Intake
-- **Date**: 2026-10-13
+- **Date**: 2026-10-13 00:00:00
 - **Priority**: Medium (`M`)
 - **Status**: Completed (`completed`) / Pushed (`pushed`)
 

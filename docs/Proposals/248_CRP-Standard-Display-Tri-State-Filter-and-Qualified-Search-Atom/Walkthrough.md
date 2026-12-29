@@ -2,7 +2,7 @@
 
 ## Current Lifecycle Position
 
-- `SUGGESTED`: registered on 2026-10-13.
+- `SUGGESTED`: registered on 2026-10-13 00:00:00.
 - No `Proceed`, `DO`, implementation, validation, review, commit, or push has
   occurred.
 

@@ -12,7 +12,7 @@
   Path: LCM_Inventory/tools/Save-AllSessionMemory.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.2
-  Date: 2026-11-17
+  Date: 2026-11-17 00:00:00
   Rule: RULE-PS-001 - RULE-PS-021, RULE-LCM-030 (5)
   Implementation Choices (CRP-350): ACTIVE_SESSION.md fields are written only inside section 1 through
            LcmSessionStateAtoms.psm1 (no "first match in the file"). Without -Quiescent only "Last Updated"
@@ -51,7 +51,7 @@ Import-Module -Name $contextModule -Force
 $gitRoot = Get-LcmMachineGitRoot
 $agentsDir = Join-Path $gitRoot 'LCM_AI\.agents'
 $contextFile = Join-Path $agentsDir 'ACTIVE_CONTEXT.md'
-$today = Get-Date -Format 'yyyy-MM-dd'
+$today = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
 $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
 $utf8 = [System.Text.UTF8Encoding]::new($false)
 

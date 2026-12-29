@@ -9,7 +9,7 @@
   Path: LCM_Inventory/tools/Show-LcmFailureDiagnostic.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
   Implementation Choices (CRP-398 T1): an action counts as valid through Resolve-LcmLifecycleAction (lifecycle tables;
   action aliases such as reopen / resume on held resolve to continue), so a valid action is never executed.
 #>

@@ -8,7 +8,7 @@
 # Path: LCM_Inventory/modules/ProposalCatalogData.psm1
 # Authors: Rolf, Claude
 # Version: 10.8.1
-# Date: 2026-12-14
+# Date: 2026-12-14 00:00:00
 # Implementation Choices (CRP-398 T2 / T3): item_kinds and document_templates live in the live proposals.db; a template is
 #          a Markdown file under docs/DataDesign-Proposals/blobs/templates/ (frontmatter template_id + kind, linked both
 #          ways with its row); its body is the text after the frontmatter without the final newline. Placeholders are

@@ -6,7 +6,7 @@ Title: BCR Foreground Console Window Hygiene and Premature Review Scratchpad Pur
 Scope: LCM_Inventory, Root (LCM_Inventory/modules/LcmDaemon)
 Baseline-Version: 10.2.0
 Author: rgbig
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided

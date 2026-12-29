@@ -29,9 +29,9 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-Operator 2026-12-12 (Q1 A): the Google Drive mirror `D:\GDrive\LCM` must equal the workspace after every GoodNight; it does not.
+Operator 2026-12-12 00:00:00 (Q1 A): the Google Drive mirror `D:\GDrive\LCM` must equal the workspace after every GoodNight; it does not.
 
-Causes (measured 2026-12-12, before the fix):
+Causes (measured 2026-12-12 00:00:00, before the fix):
 
 1. `LCM_Tools/tools/Sync-LCMResearchSnapshot.ps1` copies only and never deletes: 18,483 of 20,779 GDrive files (89 %) have no source (17,231 of them old `LCM_Inventory\scratch` copies).
 2. Scope limited to root files, `.agents`, `docs`, `LCM_Inventory`, `LCM_Supervision`, `LCM_AI`; `LCM_Shared` and `LCM_Tools` missing.
@@ -40,7 +40,7 @@ Causes (measured 2026-12-12, before the fix):
 
 GoodMorning does not touch the mirror; GoodNight (and PUSH) run it through `Update-Gemini.ps1`.
 
-Revision 1 (reinstated 2026-12-12 after the PUBLISH of 18:37, which was the first real run): the empty-folder removal threw `Access denied` on a Google Drive folder still being synced and ended the run FAILED before `MANIFEST.txt`; deletion becomes best-effort (counted, WARN, retried next run). In the same pre-push run `LCM_Inventory/tools/lcm_db_store.py` ended its dump with `UnboundLocalError` (the `[PURGE]` print sat outside the purge branch); fixed here as well (same pre-push pipeline, no new ticket).
+Revision 1 (reinstated 2026-12-12 00:00:00 after the PUBLISH of 18:37, which was the first real run): the empty-folder removal threw `Access denied` on a Google Drive folder still being synced and ended the run FAILED before `MANIFEST.txt`; deletion becomes best-effort (counted, WARN, retried next run). In the same pre-push run `LCM_Inventory/tools/lcm_db_store.py` ended its dump with `UnboundLocalError` (the `[PURGE]` print sat outside the purge branch); fixed here as well (same pre-push pipeline, no new ticket).
 
 ## 2. Gate 0 Contract
 

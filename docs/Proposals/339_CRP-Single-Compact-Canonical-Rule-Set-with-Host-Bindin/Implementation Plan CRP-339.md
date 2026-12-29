@@ -25,4 +25,4 @@ Starts only after the open cohort CRP-331..336 is completed (Specification non-g
 
 ## 3. Rollback
 
-Daily Macrium baseline, then Git (operator 2026-11-16).
+Daily Macrium baseline, then Git (operator 2026-11-16 00:00:00).

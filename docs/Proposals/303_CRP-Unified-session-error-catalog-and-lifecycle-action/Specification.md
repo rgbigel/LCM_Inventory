@@ -19,7 +19,7 @@ App-ID: None
 ## 1. Executive Summary & Intent
 Reconstruct an evidence-based, active-host-specific failure-mode report from the historical catalog. Accept a bare item number or quoted conversation anchor, default to the last referenced item, combine read-only lifecycle diagnostics and Show-Actions output, and write a timestamped sibling report identifying generator name/version and including a Summary. Preserve original catalog and all lifecycle state.
 
-Specification accepted by Rolf on 2026-10-21 at 18:54:34 +02:00
+Specification accepted by Rolf on 2026-10-21 00:00:00 at 18:54:34 +02:00
 ("option 1": accept and implement to the review checkpoint).
 
 ## 2. Gate 0 Contract
@@ -101,7 +101,7 @@ governance issues, commit, or push. Preserve unrelated in-progress changes.
 - Keep any shared extraction narrowly scoped; do not introduce a competing
   lifecycle authority or a second host-transcript storage format.
 
-## 4. Operator-Requested Correction (2026-10-21)
+## 4. Operator-Requested Correction (2026-10-21 00:00:00)
 
 The original revision was accepted and committed as `3da5e62`. The operator
 requested these corrections under the same verified identity, CRP-303; the

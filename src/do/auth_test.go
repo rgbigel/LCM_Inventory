@@ -4,8 +4,8 @@ FILE NAME      : auth_test.go
 PACKAGE        : main
 DESCRIPTION    : Tests for the CRP-343 caller key, page shim and elevation decision.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-12-21
+DATE CREATED   : 2026-11-17 00:00:00
+LAST MODIFIED  : 2026-12-21 00:00:00
 VERSION        : 10.2.5
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)

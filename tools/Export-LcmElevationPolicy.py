@@ -6,7 +6,7 @@ Purpose: Reads LCM_Inventory/data/tools/tools.db read-only and exports the atom-
 Path: LCM_Inventory/tools/Export-LcmElevationPolicy.py
 Authors: Rolf, Claude
 Version: 10.8.6
-Date: 2026-12-27
+Date: 2026-12-27 00:00:00
 Rule: RULE-ELEV-001, RULE-ELEV-003, RULE-ELEV-006 (CRP-343)
 Implementation Choices (CRP-343):
   - tool_intents.elevated is the one elevation flag of an atom (atoms.elevated mirrors it). An intent is joined to

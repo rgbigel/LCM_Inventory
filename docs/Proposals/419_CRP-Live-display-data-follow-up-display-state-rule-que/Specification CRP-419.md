@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Carried from CRP-382 (completed with segments S1-S4, operator 2026-12-19): S5 display state invariant T4 as rule text (ADMINMODE, RULE-AUTH-002 sync) together with the RULE-DSP-002 title correction (Antigravity-IDE wording); S6 read-only query action of the data service (JSON lines, for agents) and the guided live review page (CRP-386 option B) on the data service.
+Carried from CRP-382 (completed with segments S1-S4, operator 2026-12-19 00:00:00): S5 display state invariant T4 as rule text (ADMINMODE, RULE-AUTH-002 sync) together with the RULE-DSP-002 title correction (Antigravity-IDE wording); S6 read-only query action of the data service (JSON lines, for agents) and the guided live review page (CRP-386 option B) on the data service.
 
 ## 2. Gate 0 Contract
 
@@ -69,20 +69,20 @@ A step that really fails: answer "Failed" with a note, then choose Continue / Fi
 Original text quoted unchanged (RULE-LCM-031).
 
 - From the CRP-382 Implementation Plan, S5: "Display state invariant as rule text (ADMINMODE, RULE-AUTH-002 sync:
-  AGENTS.md, cross-reference, Claude adapter)." DONE 2026-12-19 (segment A: RULE-DSP-017, sync of the root AGENTS.md
+  AGENTS.md, cross-reference, Claude adapter)." DONE 2026-12-19 00:00:00 (segment A: RULE-DSP-017, sync of the root AGENTS.md
   quick reference, cross-reference, Claude adapter, drift hashes).
 - From the CRP-382 Implementation Plan, S6: "Read-only `query` action of the data service (JSON lines, for agents)."
-  and "Guided live review page (from CRP-386) once S1/S2 exist." DONE 2026-12-19 (segments C and D).
-- Open item (CRP-382 Specification, SQLite search/locking review 2026-11-20): "A read-only `query` action of the data
-  service that returns JSON lines, for agents and research (token search with field context)." DONE 2026-12-19
+  and "Guided live review page (from CRP-386) once S1/S2 exist." DONE 2026-12-19 00:00:00 (segments C and D).
+- Open item (CRP-382 Specification, SQLite search/locking review 2026-11-20 00:00:00): "A read-only `query` action of the data
+  service that returns JSON lines, for agents and research (token search with field context)." DONE 2026-12-19 00:00:00
   (segment C: `lcm_data_service.py query`).
 - Open item (CRP-382 Specification, absorbed from CRP-386): "a display page for the guided live review (CRP-386 option
   B: the live test steps of an item shown and answered on a page served on port 9876, besides the chat-guided run of
   `tools/lcm_live_review.py`). It follows once this CRP's data service exists (T2: the page reads the
   `live_review_runs` / `live_review_steps` tables through a daemon data route). CRP-386 is pushed with option A only."
-  DONE 2026-12-19 (segment D: ShowLiveReview, `/live_review`).
-- Open item (CRP-382 live test, operator 2026-12-19): "Rule title RULE-DSP-002 "Antigravity-IDE Light Mode Default &
-  Dynamic Theme Persistence" is misleading (not related to the IDE; operator 2026-12-19); the same wording in
+  DONE 2026-12-19 00:00:00 (segment D: ShowLiveReview, `/live_review`).
+- Open item (CRP-382 live test, operator 2026-12-19 00:00:00): "Rule title RULE-DSP-002 "Antigravity-IDE Light Mode Default &
+  Dynamic Theme Persistence" is misleading (not related to the IDE; operator 2026-12-19 00:00:00); the same wording in
   `DisplayStandardsPolicy.md` lines 34, 35 and 48 ("Antigravity-IDE-like Light Mode"). Correct with S5 (rule text,
   ADMINMODE, RULE-AUTH-002 sync), e.g. "Light Mode Default & Theme Persistence" and "canonical light palette"."
-  DONE 2026-12-19 (segment A: title "Light Mode Default & Dynamic Theme Persistence", "canonical LCM Light Mode").
+  DONE 2026-12-19 00:00:00 (segment A: title "Light Mode Default & Dynamic Theme Persistence", "canonical LCM Light Mode").

@@ -28,10 +28,10 @@ App-ID: None
 
 Operator 2026-12-01: `SystemConfiguration\Source` uses a name meant for general programs; LCM uses `tools`. DoT misses tools of governed repositories because scan roots are a hard-coded list. Both are fixed here, together with a classification of every script into user-facing tool, subsystem App, internal helper or manual instruction.
 
-- Held: sequenced after CRP-358 and BUG-391 (same files). Operator 2026-12-01 option A; two tickets (Q1).
+- Held: sequenced after CRP-358 and BUG-391 (same files). Operator 2026-12-01 00:00:00 option A; two tickets (Q1).
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
-### Operator decisions 2026-12-01
+### Operator decisions 2026-12-01 00:00:00
 
 - Q1: two tickets (BUG-391, CRP-392).
 - Q2: the classification is presented as a list of choices (section 4); the operator decides per entry.
@@ -62,7 +62,7 @@ Operator 2026-12-01: `SystemConfiguration\Source` uses a name meant for general 
 - No script content changes beyond paths, headers and self-references.
 - Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 
-## 3. Findings (verified 2026-12-01)
+## 3. Findings (verified 2026-12-01 00:00:00)
 
 - In the five uncovered repositories, `tools\` holds only repository tooling (`Test-RepoReadiness.ps1`, `Invoke-ElevatedTest.ps1`); the user-facing programs sit in `Source`, `src` or the root and are installed into the runtime `cmd` folder by their own installers.
 - `inventory.json` classifies LCM_Tools as `standard-git` / `not-lcm`, contradicting RULE-SUB-008 and the operator statement; scan-root derivation (target 2) depends on fixing this.
@@ -71,7 +71,7 @@ Operator 2026-12-01: `SystemConfiguration\Source` uses a name meant for general 
 
 ## 4. Classification Choices (operator decides)
 
-Codes: **T** user-facing tool (trampoline) - **A** App entry (trampoline to the App) - **I** internal (no trampoline) - **M** manual instruction `.txt` (listed, not launched) - **L** LCM workspace utility, candidate for LCM_Inventory (never into LCM_Tools: items from other subsystems do not move there, operator 2026-11-16) - **R** retire (history keeps it) - **?** no proposal.
+Codes: **T** user-facing tool (trampoline) - **A** App entry (trampoline to the App) - **I** internal (no trampoline) - **M** manual instruction `.txt` (listed, not launched) - **L** LCM workspace utility, candidate for LCM_Inventory (never into LCM_Tools: items from other subsystems do not move there, operator 2026-11-16 00:00:00) - **R** retire (history keeps it) - **?** no proposal.
 Edit the Decision column; empty = Proposed accepted.
 
 ### 4.1 SystemConfiguration\Source
@@ -124,14 +124,14 @@ Edit the Decision column; empty = Proposed accepted.
 | `Test-PowerShellHklmState.ps1` | carries the header of `Set-MachineWideExecutionPolicy.ps1` (copy error) | 1.1.0 (2026-08-25), audits HKLM policy | delete LCM_Tools copy |
 | `AuthorizeMasterUser` | target of `DoT\AuthorizeMasterUser.cmd` | own repository | repository authoritative; to be confirmed at implementation |
 
-- LCM_Tools copies came in with the raw toolbox absorption of 2026-11-11 (LCM_Tools commit `8cadfcf`, from OneDrive and Archiv-CMD).
+- LCM_Tools copies came in with the raw toolbox absorption of 2026-11-11 00:00:00 (LCM_Tools commit `8cadfcf`, from OneDrive and Archiv-CMD).
 - After deletion the trampolines lose their `SystemConfiguration` prefix (`GoAdm.cmd` etc. point to SystemConfiguration).
 
 ## 6. Open Items
 
 - Section 4 decisions (operator).
 - Fix the LCM_Tools classification in the source `inventory.json` is generated from (governed), before target 2.
-- Trampoline target for Apps installed into the runtime `cmd` folder: repository entry or installed copy (operator question, asked 2026-12-01).
+- Trampoline target for Apps installed into the runtime `cmd` folder: repository entry or installed copy (operator question, asked 2026-12-01 00:00:00).
 
 ## Open Items Carried By BUG-393 (2026-12-09 19:21:22)
 

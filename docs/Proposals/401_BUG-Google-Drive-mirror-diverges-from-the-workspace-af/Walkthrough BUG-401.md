@@ -16,7 +16,7 @@ Date: 2026-12-12 18:52:24
 - Edits applied by scripted exact-once replacements; the harness refused an inline command containing a `Remove-Item` literal, so the prune uses `[System.IO.File]::Delete` and the edit ran from a script file.
 - `$prunedCount` is initialised before the `try` block so the `finally` summary cannot fail under StrictMode when an early error occurs.
 
-## 2. Test Evidence (2026-12-12)
+## 2. Test Evidence (2026-12-12 00:00:00)
 
 ### 2.1 Parse gate
 
@@ -50,9 +50,9 @@ Seeded before run 1; result after run 1:
 
 ## 3. Not Tested Here
 
-- A run against the real `D:\GDrive\LCM`: it deletes about 18,500 orphaned copies; left to the operator's Gate 2 live test. Done in the PUBLISH of 2026-12-12 18:37 (see section 4).
+- A run against the real `D:\GDrive\LCM`: it deletes about 18,500 orphaned copies; left to the operator's Gate 2 live test. Done in the PUBLISH of 2026-12-12 18:37:00 (see section 4).
 
-## 4. Revision 1 (reinstated 2026-12-12)
+## 4. Revision 1 (reinstated 2026-12-12 00:00:00)
 
 ### 4.1 Path taken
 
@@ -66,7 +66,7 @@ Seeded before run 1; result after run 1:
 - Sandbox: a file held open and a read-only empty folder -> `Prune Deferred: 2`, WARN line, `Execution Status: COMPLETED`, manifest written; after release, next run removed both (`Prune Deferred: 0`).
 - Real `D:\GDrive\LCM` (2026-12-12 18:42:30): `Files Mirrored: 2731`, `Files Pruned: 0`, `Prune Deferred: 2456` (empty folders the Drive client still syncs after the 18,669 deletions), COMPLETED, manifest written; manifest 2731 = mirror files 2731, 0 differences; 6 `.gdoc` kept, `INBOX` kept; GDrive total 2768 files (was 20,779).
 
-## 5. Revision 2 (reinstated 2026-12-12)
+## 5. Revision 2 (reinstated 2026-12-12 00:00:00)
 
 - PUBLISH of BUG-401 revision 1 (operator Q1 B): pushed 4 repositories, SQL projection without traceback, mirror COMPLETED with `Prune Deferred: 2456` unchanged after about 25 minutes. Diagnosis: the folders carry `ReadOnly, Directory` (copied read-only BC_Review baseline exports); `Directory.Delete` refuses them (ACL full control for the user, so not a lock). Revision 1 did not touch the summary `Version` line (left at 10.2.2); aligned now.
 - Evidence: parse 0; sandbox read-only folder pair with a read-only file -> `Pruned 1 orphaned files and 2 empty folders`, `Prune Deferred: 0`; real `D:\GDrive\LCM` (2026-12-12 18:52:24): `Files Mirrored: 2734`, `Pruned 0 orphaned files and 2954 empty folders`, `Prune Deferred: 0`, COMPLETED.

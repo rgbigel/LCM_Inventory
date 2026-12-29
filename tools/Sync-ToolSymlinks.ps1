@@ -11,7 +11,7 @@
   Path: General_Tools\Sync-ToolSymlinks.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER Force
   Overwrites or replaces existing symbolic links without confirmation.
 .PARAMETER ShowAll

@@ -1,6 +1,6 @@
 # CRP-253 Implementation Plan
 
-Status: 2026-12-28, matches `tools/lcm_sandbox.py` as written. The accepted Specification of the same day governs; the earlier world-switch plan is in LCM_Inventory commit `65db297`.
+Status: 2026-12-28 00:00:00, matches `tools/lcm_sandbox.py` as written. The accepted Specification of the same day governs; the earlier world-switch plan is in LCM_Inventory commit `65db297`.
 
 ## Built
 
@@ -30,7 +30,7 @@ Drives with a sandbox are left alone by `bcr` and the dismount tool (`Test-LcmSa
 
 ## Not yet tried on a real drive
 
-1. Relative links and `git commit` work inside an image (links seen relative on `F:` 2026-12-28).
+1. Relative links and `git commit` work inside an image (links seen relative on `F:` 2026-12-28 00:00:00).
 2. The image's commit hooks during the first commit: they start Python from live `D:\Tools` before anything is rewritten.
 3. `new`, `init`, `relocate` (no end-to-end test), `transfer` to `J:`, `pull`.
 4. The `D:` hook with the sandbox IDE.

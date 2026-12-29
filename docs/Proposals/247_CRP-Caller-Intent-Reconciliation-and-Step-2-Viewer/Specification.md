@@ -3,20 +3,20 @@
 | Metadata Field | Value |
 |---|---|
 | **Proposal ID** | `CRP-247` |
-| **Lifecycle State** | `COMPLETED` (operator accepted 2026-10-16) |
+| **Lifecycle State** | `COMPLETED` (operator accepted 2026-10-16 00:00:00) |
 | **Origin Repository** | `LCM_Inventory` |
 | **Target Scope** | `CON-001-L01` alternative-branch refinement, derived caller-intent evidence, LCM Analysis Viewer presentation, and ADMINMODE rule-change authorization |
 | **Affected Version Range** | LCM_Inventory analysis tooling `10.0.0+`; viewer `10.0.0+`; Analysis and Review Governance Policies `10.0.0+` |
 | **Impacted Repositories** | `["Git_Repositories", "LCM_Inventory", "LCM_AI"]` |
 | **Author** | Rolf, LCM_AI Engine |
-| **Date** | 2026-10-13 |
+| **Date** | 2026-10-13 00:00:00 |
 | **Flow Mode** | `DOIT`; accepted completion |
 
 ## Lifecycle Terminology Correction
 
 The earlier `IN_PROGRESS` label describes the historical activation event
 (`DO 247`), not the final lifecycle outcome. The delivered work was accepted
-by the operator on 2026-10-16 and is therefore `COMPLETED`. Completion records
+by the operator on 2026-10-16 00:00:00 and is therefore `COMPLETED`. Completion records
 acceptance of the CRP goal; any later commit or publish is a separate
 post-acceptance operation and does not redefine the goal's completion state.
 
@@ -115,7 +115,7 @@ refinement produces the current R007 figures: 321 direct, 23 caller-context,
 - Treating ambiguous, dynamic, external, or unresolved edges as caller proof.
 - Requirement-anchor and remediation analysis, reserved for Step 2D.
 - `try` / `catch` / `finally`, `trap`, and `switch` extraction. These
-  constructs are explicitly deferred to a future CRP. -> carried into CRP-379 (BUG-393, 2026-12-09)
+  constructs are explicitly deferred to a future CRP. -> carried into CRP-379 (BUG-393, 2026-12-09 00:00:00)
 
 ## 5. Acceptance Criteria
 

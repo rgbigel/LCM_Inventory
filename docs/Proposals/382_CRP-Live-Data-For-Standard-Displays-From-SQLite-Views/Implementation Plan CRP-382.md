@@ -72,25 +72,25 @@ Exit criterion of the Specification: opening and refreshing well under 1 s, no r
 - Read-only `query` action of the data service (JSON lines, for agents).
 - Guided live review page (from CRP-386) once S1/S2 exist.
 - Intent call statistics for both DO paths: DONE with CRP-410 (daemon queue -> `Update-LcmToolIntentCall` ->
-  `record_call`; first-token matching fixed 2026-12-19).
+  `record_call`; first-token matching fixed 2026-12-19 00:00:00).
 
-## Segment Status (2026-12-19, operator GO on S1-S3)
+## Segment Status (2026-12-19 00:00:00, operator GO on S1-S3)
 
 - S1 implemented: `tools/lcm_data_service.py` (port 9877, launcher `DoT/lcmdataservice.cmd`), daemon supervision
   (`src/do/dataservice.go`), GoodMorning `[DATA SERVICE]`. Deviation from the plan: WAL stays off (operator
-  2026-12-19): the store engine replaces database files atomically, and a WAL side file left next to a replaced
-  database can be applied to the new one. Read-path fixes (operator 2026-12-19): ledger revision includes the text
+  2026-12-19 00:00:00): the store engine replaces database files atomically, and a WAL side file left next to a replaced
+  database can be applied to the new one. Read-path fixes (operator 2026-12-19 00:00:00): ledger revision includes the text
   files (`_blobs`), `export_document` in one read transaction (`lcm_proposal_store.py` 10.8.5). Each query uses its own short read-only
   connection instead of a resident open one (an open handle blocks the atomic replace on Windows).
 - S2 implemented: `GET /data/<view>`; registry column `data_views` (hub, dates) and export field `template_path`.
 - S3 implemented: Control Hub and Dates as data-free templates, data through `/displays/data/<id>` (data revision),
   documents / activity log / receipts on demand; `ControlHubSafety.Tests.ps1` stale checks rebuilt.
-- S1-S3 accepted by the operator 2026-12-19 and published as work in progress with BUG-418.
-- S4 implemented (operator GO 2026-12-19): live tools (`tool_catalog`), tool_intents (`intents`), atoms, home,
+- S1-S3 accepted by the operator 2026-12-19 00:00:00 and published as work in progress with BUG-418.
+- S4 implemented (operator GO 2026-12-19 00:00:00): live tools (`tool_catalog`), tool_intents (`intents`), atoms, home,
   strategies (`strategies,proposals`); registry `format_paths` (Tool Explorer module); daemon 10.2.16. Kept renderer
   (data in files, no new tables in this CRP): rules, inventory, readiness, failure-analysis, supervision, ha_inventory.
   ShowToolIntents and ShowStrategies open through the daemon (before from the file).
-- S1-S4 accepted by the operator 2026-12-19 ("accept 382 segments 1-4, then publish"); CRP-382 completes with
+- S1-S4 accepted by the operator 2026-12-19 00:00:00 ("accept 382 segments 1-4, then publish"); CRP-382 completes with
   S1-S4. S5 and S6 carried into CRP-419 (operator choice 2026-12-19: complete now, follow-up CRP).
 
 ## Order and Pauses
@@ -99,7 +99,7 @@ Exit criterion of the Specification: opening and refreshing well under 1 s, no r
 - Each segment: mechanical tests and measured refresh times in the Walkthrough; operator live test of the displays
   changed in it.
 
-## Revision 1 (2026-12-21): Documentation Correction
+## Revision 1 (2026-12-21 00:00:00): Documentation Correction
 
 | File | Change | Target clause |
 |:---|:---|:---|

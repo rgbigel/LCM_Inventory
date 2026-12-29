@@ -6,8 +6,8 @@ DESCRIPTION    : Standard display registry (CRP-410): routes, artifacts, rendera
                  the standard displays, read from the generated export of tools.db table standard_displays
                  (LCM_Inventory/data/tools/standard_displays.json; the daemon has no SQLite driver).
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-15
-LAST MODIFIED  : 2026-12-19
+DATE CREATED   : 2026-12-15 00:00:00
+LAST MODIFIED  : 2026-12-19 00:00:00
 VERSION        : 10.2.17
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

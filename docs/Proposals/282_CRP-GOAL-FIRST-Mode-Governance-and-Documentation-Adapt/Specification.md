@@ -59,6 +59,6 @@ unexplained halt.
 - Rule discovery matrix, durable learned advice, and CRP documentation updates.
 
 ## 5. Specification Acceptance
-Accepted by the operator on 2026-10-17. This Specification is the authoritative
+Accepted by the operator on 2026-10-17 00:00:00. This Specification is the authoritative
 CRP-282 contract. `Implementation_Plan.md` and `Walkthrough.md` are
 supplementary design and evidence records.

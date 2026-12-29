@@ -7,7 +7,7 @@
   Path: LCM_Inventory/tests/FailureModeAnalysis.Tests.ps1
   Authors: Rolf, Copilot
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 #>
 Describe 'Session failure mode analysis' {
   BeforeAll {

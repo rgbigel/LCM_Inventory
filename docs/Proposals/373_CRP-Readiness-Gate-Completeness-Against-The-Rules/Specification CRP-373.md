@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-Operator 2026-11-19: the LCM_Inventory readiness gate (Test-RepoReadiness.ps1, built 2026-11-19) stays; it is checked
+Operator 2026-11-19: the LCM_Inventory readiness gate (Test-RepoReadiness.ps1, built 2026-11-19 00:00:00) stays; it is checked
 directly against the rules for completeness only (not against the old gates); test code is aligned to the rules without
 operator questions.
 
@@ -52,7 +52,7 @@ T2 Missing mechanical checks are added; the Python unit tests (tests/test_*.py, 
 
 - Test isolation (tests writing into live stores) belongs to BUG-375; CRP-373 only references it and stays the rule-to-check completeness work.
 
-## Carried-In Items, Settled 2026-12-27
+## Carried-In Items, Settled 2026-12-27 00:00:00
 
 - `TestExternalTools` catalog level (BUG-421): settled. Tool `admin` 0 and intents not elevated agree.
 - Elevation catalog check as a readiness gate (BUG-421): settled, no. The check is `CheckElevation`, run on request or
@@ -61,10 +61,10 @@ T2 Missing mechanical checks are added; the Python unit tests (tests/test_*.py, 
 - Retirement of `Invoke-InteractiveDesktop.ps1` and `LcmDesktopDaemon.ps1` (replaced by `do.exe`, CRP-320): moved to
   CRP-458.
 
-## Operator Decisions (2026-12-27)
+## Operator Decisions (2026-12-27 00:00:00)
 
 - Gate 6 of `Test-GeneralReadiness.ps1` (the `$ElevatedOperations` list check) is removed.
-- Added rule checks run at a publish gate, each protected by a relevance check. Relevance (operator 2026-12-27):
+- Added rule checks run at a publish gate, each protected by a relevance check. Relevance (operator 2026-12-27 00:00:00):
   - Default: a check runs at publish when its rule file, or a file the rule applies to, changed on disk since its last
     passing run (no Git state, RULE-REV-015); a failed run stores nothing.
   - Exception: where a rule is already enforced at run time (elevation, by the DO daemon), only the rule file and its

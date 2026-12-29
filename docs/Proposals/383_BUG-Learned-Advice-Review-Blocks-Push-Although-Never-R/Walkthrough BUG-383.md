@@ -9,7 +9,7 @@ Date: 2026-11-20 16:22:49
 
 ---
 
-## Path Taken (DOIT, operator 2026-11-20)
+## Path Taken (DOIT, operator 2026-11-20 00:00:00)
 
 - Rule change under ADMINMODE (operator account member of S-1-5-32-544): `LCM_AI/.agents/rules/
   RepositoryContextPolicy.md` 10.3.2, RULE-CTX-005 item 7 "No Review Gate" (learned advice is administrative

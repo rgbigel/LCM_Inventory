@@ -30,8 +30,8 @@ App-ID: None
 
 ## 1. Defect
 
-`Invoke-MacriumDailyBcrBaseline.ps1` threw at the Gate 2 BCR of CRP-366 (2026-11-19 12:05) because the `_LCM` profile had directory handling `dirShowAll`; the baseline (today's image `...-10-10.mrimgx`, 09:18:36) was already mounted on F:, the review window was not refreshed.
+`Invoke-MacriumDailyBcrBaseline.ps1` threw at the Gate 2 BCR of CRP-366 (2026-11-19 12:05:00) because the `_LCM` profile had directory handling `dirShowAll`; the baseline (today's image `...-10-10.mrimgx`, 09:18:36) was already mounted on F:, the review window was not refreshed.
 
 ## 2. Target State
 
-Operator 2026-11-19 (option B): "this check is not rq'd". Directory handling is logged, never enforced; left path, right path and content comparison stay checked.
+Operator 2026-11-19 00:00:00 (option B): "this check is not rq'd". Directory handling is logged, never enforced; left path, right path and content comparison stay checked.

@@ -4,7 +4,7 @@
 CRP-ID: CRP-177
 Title: Tool Explorer Ergonomics, Daemon Log Truncation, and Automated Workspace Maintenance Engine
 Gate: Gate 2 (Visual Review & Disposition Gate)
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 ```
 
 ---

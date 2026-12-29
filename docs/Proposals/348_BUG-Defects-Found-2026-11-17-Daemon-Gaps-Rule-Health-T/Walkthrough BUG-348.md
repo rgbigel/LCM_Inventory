@@ -1,4 +1,4 @@
-# Walkthrough: BUG-348 - Defects Found 2026-11-17 Daemon Gaps Rule Health Tests Tasks
+# Walkthrough: BUG-348 - Defects Found 2026-11-17 00:00:00 Daemon Gaps Rule Health Tests Tasks
 
 Date: 2026-11-18 15:57:30
 
@@ -13,7 +13,7 @@ Date: 2026-11-18 15:57:30
 - Parse gate: `Invoke-LCM_Push.ps1`, `Test-LCMRuleHealth.ps1`, `ProposalManager.psm1`, `ProposalLifecycle.Tests.ps1` 0 errors.
 - `Test-LCMRuleHealth.ps1`: every repository "In Compliance" ("All repositories are in full compliance").
 - `ProposalLifecycle.Tests.ps1`: 49 passed, 1 failed (the transition-table decision above).
-- Not yet run: a full push dry run (it would need the learned-advice review first); the Maintenance button in the browser. -> carried into CRP-358 (BUG-393, 2026-12-09)
+- Not yet run: a full push dry run (it would need the learned-advice review first); the Maintenance button in the browser. -> carried into CRP-358 (BUG-393, 2026-12-09 00:00:00)
 ## 3. Segment 2 status (2026-11-19 17:58:36)
 
 - Item 7 (gofmt): `src/do/main.go` 10.2.1 (trailing blank line); `gofmt -l .` empty, `go vet` clean, `go test` ok, build ok. Formatting only: the deployed `do.exe` needs no redeploy for it.
@@ -30,11 +30,11 @@ Date: 2026-11-18 15:57:30
 | 6 Mount proof | read-only probe: Macrium's registry keys hold display settings only, no mount record; `MRMImagePath` / `MRMdrive` are LCM's own telemetry; the mounted volume is no Windows partition (`Get-Partition -DriveLetter F` finds none). Whether Macrium's command-line tools can list mounts is unverified: open |
 | 1 Missing routes | waits for CRP-358 (operator decision) |
 
-## 5. Closure (operator 2026-11-20, 2026-11-20 17:18:34)
+## 5. Closure (operator 2026-11-20 00:00:00, 2026-11-20 17:18:34)
 
 | Item | Result |
 |:---|:---|
-| 1 Missing routes | moved to CRP-358 (its owner by the 2026-11-19 decision; cheapest route); BUG-348 no longer carries it |
+| 1 Missing routes | moved to CRP-358 (its owner by the 2026-11-19 00:00:00 decision; cheapest route); BUG-348 no longer carries it |
 | 4 Transition table | already aligned by BUG-364: `Test-LcmProposalLifecycleTransition` equals the flat state table; `ProposalLifecycle.Tests.ps1` 50 passed, 0 failed |
 | 6 Mount proof | `Test-MountedBaselineCurrency` (new, `modules/LcmMacriumAtoms.psm1`): the mounted image's `cm_activity.log` against the append-only live log (no live entry after the mounted last entry up to the backup completion, 15 min grace); `Invoke-MacriumDailyBcrBaseline.ps1` uses it instead of the registry comparison (`MRMImagePath` / `MRMdrive` stay telemetry). Live probe: G: current (last entry 2026-11-20 00:41:08, 0 missing), F: stale (139 missing). `MacriumBcrReview` + `MacriumBaselineAtoms` tests 19 passed, 0 failed. No BCR relaunch, no remount (operator: BC open on G:) |
 

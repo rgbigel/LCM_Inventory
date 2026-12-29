@@ -13,7 +13,7 @@ Date: 2026-12-12 17:44:14
 ## 0. Provenance and Verification
 
 - First version: Gemini, 2026-12-10 18:39:00, written against the Google Drive mirror (`LCM_Rules_Gemini_Export.md`, exported 2026-12-10 13:55:05; `LCM-Rules-Cross-Reference.md` 10.7.5).
-- This version: Claude, 2026-12-12, every finding checked against the live files under `LCM_AI/.agents/rules/` (21 files), `LCM_AI/docs/LCM-Rules-Cross-Reference.md`, the root `AGENTS.md`, the export in the Drive mirror and the tool locations (Everything index, `rg`).
+- This version: Claude, 2026-12-12 00:00:00, every finding checked against the live files under `LCM_AI/.agents/rules/` (21 files), `LCM_AI/docs/LCM-Rules-Cross-Reference.md`, the root `AGENTS.md`, the export in the Drive mirror and the tool locations (Everything index, `rg`).
 - Verdict per finding: `CONFIRMED` (evidence found as stated), `CORRECTED` (real, but stated wrongly; corrected text given), `REJECTED` (not supported by the files), `NOT CHECKED` (plausible, not verified line by line).
 - Gemini's original is kept unchanged in the Drive mirror of this bundle (`Rule_Analysis/*.gdoc`).
 
@@ -28,7 +28,7 @@ Four failure classes drive context size and agent confusion; all four are confir
 3. **Cross-file duplication (CONFIRMED in kind, size NOT CHECKED):** the same invariant is restated in 2-4 files (section 4). The figure "35-40 % redundant volume" is an estimate, not a measurement.
 4. **Contradictions and stale references (CONFIRMED with corrections):** see sections 3 and 5; three of Gemini's eight contradictions are stated inaccurately (C4, C5, C7), one stale-tool claim is wrong (`Dismount-MacriumCurrentBaseline.ps1` exists).
 
-Measured sizes (2026-12-12): canonical rules 21 files; the always-loaded process and quality tiers total 219 KB; `ProposalReviewFlowPolicy.md` alone is 70.7 KB (Gemini: ~42 KB). CRP-339 exit criterion 1 (<= 60 KB always loaded) therefore needs about -73 %.
+Measured sizes (2026-12-12 00:00:00): canonical rules 21 files; the always-loaded process and quality tiers total 219 KB; `ProposalReviewFlowPolicy.md` alone is 70.7 KB (Gemini: ~42 KB). CRP-339 exit criterion 1 (<= 60 KB always loaded) therefore needs about -73 %.
 
 ---
 
@@ -102,7 +102,7 @@ Rule IDs are not placed uniformly, which matters for any mechanical ID check (`l
 
 ## 5. Outdated Tool and Schema References
 
-| Location | Reference | Verdict | Current state (2026-12-12) |
+| Location | Reference | Verdict | Current state (2026-12-12 00:00:00) |
 | :--- | :--- | :--- | :--- |
 | `LCM_Rules_Gemini_Export.md` header | `Version: 10.0.0` | CONFIRMED | Active baseline `10.8.4` (`LCM_AI/.agents/version.json`); `Update-Gemini.ps1` should read it |
 | `LCM-Rules-Cross-Reference.md` header | `Version: 10.7.5`, `Baseline: 10.6.4` | CONFIRMED | Baseline `10.8.4` |

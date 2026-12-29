@@ -4,7 +4,7 @@
 * **Proposal ID**: `CRP-188`
 * **Title**: Version Synchronization Invariant, Element Telemetry Logging, ShowXYZ View Density, and Dynamic HTML-JSON Runtime Contract
 * **Author**: Rolf, Antigravity AI Assistant
-* **Date**: 2026-10-13
+* **Date**: 2026-10-13 00:00:00
 * **Status**: Suggested (Preliminary)
 * **Severity**: High
 * **Priority**: Low

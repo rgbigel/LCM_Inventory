@@ -203,7 +203,7 @@ Author: Antigravity (Gemini), 2026-11-14 21:53:00.
 7. **`F-14` (Context-Based Gate 0 Trigger)**:
    - `GoalFirstDesignPolicy.md` (`RULE-GOAL-002`): Explicitly codified context-based trigger: `BUG` $\rightarrow$ no pause; `DOIT` $\rightarrow$ run continuous to Gate 2; `CRP` in standard flow $\rightarrow$ Gate 0 pause only when structural/ambiguous with non-evident target.
 8. **`F-16` (Host-Exception Waiver Provision)**:
-   - `InvariantRules.md`: Added explicit Host Exception Provision for Claude Code under operator waiver (2026-11-13).
+   - `InvariantRules.md`: Added explicit Host Exception Provision for Claude Code under operator waiver (2026-11-13 00:00:00).
 9. **`F-26` (Active Session State Path)**:
    - `AnalysisGovernancePolicy.md`: Explicitly specified canonical session path `LCM_Inventory/data/active_session.json` (mirrored in `.agents/ACTIVE_SESSION.md`).
 10. **`F-29` (Harmonized Repository List & Exclusivity Owner)**:
@@ -291,7 +291,7 @@ Concur with section 6 (F-50, F-34, F-33, F-15, F-07/F-36, F-09, F-14, F-16, F-29
 
 | ID | Point | Recommendation |
 |:---|:---|:---|
-| F-51 | RULE-AUTH-001.4 states that `Test-LCMRuleHealth.ps1` audits host adapters (inventories, baseline parity, rule coverage). The tool is unchanged since 2026-11-10 and contains no adapter logic. The rule describes a capability that does not exist (also F-45). | Implement adapter auditing in the tool (Claude's scratch drift check can serve as specification) or mark it planned. |
+| F-51 | RULE-AUTH-001.4 states that `Test-LCMRuleHealth.ps1` audits host adapters (inventories, baseline parity, rule coverage). The tool is unchanged since 2026-11-10 00:00:00 and contains no adapter logic. The rule describes a capability that does not exist (also F-45). | Implement adapter auditing in the tool (Claude's scratch drift check can serve as specification) or mark it planned. |
 | F-26 | RULE-ANA-006 now names `LCM_Inventory/data/active_session.json`; the file does not exist. | Create it with its producer or mark the register as planned. |
 | F-52 | Batch 3 was implemented without the joint design step agreed at Gate 0 review. RULE-AUTH-001.5 and RULE-LCM-030 (1) now require Claude to keep its session state in its own block of `.agents/ACTIVE_SESSION.md`; Claude still uses `LCM_AI/.claude/translation/SESSION_HANDOFF.md` (Claude decision D-11, transition SC-8 undecided). SC-5 (commit ownership; `LCM_AI/.claude/` is already git-tracked) is not addressed. | Operator decides the transition: Claude writes its `ACTIVE_SESSION.md` block from now on and `SESSION_HANDOFF.md` becomes a pointer, or keep both until a later CRP. Decide SC-5. |
 | - | The Claude block in `.agents/ACTIVE_SESSION.md` was written by Antigravity, although each host writes only its own block (RULE-LCM-030 (1)). Content is accurate. | Accept as one-time initialization; state that explicitly. |

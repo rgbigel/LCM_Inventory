@@ -29,15 +29,15 @@ App-ID: None
 Operator 2026-11-20: "I liked the live review we did yesterday. Produce a suggested CRP that shall provide a
 methodological and tool-assisted review step that works in a similar, but formal way."
 
-The model is the CRP-361 live test (2026-11-19 23:48 .. 2026-11-20 00:20, `Walkthrough CRP-361.md` section 3):
+The model is the CRP-361 live test (2026-11-19 23:48:00 .. 2026-11-20 00:20:00, `Walkthrough CRP-361.md` section 3):
 the AI proposed numbered steps one at a time in the chat, the operator ran each in his own terminal or display
 and answered with the result; the AI recorded each answer (passed / finding) and moved findings into a ticket
 (BUG-380 B1-B11). It worked because each step was small, concrete and run by the operator in his real environment;
 it was informal because the steps were invented ad hoc, results lived only in the chat until written up, and
 nothing tied the test to the Gate 0 exit criteria.
 
-Learned advice binding here: "Gate 2 Pre-Review Live Testability Invariant" (2026-11-13) and "operator live tests
-are guided in the chat ... the Walkthrough documents the (guided) live test results" (2026-11-18).
+Learned advice binding here: "Gate 2 Pre-Review Live Testability Invariant" (2026-11-13 00:00:00) and "operator live tests
+are guided in the chat ... the Walkthrough documents the (guided) live test results" (2026-11-18 00:00:00).
 
 - Review: this Specification only.
 
@@ -75,9 +75,9 @@ are guided in the chat ... the Walkthrough documents the (guided) live test resu
 ## 3. Open Decisions
 
 - Where the guided run lives: chat-only with a recording tool (A), a small display page on port 9876 (B), or both (C).
-  Decided 2026-11-20 22:33:26 (operator, replaces the B decision of 22:30): **A**, the guided run lives in the chat with a small recording tool (results into the ledger table and the Walkthrough); a display page (B) can follow once the CRP-382 data service exists. -> carried into CRP-382 (BUG-393, 2026-12-09)
+  Decided 2026-11-20 22:33:26 (operator, replaces the B decision of 22:30): **A**, the guided run lives in the chat with a small recording tool (results into the ledger table and the Walkthrough); a display page (B) can follow once the CRP-382 data service exists. -> carried into CRP-382 (BUG-393, 2026-12-09 00:00:00)
 
 ## Alignment (2026-11-20 22:29:28)
 
-- Target items 3 and 5 aligned in place with the operator decisions of 2026-11-20 (CRP-358 storage rules; gate names CDR / AR).
+- Target items 3 and 5 aligned in place with the operator decisions of 2026-11-20 00:00:00 (CRP-358 storage rules; gate names CDR / AR).
 - Plan position (operator 2026-11-20 22:29:28): first in the next session, before the CRP-358 proposals step.

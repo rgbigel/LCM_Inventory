@@ -4,7 +4,7 @@ Purpose: Verify automatic lifecycle metadata mirroring and failed-write safeguar
 Path: tests/ProposalSpecificationState.Tests.ps1
 Authors: Rolf, Copilot
 Version: 10.8.2
-Date: 2026-11-20
+Date: 2026-11-20 00:00:00
 Implementation Choices (BUG-376): a case with a DOX header above the YAML fence checks the header Status mirror.
 Implementation Choices (BUG-380 B16): a priority change without a state change reaches the YAML Priority.
 Implementation Choices (BUG-364): the cross-repository case uses a disjunct subsystem (HaSSD06, RULE-SUB-008); bundles of LCM_* repositories live only in LCM_Inventory (RULE-LCM-034).

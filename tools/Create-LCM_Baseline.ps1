@@ -4,7 +4,7 @@ Purpose: Captures a full configuration baseline snapshot of all workspace reposi
 Path: tools/Create-LCM_Baseline.ps1
 Authors: Rolf, LCM_AI Engine
 Version: 10.8.0
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 Changelog:
 - 2026-10-13: Renamed to Create-WorkspaceBaseline conforming to Creator naming taxonomy.
 - 2026-10-13: Initial versioned implementation for multi-repo CM baseline capture.
@@ -42,7 +42,7 @@ $cmModule = Join-Path $PSScriptRoot '..\modules\LCM_CM.psm1'
 Import-Module $cmModule -Force
 
 if ([string]::IsNullOrWhiteSpace($Description)) {
-    $Description = "Baseline snapshot $BaselineId created on $((Get-Date).ToString('yyyy-MM-dd'))"
+    $Description = "Baseline snapshot $BaselineId created on $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
 }
 
 New-WorkspaceBaseline -BaselineId $BaselineId -Description $Description

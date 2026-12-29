@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-Operator 2026-11-19 (recommendations accepted): Python is the default for new tools; existing PowerShell tools are
+Operator 2026-11-19 00:00:00 (recommendations accepted): Python is the default for new tools; existing PowerShell tools are
 rewritten in Python instead of adjusted, gradually and never as a one-time effort; Go for daemon-class code; PowerShell
 only where unavoidable, and the PowerShell errors we keep making are eliminated through PowerShellRules; AI ad-hoc work
 in .py files.
@@ -57,7 +57,7 @@ T3 Synced per RULE-AUTH-002 (AGENTS.md, Cross-Reference, Claude adapter, hashes)
 
 - New obligations get new rule IDs (e.g. `RULE-LANG-006`, `RULE-PS-026` onward); existing rules stay unchanged.
 
-## Operator Decision (2026-12-01 17:38:32): `verified` ground rule (Q3 of 2026-11-20, option B)
+## Operator Decision (2026-12-01 17:38:32): `verified` ground rule (Q3 of 2026-11-20 00:00:00, option B)
 
 Absorbed into this CRP's rule change set (D-44 step 8) as an open item: a new rule ID in ProposalReviewFlowPolicy
 (lifecycle), synced per T3. Applied as working practice from CRP-358 on, before it is codified.
@@ -78,9 +78,9 @@ reopens the item to `in_progress`.
 
 - Open item for this rule change set: RULE-EFF-001 (auto-accepted artifacts) and RULE-LCM-004 (review-exempt
   `LCM_Inventory` paths) name `docs/Proposals/_blobs/` (ledger item texts, internal representations of
-  proposals.db columns; operator 2026-12-01). The tools apply it already (CRP-358).
+  proposals.db columns; operator 2026-12-01 00:00:00). The tools apply it already (CRP-358).
 
-## Observed PowerShell Pitfalls 2026-12-01 (input for T2, from CRP-358)
+## Observed PowerShell Pitfalls 2026-12-01 00:00:00 (input for T2, from CRP-358)
 
 - The comma binds tighter than `+`: `@(@($old, $text + "`n"))` builds three elements; the replacement text was silently
   cut (three times in one session).
@@ -102,7 +102,7 @@ reopens the item to `in_progress`.
 
 - inline Python -c code in four PowerShell tools moves into .py files (from CRP-366) [source: CRP-366 Implementation Plan CRP-366.md]
 
-## Future Work: pytest As Workspace Python Test Runner (operator 2026-12-09, from CRP-396)
+## Future Work: pytest As Workspace Python Test Runner (operator 2026-12-09 00:00:00, from CRP-396)
 
 - Install pytest in the workspace `.venv` and register it (tools.db `runtimes`, RULE-PY-010); switch the Python
   test runners to it. Existing `unittest` tests run under pytest unchanged. Gains: `parametrize` for table-driven

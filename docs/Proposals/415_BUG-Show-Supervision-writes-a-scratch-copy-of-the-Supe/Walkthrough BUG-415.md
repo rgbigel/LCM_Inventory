@@ -2,10 +2,10 @@
 
 Date: 2026-12-19 15:15:33
 
-## Evidence (2026-12-19, DOIT)
+## Evidence (2026-12-19 00:00:00, DOIT)
 
 - Cause: `Show-Supervision.ps1` created `scratch/` and wrote a second copy of the hub there (lines 45-48, 95); the
-  publish of CRP-363 / CRP-410 (2026-12-19) refused LCM_Supervision at Gate 7. Workaround then: the generated copy
+  publish of CRP-363 / CRP-410 (2026-12-19 00:00:00) refused LCM_Supervision at Gate 7. Workaround then: the generated copy
   (git-ignored, read by nothing) was deleted so the publish could pass.
 - Change: scratch folder creation and the second write removed; `.NOTES` with Implementation Choices (BUG-415);
   `$scriptVersion` 10.0.0 -> 10.8.1 (alignment to the LCM version plus this change, RULE-REV-007 item 4).

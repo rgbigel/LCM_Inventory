@@ -7,7 +7,7 @@
   Path: modules/LcmDisplayCoordinator.psm1
   Authors: Rolf, Copilot
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'

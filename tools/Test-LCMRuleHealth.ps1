@@ -11,7 +11,7 @@
     Implementation Choices (CRP-408): the result column JunctionState is LinkState (workspace links are relative
     symlinks, BUG-407; link is the umbrella term); its state values were already 'Link ...'.
     Version: 10.8.4
-    Date: 2026-12-15
+    Date: 2026-12-15 00:00:00
 #>
 
 [CmdletBinding()]

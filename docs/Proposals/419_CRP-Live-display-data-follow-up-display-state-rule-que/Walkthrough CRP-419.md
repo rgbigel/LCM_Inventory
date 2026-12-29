@@ -12,7 +12,7 @@ Date: 2026-12-19 19:52:08
 
 ## 1. Path Taken
 
-- Operator GO 2026-12-19; set to in_progress (DOIT). ADMINMODE on (Get-AdminModeState: enabled, actor rgbig, source
+- Operator GO 2026-12-19 00:00:00; set to in_progress (DOIT). ADMINMODE on (Get-AdminModeState: enabled, actor rgbig, source
   local Administrators SID); the shell token is not elevated (Administrators deny-only), which RULE-REV-011 allows.
 - Rule (A): RULE-DSP-017 added as the T4 invariant (four items: ledger authority, time and source, read-after-write,
   live database data); RULE-DSP-002 title and the light-mode wording of RULE-DSP-001 / 002 without "Antigravity-IDE".

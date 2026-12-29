@@ -6,7 +6,7 @@ Title: Go Implementation Path for Inefficient Scripts
 Scope: LCM_Inventory, LCM_AI
 Baseline-Version: 10.1.0
 Author: rgbig
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 Status: Superseded
 Plan-State: superseded
 Progress-State: deferred
@@ -19,7 +19,7 @@ App-ID: None
 | **Proposal ID** | `CRP-254` |
 | **Lifecycle State** | `SUGGESTED` |
 | **Origin Repository** | `LCM_AI` |
-| **Date** | 2026-10-13 |
+| **Date** | 2026-10-13 00:00:00 |
 | **Governing Rule** | `GoRules.md` (`LCM-RULE-GO-001`) |
 
 ## Objective

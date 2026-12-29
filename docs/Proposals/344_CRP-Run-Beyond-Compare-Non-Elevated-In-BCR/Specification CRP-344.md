@@ -27,13 +27,13 @@ App-ID: None
 ## 1. Executive Summary & Intent
 Operator 2026-11-17: only the Macrium mount/unmount atoms need elevation; Beyond Compare must run non-elevated. Depends on the intent-level elevation CRP.
 - Delivered by CRP-343 segment 1 (daemon non-elevated launch, BCR intents `elevated = 0`, mount worker as elevated atom); no code change of its own.
-- Review: the Walkthrough (live evidence of 2026-11-18). Plan: none beyond this Specification.
+- Review: the Walkthrough (live evidence of 2026-11-18 00:00:00). Plan: none beyond this Specification.
 
 ## 2. Gate 0 Contract
 ### Target State
 - In BCR only the Macrium mount/unmount atoms (and the AHK dialog atom, CRP-345) run elevated; Beyond Compare itself is always started non-elevated in the operator's Session 1 desktop.
 - The BCR intents in `tool_intents` carry `elevated = 0` except those atoms (depends on CRP-343).
-- Context (2026-11-17): both open BC windows report `Administrator: _LCM - Folder Compare - Beyond Compare`, because the elevated DO daemon (CRP-309) starts BC; that prefix broke window discovery (second window at 12:17:31).
+- Context (2026-11-17 00:00:00): both open BC windows report `Administrator: _LCM - Folder Compare - Beyond Compare`, because the elevated DO daemon (CRP-309) starts BC; that prefix broke window discovery (second window at 12:17:31).
 
 ### Invariants and Exit Criteria
 - The writable F: baseline remains usable from the non-elevated BC (left pane edits as review markers, RULE-REV-012).
@@ -49,4 +49,4 @@ Operator 2026-11-17: only the Macrium mount/unmount atoms need elevation; Beyond
 
 ## Absorbed Operator Remarks
 
-Shared operator remark of 2026-11-17, quoted verbatim in CRP-343 `Specification.md`.
+Shared operator remark of 2026-11-17 00:00:00, quoted verbatim in CRP-343 `Specification.md`.

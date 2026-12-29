@@ -12,7 +12,7 @@
     Path: LCM_Inventory/tools/Sync-LcmProposalsDb.ps1
     Authors: Rolf, Claude, LCM_AI Engine
     Version: 10.8.5
-    Date: 2026-12-01
+    Date: 2026-12-01 00:00:00
     Implementation Choices (CRP-358 step 5): proposals.json is retired; Sync reports retired for the live store, Verify
     checks proposals.db (metadata, count, row/text links), Query filters the export; registered interpreter (RULE-PY-010).
 

@@ -25,7 +25,7 @@ Progress-State: pushed
 
 ## 0. Registration Note
 
-Found by the operator at the start of the 2026-11-16 baseline review; registered and fixed by Claude in DOIT (operator: "do the junction changes now").
+Found by the operator at the start of the 2026-11-16 00:00:00 baseline review; registered and fixed by Claude in DOIT (operator: "do the junction changes now").
 
 ## 1. Gate 0 Contract
 
@@ -33,7 +33,7 @@ Found by the operator at the start of the 2026-11-16 baseline review; registered
 - **Exit Criteria**: (1) every such `.agents` reports `LinkType Junction`, target `D:\Git_Repositories\LCM_AI\.agents`; (2) `.agents\rules` resolves to the canonical rules in each; (3) `git status` of LCM_Inventory shows only the deletion of `.agents/ACTIVE_SESSION.md` and the `.gitignore` change; the other repositories show no change (`.agents/` already ignored).
 - **Explicit Non-Goals**: `LCM_AI\.agents` (physical owner) and the root `D:\Git_Repositories\.agents` (already a junction) unchanged; no change of scaffold templates under this BUG (checked separately); no content change inside `.agents`.
 
-## 2. Findings (2026-11-16)
+## 2. Findings (2026-11-16 00:00:00)
 
 - 19 repositories: real `.agents` folder with only `rules` (junction to `LCM_AI\.agents\rules`); `.agents/` git-ignored.
 - LCM_Inventory: real folder with `rules` junction plus tracked `ACTIVE_SESSION.md`; `.gitignore` line 39 ignores only `.agents/rules/`.
@@ -42,4 +42,4 @@ Found by the operator at the start of the 2026-11-16 baseline review; registered
 ## 3. Acceptance
 
 - 2026-11-16 17:16:26: ACCEPTED by the operator (Rolf) in the running baseline BCR review (Gate 2 disposition). Ledger stays `verified` until `COMPLETE` (local commit incl. the staged deletion and the `.gitignore` change).
-- Warning recorded: since the junctions, every repository's `.agents\ACTIVE_SESSION.md` is the live file; deleting it anywhere deletes the original (happened once on 2026-11-16, restored by Claude).
+- Warning recorded: since the junctions, every repository's `.agents\ACTIVE_SESSION.md` is the live file; deleting it anywhere deletes the original (happened once on 2026-11-16 00:00:00, restored by Claude).

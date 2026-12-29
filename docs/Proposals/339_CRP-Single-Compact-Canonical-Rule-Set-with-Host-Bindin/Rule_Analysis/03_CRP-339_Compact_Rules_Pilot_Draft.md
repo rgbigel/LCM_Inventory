@@ -12,11 +12,11 @@ Date: 2026-12-12 17:44:14
 
 > **Design note (CRP-339 pilot):** every rule ID of the baseline is kept 1:1. Narrative, code examples and CRP/BUG history move to `LCM_AI/docs/Rules/<PolicyName>.md`. Cross-file duplicates become references (`see RULE-*`). Host mechanics (the `[Claude]` notes of the Claude adapter, Antigravity specifics) are not part of these lines; they go to the host binding files (`LCM_AI/.agents/hosts/<Host>.md`, Specification target 4).
 
-## 0. Review of Gemini's Pilot (Claude, 2026-12-12)
+## 0. Review of Gemini's Pilot (Claude, 2026-12-12 00:00:00)
 
 Sources compared: canonical `LCM_AI/.agents/rules/` (ProposalReviewFlowPolicy 10.3.5, ReviewCommitGovernancePolicy 10.3.2, MethodEfficiencyPolicy 10.2.3) and the Claude adapter projections of the same versions.
 
-Update 2026-12-13 (Claude): RULE-REV-007 follows CRP-405 (LCM method version `M.m`, patch digit per component, release resets the patch digit; canonical ReviewCommitGovernancePolicy 10.8.4).
+Update 2026-12-13 00:00:00 (Claude): RULE-REV-007 follows CRP-405 (LCM method version `M.m`, patch digit per component, release resets the patch digit; canonical ReviewCommitGovernancePolicy 10.8.4).
 
 ### 0.1 Normative losses and errors corrected
 
@@ -194,7 +194,7 @@ Date: 2026-12-12 17:44:14
 
 ## 4. Size Measurement
 
-| Policy file | Canonical (2026-12-12) | Claude projection | Gemini pilot | This pilot |
+| Policy file | Canonical (2026-12-12 00:00:00) | Claude projection | Gemini pilot | This pilot |
 | :--- | :---: | :---: | :---: | :---: |
 | `ProposalReviewFlowPolicy.md` | 70.7 KB | 15.7 KB | 8.6 KB | 10.5 KB |
 | `ReviewCommitGovernancePolicy.md` | 21.4 KB | 6.3 KB | 3.9 KB | 4.8 KB |

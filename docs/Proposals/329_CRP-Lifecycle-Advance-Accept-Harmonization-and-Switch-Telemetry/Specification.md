@@ -6,7 +6,7 @@ Title: Proposal Lifecycle Advance and Accept Harmonization, Switch Telemetry, an
 Scope: LCM_Inventory, LCM_AI
 Baseline-Version: 10.2.5
 Author: Rolf & Antigravity
-Date: 2026-11-14
+Date: 2026-11-14 00:00:00
 Status: Pushed
 Plan-State: pushed
 Progress-State: pushed
@@ -18,7 +18,7 @@ App-ID: None
 - **Proposal ID**: CRP-329
 - **Title**: Proposal Lifecycle Advance and Accept Harmonization, Switch Telemetry, and Daemon Action Alignment
 - **Author**: Rolf & Antigravity
-- **Date**: 2026-11-14
+- **Date**: 2026-11-14 00:00:00
 - **Status**: In Progress
 - **Scope**: `LCM_Inventory` (`Invoke-ProposalAction.ps1`, `ProposalManager.psm1`, `CM_CONTROL_HUB.html`, `do.exe`), `LCM_AI` (`ProposalReviewFlowPolicy.md`)
 - **Lifecycle Mode**: DOIT (Autonomous Velocity)

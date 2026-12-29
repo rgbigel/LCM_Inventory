@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Operator 2026-12-27. `bcr -Unpin` mounted the newest image elsewhere and left the stale drive mounted. `-Unpin` is
+Operator 2026-12-27 00:00:00. `bcr -Unpin` mounted the newest image elsewhere and left the stale drive mounted. `-Unpin` is
 replaced by `-UseDrive <X:>`; no further commands are needed. Review: this Specification.
 
 ## 2. Gate 0 Contract

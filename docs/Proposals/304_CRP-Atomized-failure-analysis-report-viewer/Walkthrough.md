@@ -4,7 +4,7 @@ Module: CRP-304 Walkthrough
 Purpose: Record implementation, retained snapshot evidence and verification boundaries.  
 Authors: Rolf, Copilot  
 Version: 10.2.1  
-Date: 2026-10-21
+Date: 2026-10-21 00:00:00
 
 ## 1. Executive Summary
 The operator accepted `DOIT 304,305` at

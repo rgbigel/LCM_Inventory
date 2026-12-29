@@ -9,7 +9,7 @@
     Path: LCM_Inventory/tests/LcmMajorCleanup.Tests.ps1
     Authors: Rolf, Claude
     Version: 10.8.5
-    Date: 2026-11-18
+    Date: 2026-11-18 00:00:00
 #>
 
 Describe 'Major-version cleanup (CRP-355)' {

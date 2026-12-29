@@ -11,7 +11,7 @@
   Path: LCM_Inventory/tools/Invoke-MacriumMountWorker.ps1
   Authors: Rolf, Claude
   Version: 10.8.7
-  Date: 2026-12-27
+  Date: 2026-12-27 00:00:00
   Rule: RULE-ELEV-001, RULE-ELEV-007, RULE-PS-025
   Implementation Choices (CRP-343): extracted unchanged from Invoke-MacriumDailyBcrBaseline.ps1
            (Invoke-ElevatedBaselineWorker, -ElevatedWorker mode) so elevation is confined to this

@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Unit tests of the legacy routes (CRP-358 closing part): short-name map, /print, /abort,
                  /set_priority input checks and the run registry; Tool Explorer edits (BUG-429). No tool is started.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-09
-LAST MODIFIED  : 2026-12-22
+DATE CREATED   : 2026-12-09 00:00:00
+LAST MODIFIED  : 2026-12-22 00:00:00
 VERSION        : 10.2.12
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

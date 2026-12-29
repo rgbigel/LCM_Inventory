@@ -6,8 +6,8 @@ DESCRIPTION    : Elevation decision (CRP-427: eligible tool, listed atom, admin 
                  non-elevated launcher (decision D1 A: explorer token +
                  CreateProcessWithTokenW).
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-12-29
+DATE CREATED   : 2026-11-17 00:00:00
+LAST MODIFIED  : 2026-12-29 00:00:00
 VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)

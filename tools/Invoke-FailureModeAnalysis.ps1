@@ -8,7 +8,7 @@
   Path: LCM_Inventory/tools/Invoke-FailureModeAnalysis.ps1
   Authors: Rolf, Copilot
   Version: 10.8.1
-  Date: 2026-10-21
+  Date: 2026-10-21 00:00:00
 .PARAMETER Number
   Bare item number whose latest explicit conversation reference is the start anchor.
 .PARAMETER From

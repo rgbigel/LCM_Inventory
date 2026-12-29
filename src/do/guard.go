@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : Request guard for state-changing daemon routes (BUG-347): refuses
                  browser requests from foreign origins and non-JSON request bodies.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-11-17
-LAST MODIFIED  : 2026-11-17
+DATE CREATED   : 2026-11-17 00:00:00
+LAST MODIFIED  : 2026-11-17 00:00:00
 VERSION        : 10.2.3
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

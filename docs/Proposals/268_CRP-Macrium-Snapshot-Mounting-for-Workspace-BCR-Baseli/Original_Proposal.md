@@ -4,7 +4,7 @@
 **Status at intake:** Suggested  
 **Origin repository:** LCM_Inventory  
 **Priority:** 5  
-**Record status:** Reconstructed on 2026-10-14 from authoritative proposal-ledger intake fields; original freeform wording was not retained.
+**Record status:** Reconstructed on 2026-10-14 00:00:00 from authoritative proposal-ledger intake fields; original freeform wording was not retained.
 
 ## Intake Text
 
@@ -115,7 +115,7 @@ are temporary compatibility behavior to be superseded by CRP-268.
 
 ## Verified Beyond Compare Test Findings
 
-The 2026-10-14 F:-to-D: test established the following implementation facts:
+The 2026-10-14 00:00:00 F:-to-D: test established the following implementation facts:
 
 1. The required comparison is the two-way folder scope
    `F:\Git_Repositories` (LHS) to `D:\Git_Repositories` (RHS).

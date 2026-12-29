@@ -12,7 +12,7 @@
   Path: tools/Show-LastLog.ps1
   Authors: Rolf, LCM Workspace Automation
   Version: 10.8.1
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER ToolName
   Optional filter to locate the latest log for a specific tool (e.g. 'Start-RemoteBridge', 'Update-HaInventory', 'Diagnose-OneDriveSync').
 .PARAMETER Subsystem

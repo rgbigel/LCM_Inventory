@@ -40,7 +40,7 @@ Before deploying or initializing `LCM_Inventory`, verify the following host and 
 
 ### External Tools (CRP-345)
 
-Every external executable that LCM code invokes is listed here. `tools/Test-LcmExternalToolDocumentation.ps1` compares the executables named in LCM code (`LCM_*` repositories) and in `config/tool_intents.json` with the four tables below and reports every name that appears in none of them. Paths and versions were read on 2026-11-18.
+Every external executable that LCM code invokes is listed here. `tools/Test-LcmExternalToolDocumentation.ps1` compares the executables named in LCM code (`LCM_*` repositories) and in `config/tool_intents.json` with the four tables below and reports every name that appears in none of them. Paths and versions were read on 2026-11-18 00:00:00.
 
 Third-party and LCM tools:
 

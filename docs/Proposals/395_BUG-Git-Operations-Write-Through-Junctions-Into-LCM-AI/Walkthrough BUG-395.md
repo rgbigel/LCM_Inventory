@@ -9,7 +9,7 @@ Date: 2026-12-09 20:07:52
 
 ---
 
-## 1. Incident analysis (2026-12-09, read-only)
+## 1. Incident analysis (2026-12-09 00:00:00, read-only)
 
 - Evidence: RollingCalendar reflog (`checkout: moving from NewStructure to main` and
   `merge NewStructure: Fast-forward`, both 2026-12-08 16:15:07); `git ls-tree 4d04cef:.agents/rules`
@@ -45,7 +45,7 @@ Repository with an old commit tracking `.agents/rules/r1.md` and a newer commit 
   fingerprint before and after: 145 files `A4A0BE4243E2791A` = `A4A0BE4243E2791A`.
 - No repository has skip-worktree entries outside the junctioned paths; no hidden changes.
 
-## 4. A: single branch (2026-12-09)
+## 4. A: single branch (2026-12-09 00:00:00)
 
 `git fetch --prune` everywhere, then each leftover branch tagged `archive/<branch>` (annotated,
 pushed), deleted on GitHub and locally. All were ancestors of `main` (nothing lost):
@@ -61,7 +61,7 @@ pushed), deleted on GitHub and locally. All were ancestors of `main` (nothing lo
 | VolumeInventory | copilot/fix-github-actions-job (remote) | e431e20 |
 
 Direct `git push` of tags and branch deletions (not a content push; operator decision Q3 A,
-2026-12-09). VolumeInventory's pre-push hook ran and passed.
+2026-12-09 00:00:00). VolumeInventory's pre-push hook ran and passed.
 
 ## 5. C: alarm hooks
 
@@ -82,7 +82,7 @@ Direct `git push` of tags and branch deletions (not a content push; operator dec
 - Deletion alarm: `LCM_AI/docs/LCM_Rules.txt` moved aside, `--check` reported
   `[ALARM] LCM_AI file missing on disk: docs/LCM_Rules.txt` (exit 1); file moved back, hash identical.
 
-## 7. Amendment deltas (2026-12-09)
+## 7. Amendment deltas (2026-12-09 00:00:00)
 
 - Delta 1 (accepted 17:4x): `Test-ReviewCommitGate.ps1` passes commits of administrative data only. Live proof:
   LCM_Inventory `7da8b10` through the normal pre-commit hook. Completed `e43dc28`; that completion again left the
@@ -91,7 +91,7 @@ Direct `git push` of tags and branch deletions (not a content push; operator dec
   as the last step of `Complete-Review.ps1`; the gate uses the shared list. Parse: 0 errors in all three files.
   Classification check: ledger, log, blobs, reviews = administrative; tools, bundle documents, `tools.db` = not.
   No Pester tests exist for these files. Live proof: the completion of this delta must leave LCM_Inventory clean.
-- Delta 2 completed 2026-12-09 (root `6020d30`, LCM_AI `128d55c`, LCM_Inventory `afe3601`), but the live proof
+- Delta 2 completed 2026-12-09 00:00:00 (root `6020d30`, LCM_AI `128d55c`, LCM_Inventory `afe3601`), but the live proof
   failed: the same bookkeeping stayed behind. Cause: `Invoke-ProposalAction.ps1` always passes `-SubmitScriptPath`
   explicitly; `Complete-Review.ps1` read the bound parameter as a test stub and skipped its whole final block in
   production (bookkeeping commit, and since CRP-386 / CRP-358 also the live-review check and the backup purge).
@@ -99,7 +99,7 @@ Direct `git push` of tags and branch deletions (not a content push; operator dec
   Parse 0 errors; `lcm_live_review.py check BUG-395` = no live test script (exit 0), so the now active
   CRP-386 check does not block this completion. Live proof: the completion of delta 3 must leave LCM_Inventory clean.
 
-## 8. Delta 4: one physical hook set (2026-12-09)
+## 8. Delta 4: one physical hook set (2026-12-09 00:00:00)
 
 - Inventory before: 22 identical `post-checkout` / `post-merge`, 19 identical `pre-push` (alarm only), 3 identical
   `pre-push` with preflight; own sets in LCM_Inventory (4) and the root (`pre-commit`).

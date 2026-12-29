@@ -5,7 +5,7 @@ Purpose: Reads (and on operator instruction sets) the interpreter registry, tabl
 Path: LCM_Inventory/tools/Get-LcmRuntime.py
 Authors: Rolf, Claude
 Version: 10.8.5
-Date: 2026-11-19
+Date: 2026-11-19 00:00:00
 Rule: RULE-PY-010 (CRP-366)
 Implementation Choices (CRP-366):
   - Schema and seed rows are owned by sync_tool_catalog_db.py (ensure_runtimes), loaded here by file path so the

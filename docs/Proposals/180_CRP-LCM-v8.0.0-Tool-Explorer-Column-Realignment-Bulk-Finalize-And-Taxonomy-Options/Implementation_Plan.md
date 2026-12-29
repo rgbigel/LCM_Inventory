@@ -4,7 +4,7 @@
 CRP-ID: CRP-180
 Title: Tool Explorer Ergonomics: Column Realignment, Bulk Finalize, and Precompiled Dynamic Taxonomy Options
 Scope: .lcm, LCM_Inventory, Tool Explorer UI, Tool Catalog Sync Engine, LCM Desktop Daemon
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 ```
 
 ---

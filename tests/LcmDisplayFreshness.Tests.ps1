@@ -4,7 +4,7 @@ Purpose: Verify dependency revisions, truthful publication and HTTP-only deliver
 Path: tests/LcmDisplayFreshness.Tests.ps1
 Authors: Rolf, Copilot
 Version: 10.8.2
-Date: 2026-12-14
+Date: 2026-12-14 00:00:00
 #>
 BeforeAll {
   $root = Split-Path $PSScriptRoot -Parent

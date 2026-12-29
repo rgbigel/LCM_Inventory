@@ -25,7 +25,7 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Operator 2026-12-26 (former workplan decision D-36): the DO daemon authenticates callers by a secret that a web page cannot obtain, never by a self-declared caller field. The CRP-309 tokens are inadequate; the BUG-347 guard (foreign origin 403, non-JSON 415) is only the first layer. The current daemon code has not been checked against this.
+Operator 2026-12-26 00:00:00 (former workplan decision D-36): the DO daemon authenticates callers by a secret that a web page cannot obtain, never by a self-declared caller field. The CRP-309 tokens are inadequate; the BUG-347 guard (foreign origin 403, non-JSON 415) is only the first layer. The current daemon code has not been checked against this.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
 ## 2. Gate 0 Contract

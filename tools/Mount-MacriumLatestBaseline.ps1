@@ -11,7 +11,7 @@
   Path: LCM_Inventory/tools/Mount-MacriumLatestBaseline.ps1
   Authors: Rolf, LCM_AI Engine, Claude
   Version: 10.8.4
-  Date: 2026-12-29
+  Date: 2026-12-29 00:00:00
   Implementation Choices (CRP-343): this admin tool runs non-elevated; only the atom it
   dispatches runs elevated (non-admin tool -> admin tool -> elevated atom). Without
   -ImagePath the behaviour is unchanged (canonical workflow, which calls back here with

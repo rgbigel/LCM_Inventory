@@ -26,7 +26,7 @@ Date: 2026-12-12 18:11:23
 
 - 18:12 first BCR attempt after the fix: today's image found and mounted at F: (...-07-07.mrimgx), BC window opened, then `Invoke-MacriumBcrReview.ps1` failed: `The property 'ImagePath' cannot be found`. Cause: line 913 started the mount tool as a child pwsh without redirecting its output; its console lines were returned together with the result object (array), and `.ImagePath` failed under StrictMode. Fixed in this BUG (same flow, same exit criterion): `| Out-Host`.
 
-## 2. Test Evidence (2026-12-12)
+## 2. Test Evidence (2026-12-12 00:00:00)
 
 - Parse gate (`Parser::ParseInput`): `LcmMacriumAtoms.psm1`, `Invoke-MacriumDailyBcrBaseline.ps1`,
   `Start-MacriumDailyBackup.ps1`, `LcmMacriumAtoms.Tests.ps1`: 0 errors each.

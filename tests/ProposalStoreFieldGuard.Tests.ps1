@@ -8,7 +8,7 @@
     Path: LCM_Inventory/tests/ProposalStoreFieldGuard.Tests.ps1
     Authors: Rolf, Claude
     Version: 10.8.5
-    Date: 2026-11-18
+    Date: 2026-11-18 00:00:00
 #>
 
 Describe 'Ledger write guard (CRP-355 revision C)' {

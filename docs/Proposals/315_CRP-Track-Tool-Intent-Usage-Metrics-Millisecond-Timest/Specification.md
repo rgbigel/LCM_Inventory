@@ -56,5 +56,5 @@ Add structured usage metrics (`call_count`, `last_called_at` with millisecond pr
 - **Status**: RECOGNIZED (Pending Test Guarantee)
 - **Recognized Timestamp**: 2026-11-10 19:06:09
 - **Governed Advice**:
-> **2026-11-09** (Tool Intents Optimization Metrics): The Show-ToolIntents catalog is designated as the repository substrate for tracking tool access frequencies and relative computational cost for future workflow and AI speed optimizations.
+> **2026-11-09 00:00:00** (Tool Intents Optimization Metrics): The Show-ToolIntents catalog is designated as the repository substrate for tracking tool access frequencies and relative computational cost for future workflow and AI speed optimizations.
 - **Exit Criteria**: Deletion from LEARNED_ADVICE.md requires passing verification harness and codification guarantee.

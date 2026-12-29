@@ -4,7 +4,7 @@ Purpose: Runs a complete multi-repository Configuration Management audit across 
 Path: tools/Invoke-LCM_Audit.ps1
 Authors: Rolf, LCM_AI Engine
 Version: 10.8.0
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 Changelog:
 - 2026-10-13: Added -h / -Help parameter per RULE-PS-010.
 - 2026-10-13: Initial versioned implementation of the multi-repo CM audit runner.

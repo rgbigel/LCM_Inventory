@@ -4,8 +4,8 @@ FILE NAME      : main.go
 PACKAGE        : main
 DESCRIPTION    : Unified entrypoint routing between LCM DO CLI client and desktop daemon.
 AUTHOR         : Rolf
-DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-11-19
+DATE CREATED   : 2026-11-11 00:00:00
+LAST MODIFIED  : 2026-11-19 00:00:00
 VERSION        : 10.2.1
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

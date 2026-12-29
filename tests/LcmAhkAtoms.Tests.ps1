@@ -8,7 +8,7 @@
     Path: LCM_Inventory/tests/LcmAhkAtoms.Tests.ps1
     Authors: Rolf, Claude
     Version: 10.8.2
-    Date: 2026-11-20
+    Date: 2026-11-20 00:00:00
 #>
 
 BeforeDiscovery {

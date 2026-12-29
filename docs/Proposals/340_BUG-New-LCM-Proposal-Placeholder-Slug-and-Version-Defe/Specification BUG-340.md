@@ -25,7 +25,7 @@ Progress-State: pushed
 
 ## Executive Summary
 New-LCM_Proposal now scaffolds the three bundle documents with their own roles (REQ-WINV-014), marks the Plan and Walkthrough notes as placeholders, reuses an existing bundle folder of the same ID, reports a shortened folder name, and takes the LCM version from `LCM_AI/.agents/version.json`. BUG-353 is merged in.
-- Review: this Specification and the Walkthrough. The Walkthrough holds one change against the 2026-11-16 Gate 0: a placeholder document only warns at `verified`, it does not block.
+- Review: this Specification and the Walkthrough. The Walkthrough holds one change against the 2026-11-16 00:00:00 Gate 0: a placeholder document only warns at `verified`, it does not block.
 
 ## 0. Registration Note
 
@@ -41,4 +41,4 @@ Found by Claude on 2026-11-16 while registering BUG-338, CRP-339 and this BUG (f
 
 ## Merged Findings
 
-- [merged 2026-11-18 13:19:26] From BUG-353 (withdrawn, merged 2026-11-18): the scaffold repeats the intake text and generic filler in all three bundle documents, contrary to REQ-WINV-014 (bundle document roles). Specification gets the intake, a Gate 0 skeleton and the review statement in its Executive Summary; Plan and Walkthrough get a one-line "not written yet" note.
+- [merged 2026-11-18 13:19:26] From BUG-353 (withdrawn, merged 2026-11-18 00:00:00): the scaffold repeats the intake text and generic filler in all three bundle documents, contrary to REQ-WINV-014 (bundle document roles). Specification gets the intake, a Gate 0 skeleton and the review statement in its Executive Summary; Plan and Walkthrough get a one-line "not written yet" note.

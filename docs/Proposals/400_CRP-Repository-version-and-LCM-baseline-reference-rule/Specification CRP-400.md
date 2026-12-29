@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-Operator 2026-12-09 (from CRP-396): the repository versioning convention goes into the relevant rule, because a memory
+Operator 2026-12-09 00:00:00 (from CRP-396): the repository versioning convention goes into the relevant rule, because a memory
 entry is not stable enough. Cause: in CRP-396 Claude set the new repository Rename_ByContent to the LCM version 10.8.4;
 RULE-DOC-005.4 ("DOX headers MUST reference the current active LCM baseline") does not say how the baseline is
 referenced and was read as "carry the LCM version".
@@ -48,7 +48,7 @@ referenced and was read as "carry the LCM version".
 - T3 Sync per RULE-AUTH-002: root `AGENTS.md` quick reference, `LCM_AI/docs/LCM-Rules-Cross-Reference.md`, Claude
   adapter `.claude/rules/quality/DocumentationStandardsPolicy.md`, adapter hash table; `GEMINI.md` files only point to
   the rules (no change); `Test-LCMRuleHealth.ps1` clean.
-- T4 (operator 2026-12-09, option A) Permanent drift check `LCM_Inventory/tools/lcm_rule_drift.py` replacing the lost
+- T4 (operator 2026-12-09 00:00:00, option A) Permanent drift check `LCM_Inventory/tools/lcm_rule_drift.py` replacing the lost
   scratch `Test-ClaudeAdapterDrift.ps1`: (1) one adapter file per canonical file, in the RULE-AUTH-004 tier,
   (2) hash table equals the canonical files, (3) adapter `Source:` cites the canonical version, (4) every defined
   rule ID of a canonical file is in its adapter and every mentioned ID exists in the adapter; `--update-hashes`
@@ -58,7 +58,7 @@ referenced and was read as "carry the LCM version".
 
 ### Invariants and Exit Criteria
 
-- New obligation under a new rule ID (operator decision 2026-11-19); existing rule text kept (RULE-DOC-008).
+- New obligation under a new rule ID (operator decision 2026-11-19 00:00:00); existing rule text kept (RULE-DOC-008).
 - Rule health clean; drift check exit 0 and its four planted faults each reported; Markdown gate (UTF-8 without BOM, LF,
   frontmatter).
 

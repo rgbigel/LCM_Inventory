@@ -4,7 +4,7 @@
 * **Proposal ID**: `CRP-187`
 * **Title**: LCM Runtime Decoupling, LCM_Shared Governance Integration, and Editor Review Safety Invariant
 * **Author**: Rolf, Antigravity AI Assistant
-* **Date**: 2026-10-13
+* **Date**: 2026-10-13 00:00:00
 * **Status**: In-Progress
 * **Target Repositories**: `D:\Git_Repositories` (Root), `LCM_Inventory`, `LCM_AI`, `LCM_Shared`
 * **App Context**: `A7` (Proposal Management / LCM Hub) & `A1` (Subsystems & Governance Engine)

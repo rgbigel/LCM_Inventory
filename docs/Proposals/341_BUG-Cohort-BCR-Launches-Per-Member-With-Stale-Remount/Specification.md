@@ -29,7 +29,7 @@ Root-Cause: Per-member BCR launch in Invoke-ProposalAction bcr; baseline currenc
 ## 1. Executive Summary & Intent
 Invoke-ProposalAction -Action bcr COH-331 (6 members) ran one BCR per member instead of one joint cohort BCR (RULE-LCM-002): 6 remounts of the same 07-07 image and 6 Beyond Compare windows within 6 min. Staleness check compares snapshotSaved 2026-11-14 22:37:12 instead of the mounted image date, so F: is always stale (RULE-REV-012). Members were not moved to in_review.
 
-Correction (2026-11-17, Claude, from the run logs): the staleness decision does not use `snapshotSaved`; that value is only logged as mount evidence. The decision uses the newest `LCM_Inventory\data\logs\lcm-internal\*.log` inside the mounted image (`Find-MountedMacriumBaselineCandidates`, `NewestLogDate`). In the freshly mounted 07-07 image that log dated 2026-11-14 17:40:55, 39.4 h before the image completed (2026-11-16 09:07:27); the rule "same date or at most 36 h" therefore judged today's own image stale on every call.
+Correction (2026-11-17 00:00:00, Claude, from the run logs): the staleness decision does not use `snapshotSaved`; that value is only logged as mount evidence. The decision uses the newest `LCM_Inventory\data\logs\lcm-internal\*.log` inside the mounted image (`Find-MountedMacriumBaselineCandidates`, `NewestLogDate`). In the freshly mounted 07-07 image that log dated 2026-11-14 17:40:55, 39.4 h before the image completed (2026-11-16 09:07:27); the rule "same date or at most 36 h" therefore judged today's own image stale on every call.
 
 ## 2. Gate 0 Contract
 BUG: the target state is inherent in the defect (RULE-GOAL-002); DOIT to Gate 2.
@@ -45,7 +45,7 @@ BUG: the target state is inherent in the defect (RULE-GOAL-002); DOIT to Gate 2.
 - Exit: parse gate clean; `MacriumBcrReview.Tests.ps1` 100 %; live joint BCR of COH-331 shows one mount and one BC window (operator Gate 2 test).
 
 ### Explicit Non-Goals
-- The suspected F: lock that prevents dismount: not reproduced (every detach in the 2026-11-16 21:43-21:49 logs succeeded); reopen as its own BUG when it recurs.
+- The suspected F: lock that prevents dismount: not reproduced (every detach in the 2026-11-16 21:43:00-21:49 logs succeeded); reopen as its own BUG when it recurs.
 - Window title carries the first member identity, not the cohort ID (`Invoke-MacriumBcrReview.ps1` accepts only CRP/BUG IDs).
 - Default Non-Goal: Cause no havoc; ask rather than invent or infer, and avoid unnecessary complexity.
 

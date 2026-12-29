@@ -32,11 +32,11 @@ App-ID: None
 Incident 2026-12-08 16:15:07: an Antigravity loop (conversation `52ad2b52`, task 292; operator
 instruction: merge all `NewStructure` branches into `main`, delete them, no change to LCM) switched
 10 repositories from `NewStructure` to the old `main` and fast-forwarded. In RollingCalendar the old
-`main` (`4d04cef`, 2026-09-30) still tracked 17 files under `.agents/rules/`; `NewStructure` had
-untracked them (`5b1bec1`, 2026-10-08) when `.agents` became a junction to `LCM_AI\.agents`. The
+`main` (`4d04cef`, 2026-09-30 00:00:00) still tracked 17 files under `.agents/rules/`; `NewStructure` had
+untracked them (`5b1bec1`, 2026-10-08 00:00:00) when `.agents` became a junction to `LCM_AI\.agents`. The
 switch wrote the September copies through the junction, the fast-forward deleted them: 17 of 21
 canonical rule files were gone from `LCM_AI/.agents/rules/`. The 4 survivors were created after
-2026-09-30. Restored 2026-12-09 from LCM_AI HEAD `0003e26`; Check 0 OK.
+2026-09-30 00:00:00. Restored 2026-12-09 00:00:00 from LCM_AI HEAD `0003e26`; Check 0 OK.
 
 Operator goal: git must never again write or delete through a junction into LCM_AI; only `main`
 exists; an alarm warns if it is ever attempted. Operator order: B, then A, then C.
@@ -79,20 +79,20 @@ exists; an alarm warns if it is ever attempted. Operator order: B, then A, then 
 
 ## 3. Open Items
 
-1. Residual gap of the guard: an explicit whole-tree restore from an old commit -> carried into CRP-253 (BUG-393, 2026-12-09)
+1. Residual gap of the guard: an explicit whole-tree restore from an old commit -> carried into CRP-253 (BUG-393, 2026-12-09 00:00:00)
    (`git restore --source <old> .`, `git checkout <old> -- .`) still writes through a junction
    (old paths are not in the current index). `git restore` runs no hook; the alarm detects only
    deletions. Mitigation today: never restore the whole tree from an old commit in a repository
    with junctions.
-2. New repositories and fresh clones need the guard and the hooks: run -> carried into CRP-253 (BUG-393, 2026-12-09)
+2. New repositories and fresh clones need the guard and the hooks: run -> carried into CRP-253 (BUG-393, 2026-12-09 00:00:00)
    `lcm_junction_guard.py --apply` and `--install-hooks` as part of onboarding (CRP-298 scope).
-3. Register `lcm_junction_guard.py` in the tool catalog (`tools.db`) and decide whether GoodMorning -> carried into CRP-392 (BUG-393, 2026-12-09)
+3. Register `lcm_junction_guard.py` in the tool catalog (`tools.db`) and decide whether GoodMorning -> carried into CRP-392 (BUG-393, 2026-12-09 00:00:00)
    runs `--check` (sequenced with BUG-391 / CRP-392, held).
-4. Found in CRP-394 (learned advice B1): `Invoke-ProposalAction.ps1 -Action complete -Immediately` -> carried into CRP-387 (BUG-393, 2026-12-09)
+4. Found in CRP-394 (learned advice B1): `Invoke-ProposalAction.ps1 -Action complete -Immediately` -> carried into CRP-387 (BUG-393, 2026-12-09 00:00:00)
    on a single CRP converts it to a BUG and the ledger import then fails
    (`BUG-394.identity_history: expected object`; nothing written). `-Force` worked.
 
-## 4. Amendment (operator 2026-12-09): administrative data is always committed
+## 4. Amendment (operator 2026-12-09 00:00:00): administrative data is always committed
 
 Operator: the review gate blocking LCM_Inventory bookkeeping is wrong; `proposals.sql` and
 `cm_activity.log` MUST always be committed whenever any commit is made, or the LCM administrative
@@ -110,22 +110,22 @@ data becomes corrupt. Part of BUG-395.
   `docs/Proposals/_blobs/`, `scratch/`). Mixed commits still need the review authorization.
   Evidence: LCM_Inventory `7da8b10` (proposals.sql, cm_activity.log, BUG-395 disposition notes)
   committed through the normal pre-commit hook. No further tests (operator).
-- Rule change (applied 2026-12-09 by operator instruction, part of this BUG): RULE-EFF-002 gains
+- Rule change (applied 2026-12-09 00:00:00 by operator instruction, part of this BUG): RULE-EFF-002 gains
   "Administrative data MUST be committed together with every commit of its repository; no gate or
   hook may block such a commit." `MethodEfficiencyPolicy.md` 10.2.3; same change set per RULE-AUTH-002:
   root `AGENTS.md` quick reference, `LCM_AI/docs/LCM-Rules-Cross-Reference.md`, Claude adapter
   `.claude/rules/quality/MethodEfficiencyPolicy.md` and `CANONICAL_HASHES.md` (Check 0 OK); `GEMINI.md`
   does not cite RULE-EFF-002. Also corrected: Claude's RULE-AUTH-002 annotation and WORKPLAN section 2
   ("on its own" qualifies the rule edits too; an operator goal is an instruction).
-- Open item 5 (DONE 2026-12-09, operator: asap): the governed commit paths (`COMPLETE` / `Submit-ReviewResult.ps1`) commit the
+- Open item 5 (DONE 2026-12-09 00:00:00, operator: asap): the governed commit paths (`COMPLETE` / `Submit-ReviewResult.ps1`) commit the
   bookkeeping they write themselves in the same run, so nothing is left behind after a completion.
   Implemented: `Complete-Review.ps1` (10.7.8) ends with `Invoke-LcmBookkeepingCommit`
   (`modules/LcmReviewCompletionAtoms.psm1` 10.7.7) for LCM_Inventory: pending administrative data plus the members'
   own bundle documents, one commit, self-authorized like `Submit-ReviewResult.ps1`; unrelated pending work stays
   untouched. The administrative path list exists once (`Test-LcmAdministrativePath`) and the commit gate uses it.
-- Rule naming (operator 2026-12-09): `-EFF-` is the wrong family for this methodology rule; recorded on CRP-374.
+- Rule naming (operator 2026-12-09 00:00:00): `-EFF-` is the wrong family for this methodology rule; recorded on CRP-374.
 
-## 5. Amendment (operator 2026-12-09): one physical hook set
+## 5. Amendment (operator 2026-12-09 00:00:00): one physical hook set
 
 - Operator: the hooks are redundant across repositories; one copy in LCM_AI, junctions instead of copies (Q1 B);
   repository-specific parts behind presence gates (SQLite / .sql present), all others skip them; the preflight runs
@@ -142,4 +142,4 @@ data becomes corrupt. Part of BUG-395.
 - The shared hooks call the registered interpreter (RULE-PY-010); the former bare `python` calls of the LCM_Inventory
   hooks are gone. DONE (BUG-393 marker: attention item "Git hooks call bare python" resolved).
 - Open item 6: the ported LCM_Inventory pre-push aborts the push when the SQL projection is uncommitted after the
-  export, contrary to RULE-EFF-002 (bookkeeping never aborts a push) -> carried into CRP-358 (BUG-393 gate, 2026-12-09)
+  export, contrary to RULE-EFF-002 (bookkeeping never aborts a push) -> carried into CRP-358 (BUG-393 gate, 2026-12-09 00:00:00)

@@ -32,12 +32,12 @@ data in a new set of tables and blobs and propose a design.
 
 - Review: this Specification only (the analysis below is the design basis; no implementation yet).
 
-## 2. Analysis (2026-12-09, read-only)
+## 2. Analysis (2026-12-09 00:00:00, read-only)
 
 `ProposalManager.psm1`: 4228 lines, 185 KB, 70 functions. The proposal records themselves are already in
 `proposals.db` (CRP-358). What the module holds as code is governance knowledge and text:
 
-| # | Data held as code | Where (line, 2026-12-09) | Size | Problem |
+| # | Data held as code | Where (line, 2026-12-09 00:00:00) | Size | Problem |
 |---:|:---|:---|:---|:---|
 | D1 | Lifecycle vocabulary: 10 states, actions per state, allowed transitions | `Get-LcmProposalLifecycleActions` 639, `Test-LcmProposalLifecycleTransition` 664 | 2 tables | duplicates the rule table of ProposalReviewFlowPolicy (the 10 differences of BUG-364 section 3 were resolved 2026-11-19: the rule table decides, BUG-364 section 4) |
 | D2 | Legacy vocabulary maps: legacy state -> state (11), progress -> state (10), state -> legacy progress / disposition | `Set-LCM_ProposalState` 1418, `Set-LCM_ProposalProgress` 1448, `Move-LcmProposalLifecycleState` 1089 | 4 maps | compatibility knowledge scattered over functions |
@@ -54,7 +54,7 @@ they stay code.
 
 ### Target State
 
-- T1 Lifecycle vocabulary (D1-D4). Dependency (operator 2026-12-10): the docs are the source of truth (DOX principle);
+- T1 Lifecycle vocabulary (D1-D4). Dependency (operator 2026-12-10 00:00:00): the docs are the source of truth (DOX principle);
   the rules (generic: all rules in place, i.e. every rule file in `.agents/rules` and every host projection of
   it) are docs; the lifecycle table in `ProposalReviewFlowPolicy.md` IS the rule, and every other rule in place that
   names lifecycle states, actions or transitions MUST match it. The tables below are a generated working copy of that table, never a
@@ -108,16 +108,16 @@ they stay code.
 
 ### Dependents and Relations
 
-- CRP-339 (rule set): no ordering dependency; the BUG-364 matrix was decided 2026-11-19 (rule table decides).
+- CRP-339 (rule set): no ordering dependency; the BUG-364 matrix was decided 2026-11-19 00:00:00 (rule table decides).
 - CRP-387 (large tools reimplementation): T5 is the same direction for this module; no duplicate work.
 - CRP-363 (atom data design): same pattern for the atom data.
 
 ## 4. Questions For The Gate 1 Review
 
 1. T4: App catalog in this CRP, or a separate CRP (it is a second domain with its own JSON store)? ANSWERED
-   (operator 2026-12-10, A): in this CRP.
+   (operator 2026-12-10 00:00:00, A): in this CRP.
 2. T3: templates under `docs/DataDesign-Proposals/blobs/templates/` (storage rule 3, LCM_Inventory), or in `LCM_AI`
-   (which owns repository templates per the triad)? ANSWERED (operator 2026-12-10, A): `docs/DataDesign-Proposals/blobs/templates/`
+   (which owns repository templates per the triad)? ANSWERED (operator 2026-12-10 00:00:00, A): `docs/DataDesign-Proposals/blobs/templates/`
    in LCM_Inventory, next to their only user.
-3. Order: wait for the CRP-339 matrix decision, or load today's module matrix first? CLOSED (2026-12-10): void, the
-   matrix was decided 2026-11-19 (BUG-364 section 4); T1 generates the tables from the rule table.
+3. Order: wait for the CRP-339 matrix decision, or load today's module matrix first? CLOSED (2026-12-10 00:00:00): void, the
+   matrix was decided 2026-11-19 00:00:00 (BUG-364 section 4); T1 generates the tables from the rule table.

@@ -9,7 +9,7 @@ Date: 2026-12-09 17:20:37
 
 ---
 
-## 1. Path taken (2026-12-09)
+## 1. Path taken (2026-12-09 00:00:00)
 
 1. `BackgroundModifier` on `main` (`2c50ed5`), working tree clean.
 2. `git merge --no-commit --no-ff -X ours origin/backup/local-snapshot-20260601_140543`
@@ -32,7 +32,7 @@ Date: 2026-12-09 17:20:37
   `Modules/` and `-Help/` files may duplicate the November structure. Discarding a file in the
   review removes it from the merge before the commit.
 
-## 2a. Operator decision 2026-12-09 17:09 (option A, before the BC review)
+## 2a. Operator decision 2026-12-09 17:09:00 (option A, before the BC review)
 
 - Removed from the staged merge (`git rm -r`): `.runlogs/` (6, run output), `reports/` (43, run
   output), `Tests/` (18, Pester v4 tests of June functions; new Pester 5 tests come with the later
@@ -47,7 +47,7 @@ Date: 2026-12-09 17:20:37
   `E580DF5442EF8338` = `E580DF5442EF8338` (unchanged; no junction write, see BUG-395).
 - Syntax gate: 51 changed/added `*.ps1`/`*.psm1`/`*.psd1` files, `Parser::ParseFile` /
   `Import-PowerShellDataFile`, 0 failures.
-- Unit tests (Pester 5, `Tests/`, 2026-12-09 16:41): Passed 1, Failed 45, Total 46. `main` tracks no
+- Unit tests (Pester 5, `Tests/`, 2026-12-09 16:41:00): Passed 1, Failed 45, Total 46. `main` tracks no
   tests; all 18 test files arrive with the June branch. They use Pester v4 syntax (`Should Be`,
   126 lines; RULE-PS-004 requires `Should -Be`) and expect June functions that `main`'s November
   modules no longer define (`Join-Safe`, `Ensure-Path`, `Get-TranscriptPath`, `Test-FolderExists`,
@@ -56,7 +56,7 @@ Date: 2026-12-09 17:20:37
   `main`; review decision: keep `Tests/` (then rework in a follow-up) or discard it.
 - BackgroundModifier live test by the operator after the review.
 
-## 4. Completion (operator order 2026-12-09, IMMEDIATELY)
+## 4. Completion (operator order 2026-12-09 00:00:00, IMMEDIATELY)
 
 - Operator: complete CRP-394 in immediate mode without the BC visual review, commit ALL pending
   changes in Git_Repositories, override LCM obstacles (RULE-REV-001 exception 1; visual review

@@ -9,7 +9,7 @@
   Path: LCM_Inventory/tools/Invoke-LCM_Maintenance.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 10.8.4
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
   Implementation Choices (CRP-398 T1): step 4 reports, read-only, whether the lifecycle rule table, the other rules in
   place, the lifecycle tables of proposals.db and the code agree (tools/lcm_lifecycle_tables.py check --report); it
   never rebuilds or blocks (the refusing check runs at COMPLETE).
@@ -112,7 +112,7 @@ foreach ($dir in $daemonDirs) {
         # Check if aged out
         if ($logFile.LastWriteTime -lt $cutoffDaemon -and $logFile.FullName -ne $newestLog.FullName) {
             $fileSize = $logFile.Length
-            Write-Host "  - Purging aged daemon log: $($logFile.Name) ($([math]::Round($fileSize / 1KB, 1)) KB, Modified: $($logFile.LastWriteTime.ToString('yyyy-MM-dd')))" -ForegroundColor DarkGray
+            Write-Host "  - Purging aged daemon log: $($logFile.Name) ($([math]::Round($fileSize / 1KB, 1)) KB, Modified: $($logFile.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')))" -ForegroundColor DarkGray
             if (-not $DryRun) {
                 Remove-Item -LiteralPath $logFile.FullName -Force -ErrorAction SilentlyContinue
             }

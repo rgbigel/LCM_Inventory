@@ -14,8 +14,8 @@ Date: 2026-12-26 14:00:15
 
 The **LCM Proposals Database** (`proposals.db`) serves as the high-speed relational store for all Change Request Proposals (CRPs), bug fixes (`BUG-nnn`), and review cohorts within the Lifecycle Model (LCM) architecture. Governed by `CRP-322`, this store implements the **Dual-State Projection Architecture**:
 - **Binary Runtime Engine (`data/proposals/proposals.db`)**: High-performance local SQLite database (git-ignored per `RULE-REV-001`) enabling sub-millisecond query execution, indexed lookups, and version partitioning in `ShowCM`.
-- **Textual Baseline (`data/proposals/proposals.sql`)**: deterministic SQL projection written at push (`proposals.json` retired by CRP-358 on 2026-12-01; formerly also a committed JSON ledger) for transparent diffs, code reviews in Beyond Compare, and auditable history.
-- **Ledger item texts (`docs/Proposals/_blobs/`, CRP-358 2026-12-01)**: prose columns of the ledger as files; internal representations of table columns, exempt from review, committed by the push together with the `.sql` projection and checked against the rows (`tools/lcm_db_store.py --action check`).
+- **Textual Baseline (`data/proposals/proposals.sql`)**: deterministic SQL projection written at push (`proposals.json` retired by CRP-358 on 2026-12-01 00:00:00; formerly also a committed JSON ledger) for transparent diffs, code reviews in Beyond Compare, and auditable history.
+- **Ledger item texts (`docs/Proposals/_blobs/`, CRP-358 2026-12-01 00:00:00)**: prose columns of the ledger as files; internal representations of table columns, exempt from review, committed by the push together with the `.sql` projection and checked against the rows (`tools/lcm_db_store.py --action check`).
 
 ---
 
@@ -139,7 +139,7 @@ and audit are child tables (section 2.4).
 
 ---
 
-### 2.3 Tables: `strategies`, `strategy_crps` (CRP-358 strategies step, 2026-11-20)
+### 2.3 Tables: `strategies`, `strategy_crps` (CRP-358 strategies step, 2026-11-20 00:00:00)
 
 ```sql
 CREATE TABLE IF NOT EXISTS strategies (strategy_id TEXT PRIMARY KEY, title TEXT, description TEXT, state TEXT,
@@ -149,18 +149,18 @@ CREATE TABLE IF NOT EXISTS strategy_crps (strategy_id TEXT, crp_id TEXT, goal_ro
 
 - The tables are the only strategy store; `data/proposals/strategies.json` is retired and deleted.
 - The strategies tables are part of the publish projection `proposals.sql` (written at push); after a pull the git hooks `post-checkout` / `post-merge` compare the store with the projection
-  (`lcm_db_store.py --action after-git`, BUG-460: nothing is rebuilt unasked). `strategies.sql` is retired (CRP-358 proposals step, 2026-12-01).
+  (`lcm_db_store.py --action after-git`, BUG-460: nothing is rebuilt unasked). `strategies.sql` is retired (CRP-358 proposals step, 2026-12-01 00:00:00).
 - Readers: `Show-Strategies.ps1` (`--action export-strategies`, read-only), `Test-LcmStrategyConsistency.ps1` (`--action check-strategies`).
 
-### 2.4 Ledger Without Blobs (CRP-358 proposals step; the only ledger since 2026-12-01, proposals.json deleted)
+### 2.4 Ledger Without Blobs (CRP-358 proposals step; the only ledger since 2026-12-01 00:00:00, proposals.json deleted)
 
 Design status: accepted by the operator 2026-11-20 21:35:08; column lists and DDL in
 `data/analysis/CRP-358/DataDesign-Proposals-NoBlob-Draft.md` section 5. Prose columns live as `.md` files under
 `docs/Proposals/_blobs/<nnn>_<CRP-ID>/`, linked both ways (`proposal_texts` row -> file; file frontmatter `CRP-ID` + `column_name` -> row).
 
-#### Design delta 2026-12-01 (exact round trip; additive; accepted by the operator 2026-12-01)
+#### Design delta 2026-12-01 00:00:00 (exact round trip; additive; accepted by the operator 2026-12-01 00:00:00)
 
-The shape analysis of `proposals.json` (366 records, 86 columns, read 2026-12-01) showed that the accepted draft
+The shape analysis of `proposals.json` (366 records, 86 columns, read 2026-12-01 00:00:00) showed that the accepted draft
 cannot reproduce the file exactly. The export must equal `proposals.json` in types, key presence and values (key
 order ignored); for that the draft gets these additions. Nothing in the draft is removed or renamed except
 `proposal_null_columns`, which is generalized.
@@ -382,7 +382,7 @@ erDiagram
 
 `ledger_settings` stands alone (ledger-wide values). `strategies` / `strategy_crps` are implemented (section 2.3).
 
-#### As implemented (2026-12-01, `tools/lcm_proposal_store.py`)
+#### As implemented (2026-12-01 00:00:00, `tools/lcm_proposal_store.py`)
 
 The DDL in the tool is authoritative; it differs from the draft and the delta above in these details, all found by
 the round-trip check against the real ledger:
@@ -398,21 +398,21 @@ the round-trip check against the real ledger:
 - Prose line ends are normalized to LF (9 values held CR); the text files are LF only.
 - `proposals.details` stays filled with the same text as `details.md` (existing column, never dropped); `raw_json` is
   no longer written since step 5 (column kept, empty text; it is NOT NULL).
-- Step 5 (2026-12-01): proposals.json is deleted (last copy `scratch/CRP-358/proposals.json`); readers get the export
+- Step 5 (2026-12-01 00:00:00): proposals.json is deleted (last copy `scratch/CRP-358/proposals.json`); readers get the export
   (`Get-ProposalStore`, `Read-LcmProposalDocument`, daemon `GET /proposals.json`); `sync_proposals_db.py`: `sync` from
   the live JSON reports retired, `verify` checks the store, `query` filters the export.
 - New `proposals` columns: every scalar of the mapping table section 2 of the draft (typed TEXT / INTEGER / boolean
   INTEGER); `created_at` holds the record key `timestamp`.
-- Step 4 (2026-12-01): keys written by the lifecycle tools that no stored record held yet are columns too: text
+- Step 4 (2026-12-01 00:00:00): keys written by the lifecycle tools that no stored record held yet are columns too: text
   `immediate_recovery_started_at`, `immediate_recovery_ended_at`, `retired_at`, `final_result`, `status_note`; integer
   `parent_crp_id`, `regression_depth`, `negative_priority`; boolean `quality_checks_deferred`; list
   `immediate_recovery_trigger_bugs` (`proposal_values`); prose `bcr_notes`, `immediate_recovery_reason`,
   `retirement_reason`, `disposition_reason`. An unknown record key still stops the import (no silent loss).
 
-Verification (2026-12-01): export equals `proposals.json` for 366 records, 9 cohorts, 24 obligation rounds; 475 text
+Verification (2026-12-01 00:00:00): export equals `proposals.json` for 366 records, 9 cohorts, 24 obligation rounds; 475 text
 links consistent; dump -> restore -> export identical; two dumps byte-identical.
 
-### 2.5 Governance Tables (CRP-398, 2026-12-14)
+### 2.5 Governance Tables (CRP-398, 2026-12-14 00:00:00)
 
 Data that `modules/ProposalManager.psm1` held as code before CRP-398 lives in tables of `proposals.db`. Storage rules of
 CRP-358 apply (no blobs in tables, texts as files linked both ways, `.sql` publish projection, restructuring backup
@@ -421,7 +421,7 @@ before any schema change in `scratch/db-backups/`, no column dropped).
 #### 2.5.1 Lifecycle vocabulary (T1): generated from the rule
 
 The lifecycle table of `LCM_AI/.agents/rules/ProposalReviewFlowPolicy.md` is the authority (rules in place are docs,
-operator 2026-12-10). `lifecycle_states`, `lifecycle_actions` and `lifecycle_transitions` are its generated working copy,
+operator 2026-12-10 00:00:00). `lifecycle_states`, `lifecycle_actions` and `lifecycle_transitions` are its generated working copy,
 never edited by hand: `tools/lcm_lifecycle_tables.py` rebuilds them whenever the SHA-256 of the rule file differs from
 `lifecycle_source.sha256` (checked on every read through `export`, local disk first). A transition change is therefore
 always a rule change (ADMINMODE, RULE-AUTH-002), never a database edit. Own table data (not part of the rule):
@@ -473,7 +473,7 @@ Symbolic cells of the rule table are resolved from the rule itself: "revision ro
 state that offers the action `hold`; "terminal" = no next state; "view-only actions defined by the lifecycle model" =
 `view` plus the model actions of `lifecycle_aliases` (`create-linked-bug` on `rejected`, kept by BUG-364). Action aliases:
 `reopen`, `resume` -> `continue` (valid where the alias itself is not an action of the state; `reopen` stays a rule
-action of `verified` and `in_review`). Seeded 2026-12-14 from the former module literals: 11 legacy states, 10 progress
+action of `verified` and `in_review`). Seeded 2026-12-14 00:00:00 from the former module literals: 11 legacy states, 10 progress
 values, 10 legacy column pairs (held -> `blocked`, BUG-348).
 
 Consistency check (`lcm_lifecycle_tables.py --action check`, run by `Complete-Review.ps1` before any commit and as a
@@ -519,7 +519,7 @@ broken link. Templates are reviewed as documents.
 
 #### 2.5.4 App catalog (T4, RULE-DOC-007)
 
-Replaces `data/catalog/apps.json` (deleted 2026-12-14; its one entry, the LCM_AI master, was migrated) and the
+Replaces `data/catalog/apps.json` (deleted 2026-12-14 00:00:00; its one entry, the LCM_AI master, was migrated) and the
 referenced but never created `data/catalog/contracts.json`.
 
 ```sql

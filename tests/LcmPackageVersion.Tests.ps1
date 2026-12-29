@@ -4,7 +4,7 @@ Purpose: Verify the LCM method version gate (major.minor for every component of 
 Path: tests/LcmPackageVersion.Tests.ps1
 Authors: Rolf, Copilot, Claude
 Version: 10.8.2
-Date: 2026-12-13
+Date: 2026-12-13 00:00:00
 #>
 BeforeAll {
   Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmPackageVersion.psm1') -Force

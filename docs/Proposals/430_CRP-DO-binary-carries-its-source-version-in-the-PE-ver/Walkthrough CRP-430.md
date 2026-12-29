@@ -4,7 +4,7 @@ Date: 2026-12-22 13:44:21
 
 Not written yet: records the path taken (deviations, decisions made without the operator, issues on the way) and the test evidence during implementation.
 
-## Path Taken and Evidence (2026-12-24)
+## Path Taken and Evidence (2026-12-24 00:00:00)
 
 - Found: three versions - `/status` 10.2.21 (literal in daemon.go), `do -v` 10.2.10 (literal in client.go), PE resource empty; no resource compiler installed; the build of do.exe was not documented.
 - Operator decisions: go-winres (option A); go-winres is a requisite entry -> `Get-LcmRuntime.py set go` / `set go-winres` (tools.db runtimes) and LCM_Inventory Requirements section 1 item 5.

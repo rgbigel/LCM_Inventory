@@ -25,8 +25,8 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Analysis 2026-11-18 (topic A): Show-Rules.ps1 re-reads the rule files on every render, but only F5 triggers a re-render (POST /displays/refresh/rules); the page function refreshRules() has no button, RULE-DSP-003 requires a topbar refresh control. Fix: topbar refresh button calling the refresh, following the Control Hub btnRefresh pattern. Automatic re-render on rule-file changes is a separate CRP (after the JSON retirement).
-- Merged finding (operator 2026-11-18): the status badge of every Standard Display covered page content (Tool Explorer: the execution output actions).
+Analysis 2026-11-18 00:00:00 (topic A): Show-Rules.ps1 re-reads the rule files on every render, but only F5 triggers a re-render (POST /displays/refresh/rules); the page function refreshRules() has no button, RULE-DSP-003 requires a topbar refresh control. Fix: topbar refresh button calling the refresh, following the Control Hub btnRefresh pattern. Automatic re-render on rule-file changes is a separate CRP (after the JSON retirement).
+- Merged finding (operator 2026-11-18 00:00:00): the status badge of every Standard Display covered page content (Tool Explorer: the execution output actions).
 - Review: this Specification and the Walkthrough (screenshots taken by Claude). Plan: none beyond this Specification.
 
 ## 2. Gate 0 Contract
@@ -48,4 +48,4 @@ Analysis 2026-11-18 (topic A): Show-Rules.ps1 re-reads the rule files on every r
 
 > About that badge. I thought it would only update when there was some change in the data displayed since it was generated. instead, it is a real-time clock that updates every few seconds. That timer is probably done by the daemon?? Anyway, not useful ( i do have a wristwatch)
 
-(Operator, 2026-11-18, Gate 2; source of T3.)
+(Operator, 2026-11-18 00:00:00, Gate 2; source of T3.)

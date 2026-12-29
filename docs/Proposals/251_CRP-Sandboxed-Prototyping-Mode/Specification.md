@@ -9,7 +9,7 @@
 | **Lifecycle State** | `SUPERSEDED` |
 | **Superseded By** | `CRP-253` (Merged into CRP-253) |
 | **Origin Repository** | `LCM_Inventory` |
-| **Date** | 2026-11-09 (Superseded; originally 2026-10-13) |
+| **Date** | 2026-11-09 00:00:00 (Superseded; originally 2026-10-13 00:00:00) |
 
 ## Objective
 

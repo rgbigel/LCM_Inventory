@@ -10,4 +10,4 @@ Date: 2026-11-20 16:22:49
 ---
 
 No plan beyond the Specification: every change is named per file in the Walkthrough (learned advice
-2026-11-18). Review: Specification and Walkthrough.
+2026-11-18 00:00:00). Review: Specification and Walkthrough.

@@ -6,8 +6,8 @@ DESCRIPTION    : Channel between the DO daemon and the LCM browser extension (CR
                  a local tool asks the daemon to bring an already open display tab to
                  the front; the extension, long-polling the daemon, activates the tab.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-20
-LAST MODIFIED  : 2026-12-20
+DATE CREATED   : 2026-12-20 00:00:00
+LAST MODIFIED  : 2026-12-20 00:00:00
 VERSION        : 10.2.18
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)

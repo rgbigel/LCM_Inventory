@@ -28,7 +28,7 @@ Date: 2026-12-12 20:17:25
   assert the new design. The detach check is limited to the mount path: the operator's dismount atom keeps its detach.
 - Comments of the replaced code are kept verbatim at the end of `Invoke-MacriumDailyBcrBaseline.ps1` (RULE-DOC-009).
 
-## 2. Test Evidence (2026-12-12)
+## 2. Test Evidence (2026-12-12 00:00:00)
 
 - Parse gate (`Parser::ParseInput`): all seven changed PowerShell files 0 errors.
 - Pester v5, suites touching the changed files (BaselineModifications, BcrReviewWindowRecord, FailureModeAnalysis,
@@ -39,7 +39,7 @@ Date: 2026-12-12 20:17:25
   record and the pin (reason "system restart since the mount"); absent drive dropped ("dismounted"); other label
   dropped; D: label read live.
 - Rule drift: `lcm_rule_drift.py --update-hashes` -> 2 hash rows updated, "No drift". `Test-LCMRuleHealth.ps1`: In Compliance.
-- Live, non-mounting (2026-12-12 19:05-19:06):
+- Live, non-mounting (2026-12-12 19:05:00-19:06):
   - `bcr -ListBaselines`: adopted `F: = ...-07-07.mrimgx` (boot 2026-12-10 21:30:21), listed.
   - `bcr -Drive F: -NoLaunch`: pinned, `[BASELINE] Using mounted Macrium baseline (F:) [PINNED]`.
   - `bcr -NoLaunch`: "Using the pinned baseline F:".
@@ -47,7 +47,7 @@ Date: 2026-12-12 20:17:25
   - `bcr -Drive G: -NoLaunch`: refused, "No BCR baseline with a known image is mounted on G:", list shown.
   - `bcr 402 -NoLaunch` (BUG-402 is pushed): accepted, title/identity BUG-402.
 
-## 3. Revision: content identity (2026-12-12 evening)
+## 3. Revision: content identity (2026-12-12 00:00:00 evening)
 
 - Operator: mounts and unmounts also happen outside LCM; the record written at an LCM mount cannot be the authority;
   the log date inside the image is the sole identifier (no per-mount ID); store = JSON file at the LCM_Inventory root,

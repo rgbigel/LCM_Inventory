@@ -21,5 +21,5 @@ Date: 2026-12-19 20:31:52
   version (`+ CRP-412`); hash table rewritten.
 - `LCM_Inventory/docs/Implementation.md` (10.8.18): section 3.15.
 - Rules Explorer column for Content-Since: left out, as the Specification allows (Explicit Non-Goals: optional); the rule text the Rules Explorer shows already carries the line.
-- The tool, its test and the RULE-DOC-003 text rode with the BUG-420 completion (operator 2026-12-19); the fill is
+- The tool, its test and the RULE-DOC-003 text rode with the BUG-420 completion (operator 2026-12-19 00:00:00); the fill is
   committed with this item.

@@ -45,9 +45,9 @@ Operator 2026-11-17: AHK actions only through registered AHK atoms (intents, eac
 ## 3. Technical Requirements & Invariants
 - Invariant 1: Must conform to LCM governance standards.
 
-## 4. External Tool Documentation (amendment, operator 2026-11-17)
+## 4. External Tool Documentation (amendment, operator 2026-11-17 00:00:00)
 
-Finding (2026-11-17): AutoHotkey is used but documented nowhere.
+Finding (2026-11-17 00:00:00): AutoHotkey is used but documented nowhere.
 - Not in `.copilot/CopilotTools.md` (the tool paths list named in `ACTIVE_CONTEXT.md`), not in the LCM docs or install runbooks, and not in `tools.db` (the `tools` table holds no executable type; its types are PowerShell, Python, Batch, Registry, Shortcut, Instruction).
 - In use: `LCM_Inventory/modules/LcmAhkAtoms.psm1` (BUG-313) probes `D:\Tools\AutoHotkey\v2\AutoHotkey64.exe` and four further paths, offers Window Spy, and `Invoke-LcmAhkScript`; installed: `D:\Tools\AutoHotkey\v2\` and `D:\Tools\AutoHotkey.AutoHotkey\v2\`.
 - `Invoke-LcmAhkScript -InlineScript` executes arbitrary AHK code through a temporary file; this contradicts "only registered atoms" and is removed or restricted to registered atoms by this CRP.
@@ -58,7 +58,7 @@ Target state additions:
 3. Exit criterion addition: the audit reports zero undocumented external tools, or each remaining one is registered for documentation.
 ## Absorbed Operator Remarks
 
-Shared operator remark of 2026-11-17, quoted verbatim in CRP-343 `Specification.md`.
+Shared operator remark of 2026-11-17 00:00:00, quoted verbatim in CRP-343 `Specification.md`.
 
 > i will do refresh on BCR tabs myself until we have this sortedout, no problem.
 > your remark "I didn't port the CRP-309 tokens. They wouldn't stop a web page: most actions need no token, the admin tier accepts a caller name the page writes itself, and /api/token gives a token to anyone. Real caller authentication belongs to CRP-343."
@@ -67,4 +67,4 @@ Shared operator remark of 2026-11-17, quoted verbatim in CRP-343 `Specification.
 > more questions to the AHK crp:
 > - is it mentioned in the list of external tools? we must check that all tools we used are documented.
 
-(Operator, 2026-11-17; amends CRP-343 section 6 and CRP-345 section 4.)
+(Operator, 2026-11-17 00:00:00; amends CRP-343 section 6 and CRP-345 section 4.)

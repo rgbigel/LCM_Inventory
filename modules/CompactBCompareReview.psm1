@@ -8,7 +8,7 @@
     Path: modules/CompactBCompareReview.psm1
     Authors: Rolf, GitHub Copilot
     Version: 10.8.0
-    Date: 2026-10-13
+    Date: 2026-10-13 00:00:00
 #>
 
 Set-StrictMode -Version Latest

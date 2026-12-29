@@ -26,7 +26,7 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 Operator 2026-12-22: register the Tool Explorer save defect as a new BUG (found by CRP-422 Part 1, formerly CRP-428 open item 5).
-Defect: Tool Explorer cell edits (Admin, Audience, ...) and "Set" (finalize) post to /sync_json, a route of the retired PowerShell daemon (tools/LcmDesktopDaemon.ps1) only; the DO daemon (src/do/daemon.go) answers every unknown route with its status reply (HTTP 200, handleStatusOrPing on "/"), and assets/lcm-tool-explorer.js swallows errors (.catch(() => {})), so an edit lives only in the browser localStorage (lcm_tools_overrides) and never reaches tools.db or config/tool_catalog_overrides.json (last written 2026-12-19); the page reports success. Same for /rename, /archive, /cleanup, /query_cleanup, /delete_short_name, /add_explorer_option.
+Defect: Tool Explorer cell edits (Admin, Audience, ...) and "Set" (finalize) post to /sync_json, a route of the retired PowerShell daemon (tools/LcmDesktopDaemon.ps1) only; the DO daemon (src/do/daemon.go) answers every unknown route with its status reply (HTTP 200, handleStatusOrPing on "/"), and assets/lcm-tool-explorer.js swallows errors (.catch(() => {})), so an edit lives only in the browser localStorage (lcm_tools_overrides) and never reaches tools.db or config/tool_catalog_overrides.json (last written 2026-12-19 00:00:00); the page reports success. Same for /rename, /archive, /cleanup, /query_cleanup, /delete_short_name, /add_explorer_option.
 Target: every Tool Explorer write reaches its store or fails visibly; no write reports success without a confirmed store write.
 Related: CRP-428 (transparent Tool Explorer), CRP-427 (catalog build precedence may replace a stored value at the next sync).
 - Review: this Specification only (Plan and Walkthrough not written yet).
@@ -44,8 +44,8 @@ Related: CRP-428 (transparent Tool Explorer), CRP-427 (catalog build precedence 
 - The Tool Explorer routes the DO daemon does not implement (`/rename`, `/archive`, `/cleanup`, `/query_cleanup`,
   `/delete_short_name`, `/add_explorer_option`) answer an explicit error (501), never the status reply.
 - The page never shows a browser-held value as a catalog value: edits left in the browser by the broken save are
-  shown as unsaved (blocked) until Set or Revert (operator wording 2026-12-22).
-- Operator 2026-12-22, moved into this BUG: (1) every catalog build ends with the elevation policy export, a failed
+  shown as unsaved (blocked) until Set or Revert (operator wording 2026-12-22 00:00:00).
+- Operator 2026-12-22 00:00:00, moved into this BUG: (1) every catalog build ends with the elevation policy export, a failed
   export fails the build (from CRP-427 item 9); (2) the Tool Explorer details dialog shows the command the run posts to
   the DO daemon (from CRP-428 item 7); (3) the header of `tools/Show-ToolsExplorer.ps1` describes the current dispatch
   and the staged edits (from CRP-428 item 9).

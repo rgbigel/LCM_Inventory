@@ -20,7 +20,7 @@ Date: 2026-12-12 20:17:25
 | `LCM_Inventory/tests/MacriumBcrReview.Tests.ps1`, `tests/LcmMacriumAtoms.Tests.ps1` | Source-text checks of the replaced design rewritten to the new design (old checks are not authority); new behavioural cases for records, restart, dismount, label and pin. | Exit criteria |
 | `LCM_AI/.agents/rules/ReviewCommitGovernancePolicy.md` (10.3.2 -> 10.3.3), `macro-definitions.md` (10.3.2 -> 10.3.3); Claude projections; `AGENTS.md`; `LCM_AI/docs/LCM-Rules-Cross-Reference.md` (10.7.5 -> 10.7.6); `.agents/LEARNED_ADVICE.md`; `translation/CANONICAL_HASHES.md` (drift tool) | RULE-REV-012 (3) pin wording and (4) no remount; BCR macro syntax and rules; quick reference and matrix titles; advice correction with CRP citation. | Rule change line; RULE-AUTH-002; RULE-LCM-021 |
 
-Revision 2026-12-12 evening (content identity, operator Q1 A / Q2 A / Q3):
+Revision 2026-12-12 00:00:00 evening (content identity, operator Q1 A / Q2 A / Q3):
 
 | File | Change |
 |:---|:---|
@@ -30,11 +30,11 @@ Revision 2026-12-12 evening (content identity, operator Q1 A / Q2 A / Q3):
 | tests | Identity and catalog cases replace record and pin cases; source-text test follows the new flow. |
 | `docs/Requirements.md` REQ-WINV-015, `docs/Implementation.md` 3.4, RULE-REV-012 (3) and its Claude projection | Rewritten for the content identity, both flowcharts redrawn. |
 
-The flowcharts are absorbed into `LCM_Inventory/docs/Requirements.md` (REQ-WINV-015, decision level) and `LCM_Inventory/docs/Implementation.md` section 3.4 (functions and files) in this CRP (RULE-DOC-011; operator 2026-12-12).
+The flowcharts are absorbed into `LCM_Inventory/docs/Requirements.md` (REQ-WINV-015, decision level) and `LCM_Inventory/docs/Implementation.md` section 3.4 (functions and files) in this CRP (RULE-DOC-011; operator 2026-12-12 00:00:00).
 
 ## Design considerations
 
-### Analysis (2026-12-12, DOIT; no behavior changed)
+### Analysis (2026-12-12 00:00:00, DOIT; no behavior changed)
 
 Sources: `tools/Invoke-MacriumBcrReview.ps1` (launcher), `tools/Invoke-MacriumDailyBcrBaseline.ps1` (reuse or remount
 decision, lines 729-885), `tools/Mount-MacriumLatestBaseline.ps1` (dispatcher), `tools/Invoke-MacriumMountWorker.ps1`
@@ -46,7 +46,7 @@ decision, lines 729-885), `tools/Mount-MacriumLatestBaseline.ps1` (dispatcher), 
 | Several baselines mounted at once on F: .. I: | The mount worker detaches every candidate drive whose label equals the expected label before each mount (worker 139-169); only a drive it cannot detach survives, as a fallback. | Differs |
 | A drive given by parameter is used | No drive parameter exists; `-CandidateDrives` is a list. The letter is chosen by Reflect's mount dialog (first free letter; the AHK script names no letter) [INFERRED]. | Differs |
 | Otherwise allocate one for the image selected by backup date (default newest) | Default is the newest completed image of today (BUG-402). An explicit image exists only in dispatcher mode (`Mount-MacriumLatestBaseline.ps1 -ImagePath`); `bcr` has no image or date choice. | Partly |
-| An assigned letter is never reallocated, not even at GoodMorning | `bcr` reuses a mounted image only while it counts as current; when a newer image of today exists it remounts (detach all, mount new). GoodMorning prepares the baseline by default (only `-NoBaseline` skips it) through the same decision. `Start-MacriumDailyBackup -Mount` calls `Mount-MacriumLatestBaseline` without `-ImagePath`, which runs the baseline tool with `-NewBaseline` (detach all). This is how the operator's pin of 2026-12-09 (`...-03-03`) was replaced by `...-04-04`. | Differs |
+| An assigned letter is never reallocated, not even at GoodMorning | `bcr` reuses a mounted image only while it counts as current; when a newer image of today exists it remounts (detach all, mount new). GoodMorning prepares the baseline by default (only `-NoBaseline` skips it) through the same decision. `Start-MacriumDailyBackup -Mount` calls `Mount-MacriumLatestBaseline` without `-ImagePath`, which runs the baseline tool with `-NewBaseline` (detach all). This is how the operator's pin of 2026-12-09 00:00:00 (`...-03-03`) was replaced by `...-04-04`. | Differs |
 | The only check: volume label of the drive equals that of D: | Label check against a hard-coded `'D4P3-WDB850-D'` (equals D: today, not read from D:). In addition, currency is decided from the mounted `cm_activity.log` against the live log (BUG-348) with a 36 h tolerance, and several mounted candidates are ranked by newest log date (the newest always wins). | Differs |
 
 Rule and advice affected by a redesign: RULE-REV-012 ("MUST NOT silently reuse an older mounted baseline when a newer

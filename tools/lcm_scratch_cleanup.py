@@ -7,7 +7,7 @@ Path: LCM_Inventory/tools/lcm_scratch_cleanup.py
 Authors: Rolf, Claude
 Version: 10.8.1
 Status: Production Engine
-Date: 2026-12-27
+Date: 2026-12-27 00:00:00
 Implementation Choices (CRP-448, operator 2026-12-24):
   - Unit of removal: a direct child of scratch; in BC_Review one review folder; in claude one session folder
     (claude/<project>/<session>) or loose file. Age = newest file time inside the unit (never a folder's modification

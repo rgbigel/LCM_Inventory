@@ -29,7 +29,7 @@ App-ID: None
 
 ## 0. Registration Note
 
-This bundle was created by Claude with the operator's authorization (option B, 2026-11-14): bundle first, ledger registration by Antigravity afterwards. The ledger entry for id 331 does not exist yet. Only `Specification.md` is provided; `Implementation_Plan.md` and `Walkthrough.md` follow from Antigravity's analysis.
+This bundle was created by Claude with the operator's authorization (option B, 2026-11-14 00:00:00): bundle first, ledger registration by Antigravity afterwards. The ledger entry for id 331 does not exist yet. Only `Specification.md` is provided; `Implementation_Plan.md` and `Walkthrough.md` follow from Antigravity's analysis.
 
 ## 1. Gate 0 Contract (RULE-GOAL-002)
 
@@ -43,10 +43,10 @@ This bundle was created by Claude with the operator's authorization (option B, 2
 
 - Source: all 21 files in `LCM_AI/.agents/rules/` at commit `2bebbaa` (2026-11-14 18:58:18), working tree clean.
 - Claude rebuilt its adapter `LCM_AI/.claude/rules/` 1:1 per RULE-AUTH-004 (10 process, 4 quality, 7 lang). A drift check (file set, tier, source version, 158 defined `RULE-*` IDs, encoding) reports 0 issues; a negative test confirmed it detects a missing ID.
-- Existence statements ("does not exist") were checked on disk on 2026-11-14.
+- Existence statements ("does not exist") were checked on disk on 2026-11-14 00:00:00.
 - Line numbers refer to the files at `2bebbaa`.
 - Full register with all statuses: `LCM_AI/.claude/translation/FINDINGS.md` (IDs `C1-C6`, `F-01..F-47`).
-- **Data authority (operator, 2026-11-14)**: the JSON data files (`proposals.json`, `config/tool_catalog.json`, ...) are being replaced by SQLite tables (`data/proposals/proposals.db`, `data/tools/tools.db`). Rules and agents MUST NOT rely on the JSON files; during the transition they are a fallback only. The textual `.sql` dumps are produced at push and are not synchronous with the tables. All recommendations below that name a JSON file are to be read with this in mind.
+- **Data authority (operator, 2026-11-14 00:00:00)**: the JSON data files (`proposals.json`, `config/tool_catalog.json`, ...) are being replaced by SQLite tables (`data/proposals/proposals.db`, `data/tools/tools.db`). Rules and agents MUST NOT rely on the JSON files; during the transition they are a fallback only. The textual `.sql` dumps are produced at push and are not synchronous with the tables. All recommendations below that name a JSON file are to be read with this in mind.
 
 ## 3. Contradictions and Unimplemented CRP-326 Items (discuss first)
 
@@ -70,12 +70,12 @@ This bundle was created by Claude with the operator's authorization (option B, 2
 
 ### 3.5 F-22: `LCM_Inventory/config.json` does not exist
 - **Evidence**: referenced in `RepositoryContextPolicy.md:28` (RULE-CTX-002, changed by CRP-326), `ElevationPolicy.md:29,46` (ELEV-001/003; ELEV-004 implies it), `SubsystemGovernancePolicy.md:29,38` (SUB-001/003), `DocumentationStandardsPolicy.md:96` (DOC-005.4). No `config.json` exists anywhere in `LCM_Inventory`; repository elevation data (`ElevationRequired`, `MinimumPrivilege`) lives in `LCM_Inventory/data/inventory.json`.
-- **Operator decision (2026-11-14, Q-05)**: There is no per-repository LCM configuration. Governance is in the rules (common) and in `docs/` (subsystem-specific).
+- **Operator decision (2026-11-14 00:00:00, Q-05)**: There is no per-repository LCM configuration. Governance is in the rules (common) and in `docs/` (subsystem-specific).
 - **Recommendation**: Remove the `LCM_Inventory/config.json` references from RULE-CTX-002, RULE-ELEV-001/003/004, RULE-SUB-001/003 and RULE-DOC-005.4; state where each fact lives instead (rules, or the repository's `docs/`; elevation per tool in the `tools.admin` column of `data/tools/tools.db`, JSON catalog only as transition fallback). Clarify the role of the per-repository fields in `data/inventory.json` (`ElevationRequired`, `MinimumPrivilege`), which are generated audit data (RULE-EFF-001/003).
 
 ### 3.6 F-42 / F-46 (C5, CRP-326 item 5): Implementation record vs rules
 - **Evidence**: CRP-326 section 6.2 records CTX-002 "config.json location" as fixed (see F-22) and does not mention items 4 and 5. The rules reference `proposals.json` 9 times (`ProposalReviewFlowPolicy.md:23,202,290,310,324,377,402,436`, `ReviewCommitGovernancePolicy.md:82`) and never `proposals.db`, `Sync-LcmProposalsDb.ps1` or `Update-Proposal.ps1`. CRP-326 6.2 states `version.json` 10.3.0; the file shows 10.6.4.
-- **Operator decision (2026-11-14, Q-03)**: `proposals.db` is authoritative; `proposals.json` is a transition fallback only and will be removed; `proposals.sql` is dumped at push, not synchronously.
+- **Operator decision (2026-11-14 00:00:00, Q-03)**: `proposals.db` is authoritative; `proposals.json` is a transition fallback only and will be removed; `proposals.sql` is dumped at push, not synchronously.
 - **Recommendation**: Replace the 9 `proposals.json` references with the ledger in `proposals.db`, accessed only through the governed tools (`Update-Proposal.ps1`, `Invoke-ProposalAction.ps1`, `Sync-LcmProposalsDb.ps1`), no manual writes; state the JSON fallback and its end; implement item 4 (F-20); correct the CRP-326 record.
 
 ## 4. Further Contradictions
@@ -112,7 +112,7 @@ This bundle was created by Claude with the operator's authorization (option B, 2
 | F-43 | RULE-LCM-030 and GoodMorning/GoodNight macros mandate emoji messages; macro `technical` forbids emojis/unicode. | State precedence. |
 | F-44 | `MethodEfficiencyPolicy.md:111` "Agents must operate in direct execution mode" is unconditional; Gate 1 halt (RULE-LCM-014) and Gate 0 pause (RULE-GOAL-002) apply outside DOIT. | Scope the sentence to DOIT. |
 | F-09 | INV `no-verbosity` vs `zero-conversational-padding`; INV `english-default-language` vs LanguagePolicy. | One owner each. |
-| F-14 | RULE-GOAL-002 "structural, cross-cutting, materially ambiguous, scope-expanding" undefined. Operator context (2026-11-13): BUG -> no Gate 0 pause; DOIT -> run to Gate 2; pause only for a CRP in standard flow with non-evident target. | Codify the context-based trigger. |
+| F-14 | RULE-GOAL-002 "structural, cross-cutting, materially ambiguous, scope-expanding" undefined. Operator context (2026-11-13 00:00:00): BUG -> no Gate 0 pause; DOIT -> run to Gate 2; pause only for a CRP in standard flow with non-evident target. | Codify the context-based trigger. |
 | F-15 | `LanguagePolicy.md`: Antigravity banner, `Changelog:` instead of Status/Date, no `RULE-*` IDs. | Align header; introduce `RULE-LANG-001..005`. |
 | F-47 | RULE-GOAL-002 (also RULE-DOC-003.1) calls "Cause no havoc: ask rather than invent or infer, and avoid unnecessary complexity" the "default Non-Goal". Listed under Non-Goals it reads as excluded, although it is the binding principle of all work (operator: "the bible"). | Label it as a binding principle / invariant of every Gate 0 Contract, not as a Non-Goal. |
 
@@ -123,20 +123,20 @@ This bundle was created by Claude with the operator's authorization (option B, 2
 | F-31 | RULE-LCM-022 (`multi_replace_file_content`, editor pending-diff state, `files.autoSave`), RULE-LCM-021.2 bare-word `@` popup, RULE-ANA-001.2 tool names, RULE-ANA-007 `files/` workspace, macros `ar` (host transcript provider) and `S` (copilot profile). | State the host-neutral intent in the rule; keep host mechanics as adapter annotations (RULE-AUTH-001.3). |
 | F-32 | `AnalysisGovernancePolicy.md:31` (RULE-ANA-000) Check 0 compares `.copilot/Rules/` hashes; translated adapters can never hash-match. | Per-adapter Check 0: baseline commit equality plus clean canonical tree. |
 | F-45 | RULE-AUTH-001.4 names `Test-LCMRuleHealth.ps1` for adapter drift; support for translated adapters unverified. | Specify the adapter drift check and host it in a governed tool. |
-| F-16 | Claude's timestamp-header waiver (operator decision 2026-11-13) has no canonical host-exception provision. | Add a host-exception provision or record it in overrides. |
+| F-16 | Claude's timestamp-header waiver (operator decision 2026-11-13 00:00:00) has no canonical host-exception provision. | Add a host-exception provision or record it in overrides. |
 
 ## 8. Open Operator Decisions
 
 | ID | Question |
 |:---|:---|
-| Q-02 | Answered (2026-11-14): where Claude's built-in tools are not suited (`es.exe` and the other named external tools), Claude MUST run the external tool through the DO gateway (`LCM_Inventory\DoT\do.exe "<command>" -sync`); built-in search is the escape hatch, with the reason stated. Recommendation: state this host-neutrally in RULE-EFF-007. |
-| Q-04 | Answered (2026-11-14): Claude may and should write to `.agents/LEARNED_ADVICE.md` (`/learn`, RULE-CTX-005). |
-| Q-05 | Answered (2026-11-14): no per-repository LCM configuration exists; see 3.5 (F-22). |
-| Q-03 | Answered (2026-11-14): SQLite tables are authoritative; JSON files are transition fallback only; see section 2 and 3.6. |
+| Q-02 | Answered (2026-11-14 00:00:00): where Claude's built-in tools are not suited (`es.exe` and the other named external tools), Claude MUST run the external tool through the DO gateway (`LCM_Inventory\DoT\do.exe "<command>" -sync`); built-in search is the escape hatch, with the reason stated. Recommendation: state this host-neutrally in RULE-EFF-007. |
+| Q-04 | Answered (2026-11-14 00:00:00): Claude may and should write to `.agents/LEARNED_ADVICE.md` (`/learn`, RULE-CTX-005). |
+| Q-05 | Answered (2026-11-14 00:00:00): no per-repository LCM configuration exists; see 3.5 (F-22). |
+| Q-03 | Answered (2026-11-14 00:00:00): SQLite tables are authoritative; JSON files are transition fallback only; see section 2 and 3.6. |
 
 ## 9. Design Topic: Host-Neutral Session Continuity (GoodNight / GoodMorning Convergence)
 
-Operator intent (2026-11-14): every AI host follows the same scheme. When a host is "done" with a session it performs its good-night: it writes into the workspace what it wants to find again. At its good-morning it reads that back. Friction where Antigravity's data meets Claude's data is expected and will be worked out later; this section records the concept and the known friction points so the design can start from them.
+Operator intent (2026-11-14 00:00:00): every AI host follows the same scheme. When a host is "done" with a session it performs its good-night: it writes into the workspace what it wants to find again. At its good-morning it reads that back. Friction where Antigravity's data meets Claude's data is expected and will be worked out later; this section records the concept and the known friction points so the design can start from them.
 
 ### 9.1 Current State
 
@@ -145,7 +145,7 @@ Operator intent (2026-11-14): every AI host follows the same scheme. When a host
 | Session close | `GoodNight` (`Invoke-LCM_GoodNight.ps1 [-Push]`): saves session memory to `.agents/ACTIVE_CONTEXT.md`, records Quiescent state in `.agents/ACTIVE_SESSION.md`, archives daemon logs, commits (optionally pushes), final timestamp banner (RULE-LCM-030). | Overwrites `LCM_AI/.claude/translation/SESSION_HANDOFF.md` (last session, next step, open items) and ends with a "Next step" line. Commits and pushes like Antigravity, only through the governed tools (`COMPLETE` / `Submit-ReviewResult.ps1`, `PUBLISH` / `Invoke-LCM_Push.ps1`), never raw git. |
 | Session start | Operator runs `GoodMorning` (operator-exclusive, RULE-CTX-006); AI reads `ACTIVE_SESSION.md`, `ACTIVE_CONTEXT.md`, `LEARNED_ADVICE.md`, reports attention items, references the GoodNight timestamp. | Reads `WORKPLAN.md` and `SESSION_HANDOFF.md` (root `CLAUDE.md` section 4); reads the `.agents` files (RULE-CTX-005/006) and writes learned-advice candidates (SC-6). |
 | Long-term memory | `LEARNED_ADVICE.md` (Accepted binding, Candidates guidance) and rules. | `WORKPLAN.md` (charter, decisions, open questions); host-private auto-memory holds pointers only. |
-| Per-CRP evidence | `Implementation_Plan.md`, `Walkthrough.md` in the bundle. | Same documents (Claude section), per operator decision 2026-11-14. |
+| Per-CRP evidence | `Implementation_Plan.md`, `Walkthrough.md` in the bundle. | Same documents (Claude section), per operator decision 2026-11-14 00:00:00. |
 
 ### 9.2 Target Concept
 
@@ -158,13 +158,13 @@ Operator intent (2026-11-14): every AI host follows the same scheme. When a host
 
 | ID | Friction | Question to decide |
 |:---|:---|:---|
-| SC-1 | Concurrent writes: two hosts updating the same continuity file. | Operator (2026-11-14): concurrent work is not allowed; coordination is the operator's responsibility. A one-sided change MUST be announced to the other host. The data stored on disk wins every contest, not Git. |
+| SC-1 | Concurrent writes: two hosts updating the same continuity file. | Operator (2026-11-14 00:00:00): concurrent work is not allowed; coordination is the operator's responsibility. A one-sided change MUST be announced to the other host. The data stored on disk wins every contest, not Git. |
 | SC-2 | Formats differ (`ACTIVE_SESSION.md` / `ACTIVE_CONTEXT.md` vs `SESSION_HANDOFF.md` / `WORKPLAN.md`). | Common schema (headings, fields, timestamps) for the shared layer. |
 | SC-3 | Quiescence (RULE-LCM-030): after an Antigravity GoodNight the workspace is Quiescent; a Claude session may still be active, or start later. | Is Quiescent per host or per workspace? Does a Claude good-night set or require it? |
 | SC-4 | GoodMorning gap and staleness detection currently refer to Antigravity's last activity. | Track last activity per host; report the gap per host. |
 | SC-5 | Commit ownership: both hosts commit and push, only through the governed tools (RULE-REV-001, RULE-LCM-013). Claude's state files under `LCM_AI/.claude/` are untracked and could be swept into a GoodNight commit. | Which files a host's GoodNight may commit; whether Claude's state is versioned. |
-| SC-6 | Learned advice from two hosts (RULE-CTX-005). | Operator (2026-11-14): Claude may and should write to `LEARNED_ADVICE.md`. Authorship: the operator is always named first; an AI host adds its name (ahead of the other AI host) only if it changes something. |
-| SC-7 | Removal of information (RULE-LCM-031). | Operator (2026-11-14): information is removed only manually by the operator (rare) or automatically when a CRP is accepted. |
+| SC-6 | Learned advice from two hosts (RULE-CTX-005). | Operator (2026-11-14 00:00:00): Claude may and should write to `LEARNED_ADVICE.md`. Authorship: the operator is always named first; an AI host adds its name (ahead of the other AI host) only if it changes something. |
+| SC-7 | Removal of information (RULE-LCM-031). | Operator (2026-11-14 00:00:00): information is removed only manually by the operator (rare) or automatically when a CRP is accepted. |
 | SC-8 | Until synchronization, Claude keeps its session continuity separate (Claude decision D-11); learned advice is already shared (SC-6). | Transition path from separate files to the shared layer. |
 
 ### 9.4 Rules Affected When Designed

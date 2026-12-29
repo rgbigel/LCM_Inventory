@@ -34,11 +34,11 @@ Operator 2026-12-24: maintenance never enters scratch subfolders, so temp sessio
 - Deleted with a removed temporary item: other temporary items inside `scratch` and links that only it used.
   Inventory administration data (ledger, tool catalog, inventory, review receipts, logs, SQL projections) is never
   deleted or changed by the cleanup. An item with another user stays.
-- Nothing an unfinished proposal refers to is removed (operator 2026-12-24); superseded and withdrawn proposals
+- Nothing an unfinished proposal refers to is removed (operator 2026-12-24 00:00:00); superseded and withdrawn proposals
   protect nothing.
 - Backup copies are temporary: removed after a push; scratch items of a pushed proposal are removed at once
-  (operator 2026-12-24).
-- Every cohort review folder stays while any cohort is open (operator 2026-12-25).
+  (operator 2026-12-24 00:00:00).
+- Every cohort review folder stays while any cohort is open (operator 2026-12-25 00:00:00).
 
 ### Invariants and Exit Criteria
 - Nothing outside `scratch` is removed; used items stay; without `--apply` nothing changes.
@@ -47,7 +47,7 @@ Operator 2026-12-24: maintenance never enters scratch subfolders, so temp sessio
 ### Explicit Non-Goals
 - No cleanup of data, logs, the user profile or other repositories' scratch folders (e.g. HaSSD06).
 
-## Findings For Design (2026-12-24)
+## Findings For Design (2026-12-24 00:00:00)
 
-- A scratch file can have a user outside scratch: the scheduled task `HaSSD06_BLE_Supervision` is registered to run `HaSSD06/scratch/verify_ble_stability.py`; that file is missing on disk (checked 2026-12-24, last result 2). The cleanup must treat scratch files with such a user as in use.
-- Deletion of `scratch/claude/from-C-20261222` (2026-12-24): no link, git worktree, scheduled task or database path refers to it; the remaining mentions are history texts (CRP-436, BUG-447).
+- A scratch file can have a user outside scratch: the scheduled task `HaSSD06_BLE_Supervision` is registered to run `HaSSD06/scratch/verify_ble_stability.py`; that file is missing on disk (checked 2026-12-24 00:00:00, last result 2). The cleanup must treat scratch files with such a user as in use.
+- Deletion of `scratch/claude/from-C-20261222` (2026-12-24 00:00:00): no link, git worktree, scheduled task or database path refers to it; the remaining mentions are history texts (CRP-436, BUG-447).

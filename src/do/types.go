@@ -4,8 +4,8 @@ FILE NAME      : types.go
 PACKAGE        : main
 DESCRIPTION    : Data transfer objects and request/response models for LCM DO.
 AUTHOR         : Rolf
-DATE CREATED   : 2026-11-11
-LAST MODIFIED  : 2026-11-19
+DATE CREATED   : 2026-11-11 00:00:00
+LAST MODIFIED  : 2026-11-19 00:00:00
 VERSION        : 10.2.8
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)

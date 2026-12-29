@@ -4,7 +4,7 @@
 Implementation and verification records for CRP-303.
 
 ## 2. Verification Evidence
-- Proposal registered as suggested on 2026-10-21.
+- Proposal registered as suggested on 2026-10-21 00:00:00.
 - Original catalog, both diagnostics, existing reasoning-analysis providers,
   and number-resolution/lifecycle helpers inspected.
 - Specification accepted by Rolf at 2026-10-21 18:54:34 +02:00; proposal activated.
@@ -45,7 +45,7 @@ Implementation and verification records for CRP-303.
   writable F: baseline and `_LCM` profile. Ledger state is `in_review`;
   operator disposition is pending. No commit or push was made.
 
-## 5. Correction Revision (2026-10-21)
+## 5. Correction Revision (2026-10-21 00:00:00)
 
 - Original revision subsequently accepted and committed as `3da5e62`.
   The operator explicitly requested the correction under the same CRP-303.

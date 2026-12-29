@@ -14,7 +14,7 @@
   Version: 10.8.18
   Implementation Choices (CRP-427): Admin is 1 (eligible for elevation) or 0; AllowedAtoms lists the elevated
   actions of a tool. The stored value is kept across builds; a new tool starts as 0.
-  Date: 2026-12-22
+  Date: 2026-12-22 00:00:00
   Implementation Choices (CRP-358): the catalog and the intents are read from and written to tools.db through
   Get-LcmToolStoreDocument / Save-LcmToolStoreDocument (modules/LcmToolCatalog.psm1); the JSON files are retired.
   Implementation Choices (BUG-388): generated trampolines never start pwsh with -NoExit.

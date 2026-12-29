@@ -9,7 +9,7 @@
     Path: LCM_Inventory/tests/ReviewStagingIgnoredDirectory.Tests.ps1
     Authors: Rolf, Claude
     Version: 10.8.4
-    Date: 2026-11-18
+    Date: 2026-11-18 00:00:00
 #>
 
 Describe 'Staging a tracked path under an ignored directory (BUG-360)' {

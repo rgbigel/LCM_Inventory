@@ -26,10 +26,10 @@ App-ID: None
 
 ## 1. Executive Summary & Intent
 
-- Finding (2026-11-19): computing the hashes costs about 30 ms for 21 files once per session (Check 0 of
-  `/goodmorning`); the overhead is document churn: 4 re-hash entries in `CANONICAL_HASHES.md` on 2026-11-19, 2 of them
+- Finding (2026-11-19 00:00:00): computing the hashes costs about 30 ms for 21 files once per session (Check 0 of
+  `/goodmorning`); the overhead is document churn: 4 re-hash entries in `CANONICAL_HASHES.md` on 2026-11-19 00:00:00, 2 of them
   for formatting-only changes (line-ending conversion, header line breaks), each one a review item.
-- Operator 2026-11-19 accepted: hash the normalized content instead of a configuration switch.
+- Operator 2026-11-19 00:00:00 accepted: hash the normalized content instead of a configuration switch.
 
 ## 2. Gate 0 Contract
 
@@ -55,7 +55,7 @@ T3 `CANONICAL_HASHES.md` states the normalization, and its table is re-hashed on
 
 ## 3. Sequence
 
-Implemented after the operator's Gate 2 accepts of CRP-361 / BUG-364 / BUG-368 / BUG-370 (operator 2026-11-19).
+Implemented after the operator's Gate 2 accepts of CRP-361 / BUG-364 / BUG-368 / BUG-370 (operator 2026-11-19 00:00:00).
 
 ## Operator Decisions (2026-11-19 17:32:57)
 

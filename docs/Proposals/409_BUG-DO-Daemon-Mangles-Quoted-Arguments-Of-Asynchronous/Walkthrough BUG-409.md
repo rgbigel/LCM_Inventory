@@ -19,4 +19,4 @@ Date: 2026-12-14 19:20:00
 - `go build` -> `DoT\do.exe` (11136000 bytes); old binary renamed to `do.exe.pre-bug409` (the running daemon keeps it until its restart).
 - Daemon version constant raised to 10.2.12; rebuilt; scheduled task `LCM_DesktopDaemon_rgbig` restarted (operator 2026-12-14); `/health`: ONLINE, version 10.2.12; old binary deleted.
 - Operator 2026-12-14: the `cmd.exe` fallback stays for now (trampolines `.cmd` and shell operators).
-- Live test (operator 2026-12-14): ShowRules "Edit" opens the file in Notepad++ - OK.
+- Live test (operator 2026-12-14 00:00:00): ShowRules "Edit" opens the file in Notepad++ - OK.

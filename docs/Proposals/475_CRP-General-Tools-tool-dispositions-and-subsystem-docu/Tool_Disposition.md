@@ -11,17 +11,17 @@ Date: 2026-11-16 19:05:47
 ---
 
 
-> Refreshed 2026-12-27 (CRP-475): paths follow the rename to General_Tools; "State" says whether the file at that home still exists (a GONE row needs no decision). Evidence texts are those of 2026-11-16. A: 18 present, 23 gone; B: 15 present, 4 gone; C: 10 present, 2 gone; D: 10 present, 0 gone; E: 154 present, 5 gone.
+> Refreshed 2026-12-27 00:00:00 (CRP-475): paths follow the rename to General_Tools; "State" says whether the file at that home still exists (a GONE row needs no decision). Evidence texts are those of 2026-11-16 00:00:00. A: 18 present, 23 gone; B: 15 present, 4 gone; C: 10 present, 2 gone; D: 10 present, 0 gone; E: 154 present, 5 gone.
 ## How to Use
 
-- Source: `tools.db` (read-only, 2026-11-16), physical homes resolved through symbolic links, SHA-256 comparison of every script in LCM_*, SystemConfiguration, HaSSD06 and HaSSD06_Inventory.
+- Source: `tools.db` (read-only, 2026-11-16 00:00:00), physical homes resolved through symbolic links, SHA-256 comparison of every script in LCM_*, SystemConfiguration, HaSSD06 and HaSSD06_Inventory.
 - Dispositions: `keep` (good to use), `move` (to the home in column "Proposed home"), `delete` (junk or duplicate copy), `retire` (obsolete, keep history), `combine A into B`, `check` (needs a look first). A `?` marks low confidence.
 - Fill column **Operator** with `ok` to accept the proposal, or write your own disposition. Rows left empty are not applied.
 - Mechanical catalog fixes (subsystem = physical home, link path vs. home) need no disposition; they are listed in the last section for information.
 
 ## A. Duplicates and partial copies (41)
 
-| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 | Operator |
+| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 00:00:00 | Operator |
 |---:|:---|:---|:---|:---|:---|:---|:---|:---|
 | 642 | analyzelcmcomponents | HaSSD06 | `LCM_Inventory\tools\analyze_lcm_components.py` | namesake: HaSSD06\analyze_lcm_components.py; diverged copy of a HaSSD06 file held by LCM_Inventory; keep the HaSSD06 version | HaSSD06 | none: file gone | GONE |  |
 | 643 | BuildHaInventoryViewer | HaSSD06 | `LCM_Inventory\tools\Build-HaInventoryViewer.ps1` | namesake: HaSSD06_Inventory\tools\Build-HaInventoryViewer.ps1; diverged copy of a HaSSD06 file held by LCM_Inventory; keep the HaSSD06 version | HaSSD06 | none: file gone | GONE |  |
@@ -67,7 +67,7 @@ Date: 2026-11-16 19:05:47
 
 ## B. Retire candidates (19)
 
-| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 | Operator |
+| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 00:00:00 | Operator |
 |---:|:---|:---|:---|:---|:---|:---|:---|:---|
 | 695 | APPLY | LCM_Inventory | `LCM_Inventory\tools\APPLY.ps1` | APPLY fix-module runner of the legacy .copilot profile; .copilot/Fixes does not exist | LCM_Inventory | retire ? | present |  |
 | 699 | AuthorizeMasterUser | LCM_Inventory | `LCM_Inventory\tools\AuthorizeMasterUser.ps1` | a standalone repository AuthorizeMasterUser exists; this 1.4 KB script may be a stale launcher | ? | retire ? | present |  |
@@ -91,7 +91,7 @@ Date: 2026-11-16 19:05:47
 
 ## C. Moves across the LCM / General_Tools / subsystem boundary (12)
 
-| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 | Operator |
+| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 00:00:00 | Operator |
 |---:|:---|:---|:---|:---|:---|:---|:---|:---|
 | 709 | DisableWakeDevices | LCM_Inventory | `LCM_Inventory\tools\Disable-WakeDevices.ps1` | wake devices; usable without LCM | General_Tools | move | present |  |
 | 671 | GetSystemPortInventory | LCM_Inventory | `LCM_Inventory\tools\Get-SystemPortInventory.ps1` | port inventory; usable without LCM | General_Tools | move | present |  |
@@ -108,7 +108,7 @@ Date: 2026-11-16 19:05:47
 
 ## D. Check first (10)
 
-| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 | Operator |
+| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 00:00:00 | Operator |
 |---:|:---|:---|:---|:---|:---|:---|:---|:---|
 | 732 | LcmGiantReview | LCM_Inventory | `LCM_Inventory\tools\Invoke-LcmGiantReview.ps1` | 596 bytes; Giant Review wrapper still needed? | LCM_Inventory | check | present |  |
 | 816 | AllowSecureWinaeroTweaker | LCM_Tools | `General_Tools\tools\AllowSecureWinaeroTweaker.ps1` | link; 140 bytes: one-liner | General_Tools | check | present |  |
@@ -123,7 +123,7 @@ Date: 2026-11-16 19:05:47
 
 ## E. Keep (no change except mechanical catalog fixes) (159)
 
-| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 | Operator |
+| ID | Tool | Catalog subsystem | Physical home | Evidence | Proposed home | Proposed | State 2026-12-27 00:00:00 | Operator |
 |---:|:---|:---|:---|:---|:---|:---|:---|:---|
 | 669 | SuperController | LCM | `LCM_Inventory\tools\Show-SuperController.ps1` | catalog subsystem "LCM" -> LCM_Inventory (mechanical) | LCM_Inventory | keep | present |  |
 | 693 | AbsorbLcmContextRemark | LCM_Inventory | `LCM_Inventory\tools\Absorb-LcmContextRemark.ps1` |  | LCM_Inventory | keep | present |  |
@@ -287,4 +287,4 @@ Date: 2026-11-16 19:05:47
 
 ## Mechanical catalog fixes (obsolete)
 
-The 77 rows of 2026-11-16 are dropped: the links in `LCM_Inventory/tools` they described no longer exist and the catalog was rebuilt.
+The 77 rows of 2026-11-16 00:00:00 are dropped: the links in `LCM_Inventory/tools` they described no longer exist and the catalog was rebuilt.

@@ -4,7 +4,7 @@
 CRP-ID: CRP-174
 Title: Beyond Compare Review Baseline Caching, Invocation Fix, UI Ergonomics, and COMPLETE Lifecycle Consolidation
 Gate: Gate 2 (Visual Review Gate)
-Date: 2026-10-13
+Date: 2026-10-13 00:00:00
 ```
 
 ---

@@ -14,7 +14,7 @@
   Path: tools/Create-LcmTool.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.2
-  Date: 2026-12-14
+  Date: 2026-12-14 00:00:00
 .PARAMETER Name
   The canonical tool file name or base name (e.g. 'Test-NetworkAdapter.ps1' or 'Test-NetworkAdapter').
 .PARAMETER ShortName
@@ -203,7 +203,7 @@ if ([string]::IsNullOrWhiteSpace($Description)) {
 }
 
 # Generate PowerShell script content
-$todayStr = (Get-Date).ToString("yyyy-MM-dd")
+$todayStr = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
 $adminReqStr = if ($Admin) { "`$true" } else { "`$false" }
 $noExitFlag = if ($NoExit) { "`$true" } else { "`$false" }
 

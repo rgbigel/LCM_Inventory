@@ -8,7 +8,7 @@
   Path: LCM_Inventory/tests/LcmSessionStateAtoms.Tests.ps1
   Authors: Rolf, Claude
   Version: 10.8.4
-  Date: 2026-11-17
+  Date: 2026-11-17 00:00:00
 #>
 
 BeforeAll {

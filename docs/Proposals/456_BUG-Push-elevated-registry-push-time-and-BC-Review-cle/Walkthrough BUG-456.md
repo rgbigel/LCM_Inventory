@@ -12,10 +12,10 @@ Evidence:
 - `Clear-BCReviewTemp.ps1 -All` while Beyond Compare ran: 8 folders removed, `review-window.json` kept.
 - Policy check: 11 violations, none involving the push.
 
-Live test (publish 2026-12-27 10:12):
+Live test (publish 2026-12-27 10:12:00):
 - `Updated host telemetry` shown, no registry warning; the registry holds 2026-12-27 10:12:51.
 
-After the live test the read-back of the value was replaced by the check of the DO answer (operator 2026-12-27); that form is not tested live.
+After the live test the read-back of the value was replaced by the check of the DO answer (operator 2026-12-27 00:00:00); that form is not tested live.
 
 Note: a push script run in-process by another script (`&`) would be refused and only warn. `LCMPush` and GoodNight start it as its own process.
 

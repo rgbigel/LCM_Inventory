@@ -6,7 +6,7 @@ Title: Macrium BCR Foreground, Review Catalog, and Lifecycle Traceability
 Scope: LCM_AI and LCM_Inventory
 Baseline-Version: 10.2.0
 Author: rgbig
-Date: 2026-10-17
+Date: 2026-10-17 00:00:00
 Status: Suggested
 Plan-State: suggested
 Progress-State: undecided

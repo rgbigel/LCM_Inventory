@@ -22,7 +22,7 @@ Date: 2026-12-20 14:17:40
   it opens after every completed action now.
 - Removed on the way: the static badge "LCM Active 10.0.0" in the Inventory Explorer header (RULE-DSP-016).
 - BUG-393 open item "Control Hub controls still labeled 'Available in a later lifecycle-action release'": no such
-  label exists in the hub any more (search 2026-12-20); settled.
+  label exists in the hub any more (search 2026-12-20 00:00:00); settled.
 
 ## Test Evidence (2026-12-20 14:17:40)
 
@@ -36,4 +36,4 @@ Date: 2026-12-20 14:17:40
 - Hub L2: maintenance `-DryRun` through `executeDaemonCommand`: drawer 231 px with the report (before 27 px).
 - Unit tests: test_lcm_atoms 13/13 (after the layout alignment), test_lcm_display_registry 9/9,
   LcmDisplayFreshness + LcmDisplayVersion Pester 23/23, ControlHubLaunchFilters.test.cjs 8/9 (the failing restore
-  test is the known one from 2026-12-14, `document is not defined` in `LcmDisplayRestoreState`, unchanged).
+  test is the known one from 2026-12-14 00:00:00, `document is not defined` in `LcmDisplayRestoreState`, unchanged).

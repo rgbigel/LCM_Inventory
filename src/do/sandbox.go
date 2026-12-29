@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : One binary for live and sandbox (CRP-477): the tree the binary lies in decides port, key file
                  and root. Never rewritten by the sandbox tool, which would change both ports at once.
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-29
-LAST MODIFIED  : 2026-12-29
+DATE CREATED   : 2026-12-29 00:00:00
+LAST MODIFIED  : 2026-12-29 00:00:00
 VERSION        : 10.2.14
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)

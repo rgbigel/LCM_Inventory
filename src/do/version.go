@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : The one version constant of do.exe: GET /status, do -v and the PE version resource
                  (tools/build_do.py writes the resource from this constant).
 AUTHOR         : Rolf, Claude
-DATE CREATED   : 2026-12-24
-LAST MODIFIED  : 2026-12-24
+DATE CREATED   : 2026-12-24 00:00:00
+LAST MODIFIED  : 2026-12-24 00:00:00
 VERSION        : 10.2.22
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
