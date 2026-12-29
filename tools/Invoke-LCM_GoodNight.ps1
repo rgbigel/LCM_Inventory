@@ -16,7 +16,9 @@
   Path: LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 10.8.5
-  Date: 2026-12-26
+  Date: 2026-12-29
+  Implementation Choices (BUG-478): the root repository is committed last and a repository with nothing staged is
+           skipped without a warning.
   Implementation Choices (CRP-406 revision 1, operator 2026-12-15: a commit is a checkpoint of the state, not a
            review statement): every Git repository below the git root is committed (was a hard-coded list of 11);
            the commits declare LCM_COMMIT_KIND=checkpoint to the hook instead of --no-verify; SupportsShouldProcess
@@ -225,12 +227,17 @@ if ($NoCommit) {
 } else {
     Write-Host "`n[5/6] Checkpoint commit of every repository with changes..." -ForegroundColor Yellow
     $env:LCM_COMMIT_KIND = 'checkpoint'
-    foreach ($repo in $governedRepos) {
+    # BUG-478: the root last, it records the commit of a nested repository.
+    $commitOrder = @($governedRepos | Where-Object { $_ -ne 'Git_Repositories' }) + @($governedRepos | Where-Object { $_ -eq 'Git_Repositories' })
+    foreach ($repo in $commitOrder) {
         $repoPath = if ($repo -eq 'Git_Repositories') { $gitRoot } else { Join-Path $gitRoot $repo }
         if (-not (Test-Path -LiteralPath (Join-Path $repoPath '.git'))) { continue }
         if (@(git -C $repoPath status --short 2>$null).Count -eq 0) { continue }
         if ($DryRun) { Write-Host "  [DryRun] would commit $repo" -ForegroundColor Gray; continue }
         git -C $repoPath add -A 2>&1 | Out-Null
+        # BUG-478: changes inside a nested repository show in status but give nothing to commit.
+        git -C $repoPath diff --cached --quiet 2>$null
+        if ($LASTEXITCODE -eq 0) { continue }
         # Checkpoint commit (CRP-406 revision 1): the hook skips review and version gate for LCM_COMMIT_KIND=checkpoint;
         # all other hook checks run (no --no-verify). Unverified work stays unverified.
         git -C $repoPath commit -m $Reason -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>' 2>&1 | Out-Null
