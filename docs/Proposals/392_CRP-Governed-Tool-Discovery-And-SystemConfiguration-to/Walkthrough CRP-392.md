@@ -7,3 +7,9 @@ Date: 2026-12-29 18:34:36
 - DoT: 0 dangling, 0 unowned. Retired launcher names (16): DiagnoseOneDriveSync, Forced USO Unlock, PSSystemPrivilege, RenderLcmDisplay, SystemConfigurationAcronisMiniFilterCleanup, SystemConfigurationAsusDebloater, SystemConfigurationGetInternetConnectivityData, SystemConfigurationGetvEthernetData, SystemConfigurationGoAdm, SystemConfigurationInvokeAsusDebloater, SystemConfigurationSetBluetoothAlwaysOn, SystemConfigurationSetMachineWideExecutionPolicy, SystemConfigurationTestPowerShellHklmState, XYSystemPrivilege, lcmatomcalls, lcmdisplayregistry.
 - Found and fixed on the way: two tests still expected the state before CRP-452 and CRP-477.
 - Documentation impact: none (General_Tools only loses superseded duplicate scripts).
+
+## Test 2026-12-30 13:26:46 (operator: no longer held, continued to in_review)
+
+- Pester (DotIntegrity, ToolPermissionLevels, ToolValidation, TrampolineBanner): 12 passed, 0 failed.
+- Parse of SystemConfiguration/tools and General_Tools/tools: 0 errors. SystemConfiguration/Source is gone.
+- DoT integrity: 0 dangling; without gateway list 3 unowned (RenameProposal, run, ShowCrpDates), all catalog rows of type Gateway, so 0 unowned.

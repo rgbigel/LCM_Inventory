@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Implementation.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 11.0.0
 Status: Authoritative Implementation  
-Date: 2026-12-29 18:45:17  
+Date: 2026-12-30 13:44:25  
 
 ---
 
@@ -335,6 +335,8 @@ never deleted or changed: the databases are read-only, the only write is the own
 `data/logs/lcm/`. Tests: `tests/test_lcm_scratch_cleanup.py`.
 
 ### 3.7 DO Route Decision (CRP-361, `src/do/route.go`, `src/do/client.go`)
+
+Before a call goes to the daemon the client checks the port; when nothing listens it starts the logon task `LCM_DesktopDaemon_<user>`, waits up to 15 s and sends the call once (BUG-496). A client timeout is reported as a timeout, not as unreachable: the daemon has the call, so it is never sent twice. A sandbox daemon is not started this way.
 
 `routeDecision` (pure function, every row unit-tested) chooses the route of a client call; the first matching row wins:
 

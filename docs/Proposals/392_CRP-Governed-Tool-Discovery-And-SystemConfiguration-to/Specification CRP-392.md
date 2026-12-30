@@ -5,7 +5,7 @@ Purpose: Governed Tool Discovery And SystemConfiguration tools Folder
 Path: LCM_Inventory/docs/Proposals/392_CRP-Governed-Tool-Discovery-And-SystemConfiguration-to/Specification CRP-392.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: Held  
+Status: In Review  
 Date: 2026-12-09 19:21:22
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-01 16:47:04
-Status: Held
-Plan-State: held
-Progress-State: blocked
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```

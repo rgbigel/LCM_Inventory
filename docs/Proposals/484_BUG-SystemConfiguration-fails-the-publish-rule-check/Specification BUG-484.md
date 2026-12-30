@@ -5,7 +5,7 @@ Purpose: BUG: SystemConfiguration fails the publish rule check
 Path: LCM_Inventory/docs/Proposals/484_BUG-SystemConfiguration-fails-the-publish-rule-check/Specification BUG-484.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-29 18:59:29
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: bug
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-29 18:59:29
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 6
 App-ID: None
 ```

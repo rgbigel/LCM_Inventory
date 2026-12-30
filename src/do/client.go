@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : CLI Client dispatcher connecting to the Port 9876 LCM Desktop Daemon.
 AUTHOR         : Rolf
 DATE CREATED   : 2026-11-11 00:00:00
-LAST MODIFIED  : 2026-12-29 18:45:17
-VERSION        : 11.0.0
+LAST MODIFIED  : 2026-12-30 13:33:54
+VERSION        : 11.0.1
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -21,6 +21,8 @@ CHANGE LOG:
 2026-12-21 - 10.2.10: BUG-421 a refused elevation (daemon status REFUSED) prints the reason and exits 1 in
                       both modes; -h states that -elevated is granted only for elevated atoms.
 2026-12-24 - 10.2.22: CRP-430 do -v prints the one version constant (version.go) instead of the stale literal v10.2.10.
+2026-12-30 13:33:54 - 11.0.1: BUG-496 a daemon that does not listen is started through its logon task before the call is
+                     sent; a timeout is reported as timeout (the call is never sent twice); -h prints the version.
 ================================================================================
 */
 
@@ -32,8 +34,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -113,6 +117,11 @@ func RunClient(args []string) (int, error) {
 		return runLocal(commandStr, syncMode, noExit, timeoutSec, reason)
 	}
 
+	// BUG-496: never circumvent a missing daemon; start it, then send the call once.
+	if err := ensureDaemon(port, startDaemonTask); err != nil {
+		return 1, fmt.Errorf("this call needs the daemon (%s): %w; it does not run locally instead", reason, err)
+	}
+
 	reqPayload := ExecuteRequest{
 		Command:     commandStr,
 		Elevated:    elevated,
@@ -148,7 +157,7 @@ func RunClient(args []string) (int, error) {
 
 	resp, err := client.Do(httpReq)
 	if err != nil {
-		return 1, fmt.Errorf("this call needs the daemon (%s), but the desktop daemon on port %d is unreachable (%w); it does not run locally instead", reason, port, err)
+		return 1, sendError(reason, port, timeoutSec, err)
 	}
 	defer func() {
 		_ = resp.Body.Close()
@@ -192,6 +201,55 @@ func RunClient(args []string) (int, error) {
 	fmt.Printf("[DISPATCHED] Command: %s (Elevated: %t, NoExit: %t, Status: %s)\n",
 		execResp.Command, execResp.Elevated, execResp.NoExit, execResp.Status)
 	return 0, nil
+}
+
+// daemonListens reports whether something accepts connections on the daemon port.
+func daemonListens(port int) bool {
+	conn, err := net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)), time.Second)
+	if err != nil {
+		return false
+	}
+	_ = conn.Close()
+	return true
+}
+
+// startDaemonTask starts the live daemon through its logon task (tools/Register-LcmDesktopDaemon.ps1).
+func startDaemonTask() error {
+	if inSandbox() {
+		return fmt.Errorf("a sandbox daemon is started with lcm_sandbox.py awake")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "schtasks.exe", "/run", "/tn", "LCM_DesktopDaemon_"+os.Getenv("USERNAME")).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("start the daemon task: %w (%s)", err, strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+// ensureDaemon returns at once when the daemon listens; else it starts it and waits until it does.
+func ensureDaemon(port int, start func() error) error {
+	if daemonListens(port) {
+		return nil
+	}
+	fmt.Fprintf(os.Stderr, "[DO] no daemon on port %d; starting it.\n", port)
+	if err := start(); err != nil {
+		return err
+	}
+	for deadline := time.Now().Add(15 * time.Second); time.Now().Before(deadline); time.Sleep(250 * time.Millisecond) {
+		if daemonListens(port) {
+			return nil
+		}
+	}
+	return fmt.Errorf("the daemon did not start on port %d", port)
+}
+
+// sendError tells a timeout (the daemon has the call) from a daemon that could not be reached.
+func sendError(reason string, port, timeoutSec int, err error) error {
+	if os.IsTimeout(err) {
+		return fmt.Errorf("no answer from the daemon within %d s (%s); it received the call and may still be running it, so it is not repeated (longer wait: -timeout <sec>): %w", timeoutSec+10, reason, err)
+	}
+	return fmt.Errorf("this call needs the daemon (%s), but the desktop daemon on port %d is unreachable (%w); it does not run locally instead", reason, port, err)
 }
 
 // CheckDaemonStatus queries /status on port 9876 and prints diagnostic telemetry.
@@ -308,7 +366,7 @@ func dirExists(path string) bool {
 // PrintUsage displays interactive help for the do tool.
 func PrintUsage() {
 	fmt.Println("==========================================================================")
-	fmt.Println(" LCM DO / UNIFIED TOOL GATEWAY (do.exe v10.2.10)")
+	fmt.Println(" LCM DO / UNIFIED TOOL GATEWAY (do.exe v" + Version + ")")
 	fmt.Println("==========================================================================")
 	fmt.Println("SYNOPSIS:")
 	fmt.Println("  Unified execution gateway: simple calls run locally with the caller's rights,")
