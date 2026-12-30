@@ -5,7 +5,7 @@ Purpose: One set of logging tools for all tools under LCM
 Path: LCM_Inventory/docs/Proposals/485_CRP-One-set-of-logging-tools-for-all-tools-under-LCM/Specification CRP-485.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-30 08:48:01
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 08:48:01
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```
@@ -72,3 +72,7 @@ LCM_Shared/docs/LoggingConvergence-proposal.md (SM-20260813, pending review) and
 - TimeStamper (repository and installed copy) fails at start today. Restoring the functions alone is not enough: the old calls pass -Context to Write-LogMessage and use the levels TRACE, OK, FINAL; the current function takes -LogFile and INFO, WARN, ERROR, DEBUG. The module must accept both forms.
 - Onboarding gaps: folder name SharedModules in three scripts and two documents; self-elevation with powershell.exe in the installer, not needed for its targets; no AGENTS.md, no three documents, no version line.
 - Log location (operator 2026-12-30 08:56:30): no logs in the user profile; C:\Temp is acceptable. Today Initialize-LogContext defaults to %TEMP% (in the profile); change its default to the TempRoot of PrivatePaths (C:\Temp).
+
+## Carried on 2026-12-30 09:18:10
+
+- The other tools (step 3 after VolumeInventory) and the question of logs outside PowerShell: carried to CRP-487.

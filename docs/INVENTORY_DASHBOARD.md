@@ -1,7 +1,7 @@
 # Workspace Configuration Management (CM) Inventory Dashboard
 
 Module: docs/INVENTORY_DASHBOARD.md
-Generated: 2026-12-30 08:27:41
+Generated: 2026-12-30 09:10:38
 Global Baseline Version: **v11.0.0** (Source: LCM_AI)
 
 ---
@@ -13,9 +13,9 @@ Global Baseline Version: **v11.0.0** (Source: LCM_AI)
 | **Total Directories Audited** | **34** | All child directories of the workspace root |
 | **Active Design Workshop** | **1** | LCM_AI (v11.0.0) |
 | **CM Repository** | **1** | LCM_Inventory |
-| **LCM Governed / Candidates** | **13** | Actively governed under LCM |
-| **Elevation Required Repositories** | **10** | Repositories requiring Administrator privileges |
-| **Standard Git Repositories** | **11** | Un-onboarded Git repos |
+| **LCM Governed / Candidates** | **14** | Actively governed under LCM |
+| **Elevation Required Repositories** | **11** | Repositories requiring Administrator privileges |
+| **Standard Git Repositories** | **10** | Un-onboarded Git repos |
 | **Non-Git Component Folders** | **5** | Non-Git folders (git.ignoredRepositories) |
 | **Retired Legacy Baselines** | **2** | Workspace_AC, Workspace_GC |
 
@@ -38,13 +38,13 @@ Global Baseline Version: **v11.0.0** (Source: LCM_AI)
 | **`BGMSAMVInv`** | Git | `main` | `b94b4b3` | clean | **governed** | v11.0.0 | v11.0.0 | User | lcm-governed |
 | **`BootEntryManager`** | Git | `main` | `296401c` | clean | **governed** | v11.0.0 | v11.0.0 | **Admin** | lcm-governed |
 | **`docs`** | Non-Git | `-` | `-` | clean | **not-lcm** | - | - | User | non-git |
-| **`General_Tools`** | Git | `main` | `174e109` | clean | **not-lcm** | - | - | **Admin** | standard-git |
+| **`General_Tools`** | Git | `main` | `c8224b9` | clean | **not-lcm** | - | - | **Admin** | standard-git |
 | **`HaSSD06`** | Git | `main` | `c4674e9` | clean | **not-lcm** | - | - | User | standard-git |
 | **`HaSSD06_Inventory`** | Git | `main` | `8a218a4` | clean | **not-lcm** | - | - | User | standard-git |
 | **`InstallFonts`** | Git | `main` | `4dfb176` | modified (4 files) | **governed** | v11.0.0 | v11.0.0 | **Admin** | lcm-governed |
-| **`LCM_AI`** | Git | `main` | `cc846b8` | modified (5 files) | **governed** | v11.0.0 | v11.0.0 | User | active-design-workshop |
-| **`LCM_Inventory`** | Git | `main` | `aa016726` | modified (12 files) | **governed** | v11.0.0 | v11.0.0 | **Admin** | configuration-management |
-| **`LCM_Shared`** | Git | `main` | `19486c8` | clean | **governed** | v11.0.0 | v11.0.0 | User | lcm-governed |
+| **`LCM_AI`** | Git | `main` | `0ecf6a8` | modified (4 files) | **governed** | v11.0.0 | v11.0.0 | User | active-design-workshop |
+| **`LCM_Inventory`** | Git | `main` | `38377e20` | modified (3 files) | **governed** | v11.0.0 | v11.0.0 | **Admin** | configuration-management |
+| **`LCM_Shared`** | Git | `main` | `85fbab2` | modified (5 files) | **governed** | v11.0.0 | v11.0.0 | User | lcm-governed |
 | **`LCM_Supervision`** | Git | `main` | `41c40fb` | clean | **governed** | v11.0.0 | v11.0.0 | User | lcm-governed |
 | **`LCM_Supervision_Inventory`** | Git | `main` | `49abab5` | clean | **governed** | v11.0.0 | v11.0.0 | User | lcm-governed |
 | **`MacriumTemplateUpdater`** | Git | `main` | `1297562` | clean | **not-lcm** | - | - | User | standard-git |
@@ -57,6 +57,6 @@ Global Baseline Version: **v11.0.0** (Source: LCM_AI)
 | **`RollingCalendar`** | Git | `main` | `b173911` | clean | **not-lcm** | - | - | **Admin** | standard-git |
 | **`scratch`** | Non-Git | `-` | `-` | clean | **not-lcm** | - | - | User | non-git |
 | **`SystemConfiguration`** | Git | `main` | `fe8144c` | clean | **governed** | v11.0.0 | v11.0.0 | **Admin** | lcm-governed |
-| **`TimeStamper`** | Git | `main` | `58a8b53` | clean | **not-lcm** | - | - | User | standard-git |
-| **`VolumeInventory`** | Git | `main` | `34a2284` | clean | **governed** | v11.0.0 | v11.0.0 | **Admin** | lcm-governed |
+| **`TimeStamper`** | Git | `main` | `58a8b53` | modified (9 files) | **governed** | v11.0.0 | v11.0.0 | **Admin** | lcm-governed |
+| **`VolumeInventory`** | Git | `main` | `34a2284` | modified (1 files) | **governed** | v11.0.0 | v11.0.0 | **Admin** | lcm-governed |
 

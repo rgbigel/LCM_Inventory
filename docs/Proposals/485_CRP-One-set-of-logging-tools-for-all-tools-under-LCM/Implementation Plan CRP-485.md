@@ -1,5 +1,7 @@
-# Implementation Plan: CRP-485 - One set of logging tools for all tools under LCM
+# Implementation Plan: CRP-485
 
-Date: 2026-12-30 08:48:01
+Date: 2026-12-30 09:10:45
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+- Restore the context logging in LCM_Shared (both message forms, logs below C:\Temp), with tests and documents.
+- TimeStamper first: LCM_Shared path, shared elevation, PowerShell 7 only, onboarding; then reinstall.
+- Afterwards VolumeInventory and the other tools.
