@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-30 12:48:40  
+Updated: 2026-12-30 19:14:31  
 
 ---
 
@@ -59,6 +59,8 @@ TestWorkspaceReadiness
 | **ShowLastLog** | [Show-LastLog.ps1](file:///LCM_Inventory/tools/Show-LastLog.ps1) | Diagnostics | LCM_Inventory | PowerShell | Log Diagnostics | Displays the most recently updated audit log in the workspace with live tail and level filtering. | ShowLastLog |
 | **TestMacriumBaseline** | [Test-MacriumCurrentBaseline.ps1](file:///LCM_Inventory/tools/Test-MacriumCurrentBaseline.ps1) | Diagnostics | LCM_Inventory | PowerShell | Macrium BCR Baseline | Read-only plausibility and snapshot-evidence check for the current F:-I: Macrium BCR baseline. | TestMacriumBaseline |
 | **do** | [Invoke-LcmDo.ps1](file:///LCM_Inventory/tools/Invoke-LcmDo.ps1) | Gateway | LCM_Inventory | PowerShell | Execution Gateway | Dispatches commands through the LCM Desktop Daemon on port 9876 for elevated or sandbox-free user desktop execution. | do |
+| **do.exe** | [do.exe](file:///LCM_Inventory/DoT/do.exe) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | do.exe |
+| **Gateway-do** | [do.cmd](file:///LCM_Inventory/DoT/do.cmd) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | Gateway-do |
 | **FolderTimeUpdate** | [FolderTimeUpdate.ps1](file:///General_Tools/tools/FolderTimeUpdate.ps1) | GUI | General_Tools | PowerShell | Utility | Updates folder modified timestamps based on newest contained child elements. | FolderTimeUpdate |
 | **ShowCM** | [Show-LcmControl.ps1](file:///LCM_Inventory/tools/Show-LcmControl.ps1) | GUI | LCM_Inventory | PowerShell | Configuration Management | Unified LCM Control Hub dashboard and proposal lifecycle manager. | ShowCM |
 | **ShowCmdAnalysis** | [Show-CmdFolderAnalysis.ps1](file:///LCM_Inventory/tools/Show-CmdFolderAnalysis.ps1) | GUI | LCM_Inventory | PowerShell | Tool Analysis | Interactive HTML viewer analyzing all legacy batch scripts and modern PowerShell tool equivalents. | ShowCmdAnalysis |
@@ -82,19 +84,22 @@ TestWorkspaceReadiness
 | **BCR** | [Invoke-MacriumBcrReview.ps1](file:///LCM_Inventory/tools/Invoke-MacriumBcrReview.ps1) | ReviewGate | LCM_Inventory | PowerShell | Proposal Review | Opens the exact CRP/BUG Macrium BCR review using writable baseline and AutoHotkey (AHK) UI automation with _LCM Beyond Compare profile. | BCR |
 | **ShowActions** | [Show-Actions.ps1](file:///LCM_Inventory/tools/Show-Actions.ps1) | Telemetry | LCM_Inventory | PowerShell | Audit Logs | Fast lightweight terminal reader displaying recent operational actions and tool execution step summaries. | ShowActions |
 | **UpdateHaInventory** | [Update-HaInventory.ps1](file:///HaSSD06_Inventory/tools/Update-HaInventory.ps1) | Telemetry | HaSSD06 | PowerShell | Subsystem Telemetry | Pulls live WebSocket registry & REST data to reconcile all entities, devices, & integrations. | UpdateHaInventory |
+| **LCMGoodMorning** | [Invoke-LCM_GoodMorning.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodMorning execution tool. | LCMGoodMorning |
+| **LCMGoodNight** | [Invoke-LCM_GoodNight.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodNight execution tool. | LCMGoodNight |
+| **LCMPush** | [Invoke-LCM_Push.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Push.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Push execution tool. | LCMPush |
+| **MakeAdmin** | [Make-Admin.ps1](file:///LCM_Inventory/tools/Make-Admin.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Make-Admin execution tool. | MakeAdmin |
 | **SearchEverything** | [Search-Everything.ps1](file:///LCM_Inventory/tools/Search-Everything.ps1) | Utility | LCM_Inventory | PowerShell | File Search | CLI search interface utilizing Voidtools Everything command line utility (es.exe). | SearchEverything |
+| **VolumeInventory** | [VolumeInventory.ps1](file:///VolumeInventory/src/VolumeInventory.ps1) | Utility | VolumeInventory | PowerShell | Utility | VolumeInventory execution tool. | VolumeInventory |
 
 ---
 
-## 2. Developer & Diagnostic Plumbing Tools
+## 2. Developer and Internal Tools
 
 | Short Name | Source Tool | Role | Group | Type | Category | Description | Command |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **BeyondCompareTabAtom** | [Select-BeyondCompareTab.ahk](file:///LCM_Inventory/tools/automation/Select-BeyondCompareTab.ahk) | Atom | LCM_Inventory | AutoHotkey | Beyond Compare Review | AHK atom: lists the tabs of one Beyond Compare window, activates the tab with a title prefix, or activates and refreshes it (CRP-346). | BeyondCompareTabAtom |
 | **MacriumBrowseDialogAtom** | [Mount-MacriumBrowseDialog.ahk](file:///LCM_Inventory/tools/automation/Mount-MacriumBrowseDialog.ahk) | Atom | LCM_Inventory | AutoHotkey | Macrium BCR Baseline | AHK atom: completes the Macrium Reflect Browse Image dialog (writable mount); elevated, called by Invoke-MacriumMountWorker.ps1. | MacriumBrowseDialogAtom |
 | **RegisterDaemon** | [Register-LcmDesktopDaemon.ps1](file:///LCM_Inventory/tools/Register-LcmDesktopDaemon.ps1) | Elevation | LCM_Inventory | PowerShell | Desktop Bridge | Registers the persistent LCM Desktop REST Bridge Daemon in Task Scheduler with automatic startup. | RegisterDaemon |
-| **do.exe** | [do.exe](file:///LCM_Inventory/DoT/do.exe) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | do.exe |
-| **Gateway-do** | [do.cmd](file:///LCM_Inventory/DoT/do.cmd) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | Gateway-do |
 | **Gateway-RenameProposal** | [RenameProposal.cmd](file:///LCM_Inventory/DoT/RenameProposal.cmd) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | Gateway-RenameProposal |
 | **Gateway-run** | [run.cmd](file:///LCM_Inventory/DoT/run.cmd) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | Gateway-run |
 | **Gateway-ShowCrpDates** | [ShowCrpDates.cmd](file:///LCM_Inventory/DoT/ShowCrpDates.cmd) | Gateway | LCM_Inventory | Gateway | Utility | Hand-written DoT gateway (BUG-391): kept and never regenerated. | Gateway-ShowCrpDates |
@@ -236,8 +241,6 @@ TestWorkspaceReadiness
 | **lcmdisplaycontractcheck** | [lcm_display_contract_check.py](file:///LCM_Inventory/tools/lcm_display_contract_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_display_contract_check execution tool. | lcmdisplaycontractcheck |
 | **lcmdoccheck** | [lcm_doc_check.py](file:///LCM_Inventory/tools/lcm_doc_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_doc_check execution tool. | lcmdoccheck |
 | **LcmGiantReview** | [Invoke-LcmGiantReview.ps1](file:///LCM_Inventory/tools/Invoke-LcmGiantReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmGiantReview execution tool. | LcmGiantReview |
-| **LCMGoodMorning** | [Invoke-LCM_GoodMorning.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodMorning execution tool. | LCMGoodMorning |
-| **LCMGoodNight** | [Invoke-LCM_GoodNight.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodNight execution tool. | LCMGoodNight |
 | **LcmJunctionFixer** | [LcmJunctionFixer.ps1](file:///General_Tools/tools/LcmJunctionFixer.ps1) | Utility | General_Tools | PowerShell | Utility | LcmJunctionFixer execution tool. | LcmJunctionFixer |
 | **lcmjunctionguard** | [lcm_junction_guard.py](file:///LCM_Inventory/tools/lcm_junction_guard.py) | Utility | LCM_Inventory | Python | Utility | lcm_junction_guard execution tool. | lcmjunctionguard |
 | **lcmlifecycletables** | [lcm_lifecycle_tables.py](file:///LCM_Inventory/tools/lcm_lifecycle_tables.py) | Utility | LCM_Inventory | Python | Utility | lcm_lifecycle_tables execution tool. | lcmlifecycletables |
@@ -248,7 +251,6 @@ TestWorkspaceReadiness
 | **LcmPathMigration** | [Invoke-LcmPathMigration.ps1](file:///LCM_Inventory/tools/Invoke-LcmPathMigration.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmPathMigration execution tool. | LcmPathMigration |
 | **lcmproposalstore** | [lcm_proposal_store.py](file:///LCM_Inventory/tools/lcm_proposal_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_proposal_store execution tool. | lcmproposalstore |
 | **LcmProtocol** | [Invoke-LcmProtocol.ps1](file:///LCM_Inventory/tools/Invoke-LcmProtocol.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmProtocol execution tool. | LcmProtocol |
-| **LCMPush** | [Invoke-LCM_Push.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Push.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Push execution tool. | LCMPush |
 | **LcmPushRequalification** | [Invoke-LcmPushRequalification.ps1](file:///LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmPushRequalification execution tool. | LcmPushRequalification |
 | **lcmreadiness** | [lcm_readiness.py](file:///LCM_Inventory/tools/lcm_readiness.py) | Utility | LCM_Inventory | Python | Utility | lcm_readiness execution tool. | lcmreadiness |
 | **LcmRepositoryNamingMigrationStaged** | [Invoke-LcmRepositoryNamingMigrationStaged.ps1](file:///General_Tools/tools/Invoke-LcmRepositoryNamingMigrationStaged.ps1) | Utility | General_Tools | PowerShell | Utility | Invoke-LcmRepositoryNamingMigrationStaged execution tool. | LcmRepositoryNamingMigrationStaged |
@@ -279,7 +281,6 @@ TestWorkspaceReadiness
 | **LoadFixes** | [LoadFixes.ps1](file:///LCM_Inventory/tools/LoadFixes.ps1) | Utility | LCM_Inventory | PowerShell | Utility | LoadFixes execution tool. | LoadFixes |
 | **LoadMethods** | [LoadMethods.ps1](file:///LCM_Inventory/tools/LoadMethods.ps1) | Utility | LCM_Inventory | PowerShell | Utility | LoadMethods execution tool. | LoadMethods |
 | **LoadRules** | [LoadRules.ps1](file:///LCM_Inventory/tools/LoadRules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | LoadRules execution tool. | LoadRules |
-| **MakeAdmin** | [Make-Admin.ps1](file:///LCM_Inventory/tools/Make-Admin.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Make-Admin execution tool. | MakeAdmin |
 | **mcphareadonly** | [mcp_ha_readonly.py](file:///HaSSD06/mcp_ha_readonly.py) | Utility | HaSSD06 | Python | Utility | mcp_ha_readonly execution tool. | mcphareadonly |
 | **MigrateWorkspaceCO ** | [Migrate-Workspace_CO .ps1](file:///General_Tools/tools/Migrate-Workspace_CO .ps1) | Utility | General_Tools | PowerShell | Utility | Migrate-Workspace_CO  execution tool. | MigrateWorkspaceCO  |
 | **NewRepositoryDocumentation** | [New-RepositoryDocumentation.ps1](file:///LCM_Inventory/tools/New-RepositoryDocumentation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | New-RepositoryDocumentation execution tool. | NewRepositoryDocumentation |
@@ -390,6 +391,5 @@ TestWorkspaceReadiness
 | **UseOneNoteWindows1122h2DevPortSM29D6P3** | [Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3.txt](file:///SystemConfiguration/tools/Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3.txt) | Utility | SystemConfiguration | Instruction | Utility | Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3 execution tool. | UseOneNoteWindows1122h2DevPortSM29D6P3 |
 | **ValidateCopilotProfile** | [Validate-CopilotProfile.ps1](file:///LCM_Inventory/tools/Validate-CopilotProfile.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Validate-CopilotProfile execution tool. | ValidateCopilotProfile |
 | **ValidateRules** | [ValidateRules.ps1](file:///LCM_Inventory/tools/ValidateRules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | ValidateRules execution tool. | ValidateRules |
-| **VolumeInventory** | [VolumeInventory.ps1](file:///VolumeInventory/src/VolumeInventory.ps1) | Utility | VolumeInventory | PowerShell | Utility | VolumeInventory execution tool. | VolumeInventory |
 | **WinaeroTweaker** | [@12-WinaeroTweaker.lnk](file:///SystemConfiguration/tools/@12-WinaeroTweaker.lnk) | Utility | SystemConfiguration | Shortcut | Utility | @12-WinaeroTweaker execution tool. | WinaeroTweaker |
 

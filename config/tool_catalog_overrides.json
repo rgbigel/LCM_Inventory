@@ -17,7 +17,7 @@
     "ShortName": "AnalyzeFailures"
   },
   "Invoke-LcmDisplayRender.ps1": {
-    "Audience": "Developer",
+    "Audience": "Internal",
     "Category": "Internal Display Infrastructure",
     "Description": "Internal allowlisted renderer for verified Standard Display publication; not a user-facing display launcher.",
     "NoExit": false,
@@ -83,17 +83,17 @@
     "ShortName": "ShowLiveReview"
   },
   "SystemConfiguration\\tools\\Install-MermaidCli.ps1": {
-    "Audience": "Developer",
+    "Audience": "Internal",
     "Category": "Machine Setup",
     "Role": "Repair"
   },
   "SystemConfiguration\\tools\\Repair-ExternalToolPaths.ps1": {
-    "Audience": "Developer",
+    "Audience": "Internal",
     "Category": "Machine Setup",
     "Role": "Repair"
   },
   "SystemConfiguration\\tools\\Repair-NodeNpm.ps1": {
-    "Audience": "Developer",
+    "Audience": "Internal",
     "Category": "Machine Setup",
     "Role": "Repair"
   },
@@ -106,13 +106,13 @@
     "ShortName": "TestMacriumBaseline"
   },
   "lcm_atom_calls.py": {
-    "Audience": "Developer",
+    "Audience": "Internal",
     "Category": "Internal Tool Store",
     "Description": "Call scan of the tool store: fills atom_calls on every store write (CRP-363).",
     "Role": "Internal"
   },
   "lcm_display_registry.py": {
-    "Audience": "Developer",
+    "Audience": "Internal",
     "Category": "Internal Display Infrastructure",
     "Description": "Standard display registry (tools.db standard_displays): seed rows, consistency check, export for the DO daemon; 'list' prints it (CRP-410).",
     "Example": "lcmdisplayregistry list",

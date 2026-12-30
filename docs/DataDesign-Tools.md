@@ -68,10 +68,10 @@ The whole table is replaced at every catalog build (`write_tools` deletes and re
 - **`category` (TEXT NOT NULL)**: Restricts categories to condensed functional domains; eliminates legacy non-categories (`Utility`, `Role`).
   Status 2026-12-22: free text, 44 values; 280 of 350 tools carry `Utility`, the default of the catalog build for a
   tool without metadata: ⚠ **REVIEW** current behaviour, under review (CRP-428).
-- **`audience` (TEXT NOT NULL)**: Strictly partitioned into `User`, `Maintenance`, or `Internal`.
-  Status 2026-12-22: the values are `User` (59 tools) and `Developer` (291); `Maintenance` and `Internal` do not
-  occur. The Tool Explorer derives its `Internal` selection from several columns (Implementation 3.19.7): current
-  behaviour, under review (CRP-428).
+- **`audience` (TEXT NOT NULL)**: one of `User` (the operator starts it), `Developer` (maintenance and development) or
+  `Internal` (LCM machinery and rarely used repair tools). The Tool Explorer filters on this column only. The catalog
+  build (`Update-ToolCatalog.ps1`, `Resolve-LcmToolAudience`) reassigns a `Developer` value by the rules approved
+  2026-12-30 (CRP-428); an operator edit is kept as entered.
 - **`admin` (BOOLEAN CHECK)**: Declares whether execution requires Administrator UAC elevation (`RULE-ELEV-001`).
   Status 2026-12-22: an integer level without CHECK (CRP-343): 0 TBD (18 tools), 1 granted (243), 2 controlled (3),
   3 admin (86); effects in Implementation 3.19.1; the levels are stated in no rule: ⚠ **REVIEW** current behaviour, under review
@@ -400,19 +400,8 @@ WHERE audience = 'User'
 ORDER BY short_name ASC;
 ```
 
-### 4.2 View: `v_developer_tools` (Preset: Developer / NoInternals)
-Provides the full subsystem engineering toolset across `User` and `Maintenance`, while keeping internal runtime engines hidden unless explicitly selected.
-
-```sql
-CREATE VIEW IF NOT EXISTS v_developer_tools AS
-SELECT 
-    id, short_name, name, subsystem, category, audience, admin, description, example, relative_path
-FROM tools
-WHERE audience IN ('User', 'Maintenance')
-ORDER BY subsystem ASC, short_name ASC;
-```
-
-Status 2026-12-22: the live view filters `User` and `Developer` (every tool, since no other value occurs):
+### 4.2 View: `v_developer_tools` (operator and developer tools)
+The tools of audience `User` and `Developer`; `Internal` tools are left out (CRP-428).
 
 ```sql
 CREATE VIEW v_developer_tools AS
@@ -422,18 +411,8 @@ WHERE audience IN ('User', 'Developer')
 ORDER BY subsystem ASC, short_name ASC;
 ```
 
-### 4.3 View: `v_maintenance_tools` (Preset: Maintenance)
-Focuses exclusively on system parameters, invariant enforcers, hardware controls, and repair utilities.
-Status 2026-12-22: not present in the database (no tool has the audience `Maintenance`; CRP-428).
-
-```sql
-CREATE VIEW IF NOT EXISTS v_maintenance_tools AS
-SELECT 
-    id, short_name, name, subsystem, category, admin, description, example, relative_path
-FROM tools
-WHERE audience = 'Maintenance'
-ORDER BY subsystem ASC, short_name ASC;
-```
+### 4.3 View: `v_maintenance_tools`
+Dropped with CRP-428: there is no audience `Maintenance`.
 
 ### 4.4 View: `v_tool_intents_summary`
 

@@ -32,7 +32,7 @@
  * - Dual-field Rename modal (Source filename + Short-Name alias; route not implemented, see above)
  * - Granular Command Alias management with active tag removal and creation
  * - Bulk Column Assignment and Pattern Replacement (staged until Set, BUG-429)
- * - Internal Audience visibility toggle
+ * - Audience filter on the stored value: Internal, User, Developer (CRP-428)
  * - AST dependency visualization
  * - Multi-tab sessionStorage isolation & broadcast sync
  * - Unified Action Intent & Execution Feedback Drawer (CRP-309 WP4)
@@ -68,7 +68,6 @@
     let activeCleanupTool = null;
     let activeRenameTool = null;
     let modalAliases = [];
-    let isFilteringInternal = false;
     let isShowToolsButtonOn = false;
     let isManualShowToolsFilter = false;
     let currentFilteredTools = [];
@@ -1146,38 +1145,14 @@
         sessionStorage.setItem('lcm_tools_audience', currentAudience);
         sessionStorage.setItem('lcm_tools_sort_field', sortField);
         sessionStorage.setItem('lcm_tools_sort_asc', sortAsc ? 'true' : 'false');
-        sessionStorage.setItem('lcm_tools_internal_filter', isFilteringInternal ? '1' : '0');
         sessionStorage.setItem('lcm_tools_show_filter', isShowToolsButtonOn ? '1' : '0');
 
         showHeaderSubsystem(groupVal);
 
         let filtered = toolsData.filter(t => {
-            const matchesIntern = (s) => typeof s === 'string' && s.trim().toLowerCase().startsWith('intern');
-            const isItemInternal = matchesIntern(t.Audience) || 
-                                   matchesIntern(t.Category) || 
-                                   matchesIntern(t.Group) || 
-                                   matchesIntern(t.Domain);
-
-            // 1. Internal Suppression Rule:
-            // When isFilteringInternal is false (Int. button OFF), items with "Intern*"
-            // are suppressed unless explicitly requested via specific filter dropdowns.
-            if (isItemInternal && !isFilteringInternal && audVal !== 'Internal' && !matchesIntern(catVal) && !matchesIntern(groupVal)) {
-                return false;
-            }
-
-            // 2. Audience Filter Matching:
-            let matchAud = true;
-            if (audVal === 'All') {
-                matchAud = true;
-            } else if (audVal === 'Internal') {
-                matchAud = isItemInternal || (t.Audience && t.Audience.toLowerCase() === 'internal');
-            } else if (audVal === 'Dev' || audVal === 'Developer') {
-                matchAud = (t.Audience === 'Developer' || t.Audience === 'Dev');
-            } else if (audVal === 'User') {
-                matchAud = (t.Audience && t.Audience.toLowerCase() === 'user');
-            } else {
-                matchAud = (t.Audience && t.Audience.toLowerCase() === audVal.toLowerCase());
-            }
+            // CRP-428: the stored audience is the only criterion
+            const wanted = (audVal === 'Dev' ? 'Developer' : audVal).toLowerCase();
+            const matchAud = wanted === 'all' || String(t.Audience || '').toLowerCase() === wanted;
 
             const matchTool = (toolVal === 'All') || (t.Name === toolVal) || (t.ShortName === toolVal);
             const matchEnv = (envVal === 'All') || (t.Env === envVal.toUpperCase());
@@ -1335,7 +1310,6 @@
         isFilteringShowTools = false;
         isShowToolsButtonOn = false;
         isManualShowToolsFilter = false;
-        isFilteringInternal = false;
         currentAudience = 'All';
 
         const btnShow = document.getElementById('btn-show-tools-filter');
@@ -1344,14 +1318,6 @@
             btnShow.style.background = '';
             btnShow.style.color = '';
             btnShow.innerHTML = '<span style="font-size: 16px; line-height: 1;">📊</span> ShowTools';
-        }
-
-        const btnInt = document.getElementById('btn-internal-filter');
-        if (btnInt) {
-            btnInt.classList.remove('active');
-            btnInt.style.background = '';
-            btnInt.style.color = '';
-            btnInt.innerHTML = '<span style="font-size: 16px; line-height: 1;">🔒</span> Intern';
         }
 
         showHeaderSubsystem('All');
@@ -2607,32 +2573,6 @@
         }
     }
 
-    function toggleInternalFilter() {
-        isFilteringInternal = !isFilteringInternal;
-        sessionStorage.setItem('lcm_tools_internal_filter', isFilteringInternal ? '1' : '0');
-        updateInternalFilterUI();
-        applyFilters();
-        showToast(isFilteringInternal ? '🔒 Internal tools included in view' : '🔓 Internal tools excluded');
-    }
-
-    function updateInternalFilterUI() {
-        const btn = document.getElementById('btn-internal-filter');
-        if (btn) {
-            btn.innerHTML = '<span style="font-size: 16px; line-height: 1;">🔒</span> Intern';
-            if (isFilteringInternal) {
-                btn.classList.add('active');
-                btn.style.background = 'var(--te-violet-solid)';
-                btn.style.color = 'var(--te-on-solid)';
-                btn.title = 'Internal tools are currently included in view. Click to exclude.';
-            } else {
-                btn.classList.remove('active');
-                btn.style.background = '';
-                btn.style.color = '';
-                btn.title = 'Internal tools are excluded. Click to include Internal tools.';
-            }
-        }
-    }
-
     // Mass Column Edit / Bulk Assignment Modal Functions
     function openMassEditModal() {
         const modal = document.getElementById('mass-edit-modal-overlay');
@@ -3077,7 +3017,6 @@
 
             sessionStorage.setItem('lcm_tools_session_active', '1');
             sessionStorage.setItem('lcm_tools_show_filter', '0');
-            sessionStorage.setItem('lcm_tools_internal_filter', '0');
             sessionStorage.setItem('lcm_tools_audience', initAud);
             sessionStorage.setItem('lcm_tools_group', initGrp);
             sessionStorage.setItem('lcm_tools_sort_field', 'ShortName');
@@ -3085,7 +3024,6 @@
             
             isShowToolsButtonOn = false;
             isManualShowToolsFilter = false;
-            isFilteringInternal = false;
             currentAudience = initAud;
             sortField = 'ShortName';
             sortAsc = true;
@@ -3100,9 +3038,6 @@
             const savedShowFilter = sessionStorage.getItem('lcm_tools_show_filter');
             isShowToolsButtonOn = savedShowFilter === '1';
             isManualShowToolsFilter = sessionStorage.getItem('lcm_tools_manual_show') === '1';
-
-            const savedInternalFilter = sessionStorage.getItem('lcm_tools_internal_filter');
-            isFilteringInternal = savedInternalFilter === '1';
 
             let savedAudience = sessionStorage.getItem('lcm_tools_audience') || currentAudience;
             if (savedAudience) currentAudience = savedAudience;
@@ -3175,7 +3110,6 @@
         renderPresetOptions();
         updateViewModeUI();
         updateShowToolsButtonUI();
-        updateInternalFilterUI();
         setAudienceTab(currentAudience || 'All');
 
         document.addEventListener('click', (e) => {
@@ -3215,7 +3149,6 @@
         handleSelectFilterChange: handleSelectFilterChange,
         handleCellEditSelectChange: handleCellEditSelectChange,
         toggleShowFilter: toggleShowFilter,
-        toggleInternalFilter: toggleInternalFilter,
         copyCommand: copyCommand,
         openDetails: openDetails,
         closeModal: closeModal,

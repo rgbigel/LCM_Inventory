@@ -206,7 +206,7 @@ function Format-LcmToolCatalogCli {
   $filtered = @($Catalog | Where-Object {
     $itemExt = [System.IO.Path]::GetExtension($_.Name).ToUpper().TrimStart('.')
     $itemSub = if ($_.PSObject.Properties['SubSystem']) { $_.SubSystem } elseif ($_.PSObject.Properties['Subsystem']) { $_.Subsystem } elseif ($_.PSObject.Properties['Group']) { $_.Group } else { '' }
-    ($Audience -eq 'All' -or ($Audience -eq 'User' -and $_.Audience -eq 'User') -or ($Audience -eq 'Dev' -and $_.Audience -eq 'Developer')) -and
+    ($Audience -eq 'All' -or ($Audience -eq 'User' -and $_.Audience -eq 'User') -or ($Audience -eq 'Dev' -and $_.Audience -eq 'Developer') -or ($Audience -eq 'Internal' -and $_.Audience -eq 'Internal')) -and
     ($SubSystem -eq 'All' -or $itemSub -eq $SubSystem) -and
     ($Tool -eq 'All' -or $_.Name -eq $Tool) -and
     ($Env -eq 'All' -or $itemExt -eq $Env.ToUpper()) -and
@@ -215,7 +215,7 @@ function Format-LcmToolCatalogCli {
   })
 
   foreach ($t in $filtered) {
-    $audBadge = if ($t.Audience -eq 'User') { "[User]" } else { "[Dev]" }
+    $audBadge = switch ($t.Audience) { 'User' { "[User]" } 'Internal' { "[Internal]" } default { "[Dev]" } }
     $X = $t; $admBadge = "[Permission:" + @('no', 'yes')[[int]("$($X.Admin)" -in '1', 'True')] + "]"  # CRP-343
     $noExitBadge = if ($t.NoExit) { "[NoExit:🔴]" } else { "[NoExit:🟢]" }
     $envTag = [System.IO.Path]::GetExtension($t.Name).ToUpper().TrimStart('.')
@@ -423,7 +423,6 @@ function Build-LcmToolIndexHtml {
                 <button class="tab-btn" id="tab-view-mode" onclick="window.LcmTools.toggleViewMode()" style="font-weight: 700; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; white-space: nowrap;" title="Switch column display between Short-Names and Source Code"><span style="font-size: 14px; line-height: 1;">💬</span> Mode: Short</button>
                 <button class="btn-export" onclick="LcmTablePrintAtom.openModal()" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px;" title="Open print and PDF document generator"><span style="font-size: 14px; line-height: 1;">🖨️</span> Print / PDF</button>
                 <button class="tab-btn" id="btn-show-tools-filter" onclick="window.LcmTools.toggleShowFilter()" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 8px;" title="Filter to ShowTools standard displays"><span style="font-size: 14px; line-height: 1;">📊</span> ShowTools</button>
-                <button class="tab-btn" id="btn-internal-filter" onclick="window.LcmTools.toggleInternalFilter()" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 8px;" title="Toggle Internal tools inclusion in view"><span style="font-size: 14px; line-height: 1;">🔒</span> Intern</button>
                 <button class="btn-action" id="btn-mass-edit" onclick="window.LcmTools.openMassEditModal()" style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; font-size: 11px; font-weight: 600;" title="Mass assign / rename dropdown column values for currently visible filtered tools"><span style="font-size: 14px; line-height: 1;">⚡</span> Bulk Assign</button>
             </div>
         </div>
@@ -821,7 +820,7 @@ function Build-LcmToolIndexHtml {
                         </div>
                         <div>
                             <span class="badge badge-internal badge-internal-solid" style="padding: 2px 6px; border-radius: 4px; margin-right: 6px;">🔒 Internal</span>
-                            <strong>Diagnostic / Subsystem Internal:</strong> Diagnostic tools toggled via the <code>Int.</code> toolbar button.
+                            <strong>Diagnostic / Subsystem Internal:</strong> LCM machinery and rarely used repair tools; choose <code>Internal</code> in the Audience filter.
                         </div>
                     </div>
                 </div>

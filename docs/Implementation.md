@@ -755,7 +755,7 @@ Columns of `tools` that steer behaviour:
 |:--|:--|:--|
 | `admin` | 1 yes (82 tools), 0 no | 1 = eligible for elevation (CRP-427, RULE-ELEV-001): with its own action in the list the trampoline gets the elevation branch (3.19.4); the daemon grants only listed actions to an admin user (3.19.6) |
 | `audience` | `User` (59), `Developer` (291) | Tool Explorer audience filter (3.19.7), README tables; the Tool Explorer value `Internal` is not stored: ⚠ **REVIEW** current behaviour, under review (CRP-428) |
-| `role`, `category`, `domain` | free text (`role` = `Internal` for 3 tools) | display and grouping; a value starting with `intern` makes the Tool Explorer treat the tool as internal (CRP-428) |
+| `role`, `category`, `domain` | free text | display and grouping; they do not decide the audience (CRP-428) |
 | `intent_elevated` | NULL / 0 / 1 | declared elevation of a new intent of the tool (CRP-345); seeds `tool_intents.elevated`, the one elevation flag of an action; `atoms.elevated` mirrors it |
 | `no_exit` | 0 / 1 | metadata only; trampolines never start `pwsh -NoExit` (BUG-388) |
 
@@ -942,9 +942,7 @@ the request once (BUG-433), so an open page keeps working without a reload.
 
 - Tool Explorer (`ToolExplorer` / `tools`; `tools/Show-ToolsExplorer.ps1`, page by `Build-LcmToolIndexHtml`,
   client `assets/lcm-tool-explorer.js`, live data view `tool_catalog`):
-  - audience filter All / Internal / User / Developer: `Internal` matches a tool whose audience, category, group or
-    domain starts with `intern`; such tools are hidden unless the Int. button or an `Internal` filter is set
-    (⚠ **REVIEW** current behaviour, under review (CRP-428));
+  - audience filter All / Internal / User / Developer: matches the stored `audience` only (CRP-428);
   - admin column shows yes / no (eligible for elevation);
   - running a tool posts `/api/action` (`DO`, synchronous, never with `-elevated`; the DO decides, 3.19.6); the
     details dialog shows exactly that command (BUG-429); Help writes the tool's `-h` output to

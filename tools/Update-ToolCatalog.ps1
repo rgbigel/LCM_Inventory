@@ -784,6 +784,7 @@ if (-not [string]::IsNullOrWhiteSpace($catalogStoreLabel)) {
 
 # Merge persistent runtime overrides from LCM_Inventory\config\tool_catalog_overrides.json
 $overridesFile = Join-Path $configDir 'tool_catalog_overrides.json'
+$operatorAudience = @{}  # CRP-428
 if (Test-Path -LiteralPath $overridesFile) {
   try {
     $dynOverrides = Get-Content -LiteralPath $overridesFile -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -795,6 +796,7 @@ if (Test-Path -LiteralPath $overridesFile) {
       }
       foreach ($p in $tVal.PSObject.Properties) {
         $metadataOverrides[$tName][$p.Name] = $p.Value
+        if ($p.Name -eq 'Audience') { $operatorAudience[$tName] = $true }
       }
     }
     Write-ToolLog -Message "Loaded dynamic runtime overrides from $overridesFile" -Level DEBUG
@@ -804,6 +806,20 @@ if (Test-Path -LiteralPath $overridesFile) {
 # ------------------------------------------------------------------------------
 # 3. Helper Functions: Taxonomy Short-Name Derivation & AST Dependency Parsing
 # ------------------------------------------------------------------------------
+function Resolve-LcmToolAudience {
+  # CRP-428 (assignment rules, operator 2026-12-30): one stored audience. A declared User or Internal stays; an
+  # operator edit is final; only a Developer value is reassigned by these rules.
+  param([string]$Audience, [string]$RelativePath, [string]$FileName, [string]$Role, [bool]$OperatorEdit)
+
+  if ($OperatorEdit -or $Audience -ne 'Developer') { return $Audience }
+  if ($FileName -in @('Invoke-LCM_GoodMorning.ps1', 'Invoke-LCM_GoodNight.ps1', 'Invoke-LCM_Push.ps1', 'Make-Admin.ps1', 'do.exe', 'do.cmd', 'VolumeInventory.ps1')) { return 'User' }
+  if ($FileName -in @('Repair-NodeNpm.ps1', 'Install-MermaidCli.ps1', 'Repair-ExternalToolPaths.ps1')) { return 'Internal' }
+  $repository = ($RelativePath -split '[\\/]')[0]
+  if ($repository -in @('LCM_Inventory', 'LCM_Supervision', 'LCM_Supervision_Inventory')) { return 'Internal' }
+  if ($repository -eq 'SystemConfiguration' -and $Role -eq 'Internal') { return 'Internal' }
+  return $Audience
+}
+
 function ConvertTo-LcmAdminLevel {
   # CRP-427: tools.admin 1 = eligible for elevation, 0 = not; anything else is 0.
   param($Value)
@@ -1127,6 +1143,8 @@ try {
         default                { $rawRoleVal }
       }
       $audVal  = if ($meta.ContainsKey('Audience')) { $meta.Audience } else { 'Developer' }
+      $operatorEdit = [bool]($overrideKey -and $operatorAudience.ContainsKey($overrideKey))
+      $audVal = Resolve-LcmToolAudience -Audience $audVal -RelativePath $relPath -FileName $fileName -Role $roleVal -OperatorEdit $operatorEdit
       $catVal  = if ($meta.ContainsKey('Category')) { $meta.Category } else { 'Utility' }
       $descVal = if ($meta.ContainsKey('Description')) { $meta.Description } else { "$baseStem execution tool." }
 
@@ -1245,7 +1263,11 @@ try {
   # BUG-391: hand-written gateways are rows of type Gateway; no scan finds them, so they are carried over
   $gateways = @(@(Get-LcmToolStoreDocument -Store catalog) | Where-Object { $_.Type -eq 'Gateway' -and
       (Test-Path -LiteralPath (Join-Path $workspaceRoot $_.RelativePath)) })
-  foreach ($gateway in $gateways) { $toolsList.Add($gateway) }
+  foreach ($gateway in $gateways) {
+    # CRP-428: carried-over rows follow the same audience rules
+    $gateway.Audience = Resolve-LcmToolAudience -Audience $gateway.Audience -RelativePath $gateway.RelativePath -FileName (Split-Path $gateway.RelativePath -Leaf) -Role $gateway.Role -OperatorEdit $false
+    $toolsList.Add($gateway)
+  }
 
   # Sort tools: Group, Audience (User first), Role, ShortName ascending
   $sortedTools = @($toolsList | Sort-Object Group, @{Expression={if ($_.Audience -eq 'User') { 0 } else { 1 }}}, Role, ShortName)
@@ -1611,11 +1633,11 @@ try {
   [void]$sb.AppendLine('')
 
   # Section 2: Developer & Diagnostic Plumbing Tools
-  [void]$sb.AppendLine('## 2. Developer & Diagnostic Plumbing Tools')
+  [void]$sb.AppendLine('## 2. Developer and Internal Tools')
   [void]$sb.AppendLine('')
   [void]$sb.AppendLine('| Short Name | Source Tool | Role | Group | Type | Category | Description | Command |')
   [void]$sb.AppendLine('| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |')
-  $devTools = @($sortedTools | Where-Object { $_.Audience -eq 'Developer' } | Sort-Object Role, ShortName)
+  $devTools = @($sortedTools | Where-Object { $_.Audience -ne 'User' } | Sort-Object Role, ShortName)
   foreach ($t in $devTools) {
     $linkPath = $t.RelativePath.Replace('\', '/')
     [void]$sb.AppendLine("| **$($t.ShortName)** | [$($t.Name)](file:///$linkPath) | $($t.Role) | $($t.Group) | $($t.Type) | $($t.Category) | $($t.Description) | $($t.ShortName) |")
@@ -1624,7 +1646,7 @@ try {
 
   [System.IO.File]::WriteAllText($readmePath, $sb.ToString().Replace("`r`n", "`n"), $utf8NoBom)  # newline-lf
 
-  Write-ToolLog -Message "Tool catalog synchronized successfully: $($sortedTools.Count) tools ($($userTools.Count) User, $($devTools.Count) Developer)." -Level ACTION
+  Write-ToolLog -Message "Tool catalog synchronized successfully: $($sortedTools.Count) tools ($($userTools.Count) User, $($devTools.Count) Developer or Internal)." -Level ACTION
   Write-ToolLog -Message "  Manifest : $catalogStoreLabel" -Level INFO
   Write-ToolLog -Message "  Reference: $readmePath" -Level INFO
 
