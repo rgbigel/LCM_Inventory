@@ -7,7 +7,7 @@
            mappings that cause Windows Explorer to display German folder names (e.g. Benutzer, Programme).
   Path: LCM_Inventory/tools/Fix-LocalizedNames.ps1
   Authors: Rolf, Workspace_AI Engine
-  Version: 1.1.1
+  Version: 11.0.0
   Date: 2026-12-14 00:00:00
 .PARAMETER TargetDrive
   Drive letter or root directory to clean. Defaults to C:\.

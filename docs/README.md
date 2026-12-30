@@ -4,9 +4,9 @@ Module: LCM_Inventory/docs/README.md
 Purpose: Authoritative index of all Lifecycle Model (LCM) and Subsystem tools with Role, ShortName, and User vs Developer classification.  
 Path: LCM_Inventory/docs/README.md  
 Authors: Rolf, LCM_AI Engine  
-Version: 10.8.18  
+Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-29 18:57:15  
+Updated: 2026-12-30 08:47:32  
 
 ---
 
@@ -166,7 +166,7 @@ TestWorkspaceReadiness
 | **DesktopSubFoldersLauncher** | [DesktopSubFoldersLauncher.ps1](file:///General_Tools/tools/DesktopSubFoldersLauncher.ps1) | Utility | General_Tools | PowerShell | Utility | DesktopSubFoldersLauncher execution tool. | DesktopSubFoldersLauncher |
 | **Disable** | [Disable.ps1](file:///General_Tools/tools/Disable.ps1) | Utility | General_Tools | PowerShell | Utility | Disable execution tool. | Disable |
 | **DisableWakeDevices** | [Disable-WakeDevices.ps1](file:///LCM_Inventory/tools/Disable-WakeDevices.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Disable-WakeDevices execution tool. | DisableWakeDevices |
-| **DiskAssignmentStatus** | [DiskAssignmentStatus.ps1](file:///General_Tools/tools/DiskAssignmentStatus.ps1) | Utility | General_Tools | PowerShell | Utility | DiskAssignmentStatus execution tool. | DiskAssignmentStatus |
+| **DiskAssignmentStatus** | [DiskAssignmentStatus.ps1](file:///General_Tools/tools/DiskAssignmentStatus.ps1) | Utility | General_Tools | PowerShell | Utility | Disk, partition and recovery assignment report. | DiskAssignmentStatus |
 | **DiskState** | [DiskState.ps1](file:///General_Tools/tools/DiskState.ps1) | Utility | General_Tools | PowerShell | Utility | DiskState execution tool. | DiskState |
 | **DismItFromE** | [DismItFromE.cmd](file:///SystemConfiguration/tools/DismItFromE.cmd) | Utility | SystemConfiguration | Batch | Utility | DismItFromE execution tool. | DismItFromE |
 | **EFIChecker** | [EFIChecker.ps1](file:///General_Tools/tools/EFIChecker.ps1) | Utility | General_Tools | PowerShell | Utility | EFIChecker execution tool. | EFIChecker |

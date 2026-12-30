@@ -144,5 +144,8 @@
   },
   "SystemConfiguration\\tools\\New Text Document.txt": {
     "Role": "Internal"
+  },
+  "General_Tools\\tools\\DiskAssignmentStatus.ps1": {
+    "Description": "Disk, partition and recovery assignment report."
   }
 }

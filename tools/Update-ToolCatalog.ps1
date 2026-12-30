@@ -58,7 +58,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = '10.8.18'
+$scriptVersion = '11.0.0'
 $scriptName = "Update-ToolCatalog"
 
 # ------------------------------------------------------------------------------

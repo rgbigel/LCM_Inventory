@@ -7,7 +7,7 @@
            and corrupted UTF-8 mojibake sequences.
   Path: LCM_Inventory/tools/Test-WorkspaceAsciiCompliance.ps1
   Authors: Rolf, Workspace_AI Engine
-  Version: 1.1.1
+  Version: 11.0.0
   Date: 2026-12-14 00:00:00
 .PARAMETER SearchPath
   Root path to scan. Defaults to Git_Repositories.

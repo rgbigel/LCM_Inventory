@@ -7,7 +7,7 @@
            preventing git locks, and removes stale index.lock files safely.
   Path: LCM_Inventory/tools/Stop-StuckGitProcess.ps1
   Authors: Rolf, Workspace_AI Engine
-  Version: 1.1.1
+  Version: 11.0.0
   Date: 2026-12-14 00:00:00
 .PARAMETER Help
   Displays parameter reference.

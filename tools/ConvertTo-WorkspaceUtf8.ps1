@@ -7,7 +7,7 @@
            into clean UTF-8 without BOM with CRLF line endings.
   Path: LCM_Inventory/tools/ConvertTo-WorkspaceUtf8.ps1
   Authors: Rolf, Workspace_AI Engine
-  Version: 1.1.1
+  Version: 11.0.0
   Date: 2026-12-14 00:00:00
 .PARAMETER SearchPath
   Root path to convert. Defaults to Git_Repositories.

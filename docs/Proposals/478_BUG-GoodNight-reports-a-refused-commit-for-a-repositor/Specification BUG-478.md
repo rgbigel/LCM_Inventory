@@ -5,7 +5,7 @@ Purpose: BUG: GoodNight reports a refused commit for a repository with nothing t
 Path: LCM_Inventory/docs/Proposals/478_BUG-GoodNight-reports-a-refused-commit-for-a-repositor/Specification BUG-478.md  
 Authors: Rolf, Claude  
 Version: 10.8  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-29 12:37:05
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.8
 Author: Rolf, Claude
 Date: 2026-12-29 12:37:05
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 6
 App-ID: None
 ```

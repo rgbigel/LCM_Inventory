@@ -6,7 +6,7 @@
   Purpose: Applies system attributes (+s) to repository folders inside OneDrive to keep them ignored by sync.
   Path: LCM_Inventory/tools/Set-OneDriveGitExclusions.ps1
   Authors: Rolf, Workspace_AI Engine
-  Version: 1.1.0
+  Version: 11.0.0
   Date: 2026-08-25 00:00:00
 .PARAMETER OneDriveRoot
   Path to OneDrive root. Defaults to D:\OneDrive.
