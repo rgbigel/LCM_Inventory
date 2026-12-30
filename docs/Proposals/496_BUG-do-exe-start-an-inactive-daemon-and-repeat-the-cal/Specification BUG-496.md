@@ -42,4 +42,4 @@ than invent or infer, and avoid unnecessary complexity.
 
 ## Open Items
 
-- A sync command longer than -timeout: the daemon kills only its direct child; a grandchild keeps running and holds the answer back.
+- A sync command longer than -timeout: the daemon kills only its direct child; a grandchild keeps running and holds the answer back. CARRIED to BUG-502 (operator 2026-12-30).

@@ -21,6 +21,7 @@ CHANGE LOG:
 2026-12-21 - 10.2.10: BUG-421 a refused elevation (daemon status REFUSED) prints the reason and exits 1 in
                       both modes; -h states that -elevated is granted only for elevated atoms.
 2026-12-24 - 10.2.22: CRP-430 do -v prints the one version constant (version.go) instead of the stale literal v10.2.10.
+2026-12-30 15:28:37 - 11.0.1: BUG-496 a sandbox daemon is started the same way, by lcm_sandbox.py awake (operator: symmetry).
 2026-12-30 13:33:54 - 11.0.1: BUG-496 a daemon that does not listen is started through its logon task before the call is
                      sent; a timeout is reported as timeout (the call is never sent twice); -h prints the version.
 ================================================================================
@@ -213,14 +214,22 @@ func daemonListens(port int) bool {
 	return true
 }
 
-// startDaemonTask starts the live daemon through its logon task (tools/Register-LcmDesktopDaemon.ps1).
-func startDaemonTask() error {
-	if inSandbox() {
-		return fmt.Errorf("a sandbox daemon is started with lcm_sandbox.py awake")
+// daemonStartCommand names how the daemon of a tree is started: live through its logon task
+// (tools/Register-LcmDesktopDaemon.ps1), a sandbox, which has no task, through `lcm_sandbox.py awake`.
+func daemonStartCommand(sandbox bool, root, user string) []string {
+	if sandbox {
+		return []string{"cmd.exe", "/d", "/c", filepath.Join(root, "LCM_Inventory", "DoT", "lcmsandbox.cmd"), "awake"}
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	return []string{"schtasks.exe", "/run", "/tn", "LCM_DesktopDaemon_" + user}
+}
+
+// startDaemonTask starts the daemon that belongs to the tree of this binary.
+func startDaemonTask() error {
+	// awake waits for the daemon and its data service itself
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "schtasks.exe", "/run", "/tn", "LCM_DesktopDaemon_"+os.Getenv("USERNAME")).CombinedOutput()
+	command := daemonStartCommand(inSandbox(), ownRoot(), os.Getenv("USERNAME"))
+	out, err := exec.CommandContext(ctx, command[0], command[1:]...).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("start the daemon task: %w (%s)", err, strings.TrimSpace(string(out)))
 	}

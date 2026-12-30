@@ -49,6 +49,17 @@ func TestEnsureDaemonStartsOnlyWhenNothingListens(t *testing.T) {
 	_ = again.Close()
 }
 
+func TestDaemonStartCommandIsSymmetrical(t *testing.T) {
+	live := strings.Join(daemonStartCommand(false, `X:\Tree`, "op"), " ")
+	if live != "schtasks.exe /run /tn LCM_DesktopDaemon_op" {
+		t.Fatal(live)
+	}
+	sandbox := strings.Join(daemonStartCommand(true, `X:\Tree`, "op"), " ")
+	if sandbox != `cmd.exe /d /c X:\Tree\LCM_Inventory\DoT\lcmsandbox.cmd awake` {
+		t.Fatal(sandbox)
+	}
+}
+
 func TestSendErrorNamesATimeout(t *testing.T) {
 	text := sendError("why", 9876, 30, context.DeadlineExceeded).Error()
 	if strings.Contains(text, "unreachable") || !strings.Contains(text, "within 40 s") {

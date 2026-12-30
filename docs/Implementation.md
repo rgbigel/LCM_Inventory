@@ -336,7 +336,7 @@ never deleted or changed: the databases are read-only, the only write is the own
 
 ### 3.7 DO Route Decision (CRP-361, `src/do/route.go`, `src/do/client.go`)
 
-Before a call goes to the daemon the client checks the port; when nothing listens it starts the logon task `LCM_DesktopDaemon_<user>`, waits up to 15 s and sends the call once (BUG-496). A client timeout is reported as a timeout, not as unreachable: the daemon has the call, so it is never sent twice. A sandbox daemon is not started this way.
+Before a call goes to the daemon the client checks the port; when nothing listens it starts the logon task `LCM_DesktopDaemon_<user>`, waits up to 15 s and sends the call once (BUG-496). A client timeout is reported as a timeout, not as unreachable: the daemon has the call, so it is never sent twice. A sandbox binary uses DO the same way on its own port 8876 and key file; the automatic start is symmetrical too: a sandbox has no logon task, so the client runs its `DoT\lcmsandbox.cmd awake`. By starting the sandbox daemon this way, the call implicitly reaches the same state as an explicit `awake`: this sandbox is marked awake and every other mounted one asleep.
 
 `routeDecision` (pure function, every row unit-tested) chooses the route of a client call; the first matching row wins:
 

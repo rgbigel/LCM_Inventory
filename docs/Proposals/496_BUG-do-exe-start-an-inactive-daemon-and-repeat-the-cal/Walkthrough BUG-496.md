@@ -8,3 +8,5 @@ Date: 2026-12-30 13:20:13
 - go vet / go test passed (client_test.go added).
 - Live: daemon task stopped, do whoami -sync -daemon started it and ran once, exit 0.
 - docs/Implementation.md: client start-and-timeout behaviour.
+
+- 2026-12-30 15:29:18 Operator: the sandbox daemon starts automatically too (symmetry). The client runs the sandbox's DoT\lcmsandbox.cmd awake; go vet and go test pass; do.exe rebuilt (v11.0.1). Not tested in a sandbox: the one on F: holds older code.
