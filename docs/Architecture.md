@@ -433,3 +433,10 @@ A sandbox is a mounted Macrium image (or a saved copy of one) prepared by `tools
 **Sandboxes made before CRP-477** (first one: 2026-12-28 00:00:00): a GoodMorning tries to start the live DO daemon task, and `transfer` would copy the sign-ins of the VS Code profile. Do not run either there.
 
 **State 2026-12-29:** the CRP-477 changes have not run on a real image; `transfer`, `pull` and `relocate` have not run on a real drive.
+
+## App Index
+
+| App | Title | Documents |
+|:---|:---|:---|
+| App: 1 | Standard Displays | not yet split; its contract is a separate item |
+| App: 2 | DO Gateway | [Architecture](App%232-DOGateway/Architecture.md) · [Requirements](App%232-DOGateway/Requirements.md) · [Implementation](App%232-DOGateway/Implementation.md) |

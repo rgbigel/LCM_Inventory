@@ -9,7 +9,7 @@ Path: LCM_Inventory/tools/lcm_doc_check.py
 Authors: Rolf, Claude
 Version: 11.0.0
 Status: Production Engine
-Date: 2026-12-29 18:45:17
+Date: 2026-12-30 20:13:51
 Implementation Choices (CRP-434): a subsystem keeps its own proposal store (RULE-SUB-008, e.g.
 SystemConfiguration/docs/Proposals); the bundle of an item is looked up in LCM_Inventory/docs/Proposals first,
 then in every <repository>/docs/Proposals below the git root (ledger IDs are unique across repositories).
@@ -25,6 +25,10 @@ runtime (DoT/ launchers), administration data (data/, logs/, scratch/), tests/ a
 tree changes no functional code, or also changes a main document beyond its header stamps (Date, Updated,
 Version, Status; e.g. the push stamp of docs/README.md does not count), or one of the items' bundle documents states
 "Documentation impact: none (<reason>)".
+Implementation Choices (CRP-506): an App folder (docs/App#*) lists its files in its Constituent Manifest. A change of
+a listed file needs a change of that App's documents (or the statement); when an App is touched, each of its
+requirements must be in the "Requirements and tests" table and each test named there must exist. Apps that are
+sections inside the root documents are not covered.
 Caveats: "names the file" is a text match of the file stem; a description under another name is not recognised,
 and a generic stem can match by accident. STALE uses commit times; an uncommitted edit is judged by the gate only.
 STALE is a lower bound: a document committed for an unrelated reason (e.g. the push stamping docs/README.md) hides
@@ -190,6 +194,60 @@ def doc_content_changed(repo, path):
     return False
 
 
+def app_folders(repo):
+    docs = repo_path(repo) / 'docs'
+    return sorted(p for p in docs.glob('App#*') if p.is_dir()) if docs.is_dir() else []
+
+
+def read(path):
+    return path.read_text(encoding='utf-8', errors='replace') if path.is_file() else ''
+
+
+def section(text, heading):
+    match = re.search(r'(?ms)^##\s+' + re.escape(heading) + r'\s*$(.*?)(?=^##\s|\Z)', text)
+    return match.group(1) if match else ''
+
+
+def constituents(app):
+    files = set()
+    for line in section(read(app / 'Implementation.md'), 'Constituent Manifest').splitlines():
+        cell = line.split('|')[1].strip() if line.startswith('|') else ''
+        files.update(norm(f) for f in cell.split(',') if '/' in f)
+    return files
+
+
+def table_findings(repo, app):
+    """Requirements of the App without a table row, and tests named in the table that no test file holds."""
+    required = re.findall(r'(?m)^(?:- \*\*|###\s+)(REQ-[A-Z]+-\d+)', read(app / 'Requirements.md'))
+    table = section(read(app / 'Implementation.md'), 'Requirements and tests')
+    rows = dict(re.findall(r'(?m)^\|\s*(REQ-[A-Z]+-\d+)[^|]*\|([^|]*)\|', table))
+    findings = ['{0} is not in the requirements-and-tests table'.format(r) for r in required if r not in rows]
+    named = sorted({n for cell in rows.values() for n in re.findall(r'\bTest[A-Z]\w*', cell)})
+    if named:
+        sources = ''.join(read(repo_path(repo) / f) for f in tracked_files(repo)
+                          if f.endswith(('_test.go', '.Tests.ps1')) or (f.rsplit('/', 1)[-1].startswith('test_') and f.endswith('.py')))
+        findings += ['test {0} named in the table does not exist'.format(n) for n in named
+                     if not re.search(r'\b' + n + r'\b', sources)]
+    return findings
+
+
+def app_refusals(repo, changed, statement):
+    refusals = []
+    for app in app_folders(repo):
+        prefix = 'docs/' + app.name + '/'
+        touched = sorted(set(changed) & constituents(app))
+        documented = any(p.startswith(prefix) and doc_content_changed(repo, p) for p in changed)
+        if touched and not documented:
+            if statement:
+                print('[DOC-GATE] {0} {1}: changed without the App documents; accepted by the bundle statement ({2}).'.format(
+                    repo, app.name, statement))
+            else:
+                refusals.append('{0} {1}: {2} changed but no document of the App'.format(repo, app.name, ', '.join(touched[:5])))
+        if touched or documented:
+            refusals += ['{0} {1}: {2}'.format(repo, app.name, f) for f in table_findings(repo, app)]
+    return refusals
+
+
 def bundle_statement(items):
     for item in items:
         number = re.sub(r'^(CRP|BUG)-', '', item.strip(), flags=re.IGNORECASE)
@@ -211,6 +269,7 @@ def gate(repos, items):
         if not (repo_path(repo) / '.git').exists():
             continue
         changed = changed_paths(repo)
+        refusals += app_refusals(repo, changed, statement)  # CRP-506
         code = [p for p in changed if is_functional_code(p)]
         if not code:
             continue

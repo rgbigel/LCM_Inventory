@@ -261,15 +261,7 @@ flowchart TD
 ```
 ### REQ-WINV-016: DO Gateway Route: Local Or Daemon (CRP-361)
 
-- `do.exe` MUST run a command locally, with the caller's own rights and desktop, whenever that is enough; it MUST
-  route through the daemon on port 9876 when the request comes from a browser page, when `-daemon` or `-elevated`
-  is given, when the command names an elevated atom (the daemon decides elevation), when an elevated caller starts
-  non-elevated work (de-elevation), or when a caller without a desktop needs a window.
-- `do -explain` MUST show the chosen route and its reason without executing.
-- A request with `-elevated` MUST run elevated or be refused with its reason and exit code 1; it MUST NOT run
-  non-elevated (BUG-421).
-- A generated admin trampoline MUST dispatch its tool (the elevated atom), never itself, in a console that stays open
-  (RULE-ELEV-005) and comes to the foreground, and MUST end with the exit code of that dispatch (BUG-421).
+Moved to [App 2, DO Gateway](App%232-DOGateway/Requirements.md) (CRP-506); the identifier stays.
 
 ### REQ-WINV-019: Tool Catalog And Elevation (CRP-422 Part 1)
 

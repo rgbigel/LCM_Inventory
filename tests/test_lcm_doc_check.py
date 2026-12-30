@@ -4,7 +4,7 @@ Purpose: Unit tests for tools/lcm_doc_check.py (documentation subjects, audit fi
 Path: LCM_Inventory/tests/test_lcm_doc_check.py
 Authors: Rolf, Claude
 Version: 11.0.0
-Date: 2026-12-29 18:45:17
+Date: 2026-12-30 20:13:51
 Implementation Choices (BUG-403): stdlib unittest on throw-away git repositories; the module's workspace root and
   proposals folder are redirected to a temporary folder. Run: python -I -m unittest discover -s LCM_Inventory/tests -p "test_*.py"
 """
@@ -130,6 +130,38 @@ class RepositoryTests(unittest.TestCase):
         bundle.mkdir(parents=True)
         (bundle / 'Walkthrough BUG-999.md').write_text('Documentation impact: none\n', encoding='utf-8')
         self.assertEqual(self.gate(['BUG-999']), 1)
+
+
+    def add_app(self, table='| REQ-X-001 alpha | TestAlpha |\n'):
+        app = self.repo / 'docs' / 'App#1-Alpha'
+        app.mkdir()
+        (self.repo / 'src').mkdir()
+        (self.repo / 'src' / 'a_test.go').write_text('func TestAlpha() {}\n', encoding='utf-8')
+        (app / 'Requirements.md').write_text('# R\n\n- **REQ-X-001**: alpha.\n', encoding='utf-8')
+        (app / 'Implementation.md').write_text(
+            '# I\n\n## Constituent Manifest\n\n| Path | Role |\n|:--|:--|\n| tools/Invoke-Alpha.ps1 | a |\n\n'
+            '## Requirements and tests\n\n| Requirement | Tests |\n|:--|:--|\n' + table, encoding='utf-8')
+        run_git(self.repo, 'add', '-A')
+        run_git(self.repo, 'commit', '-q', '-m', 'app')
+        (self.repo / 'tools' / 'Invoke-Alpha.ps1').write_text('# alpha changed\n', encoding='utf-8')
+        return app
+
+    def test_app_file_needs_the_app_documents(self):
+        app = self.add_app()
+        (self.repo / 'docs' / 'Implementation.md').write_text('# Impl\n\nother text\n', encoding='utf-8')
+        self.assertEqual(self.gate(['BUG-999']), 1)
+        with (app / 'Implementation.md').open('a', encoding='utf-8') as handle:
+            handle.write('\nAlpha now does more.\n')
+        self.assertEqual(self.gate(['BUG-999']), 0)
+
+    def test_app_table_must_be_complete_and_name_existing_tests(self):
+        app = self.add_app('| REQ-X-001 alpha | TestMissing |\n')
+        with (app / 'Implementation.md').open('a', encoding='utf-8') as handle:
+            handle.write('\nchanged\n')
+        self.assertEqual(self.gate(['BUG-999']), 1)
+        self.assertEqual(doc.table_findings('RepoX', app), ['test TestMissing named in the table does not exist'])
+        (app / 'Requirements.md').write_text('# R\n\n- **REQ-X-001**: a.\n- **REQ-X-002**: b.\n', encoding='utf-8')
+        self.assertIn('REQ-X-002 is not in the requirements-and-tests table', doc.table_findings('RepoX', app))
 
 
 if __name__ == '__main__':
