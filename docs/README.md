@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-30 19:22:07  
+Updated: 2026-12-30 19:31:08  
 
 ---
 
@@ -82,6 +82,7 @@ TestWorkspaceReadiness
 | **MacriumMountWorker** | [Invoke-MacriumMountWorker.ps1](file:///LCM_Inventory/tools/Invoke-MacriumMountWorker.ps1) | Recovery | LCM_Inventory | PowerShell | Macrium BCR Baseline | Elevated atom (CRP-343): mounts one completed Macrium image as the writable BCR baseline; dispatched by Mount-MacriumLatestBaseline.ps1. | MacriumMountWorker |
 | **MountMacriumBaseline** | [Mount-MacriumLatestBaseline.ps1](file:///LCM_Inventory/tools/Mount-MacriumLatestBaseline.ps1) | Recovery | LCM_Inventory | PowerShell | Macrium BCR Baseline | Explicitly mounts the latest completed same-day Macrium image through the canonical baseline workflow. | MountMacriumBaseline |
 | **AsusDebloater** | [Invoke-AsusDebloater.ps1](file:///SystemConfiguration/tools/Invoke-AsusDebloater.ps1) | Repair | SystemConfiguration | PowerShell | Hardware Stability | Suppresses unnecessary ASUS background services and scheduled updater tasks. | AsusDebloater |
+| **remove-duplicateToolInstallations** | [remove-duplicateToolInstallations.py](file:///General_Tools/tools/remove-duplicateToolInstallations.py) | Repair | General_Tools | Python | Machine Setup | Lists commands of the OneDrive cmd folder that LCM already provides and removes the confirmed ones. | remove-duplicateToolInstallations |
 | **BCR** | [Invoke-MacriumBcrReview.ps1](file:///LCM_Inventory/tools/Invoke-MacriumBcrReview.ps1) | ReviewGate | LCM_Inventory | PowerShell | Proposal Review | Opens the exact CRP/BUG Macrium BCR review using writable baseline and AutoHotkey (AHK) UI automation with _LCM Beyond Compare profile. | BCR |
 | **ShowActions** | [Show-Actions.ps1](file:///LCM_Inventory/tools/Show-Actions.ps1) | Telemetry | LCM_Inventory | PowerShell | Audit Logs | Fast lightweight terminal reader displaying recent operational actions and tool execution step summaries. | ShowActions |
 | **UpdateHaInventory** | [Update-HaInventory.ps1](file:///HaSSD06_Inventory/tools/Update-HaInventory.ps1) | Telemetry | HaSSD06 | PowerShell | Subsystem Telemetry | Pulls live WebSocket registry & REST data to reconcile all entities, devices, & integrations. | UpdateHaInventory |
@@ -176,6 +177,7 @@ TestWorkspaceReadiness
 | **EnterCmdAdmin** | [Enter-CmdAdmin.cmd](file:///SystemConfiguration/tools/Enter-CmdAdmin.cmd) | Utility | SystemConfiguration | Batch | Utility | Enter-CmdAdmin execution tool. | EnterCmdAdmin |
 | **EnterPSSystemPrivilege** | [Enter-PSSystemPrivilege.cmd](file:///SystemConfiguration/tools/Enter-PSSystemPrivilege.cmd) | Utility | SystemConfiguration | Batch | Utility | Enter-PSSystemPrivilege execution tool. | EnterPSSystemPrivilege |
 | **EnterXYSystemPrivilege** | [Enter-XYSystemPrivilege.cmd](file:///SystemConfiguration/tools/Enter-XYSystemPrivilege.cmd) | Utility | SystemConfiguration | Batch | Utility | Enter-XYSystemPrivilege execution tool. | EnterXYSystemPrivilege |
+| **ExportAntigravityExtractor** | [Export-AntigravityExtractor.py](file:///General_Tools/tools/Export-AntigravityExtractor.py) | Utility | General_Tools | Python | Utility | Export-AntigravityExtractor execution tool. | ExportAntigravityExtractor |
 | **ExportCopilotReasoningTranscript** | [Export-CopilotReasoningTranscript.ps1](file:///General_Tools/tools/Export-CopilotReasoningTranscript.ps1) | Utility | General_Tools | PowerShell | Utility | Export-CopilotReasoningTranscript execution tool. | ExportCopilotReasoningTranscript |
 | **ExportCopilotSessionHandoff** | [Export-CopilotSessionHandoff.ps1](file:///General_Tools/tools/Export-CopilotSessionHandoff.ps1) | Utility | General_Tools | PowerShell | Utility | Export-CopilotSessionHandoff execution tool. | ExportCopilotSessionHandoff |
 | **ExportLcmElevationPolicy** | [Export-LcmElevationPolicy.py](file:///LCM_Inventory/tools/Export-LcmElevationPolicy.py) | Utility | LCM_Inventory | Python | Utility | Export-LcmElevationPolicy execution tool. | ExportLcmElevationPolicy |

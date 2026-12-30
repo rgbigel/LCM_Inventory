@@ -157,5 +157,12 @@
     "Description": "Analyzes the reasoning of the active AI host session.",
     "Role": "Diagnostics",
     "ShortName": "AnalyzeReasoning"
+  },
+  "General_Tools\\tools\\remove-duplicateToolInstallations.py": {
+    "Audience": "User",
+    "Category": "Machine Setup",
+    "Role": "Repair",
+    "Description": "Lists commands of the OneDrive cmd folder that LCM already provides and removes the confirmed ones.",
+    "ShortName": "remove-duplicateToolInstallations"
   }
 }

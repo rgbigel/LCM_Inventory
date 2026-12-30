@@ -7,7 +7,7 @@
   Path: modules/LcmToolScanLocations.psm1
   Authors: Rolf, Copilot
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:30:59
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 #>
 Set-StrictMode -Version Latest
@@ -21,6 +21,7 @@ function Get-LcmToolScanLocations {
     @{ Group='LCM_Inventory'; Domain='LCM_Inventory'; Path='LCM_Inventory\tools'; Filter='*.py' }
     @{ Group='LCM_Inventory'; Domain='LCM_Inventory'; Path='LCM_Inventory\tools\automation'; Filter='*.ahk' }  # CRP-345: AHK atoms
     @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='*.ps1' }
+    @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='*.py' }  # CRP-505
     @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools\AHK'; Filter='CapsOff.ahk' }  # CRP-442: the resident CapsOff atom only
     @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\tools'; Filter='@*' }
     @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\tools'; Filter='*.ps1' }

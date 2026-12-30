@@ -4422,7 +4422,7 @@
         showToast(`No bundle folder is recorded for ${tag}.`);
         return;
       }
-      const repo = (p.origin_repo && !String(p.origin_repo).startsWith("LCM_")) ? p.origin_repo : "LCM_Inventory";
+      const repo = (p.origin_repo && !/^(LCM_|General_Tools$)/.test(String(p.origin_repo))) ? p.origin_repo : "LCM_Inventory"; // same rule as ProposalManager.psm1 (CRP-505)
       const base = `${repo}/${p.bundle_dir}`.replace(/\\/g, "/");
       // CRP-359: "<Kind> <ID>.md" first, legacy names as fallback.
       const keys = documentKeys.map(k => k.replace(/\\/g, "/"));
