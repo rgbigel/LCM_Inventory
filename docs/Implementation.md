@@ -685,7 +685,8 @@ No file below the git root names the root by its absolute path (drive and root f
   without a CORS preflight. Tests: `src/do/extension_test.go`.
 - Extension `extensions/lcm-display-tabs/` (Manifest V2, persistent background page: Firefox suspends MV3 event
   pages, which would end the long-poll; id `lcm-display-tabs@lcm.local`; permissions `tabs` and the daemon
-  address): a display matches by port and path (`/` = `/home`); the most recently used matching tab is activated,
+  hosts, without a port because Firefox-based browsers reject one in a match pattern (BUG-499), the port being
+  checked in the code): a display matches by port and path (`/` = `/home`); the most recently used matching tab is activated,
   loads the asked URL when it differs, its window gets `focused`; the title after the load is reported.
 - `modules/LcmStandardDisplay.psm1` 10.8.3: `Open-LcmStandardDisplay` asks `/displays/activate` first, then the
   window lookup (`/foreground`), then a new tab.

@@ -5,8 +5,8 @@ Purpose: LCM Display Tabs never polls the daemon in Zen: port in match patterns
 Path: LCM_Inventory/docs/Proposals/499_BUG-LCM-Display-Tabs-never-polls-the-daemon-in-Zen-por/Specification BUG-499.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
-Date: 2026-12-30 13:45:03
+Status: In Review  
+Date: 2026-12-30 19:02:08
 
 ```yaml
 CRP-ID: BUG-499
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 13:45:03
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 3
 App-ID: None
 ```
@@ -30,12 +30,11 @@ Finding 2026-12-29 (CRP-414), likely cause, fix not tested: Firefox-based browse
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+The extension polls the daemon in Zen and brings an open display tab to the front.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+- Only tabs of the daemon port are read or changed.
+- `/ext/status` reports connected with Zen running; the Edge integration test passes.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+- No change of the daemon.

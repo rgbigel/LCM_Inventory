@@ -2,4 +2,4 @@
 
 Date: 2026-12-30 13:45:03
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+Nothing beyond the Specification.

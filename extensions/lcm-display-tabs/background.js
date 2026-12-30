@@ -4,8 +4,10 @@
            already open LCM standard display tab to the front when a local tool asks for it.
   Path: LCM_Inventory/extensions/lcm-display-tabs/background.js
   Authors: Rolf, Claude
-  Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Version: 11.0.1
+  Date: 2026-12-30 18:56:14
+  Implementation Choices (BUG-499): match patterns carry no port, Firefox-based browsers reject one; the port is
+  checked in the code, so only tabs of the daemon port are read or changed.
   Implementation Choices (CRP-414, operator 2026-12-20: daemon endpoint): GET /ext/poll with the header X-LCM-Ext
   (the daemon's only extension route; GET passes its browser guard without an exception); the result of a request
   rides on the next poll (done, found, title). A display matches by host and path (/ and /home are one display);
@@ -21,7 +23,8 @@
 
 const api = globalThis.browser || globalThis.chrome;
 const DAEMON = 'http://127.0.0.1:9876';
-const TAB_PATTERNS = ['http://127.0.0.1:9876/*', 'http://localhost:9876/*'];
+const DAEMON_PORT = new URL(DAEMON).port;
+const TAB_PATTERNS = ['http://127.0.0.1/*', 'http://localhost/*'];
 const VERSION = api.runtime.getManifest().version;
 let polling = false;
 
@@ -48,7 +51,7 @@ async function waitForLoad(tabId, ms) {
 async function activate(target) {
   const key = displayKey(target);
   const tabs = await api.tabs.query({ url: TAB_PATTERNS });
-  const matches = tabs.filter((t) => t.url && displayKey(t.url) === key);
+  const matches = tabs.filter((t) => t.url && new URL(t.url).port === DAEMON_PORT && displayKey(t.url) === key);
   if (!matches.length) return { found: false, title: '' };
   matches.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
   const tab = matches[0];

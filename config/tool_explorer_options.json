@@ -1,12 +1,16 @@
 ﻿{
   "Subsystems": [
+    "AuthorizeMasterUser",
+    "BackgroundModifier",
+    "BootEntryManager",
+    "General_Tools",
     "HaSSD06",
     "LCM",
     "LCM_AI",
     "LCM_Inventory",
     "LCM_Supervision",
-    "General_Tools",
-    "SystemConfiguration"
+    "SystemConfiguration",
+    "VolumeInventory"
   ],
   "Categories": [
     "Administrative Privileges",
