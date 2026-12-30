@@ -5,8 +5,8 @@ Purpose: Set-ExtVolumeLabel: label a Linux ext volume through WSL
 Path: LCM_Inventory/docs/Proposals/492_CRP-Set-ExtVolumeLabel-label-a-Linux-ext-volume-throug/Specification CRP-492.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: In Progress  
-Date: 2026-12-30 12:16:58
+Status: In Review  
+Date: 2026-12-30 19:04:56
 
 ```yaml
 CRP-ID: CRP-492
@@ -15,9 +15,9 @@ Scope: General_Tools
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 12:16:58
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 4
 App-ID: None
 ```
@@ -25,8 +25,8 @@ App-ID: None
 ---
 
 ## 1. Executive Summary & Intent
-Operator 2026-12-30: create a script, grant it elevation for itself only and run it: attach the disk to WSL, read the Linux name and version from the partition (read only), set it as ext label with e2label, detach. Invariants: refuses boot or system disks, non-Linux partitions and partitions that already carry a label; the only write is the label; the disk is always detached.
-- Review: this Specification only (Plan and Walkthrough not written yet).
+Operator 2026-12-30: create a script, grant it elevation for itself only and run it: attach the disk to WSL, read the Linux name and version from the partition (read only), set it as ext label with e2label, detach. Invariants: refuses boot or system disks, non-Linux partitions and, unless `-Relabel` is given (operator 2026-12-30), partitions that already carry a label; the only write is the label; the disk is always detached.
+- Review: Specification and Walkthrough (`-Repair` has not been run).
 
 ## 2. Gate 0 Contract
 ### Target State
