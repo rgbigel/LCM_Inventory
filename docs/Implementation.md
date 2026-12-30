@@ -1395,3 +1395,8 @@ they are reports, records or console timing rather than this log format: `APPLY`
 `tools/lcm_doc_check.py gate` also reads the Constituent Manifest of every `docs/App#*/Implementation.md`: a changed listed
 file needs a change below that folder (or the bundle statement), and a touched App's requirements must be in its
 "Requirements and tests" table with existing tests. Apps kept as sections of the root documents are not covered.
+
+## Show CRP in the preview window (CRP-435, 2026-12-30 20:25:11)
+
+The Control Hub action "Show CRP" runs `SystemConfiguration/tools/Open-InIdePreview.ps1 -ByFolder` with the bundle
+documents: one preview window per bundle folder. The "Edit in Notepad++" buttons are unchanged.

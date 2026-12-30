@@ -4439,8 +4439,8 @@
         showToast(`No bundle documents found for ${tag}.`);
         return;
       }
-      openInNotepadPlusPlus(files.map(name => base + "/" + name), `Show CRP ${tag}`,
-        missing.length > 0 ? `opened ${files.length} document(s); missing: ${missing.join(", ")}` : "opened in Notepad++.");
+      openInPreviewWindow(files.map(name => base + "/" + name), `Show CRP ${tag}`,
+        missing.length > 0 ? `opened ${files.length} document(s); missing: ${missing.join(", ")}` : "opened in its preview window.");
     }
     function openProposalDocInNotepad(id, docKey) {
       if (!docKey) {
@@ -4465,15 +4465,34 @@
       return body;
     }
 
-    function postDoCommand(command) {
+    function postDoCommand(command, windowStyle) {
       return fetch(DAEMON_URL + "/api/action", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "DO", target: command, command: command, options: { sync: false }, caller: "ControlHub" })
+        body: JSON.stringify({ action: "DO", target: command, command: command, options: { sync: false, windowStyle: windowStyle || "Normal" }, caller: "ControlHub" })
       }).then(res => res.json()).then(data => {
         if (data.error || data.status === "ERROR") throw new Error(data.error || data.stderr || "daemon error");
         return data;
       });
+    }
+
+    // CRP-435: the bundle documents open rendered in a preview window of their own, one per CRP (its bundle folder).
+    function openInPreviewWindow(paths, label, successText) {
+      if (!IS_RENDERED_CONTROL_HUB) {
+        showToast("Developer template is not executable; no daemon command was sent.");
+        return;
+      }
+      const windowsPaths = paths.map(path => String(path).replace(/\//g, "\\"));
+      const folder = windowsPaths[0].split("\\").slice(-2)[0];
+      const files = windowsPaths.map(path => `"${path}"`).join(" ");
+      postDoCommand(`pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "SystemConfiguration\\tools\\Open-InIdePreview.ps1" -ByFolder ${files}`, "Hidden")
+        .then(() => fetch(DAEMON_URL + "/foreground", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: folder, waitMs: 20000 })
+        }))
+        .then(() => showToast(`${label}: ${successText}`))
+        .catch(err => showToast(`${label} failed: ${err.message || err}`));
     }
 
     function openInNotepadPlusPlus(paths, label, successText) {

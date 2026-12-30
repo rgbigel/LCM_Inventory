@@ -164,5 +164,12 @@
     "Role": "Repair",
     "Description": "Lists commands of the OneDrive cmd folder that LCM already provides and removes the confirmed ones.",
     "ShortName": "remove-duplicateToolInstallations"
+  },
+  "SystemConfiguration\\tools\\Open-InIdePreview.ps1": {
+    "Audience": "User",
+    "Category": "Review",
+    "Role": "Utility",
+    "ShortName": "OpenInIdePreview",
+    "Description": "Opens a file in the separate VS Code Insiders preview window (Markdown rendered)."
   }
 }

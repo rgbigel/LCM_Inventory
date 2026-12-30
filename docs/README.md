@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-30 19:59:20  
+Updated: 2026-12-30 20:22:47  
 
 ---
 
@@ -90,6 +90,7 @@ TestWorkspaceReadiness
 | **LCMGoodNight** | [Invoke-LCM_GoodNight.ps1](file:///LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_GoodNight execution tool. | LCMGoodNight |
 | **LCMPush** | [Invoke-LCM_Push.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Push.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Push execution tool. | LCMPush |
 | **MakeAdmin** | [Make-Admin.ps1](file:///LCM_Inventory/tools/Make-Admin.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Make-Admin execution tool. | MakeAdmin |
+| **OpenInIdePreview** | [Open-InIdePreview.ps1](file:///SystemConfiguration/tools/Open-InIdePreview.ps1) | Utility | SystemConfiguration | PowerShell | Review | Opens a file in the separate VS Code Insiders preview window (Markdown rendered). | OpenInIdePreview |
 | **SearchEverything** | [Search-Everything.ps1](file:///LCM_Inventory/tools/Search-Everything.ps1) | Utility | LCM_Inventory | PowerShell | File Search | CLI search interface utilizing Voidtools Everything command line utility (es.exe). | SearchEverything |
 | **VolumeInventory** | [VolumeInventory.ps1](file:///VolumeInventory/src/VolumeInventory.ps1) | Utility | VolumeInventory | PowerShell | Utility | VolumeInventory execution tool. | VolumeInventory |
 
