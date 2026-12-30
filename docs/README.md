@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-30 08:47:32  
+Updated: 2026-12-30 11:47:52  
 
 ---
 
@@ -122,7 +122,6 @@ TestWorkspaceReadiness
 | **Activatepy** | [Activate_py.ps1](file:///General_Tools/tools/Activate_py.ps1) | Utility | General_Tools | PowerShell | Utility | Activate_py execution tool. | Activatepy |
 | **Add2Path** | [Add2Path.ps1](file:///General_Tools/tools/Add2Path.ps1) | Utility | General_Tools | PowerShell | Utility | Add2Path execution tool. | Add2Path |
 | **AddallfolderstoThisPCinFileExplorer** | [Add_all_folders_to_This_PC_in_File_Explorer.reg](file:///SystemConfiguration/tools/Add_all_folders_to_This_PC_in_File_Explorer.reg) | Utility | SystemConfiguration | Registry | Utility | Add_all_folders_to_This_PC_in_File_Explorer execution tool. | AddallfolderstoThisPCinFileExplorer |
-| **AdminShell** | [AdminShell.ps1](file:///General_Tools/tools/AdminShell.ps1) | Utility | General_Tools | PowerShell | Utility | AdminShell execution tool. | AdminShell |
 | **AdvanceGovernance** | [Advance-Governance.ps1](file:///LCM_Inventory/tools/Advance-Governance.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Advance-Governance execution tool. | AdvanceGovernance |
 | **AllowSecureWinaeroTweaker** | [AllowSecureWinaeroTweaker.ps1](file:///General_Tools/tools/AllowSecureWinaeroTweaker.ps1) | Utility | General_Tools | PowerShell | Utility | AllowSecureWinaeroTweaker execution tool. | AllowSecureWinaeroTweaker |
 | **APPLY** | [APPLY.ps1](file:///LCM_Inventory/tools/APPLY.ps1) | Utility | LCM_Inventory | PowerShell | Utility | APPLY execution tool. | APPLY |
@@ -131,7 +130,6 @@ TestWorkspaceReadiness
 | **ArchiveLcmDaemonLogs** | [Archive-LcmDaemonLogs.ps1](file:///LCM_Inventory/tools/Archive-LcmDaemonLogs.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Archive-LcmDaemonLogs execution tool. | ArchiveLcmDaemonLogs |
 | **AuthorizeMasterUser** | [AuthorizeMasterUser.ps1](file:///LCM_Inventory/tools/AuthorizeMasterUser.ps1) | Utility | LCM_Inventory | PowerShell | Utility | AuthorizeMasterUser execution tool. | AuthorizeMasterUser |
 | **AuthorizeMasterUserAuthorizeMasterUser** | [AuthorizeMasterUser.ps1](file:///AuthorizeMasterUser/Source/AuthorizeMasterUser.ps1) | Utility | AuthorizeMasterUser | PowerShell | Utility | AuthorizeMasterUser execution tool. | AuthorizeMasterUserAuthorizeMasterUser |
-| **BackgroundApply** | [BackgroundApply.ps1](file:///General_Tools/tools/BackgroundApply.ps1) | Utility | General_Tools | PowerShell | Utility | BackgroundApply execution tool. | BackgroundApply |
 | **BackgroundModifier** | [BackgroundModifier.ps1](file:///BackgroundModifier/Source/BackgroundModifier.ps1) | Utility | BackgroundModifier | PowerShell | Utility | BackgroundModifier execution tool. | BackgroundModifier |
 | **Bad CopyJunctionsOnly** | [Bad Copy-JunctionsOnly.ps1](file:///General_Tools/tools/Bad Copy-JunctionsOnly.ps1) | Utility | General_Tools | PowerShell | Utility | Bad Copy-JunctionsOnly execution tool. | Bad CopyJunctionsOnly |
 | **BatchOcr** | [Invoke-BatchOcr.ps1](file:///SystemConfiguration/tools/Invoke-BatchOcr.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Invoke-BatchOcr execution tool. | BatchOcr |
@@ -145,7 +143,6 @@ TestWorkspaceReadiness
 | **CallerIntentReconciliation** | [Invoke-CallerIntentReconciliation.ps1](file:///LCM_Inventory/tools/Invoke-CallerIntentReconciliation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-CallerIntentReconciliation execution tool. | CallerIntentReconciliation |
 | **CheckElevation** | [Test-LcmElevationConsistency.py](file:///LCM_Inventory/tools/Test-LcmElevationConsistency.py) | Utility | LCM_Inventory | Python | Utility | Elevation check on request: tool sources against the elevation permissions of tools.db (BUG-457). | CheckElevation |
 | **CheckRules** | [lcm_rule_checks.py](file:///LCM_Inventory/tools/lcm_rule_checks.py) | Utility | LCM_Inventory | Python | Utility | Rule checks of the publish gate on request (--all), rule-to-check table (--table) (CRP-373). | CheckRules |
-| **Cleanup** | [Cleanup.ps1](file:///General_Tools/tools/Cleanup.ps1) | Utility | General_Tools | PowerShell | Utility | Cleanup execution tool. | Cleanup |
 | **CleanWindowsUpdates** | [CleanWindowsUpdates.ps1](file:///General_Tools/tools/CleanWindowsUpdates.ps1) | Utility | General_Tools | PowerShell | Utility | CleanWindowsUpdates execution tool. | CleanWindowsUpdates |
 | **ClearBCReviewTemp** | [Clear-BCReviewTemp.ps1](file:///LCM_Inventory/tools/Clear-BCReviewTemp.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Clear-BCReviewTemp execution tool. | ClearBCReviewTemp |
 | **CompactBCompareReview** | [Invoke-CompactBCompareReview.ps1](file:///LCM_Inventory/tools/Invoke-CompactBCompareReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-CompactBCompareReview execution tool. | CompactBCompareReview |
@@ -164,14 +161,12 @@ TestWorkspaceReadiness
 | **deactivate** | [deactivate.ps1](file:///General_Tools/tools/deactivate.ps1) | Utility | General_Tools | PowerShell | Utility | deactivate execution tool. | deactivate |
 | **deeptuyascan** | [deep_tuya_scan.py](file:///HaSSD06/deep_tuya_scan.py) | Utility | HaSSD06 | Python | Utility | deep_tuya_scan execution tool. | deeptuyascan |
 | **DesktopSubFoldersLauncher** | [DesktopSubFoldersLauncher.ps1](file:///General_Tools/tools/DesktopSubFoldersLauncher.ps1) | Utility | General_Tools | PowerShell | Utility | DesktopSubFoldersLauncher execution tool. | DesktopSubFoldersLauncher |
-| **Disable** | [Disable.ps1](file:///General_Tools/tools/Disable.ps1) | Utility | General_Tools | PowerShell | Utility | Disable execution tool. | Disable |
 | **DisableWakeDevices** | [Disable-WakeDevices.ps1](file:///LCM_Inventory/tools/Disable-WakeDevices.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Disable-WakeDevices execution tool. | DisableWakeDevices |
 | **DiskAssignmentStatus** | [DiskAssignmentStatus.ps1](file:///General_Tools/tools/DiskAssignmentStatus.ps1) | Utility | General_Tools | PowerShell | Utility | Disk, partition and recovery assignment report. | DiskAssignmentStatus |
 | **DiskState** | [DiskState.ps1](file:///General_Tools/tools/DiskState.ps1) | Utility | General_Tools | PowerShell | Utility | DiskState execution tool. | DiskState |
 | **DismItFromE** | [DismItFromE.cmd](file:///SystemConfiguration/tools/DismItFromE.cmd) | Utility | SystemConfiguration | Batch | Utility | DismItFromE execution tool. | DismItFromE |
 | **EFIChecker** | [EFIChecker.ps1](file:///General_Tools/tools/EFIChecker.ps1) | Utility | General_Tools | PowerShell | Utility | EFIChecker execution tool. | EFIChecker |
 | **ElevatedTest** | [Invoke-ElevatedTest.ps1](file:///LCM_Inventory/tools/Invoke-ElevatedTest.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-ElevatedTest execution tool. | ElevatedTest |
-| **Enable** | [Enable.ps1](file:///General_Tools/tools/Enable.ps1) | Utility | General_Tools | PowerShell | Utility | Enable execution tool. | Enable |
 | **EnterCmdAdmin** | [Enter-CmdAdmin.cmd](file:///SystemConfiguration/tools/Enter-CmdAdmin.cmd) | Utility | SystemConfiguration | Batch | Utility | Enter-CmdAdmin execution tool. | EnterCmdAdmin |
 | **EnterPSSystemPrivilege** | [Enter-PSSystemPrivilege.cmd](file:///SystemConfiguration/tools/Enter-PSSystemPrivilege.cmd) | Utility | SystemConfiguration | Batch | Utility | Enter-PSSystemPrivilege execution tool. | EnterPSSystemPrivilege |
 | **EnterXYSystemPrivilege** | [Enter-XYSystemPrivilege.cmd](file:///SystemConfiguration/tools/Enter-XYSystemPrivilege.cmd) | Utility | SystemConfiguration | Batch | Utility | Enter-XYSystemPrivilege execution tool. | EnterXYSystemPrivilege |
@@ -290,9 +285,7 @@ TestWorkspaceReadiness
 | **NewRepositoryDocumentation** | [New-RepositoryDocumentation.ps1](file:///LCM_Inventory/tools/New-RepositoryDocumentation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | New-RepositoryDocumentation execution tool. | NewRepositoryDocumentation |
 | **OneNoteCOMDiagnosticHierarchyProbe** | [OneNoteCOM_DiagnosticHierarchyProbe.ps1](file:///General_Tools/tools/OneNoteCOM_DiagnosticHierarchyProbe.ps1) | Utility | General_Tools | PowerShell | Utility | OneNoteCOM_DiagnosticHierarchyProbe execution tool. | OneNoteCOMDiagnosticHierarchyProbe |
 | **OneNoteHierarchyDiscovery** | [OneNoteHierarchyDiscovery.ps1](file:///General_Tools/tools/OneNoteHierarchyDiscovery.ps1) | Utility | General_Tools | PowerShell | Utility | OneNoteHierarchyDiscovery execution tool. | OneNoteHierarchyDiscovery |
-| **PostCompute** | [PostCompute.ps1](file:///General_Tools/tools/PostCompute.ps1) | Utility | General_Tools | PowerShell | Utility | PostCompute execution tool. | PostCompute |
 | **PostWrite** | [PostWrite.ps1](file:///General_Tools/tools/PostWrite.ps1) | Utility | General_Tools | PowerShell | Utility | PostWrite execution tool. | PostWrite |
-| **PreCompute** | [PreCompute.ps1](file:///General_Tools/tools/PreCompute.ps1) | Utility | General_Tools | PowerShell | Utility | PreCompute execution tool. | PreCompute |
 | **ProcessLcmInbox** | [Process-LcmInbox.ps1](file:///LCM_Inventory/tools/Process-LcmInbox.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Process-LcmInbox execution tool. | ProcessLcmInbox |
 | **ProfileModify** | [ProfileModify.ps1](file:///General_Tools/tools/ProfileModify.ps1) | Utility | General_Tools | PowerShell | Utility | ProfileModify execution tool. | ProfileModify |
 | **ProfileRecoveryToolkit** | [ProfileRecoveryToolkit.ps1](file:///General_Tools/tools/ProfileRecoveryToolkit.ps1) | Utility | General_Tools | PowerShell | Utility | ProfileRecoveryToolkit execution tool. | ProfileRecoveryToolkit |
@@ -316,7 +309,6 @@ TestWorkspaceReadiness
 | **Restore Extra Folders in Windows 10 This PC** | [Restore Extra Folders in Windows 10 This PC.reg](file:///SystemConfiguration/tools/Restore Extra Folders in Windows 10 This PC.reg) | Utility | SystemConfiguration | Registry | Utility | Restore Extra Folders in Windows 10 This PC execution tool. | Restore Extra Folders in Windows 10 This PC |
 | **RestoreEnvironmentRegistryKeys** | [Restore-EnvironmentRegistryKeys.ps1](file:///SystemConfiguration/tools/Restore-EnvironmentRegistryKeys.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Restore-EnvironmentRegistryKeys execution tool. | RestoreEnvironmentRegistryKeys |
 | **RestoretheclassiccontextmenusinWindows11** | [11_Restore_the_classic_context_menus_in_Windows_11.reg](file:///SystemConfiguration/tools/11_Restore_the_classic_context_menus_in_Windows_11.reg) | Utility | SystemConfiguration | Registry | Utility | 11_Restore_the_classic_context_menus_in_Windows_11 execution tool. | RestoretheclassiccontextmenusinWindows11 |
-| **RunShell** | [RunShell.ps1](file:///General_Tools/tools/RunShell.ps1) | Utility | General_Tools | PowerShell | Utility | RunShell execution tool. | RunShell |
 | **SafeCopy** | [Safe-Copy.ps1](file:///LCM_Inventory/tools/Safe-Copy.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Safe-Copy execution tool. | SafeCopy |
 | **SafelyRepairUserProfile** | [SafelyRepairUserProfile.ps1](file:///General_Tools/tools/SafelyRepairUserProfile.ps1) | Utility | General_Tools | PowerShell | Utility | SafelyRepairUserProfile execution tool. | SafelyRepairUserProfile |
 | **SaveAllSessionMemory** | [Save-AllSessionMemory.ps1](file:///LCM_Inventory/tools/Save-AllSessionMemory.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Save-AllSessionMemory execution tool. | SaveAllSessionMemory |
@@ -389,7 +381,6 @@ TestWorkspaceReadiness
 | **TestUserProfileHealth** | [Test-UserProfileHealth.ps1](file:///SystemConfiguration/tools/Test-UserProfileHealth.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Test-UserProfileHealth execution tool. | TestUserProfileHealth |
 | **TestWorkspaceAsciiCompliance** | [Test-WorkspaceAsciiCompliance.ps1](file:///LCM_Inventory/tools/Test-WorkspaceAsciiCompliance.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Test-WorkspaceAsciiCompliance execution tool. | TestWorkspaceAsciiCompliance |
 | **Toggle Windows Search on off** | [Toggle Windows Search on off.ps1](file:///General_Tools/tools/Toggle Windows Search on off.ps1) | Utility | General_Tools | PowerShell | Utility | Toggle Windows Search on off execution tool. | Toggle Windows Search on off |
-| **Uninstall** | [Uninstall.ps1](file:///General_Tools/tools/Uninstall.ps1) | Utility | General_Tools | PowerShell | Utility | Uninstall execution tool. | Uninstall |
 | **UninstallAutoDTBGInfo** | [UninstallAutoDT_BG_Info.ps1](file:///General_Tools/tools/UninstallAutoDT_BG_Info.ps1) | Utility | General_Tools | PowerShell | Utility | UninstallAutoDT_BG_Info execution tool. | UninstallAutoDTBGInfo |
 | **UnlockForcedUSO** | [Unlock-ForcedUSO.cmd](file:///SystemConfiguration/tools/Unlock-ForcedUSO.cmd) | Utility | SystemConfiguration | Batch | Utility | Unlock-ForcedUSO execution tool. | UnlockForcedUSO |
 | **UpdateGemini** | [Update-Gemini.ps1](file:///LCM_Inventory/tools/Update-Gemini.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Update-Gemini execution tool. | UpdateGemini |
@@ -398,7 +389,6 @@ TestWorkspaceReadiness
 | **UseOneNoteWindows1122h2DevPortSM29D6P3** | [Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3.txt](file:///SystemConfiguration/tools/Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3.txt) | Utility | SystemConfiguration | Instruction | Utility | Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3 execution tool. | UseOneNoteWindows1122h2DevPortSM29D6P3 |
 | **ValidateCopilotProfile** | [Validate-CopilotProfile.ps1](file:///LCM_Inventory/tools/Validate-CopilotProfile.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Validate-CopilotProfile execution tool. | ValidateCopilotProfile |
 | **ValidateRules** | [ValidateRules.ps1](file:///LCM_Inventory/tools/ValidateRules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | ValidateRules execution tool. | ValidateRules |
-| **Verifyer** | [Verifyer.ps1](file:///General_Tools/tools/Verifyer.ps1) | Utility | General_Tools | PowerShell | Utility | Verifyer execution tool. | Verifyer |
 | **VolumeInventory** | [VolumeInventory.ps1](file:///VolumeInventory/src/VolumeInventory.ps1) | Utility | VolumeInventory | PowerShell | Utility | VolumeInventory execution tool. | VolumeInventory |
 | **WinaeroTweaker** | [@12-WinaeroTweaker.lnk](file:///SystemConfiguration/tools/@12-WinaeroTweaker.lnk) | Utility | SystemConfiguration | Shortcut | Utility | @12-WinaeroTweaker execution tool. | WinaeroTweaker |
 

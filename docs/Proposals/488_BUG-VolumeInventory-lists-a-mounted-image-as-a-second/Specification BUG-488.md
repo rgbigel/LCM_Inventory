@@ -5,7 +5,7 @@ Purpose: BUG: VolumeInventory lists a mounted image as a second volume of the or
 Path: LCM_Inventory/docs/Proposals/488_BUG-VolumeInventory-lists-a-mounted-image-as-a-second/Specification BUG-488.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-30 09:25:43
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: bug
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 09:25:43
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 6
 App-ID: None
 ```
