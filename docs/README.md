@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-30 11:47:52  
+Updated: 2026-12-30 12:18:14  
 
 ---
 
@@ -318,6 +318,7 @@ TestWorkspaceReadiness
 | **SearchEverywhere** | [Search-Everywhere.cmd](file:///SystemConfiguration/tools/Search-Everywhere.cmd) | Utility | SystemConfiguration | Batch | Utility | Search-Everywhere execution tool. | SearchEverywhere |
 | **searchsyssensors** | [search_sys_sensors.py](file:///HaSSD06/search_sys_sensors.py) | Utility | HaSSD06 | Python | Utility | search_sys_sensors execution tool. | searchsyssensors |
 | **SetBluetoothAlwaysOn** | [Set-BluetoothAlwaysOn.ps1](file:///SystemConfiguration/tools/Set-BluetoothAlwaysOn.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Set-BluetoothAlwaysOn execution tool. | SetBluetoothAlwaysOn |
+| **SetExtVolumeLabel** | [Set-ExtVolumeLabel.ps1](file:///General_Tools/tools/Set-ExtVolumeLabel.ps1) | Utility | General_Tools | PowerShell | Utility | Set-ExtVolumeLabel execution tool. | SetExtVolumeLabel |
 | **SetGitRoot** | [Set-GitRoot.ps1](file:///LCM_Inventory/tools/Set-GitRoot.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-GitRoot execution tool. | SetGitRoot |
 | **SetLcmActionProgress** | [Set-LcmActionProgress.ps1](file:///LCM_Inventory/tools/Set-LcmActionProgress.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-LcmActionProgress execution tool. | SetLcmActionProgress |
 | **SetLcmMachineRegistry** | [Set-LcmMachineRegistry.ps1](file:///LCM_Inventory/tools/Set-LcmMachineRegistry.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-LcmMachineRegistry execution tool. | SetLcmMachineRegistry |
