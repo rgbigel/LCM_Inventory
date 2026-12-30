@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29 18:57:14",
+  "generated_at": "2026-12-30 12:18:14",
   "generator": "LCM_Inventory/tools/Export-LcmElevationPolicy.py",
   "source": "LCM_Inventory/data/tools/tools.db",
   "rule": "CRP-427: elevated only for an atom in the list of a tool with admin 1 and an admin user; without a caller tool the atom lists itself",
@@ -32,6 +32,14 @@
       "parameters": ""
     },
     {
+      "script": "General_Tools/tools/BootIdentity.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "bootidentity"
+      ],
+      "parameters": ""
+    },
+    {
       "script": "General_Tools/tools/CleanWindowsUpdates.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
@@ -40,26 +48,10 @@
       "parameters": ""
     },
     {
-      "script": "General_Tools/tools/Disable.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "disable"
-      ],
-      "parameters": ""
-    },
-    {
       "script": "General_Tools/tools/DiskAssignmentStatus.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
         "diskassignmentstatus"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "General_Tools/tools/Enable.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "enable"
       ],
       "parameters": ""
     },
@@ -99,18 +91,19 @@
       "parameters": ""
     },
     {
-      "script": "General_Tools/tools/Toggle Windows Search on off.ps1",
+      "script": "General_Tools/tools/Set-ExtVolumeLabel.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
-        "toggle windows search on off"
+        "set-extvolumelabel",
+        "setextvolumelabel"
       ],
       "parameters": ""
     },
     {
-      "script": "General_Tools/tools/Uninstall.ps1",
+      "script": "General_Tools/tools/Toggle Windows Search on off.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
-        "uninstall"
+        "toggle windows search on off"
       ],
       "parameters": ""
     },
@@ -555,6 +548,14 @@
         "unlockforceduso"
       ],
       "parameters": ""
+    },
+    {
+      "script": "VolumeInventory/src/VolumeInventory.ps1",
+      "executable": "pwsh.exe",
+      "intent_keys": [
+        "volumeinventory"
+      ],
+      "parameters": ""
     }
   ],
   "tools": {
@@ -567,22 +568,17 @@
     "General_Tools\\tools\\Activate.ps1": 0,
     "General_Tools\\tools\\Activate_py.ps1": 0,
     "General_Tools\\tools\\Add2Path.ps1": 0,
-    "General_Tools\\tools\\AdminShell.ps1": 1,
     "General_Tools\\tools\\AllowSecureWinaeroTweaker.ps1": 0,
-    "General_Tools\\tools\\BackgroundApply.ps1": 0,
     "General_Tools\\tools\\Bad Copy-JunctionsOnly.ps1": 0,
-    "General_Tools\\tools\\BootIdentity.ps1": 0,
+    "General_Tools\\tools\\BootIdentity.ps1": 1,
     "General_Tools\\tools\\CleanWindowsUpdates.ps1": 1,
-    "General_Tools\\tools\\Cleanup.ps1": 0,
     "General_Tools\\tools\\Create-ContextSnapshot.ps1": 0,
     "General_Tools\\tools\\Create-LCM-CRP.ps1": 0,
     "General_Tools\\tools\\Create_DesktopBGInfo.ps1": 0,
     "General_Tools\\tools\\DesktopSubFoldersLauncher.ps1": 0,
-    "General_Tools\\tools\\Disable.ps1": 1,
     "General_Tools\\tools\\DiskAssignmentStatus.ps1": 1,
     "General_Tools\\tools\\DiskState.ps1": 0,
     "General_Tools\\tools\\EFIChecker.ps1": 0,
-    "General_Tools\\tools\\Enable.ps1": 1,
     "General_Tools\\tools\\Export-AntigravityReasoningTranscript.ps1": 0,
     "General_Tools\\tools\\Export-CopilotReasoningTranscript.ps1": 0,
     "General_Tools\\tools\\Export-CopilotSessionHandoff.ps1": 0,
@@ -607,17 +603,15 @@
     "General_Tools\\tools\\Migrate-Workspace_CO .ps1": 0,
     "General_Tools\\tools\\OneNoteCOM_DiagnosticHierarchyProbe.ps1": 0,
     "General_Tools\\tools\\OneNoteHierarchyDiscovery.ps1": 0,
-    "General_Tools\\tools\\PostCompute.ps1": 0,
     "General_Tools\\tools\\PostWrite.ps1": 0,
-    "General_Tools\\tools\\PreCompute.ps1": 0,
     "General_Tools\\tools\\ProfileModify.ps1": 0,
     "General_Tools\\tools\\ProfileRecoveryToolkit.ps1": 0,
     "General_Tools\\tools\\RelocateJunctions.ps1": 0,
     "General_Tools\\tools\\RenameTestFolders.ps1": 1,
     "General_Tools\\tools\\ReplaceByJunction.ps1": 0,
-    "General_Tools\\tools\\RunShell.ps1": 0,
     "General_Tools\\tools\\SafeCopy.ps1": 0,
     "General_Tools\\tools\\SafelyRepairUserProfile.ps1": 0,
+    "General_Tools\\tools\\Set-ExtVolumeLabel.ps1": 1,
     "General_Tools\\tools\\SetUser_Env.ps1": 0,
     "General_Tools\\tools\\Set_PS_Env_Machine.ps1": 0,
     "General_Tools\\tools\\ShortPromptPS.ps1": 0,
@@ -628,9 +622,7 @@
     "General_Tools\\tools\\Test-FileReadIntegrity.ps1": 0,
     "General_Tools\\tools\\Test-RepoReadiness.ps1": 0,
     "General_Tools\\tools\\Toggle Windows Search on off.ps1": 1,
-    "General_Tools\\tools\\Uninstall.ps1": 1,
     "General_Tools\\tools\\UninstallAutoDT_BG_Info.ps1": 1,
-    "General_Tools\\tools\\Verifyer.ps1": 0,
     "General_Tools\\tools\\deactivate.ps1": 0,
     "HaSSD06\\analyze_lcm_components.py": 0,
     "HaSSD06\\build_matrix.py": 0,
@@ -928,7 +920,7 @@
     "SystemConfiguration\\tools\\Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3.txt": 0,
     "SystemConfiguration\\tools\\force_office_links_desktop.reg": 0,
     "SystemConfiguration\\tools\\search certificate stores for private key container Guids.ps1": 0,
-    "VolumeInventory\\src\\VolumeInventory.ps1": 0
+    "VolumeInventory\\src\\VolumeInventory.ps1": 1
   },
   "allowed_atoms": {
     "General_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": [
@@ -937,22 +929,14 @@
     "General_Tools\\tools\\@Repair_Test-OneDriveSync.ps1": [
       "@repair_test-onedrivesync"
     ],
-    "General_Tools\\tools\\AdminShell.ps1": [
-      "disable",
-      "enable",
-      "uninstall"
+    "General_Tools\\tools\\BootIdentity.ps1": [
+      "bootidentity"
     ],
     "General_Tools\\tools\\CleanWindowsUpdates.ps1": [
       "cleanwindowsupdates"
     ],
-    "General_Tools\\tools\\Disable.ps1": [
-      "disable"
-    ],
     "General_Tools\\tools\\DiskAssignmentStatus.ps1": [
       "diskassignmentstatus"
-    ],
-    "General_Tools\\tools\\Enable.ps1": [
-      "enable"
     ],
     "General_Tools\\tools\\Install-GoEnvironment.ps1": [
       "install-goenvironment"
@@ -966,11 +950,12 @@
     "General_Tools\\tools\\RenameTestFolders.ps1": [
       "renametestfolders"
     ],
+    "General_Tools\\tools\\Set-ExtVolumeLabel.ps1": [
+      "set-extvolumelabel",
+      "setextvolumelabel"
+    ],
     "General_Tools\\tools\\Toggle Windows Search on off.ps1": [
       "toggle windows search on off"
-    ],
-    "General_Tools\\tools\\Uninstall.ps1": [
-      "uninstall"
     ],
     "General_Tools\\tools\\UninstallAutoDT_BG_Info.ps1": [
       "uninstallautodt_bg_info"
@@ -1159,6 +1144,9 @@
     ],
     "SystemConfiguration\\tools\\Unlock-ForcedUSO.cmd": [
       "unlock-forceduso"
+    ],
+    "VolumeInventory\\src\\VolumeInventory.ps1": [
+      "volumeinventory"
     ]
   }
 }
