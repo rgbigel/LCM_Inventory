@@ -5,8 +5,8 @@ Purpose: With LCM present, remove command installations in D:\OneDrive\cmd after
 Path: LCM_Inventory/docs/Proposals/501_CRP-With-LCM-present-remove-command-installations-in-D/Specification CRP-501.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Held  
-Date: 2026-12-30 15:22:35
+Status: In Review  
+Date: 2026-12-30 19:23:45
 
 ```yaml
 CRP-ID: CRP-501
@@ -15,9 +15,9 @@ Scope: LCM_Shared
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 15:22:35
-Status: Held
-Plan-State: held
-Progress-State: blocked
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 2
 App-ID: None
 ```
@@ -32,12 +32,12 @@ Operator 2026-12-30: when LCM is working, then for any command LCM DoT knows, an
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+No confirmed duplicate command remains in `D:\OneDrive\cmd`; commands the operator wants kept from there are
+`General_Tools` tools (operator 2026-12-30: remove groups A and B, import group C).
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+- Only confirmed files are removed, to the Recycle Bin.
+- Imported commands parse and run.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+- Commands without an LCM counterpart that were not confirmed stay.

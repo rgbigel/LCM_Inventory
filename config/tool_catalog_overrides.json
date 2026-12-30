@@ -147,5 +147,15 @@
   },
   "General_Tools\\tools\\DiskAssignmentStatus.ps1": {
     "Description": "Disk, partition and recovery assignment report."
+  },
+  "General_Tools\\tools\\AnalyzeReasoning.ps1": {
+    "Aliases": [
+      "ar"
+    ],
+    "Audience": "User",
+    "Category": "Session Analysis",
+    "Description": "Analyzes the reasoning of the active AI host session.",
+    "Role": "Diagnostics",
+    "ShortName": "AnalyzeReasoning"
   }
 }

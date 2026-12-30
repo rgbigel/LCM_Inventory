@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-30 19:14:31  
+Updated: 2026-12-30 19:22:07  
 
 ---
 
@@ -51,6 +51,7 @@ TestWorkspaceReadiness
 | **ToggleSecure** | [ToggleSecure.ps1](file:///SystemConfiguration/tools/ToggleSecure.ps1) | Customization | SystemConfiguration | PowerShell | Registry Tweaks | Toggles or sets Windows EnableSecureUIPaths (HKLM Policies\System) with live confirmation. | ToggleSecure |
 | **WinSetView** | [@08-WinSetView.lnk](file:///SystemConfiguration/tools/@08-WinSetView.lnk) | Customization | SystemConfiguration | Shortcut | Explorer Tweaks | Shortcut launcher for WinSetView folder view preferences customizer. | WinSetView |
 | **AnalyzeFailures** | [Invoke-FailureModeAnalysis.ps1](file:///LCM_Inventory/tools/Invoke-FailureModeAnalysis.ps1) | Diagnostics | LCM_Inventory | PowerShell | Session Failure Analysis | Timestamped active-host session error catalog with read-only lifecycle diagnostics and recent workspace actions. | AnalyzeFailures |
+| **AnalyzeReasoning** | [AnalyzeReasoning.ps1](file:///General_Tools/tools/AnalyzeReasoning.ps1) | Diagnostics | General_Tools | PowerShell | Session Analysis | Analyzes the reasoning of the active AI host session. | AnalyzeReasoning |
 | **GetChkdskBootLog** | [Get-ChkdskBootLog.ps1](file:///SystemConfiguration/tools/Get-ChkdskBootLog.ps1) | Diagnostics | SystemConfiguration | PowerShell | Disk Diagnostics | Extracts and parses the most recent CHKDSK boot log from the Windows Event Log. | GetChkdskBootLog |
 | **GetSystemPortInventory** | [Get-SystemPortInventory.ps1](file:///LCM_Inventory/tools/Get-SystemPortInventory.ps1) | Diagnostics | LCM_Inventory | PowerShell | Network Diagnostics | Scans and audits all active local listening TCP/UDP ports and verifies port 9876 availability. | GetSystemPortInventory |
 | **ShowAtoms** | [Show-Atoms.py](file:///LCM_Inventory/tools/Show-Atoms.py) | Diagnostics | LCM_Inventory | Python | Tool Store Atoms | Atoms of the tool store: elevation, owning tool level, intent keys, permitted and scanned callers, CRP-343 conflicts (CRP-363). | ShowAtoms |
