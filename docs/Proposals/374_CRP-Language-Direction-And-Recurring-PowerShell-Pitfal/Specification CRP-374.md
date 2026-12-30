@@ -5,7 +5,7 @@ Purpose: Language Direction And Recurring PowerShell Pitfalls
 Path: LCM_Inventory/docs/Proposals/374_CRP-Language-Direction-And-Recurring-PowerShell-Pitfal/Specification CRP-374.md  
 Authors: Rolf, Claude  
 Version: 10.7.4  
-Status: Suggested  
+Status: Held  
 Date: 2026-12-26 13:43:09
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-12-09 21:06:12
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: Held
+Plan-State: held
+Progress-State: blocked
 Priority: 2
 App-ID: None
 ```

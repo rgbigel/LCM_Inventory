@@ -8,7 +8,7 @@
   Path: tools/Complete-ToolDocumentation.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:46:08
 #>
 
 [CmdletBinding()]
@@ -59,10 +59,7 @@ $null = New-Item -ItemType Directory -Path $logDirectory -Force
 Import-Module -Name $modulePath -Force
 
 $logPath = Join-Path $logDirectory "$scriptName-$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
-function Write-DependencyLog {
-  param([string]$Message, [ValidateSet('INFO', 'PASS', 'WARN', 'ERROR')][string]$Level = 'INFO')
-  Add-Content -LiteralPath $logPath -Value ('[{0}] [{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Level, $Message) -Encoding utf8
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 if ($VerifyOnly) {
   if (-not (Test-Path -LiteralPath $forwardPath -PathType Leaf) -or -not (Test-Path -LiteralPath $reversePath -PathType Leaf)) {
@@ -70,14 +67,14 @@ if ($VerifyOnly) {
   }
   $null = Get-Content -LiteralPath $forwardPath -Raw -Encoding utf8 | ConvertFrom-Json -ErrorAction Stop
   $null = Get-Content -LiteralPath $reversePath -Raw -Encoding utf8 | ConvertFrom-Json -ErrorAction Stop
-  Write-DependencyLog -Message 'Validated existing forward and reverse dependency evidence.' -Level PASS
+  Write-LogMessage -LogFile $logPath -Message 'Validated existing forward and reverse dependency evidence.' -Level PASS
 } else {
   $runPass1 = $Pass1 -or $All
   $runPass2 = $Pass2 -or $All
   if ($runPass1) {
     $forward = New-LcmForwardDependencyIndex -WorkspaceRoot $workspaceRoot
     [System.IO.File]::WriteAllText($forwardPath, ($forward | ConvertTo-Json -Depth 12), [System.Text.UTF8Encoding]::new($false))
-    Write-DependencyLog -Message "Generated $(@($forward.edges).Count) forward dependency edges." -Level PASS
+    Write-LogMessage -LogFile $logPath -Message "Generated $(@($forward.edges).Count) forward dependency edges." -Level PASS
   }
   if ($runPass2) {
     if (-not (Test-Path -LiteralPath $forwardPath -PathType Leaf)) {
@@ -86,7 +83,7 @@ if ($VerifyOnly) {
     $forward = Get-Content -LiteralPath $forwardPath -Raw -Encoding utf8 | ConvertFrom-Json -ErrorAction Stop
     $reverse = New-LcmReverseDependencyIndex -ForwardIndex $forward
     [System.IO.File]::WriteAllText($reversePath, ($reverse | ConvertTo-Json -Depth 16), [System.Text.UTF8Encoding]::new($false))
-    Write-DependencyLog -Message "Generated $(@($reverse.reverse_entries).Count) reverse dependency entries." -Level PASS
+    Write-LogMessage -LogFile $logPath -Message "Generated $(@($reverse.reverse_entries).Count) reverse dependency entries." -Level PASS
   }
 }
 

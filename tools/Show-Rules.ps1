@@ -12,7 +12,7 @@
   Path: LCM_Inventory/tools/Show-Rules.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
   Implementation Choices (CRP-463): one row per rule entry with a filterable Check column (replaces
   docs/RuleChecks.md).
   Implementation Choices (CRP-390): the theme is the shared lcm_theme choice (light by default, RULE-DSP-002), no own
@@ -131,20 +131,9 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
   $LogFile = Join-Path $logDir "$($scriptName)-$timestampStr.log"
 }
 
-function Write-ToolLog {
-  [CmdletBinding()]
-  param(
-    [Parameter(Mandatory = $true)]
-    [string]$Message,
-    [ValidateSet('INFO', 'ACTION', 'DEBUG', 'WARN', 'ERROR')]
-    [string]$Level = 'INFO'
-  )
-  $stamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $line = "[$stamp] [$Level] $Message"
-  Add-Content -LiteralPath $LogFile -Value $line -Encoding UTF8
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-Write-ToolLog -Message "Initializing $scriptName v$scriptVersion..." -Level INFO
+Write-LogMessage -LogFile $LogFile -Message "Initializing $scriptName v$scriptVersion..." -Level INFO
 
 # ------------------------------------------------------------------------------
 # 2. Parse Canonical Rules from AGENTS.md & Disk
@@ -265,7 +254,7 @@ foreach ($gf in $governanceFiles) {
   }
 }
 
-Write-ToolLog -Message "Loaded $($ruleEntries.Count) authoritative rules and governance specifications." -Level INFO
+Write-LogMessage -LogFile $LogFile -Message "Loaded $($ruleEntries.Count) authoritative rules and governance specifications." -Level INFO
 
 # ------------------------------------------------------------------------------
 # 3. Handle Terminal CLI Output Mode (-NoBrowser / -Cli / -Text)
@@ -1876,7 +1865,7 @@ $htmlContent = $htmlContent.Replace('/*__INITIAL_FILTER__*/', $safeFilterJson)
 $renderedHtmlPath = Join-Path $artifactsDir 'SHOW_RULES.html'
 [System.IO.File]::WriteAllText($renderedHtmlPath, $htmlContent, [System.Text.UTF8Encoding]::new($false))
 
-Write-ToolLog -Message "Interactive HTML dashboard rendered: $renderedHtmlPath" -Level ACTION
+Write-LogMessage -LogFile $LogFile -Message "Interactive HTML dashboard rendered: $renderedHtmlPath" -Level ACTION
 
 # ------------------------------------------------------------------------------
 # 5. Dispatch to Session 1 Interactive Desktop

@@ -11,7 +11,7 @@
   Path: LCM_Inventory/tools/Format-LcmMarkdownDiagrams.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:46:08
 
 .PARAMETER Scope
   Execution scope: 'Git_root', 'Repo', 'Folder', 'Document', or 'Auto' (default).
@@ -145,18 +145,7 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
   $LogFile = Join-Path $logDir "$($scriptName)-$($timestampStr).log"
 }
 
-function Write-LcmLog {
-  param([string]$Message, [string]$Level = 'INFO')
-  $timeStr = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
-  $entry = "[$timeStr] [$Level] $Message"
-  Add-Content -LiteralPath $LogFile -Value $entry -Encoding utf8
-  switch ($Level) {
-    'WARN'  { Write-Host $Message -ForegroundColor Yellow }
-    'ERROR' { Write-Host $Message -ForegroundColor Red }
-    'PASS'  { Write-Host $Message -ForegroundColor Green }
-    default { Write-Host $Message -ForegroundColor Gray }
-  }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 function Format-LcmTextLine {
   [CmdletBinding()]
@@ -213,12 +202,12 @@ function Format-LcmTextLine {
   return ($resultParts -join '<br/>')
 }
 
-Write-LcmLog "=== $scriptName v$($scriptVersion) Started ==="
+Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "=== $scriptName v$($scriptVersion) Started ==="
 
 # Default to Inspect mode if neither -Inspect nor -Fix was explicitly requested
 if (-not $Inspect -and -not $Fix) {
   $Inspect = $true
-  Write-LcmLog "Defaulting to -Inspect mode (use -Fix to apply changes in-place)."
+  Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "Defaulting to -Inspect mode (use -Fix to apply changes in-place)."
 }
 
 # ------------------------------------------------------------------------------
@@ -245,13 +234,13 @@ if ($Scope -eq 'Auto') {
   }
 }
 
-Write-LcmLog "Resolved Execution Scope: $Scope"
+Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "Resolved Execution Scope: $Scope"
 
 switch ($Scope) {
   'Document' {
     $docPath = if (-not [string]::IsNullOrWhiteSpace($Target)) { $Target } else { $currentLocation }
     if (-not (Test-Path -LiteralPath $docPath -PathType Leaf)) {
-      Write-LcmLog "Target document not found: $docPath" -Level ERROR
+      Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "Target document not found: $docPath" -Level ERROR
       return
     }
     $resolvedFiles = @((Get-Item -LiteralPath $docPath))
@@ -259,7 +248,7 @@ switch ($Scope) {
   'Folder' {
     $folderPath = if (-not [string]::IsNullOrWhiteSpace($Target)) { $Target } else { $currentLocation }
     if (-not (Test-Path -LiteralPath $folderPath -PathType Container)) {
-      Write-LcmLog "Target folder not found: $folderPath" -Level ERROR
+      Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "Target folder not found: $folderPath" -Level ERROR
       return
     }
     $resolvedFiles = @(Get-ChildItem -LiteralPath $folderPath -Filter "*.md" -File | Where-Object {
@@ -273,7 +262,7 @@ switch ($Scope) {
       $currentLocation
     }
     if (-not (Test-Path -LiteralPath $repoPath -PathType Container)) {
-      Write-LcmLog "Target repository folder not found: $repoPath" -Level ERROR
+      Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "Target repository folder not found: $repoPath" -Level ERROR
       return
     }
     $resolvedFiles = @(Get-ChildItem -LiteralPath $repoPath -Filter "*.md" -Recurse -File | Where-Object {
@@ -281,14 +270,14 @@ switch ($Scope) {
     })
   }
   'Git_root' {
-    Write-LcmLog "Scanning full Git_Root: $workspaceRoot"
+    Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "Scanning full Git_Root: $workspaceRoot"
     $resolvedFiles = @(Get-ChildItem -LiteralPath $workspaceRoot -Filter "*.md" -Recurse -File | Where-Object {
       $_.FullName -notmatch '\\(\.git|\.venv|node_modules|\.agents\\skills|\.gemini|scratch|archives)\\'
     })
   }
 }
 
-Write-LcmLog "Discovered $(@($resolvedFiles).Count) Markdown document(s) for evaluation."
+Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "Discovered $(@($resolvedFiles).Count) Markdown document(s) for evaluation."
 
 # ------------------------------------------------------------------------------
 # 3. Document Analysis & Transformation
@@ -310,7 +299,7 @@ foreach ($fileItem in $resolvedFiles) {
   $asciiMatches = [regex]::Matches($content, '(?m)^\s*\+[-=]{4,}\+')
   if ($asciiMatches.Count -gt 0) {
     $legacyAsciiBoxesFound += $asciiMatches.Count
-    Write-LcmLog "[$($fileItem.Name)] Legacy ASCII box art detected ($($asciiMatches.Count) instance(s)) at: $filePath" -Level WARN
+    Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "[$($fileItem.Name)] Legacy ASCII box art detected ($($asciiMatches.Count) instance(s)) at: $filePath" -Level WARN
   }
 
   # Check for Mermaid code blocks
@@ -336,7 +325,7 @@ foreach ($fileItem in $resolvedFiles) {
         if ($Fix) {
           return "$pre$foldedLabel$post"
         } else {
-          Write-LcmLog "[$($fileItem.Name)] Mermaid box has long line (> $WrapLength chars): '$label'" -Level WARN
+          Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "[$($fileItem.Name)] Mermaid box has long line (> $WrapLength chars): '$label'" -Level WARN
         }
       }
       return $nm.Value
@@ -375,7 +364,7 @@ foreach ($fileItem in $resolvedFiles) {
           $body = ($newLines -join "`r`n") + "`r`n"
         }
       } else {
-        Write-LcmLog "[$($fileItem.Name)] Mermaid diagram lacking $($FontSize) constraint at: $filePath" -Level WARN
+        Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "[$($fileItem.Name)] Mermaid diagram lacking $($FontSize) constraint at: $filePath" -Level WARN
       }
     }
 
@@ -409,7 +398,7 @@ foreach ($fileItem in $resolvedFiles) {
             $newCells += $foldedCell
           } else {
             $newCells += $cellText
-            Write-LcmLog "[$($fileItem.Name)] Table cell has long line (> $TableWrapLength chars)" -Level WARN
+            Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "[$($fileItem.Name)] Table cell has long line (> $TableWrapLength chars)" -Level WARN
           }
         } else {
           $newCells += $cellText
@@ -424,7 +413,7 @@ foreach ($fileItem in $resolvedFiles) {
 
   if ($Fix -and $isModified) {
     [System.IO.File]::WriteAllText($filePath, $newContent, [System.Text.UTF8Encoding]::new($false))
-    Write-LcmLog "[$($fileItem.Name)] Standardized Mermaid formatting & line-folding applied: $filePath" -Level PASS
+    Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "[$($fileItem.Name)] Standardized Mermaid formatting & line-folding applied: $filePath" -Level PASS
   }
 }
 
@@ -445,4 +434,4 @@ Write-Host " Legacy ASCII Boxes     : $legacyAsciiBoxesFound"
 Write-Host " Audit Log File         : $LogFile"
 Write-Host "==========================================================================" -ForegroundColor Cyan
 
-Write-LcmLog "=== $scriptName v$($scriptVersion) Finished (Evaluated: $filesScanned, Mermaid Blocks: $mermaidBlocksFound, Boxes Folded: $mermaidBoxesFolded, ASCII: $legacyAsciiBoxesFound) ==="
+Write-LogMessage -LogFile $LogFile -HostStyle Message -Message "=== $scriptName v$($scriptVersion) Finished (Evaluated: $filesScanned, Mermaid Blocks: $mermaidBlocksFound, Boxes Folded: $mermaidBoxesFolded, ASCII: $legacyAsciiBoxesFound) ==="

@@ -10,7 +10,7 @@
   Path: tools/Start-RemoteBridge.ps1
   Authors: Rolf, LCM Workspace Automation
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
 .PARAMETER BindIp
   IP address interface to bind the remote bridge daemon on (Defaults to detected LAN IP e.g. 192.168.10.2).
 .PARAMETER StartPort
@@ -104,42 +104,13 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
 }
 $script:ActiveLogFile = $LogFile
 
-function Write-ToolLog {
-  param(
-    [AllowEmptyString()]
-    [string]$Message = "",
-    [ValidateSet("INFO", "WARN", "ERROR", "DEBUG", "ACTION", "SUMMARY")]
-    [string]$Level = "INFO",
-    [switch]$ConsoleOnly,
-    [switch]$LogOnly
-  )
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-  $timeHeader = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $formattedLog = "[$timeHeader] [$Level] $Message"
-
-  if (-not $ConsoleOnly -and -not [string]::IsNullOrWhiteSpace($script:ActiveLogFile)) {
-    try {
-      $formattedLog | Out-File -FilePath $script:ActiveLogFile -Append -Encoding UTF8
-    } catch {}
-  }
-
-  if (-not $LogOnly) {
-    switch ($Level) {
-      "WARN"    { Write-Warning $Message }
-      "ERROR"   { Write-Error $Message }
-      "DEBUG"   { Write-Host "  [DEBUG] $Message" -ForegroundColor DarkGray }
-      "ACTION"  { Write-Host "  -> $Message" -ForegroundColor Green }
-      "SUMMARY" { Write-Host $Message -ForegroundColor Cyan }
-      default   { Write-Host $Message }
-    }
-  }
-}
-
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " ANTIGRAVITY LOCAL REMOTE BRIDGE LAUNCHER (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message " Log File : $($LogFile)" -Level INFO
-Write-ToolLog -Message " Date     : $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss')) | Host: $($env:COMPUTERNAME)" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " ANTIGRAVITY LOCAL REMOTE BRIDGE LAUNCHER (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Log File : $($LogFile)" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Date     : $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss')) | Host: $($env:COMPUTERNAME)" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "==========================================================================" -Level INFO
 
 # Auto-detect Primary LAN IP if not explicitly provided
 if ([string]::IsNullOrWhiteSpace($BindIp)) {
@@ -152,10 +123,10 @@ if ([string]::IsNullOrWhiteSpace($BindIp)) {
 
   if ($detected.Count -gt 0) {
     $BindIp = $detected[0]
-    Write-ToolLog -Message "Auto-detected Primary LAN IPv4: $BindIp" -Level INFO
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Auto-detected Primary LAN IPv4: $BindIp" -Level INFO
   } else {
     $BindIp = "192.168.10.2"
-    Write-ToolLog -Message "Fallback default IPv4: $BindIp" -Level WARN
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Fallback default IPv4: $BindIp" -Level WARN
   }
 }
 
@@ -186,7 +157,7 @@ $suggestedPort = Find-NextAvailablePort -InitialPort $StartPort -ScanLimit $MaxP
 
 if ($suggestedPort -eq 0) {
   $errMsg = "No free TCP ports found in range $StartPort to $($StartPort + $MaxPortScan - 1)."
-  Write-ToolLog -Message $errMsg -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message $errMsg -Level ERROR
   throw $errMsg
 }
 
@@ -197,7 +168,7 @@ $selectedPort = $suggestedPort
 $confirmed = $false
 
 if ($NoConfirm) {
-  Write-ToolLog -Message "Non-interactive mode: Auto-selected available port $selectedPort." -Level ACTION
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Non-interactive mode: Auto-selected available port $selectedPort." -Level ACTION
   $confirmed = $true
 } else {
   Write-Host ""
@@ -209,7 +180,7 @@ if ($NoConfirm) {
     if (Test-PortAvailability -TestPort $selectedPort) {
       $confirmed = $true
     } else {
-      Write-ToolLog -Message "Port $selectedPort is currently occupied. Please choose another port." -Level WARN
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Port $selectedPort is currently occupied. Please choose another port." -Level WARN
       $selectedPort = Find-NextAvailablePort -InitialPort ($selectedPort + 1) -ScanLimit $MaxPortScan
     }
   } elseif ($userChoice -eq "N") {
@@ -220,11 +191,11 @@ if ($NoConfirm) {
         $selectedPort = $parsedPort
         $confirmed = $true
       } else {
-        Write-ToolLog -Message "Port $parsedPort is already in use by another process." -Level WARN
+        Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Port $parsedPort is already in use by another process." -Level WARN
       }
     }
   } elseif ($userChoice -eq "C") {
-    Write-ToolLog -Message "Operation cancelled by user." -Level WARN
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Operation cancelled by user." -Level WARN
     return
   }
 }
@@ -239,15 +210,15 @@ $sessionToken = [Convert]::ToBase64String($randomBytes).Replace("+", "-").Replac
 
 $targetUrl = "http://${BindIp}:${selectedPort}/?token=${sessionToken}"
 
-Write-ToolLog -Message "" -Level INFO
-Write-ToolLog -Message "==========================================================" -Level INFO
-Write-ToolLog -Message " Antigravity Local Remote Control Bridge (v$($scriptVersion))" -Level ACTION
-Write-ToolLog -Message "==========================================================" -Level INFO
-Write-ToolLog -Message "Binding Host  : $BindIp" -Level INFO
-Write-ToolLog -Message "Listening Port: $selectedPort" -Level INFO
-Write-ToolLog -Message "Auth Token    : $sessionToken" -Level INFO
-Write-ToolLog -Message "Direct URL    : $targetUrl" -Level INFO
-Write-ToolLog -Message "----------------------------------------------------------" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "==========================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Antigravity Local Remote Control Bridge (v$($scriptVersion))" -Level ACTION
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "==========================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Binding Host  : $BindIp" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Listening Port: $selectedPort" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Auth Token    : $sessionToken" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Direct URL    : $targetUrl" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "----------------------------------------------------------" -Level INFO
 
 # ------------------------------------------------------------------------------
 # 5. Render Mobile Pairing QR Code in Terminal
@@ -257,21 +228,21 @@ try {
   Write-Host "`nScan with phone camera (while WireGuard is active):`n" -ForegroundColor Yellow
   Write-Host $qrAscii
 } catch {
-  Write-ToolLog -Message "Could not render terminal QR code ($($_.Exception.Message)). Connect manually via Direct URL." -Level WARN
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Could not render terminal QR code ($($_.Exception.Message)). Connect manually via Direct URL." -Level WARN
 }
 
 # ------------------------------------------------------------------------------
 # 6. Launch Self-Contained Antigravity Remote Bridge HTTP Server
 # ------------------------------------------------------------------------------
-Write-ToolLog -Message "`n[ACTION] Launching Antigravity Remote Control Bridge daemon on $targetUrl..." -Level ACTION
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "`n[ACTION] Launching Antigravity Remote Control Bridge daemon on $targetUrl..." -Level ACTION
 
 $listener = [System.Net.HttpListener]::new()
 $listener.Prefixes.Add("http://+:${selectedPort}/")
 try {
   $listener.Start()
-  Write-ToolLog -Message "HTTP Bridge Listener active on http://${BindIp}:${selectedPort}/ (Press Ctrl+C to terminate)" -Level ACTION
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "HTTP Bridge Listener active on http://${BindIp}:${selectedPort}/ (Press Ctrl+C to terminate)" -Level ACTION
 } catch {
-  Write-ToolLog -Message "Retrying on localhost prefix: $($_.Exception.Message)" -Level DEBUG
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Retrying on localhost prefix: $($_.Exception.Message)" -Level DEBUG
   $listener = [System.Net.HttpListener]::new()
   $listener.Prefixes.Add("http://localhost:${selectedPort}/")
   $listener.Start()

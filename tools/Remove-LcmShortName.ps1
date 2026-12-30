@@ -12,7 +12,7 @@
   Path: LCM_Inventory/tools/Remove-LcmShortName.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:46:08
 
 .PARAMETER ShortName
   The short-name command alias to remove (with or without .cmd extension).
@@ -98,20 +98,9 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
   $LogFile = Join-Path $logDir "$scriptName-$dateStamp.log"
 }
 
-function Write-ToolLog {
-  [CmdletBinding()]
-  param(
-    [Parameter(Mandatory = $true)]
-    [string]$Message,
-    [ValidateSet('INFO', 'ACTION', 'WARN', 'ERROR')]
-    [string]$Level = 'INFO'
-  )
-  $stamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $line = "[$stamp] [$Level] $Message"
-  Add-Content -LiteralPath $LogFile -Value $line -Encoding UTF8
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-Write-ToolLog -Message "Invoked $scriptName with ShortName='$ShortName', TargetScript='$TargetScript'" -Level INFO
+Write-LogMessage -LogFile $LogFile -Message "Invoked $scriptName with ShortName='$ShortName', TargetScript='$TargetScript'" -Level INFO
 
 # Clean ShortName argument
 $cleanShortName = $ShortName.Trim()
@@ -122,7 +111,7 @@ if ($cleanShortName.EndsWith('.cmd', [System.StringComparison]::OrdinalIgnoreCas
 $targetCmdFile = Join-Path $cmdDir "$cleanShortName.cmd"
 if (-not (Test-Path -LiteralPath $targetCmdFile)) {
   $errMsg = "Launcher not found: $targetCmdFile"
-  Write-ToolLog -Message $errMsg -Level ERROR
+  Write-LogMessage -LogFile $LogFile -Message $errMsg -Level ERROR
   Write-Error $errMsg
   return
 }
@@ -154,12 +143,12 @@ if ([string]::IsNullOrWhiteSpace($targetLeafName)) {
 
 if ([string]::IsNullOrWhiteSpace($targetLeafName)) {
   $errMsg = "Could not resolve target script referenced by launcher: $cleanShortName.cmd"
-  Write-ToolLog -Message $errMsg -Level ERROR
+  Write-LogMessage -LogFile $LogFile -Message $errMsg -Level ERROR
   Write-Error $errMsg
   return
 }
 
-Write-ToolLog -Message "Resolved target script for '$cleanShortName.cmd': $targetLeafName" -Level INFO
+Write-LogMessage -LogFile $LogFile -Message "Resolved target script for '$cleanShortName.cmd': $targetLeafName" -Level INFO
 
 # ------------------------------------------------------------------------------
 # 3. Enforce Last-Alias Protection Invariant
@@ -175,11 +164,11 @@ foreach ($cf in $allCmdFiles) {
   }
 }
 
-Write-ToolLog -Message "Found $($matchingLaunchers.Count) launcher(s) targeting '$targetLeafName': $($matchingLaunchers -join ', ')" -Level INFO
+Write-LogMessage -LogFile $LogFile -Message "Found $($matchingLaunchers.Count) launcher(s) targeting '$targetLeafName': $($matchingLaunchers -join ', ')" -Level INFO
 
 if ($matchingLaunchers.Count -le 1) {
   $disallowedMsg = "DISALLOWED: '$cleanShortName' is the last remaining short-name launcher for '$targetLeafName'. Every script must retain at least one short-name launcher."
-  Write-ToolLog -Message $disallowedMsg -Level WARN
+  Write-LogMessage -LogFile $LogFile -Message $disallowedMsg -Level WARN
   Write-Host "==========================================================================" -ForegroundColor Red
   Write-Host " ⚠️ LAST-ALIAS PROTECTION INVARIANT VIOLATION" -ForegroundColor Red
   Write-Host "==========================================================================" -ForegroundColor Red
@@ -200,7 +189,7 @@ if ($matchingLaunchers.Count -le 1) {
 # 4. Perform Safe Deletion
 # ------------------------------------------------------------------------------
   Remove-Item -LiteralPath $targetCmdFile -Force
-  Write-ToolLog -Message "Successfully deleted launcher: $targetCmdFile" -Level ACTION
+  Write-LogMessage -LogFile $LogFile -Message "Successfully deleted launcher: $targetCmdFile" -Level ACTION
   
   $remaining = @($matchingLaunchers | Where-Object { $_ -ne $cleanShortName })
 
@@ -234,7 +223,7 @@ if ($matchingLaunchers.Count -le 1) {
         if ($modified) {
           $newCatRaw = ConvertTo-Json -InputObject @($catJson) -Depth 6
           Save-LcmToolStoreDocument -Store catalog -Document $newCatRaw
-          Write-ToolLog -Message "Pruned alias '$cleanShortName' from the tool catalog (tools.db)" -Level ACTION
+          Write-LogMessage -LogFile $LogFile -Message "Pruned alias '$cleanShortName' from the tool catalog (tools.db)" -Level ACTION
         }
       } catch {}
     }

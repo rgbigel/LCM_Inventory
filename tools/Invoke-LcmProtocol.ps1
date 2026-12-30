@@ -10,7 +10,7 @@
   Path: tools/Invoke-LcmProtocol.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
   Implementation Choices (CRP-366): .py targets start on the registered interpreter (RULE-PY-010).
 .PARAMETER Uri
   The incoming lcm:// URI string (e.g. lcm://run?tool=Kill-LogitechUpdate.ps1&elevated=true).
@@ -49,13 +49,9 @@ if (-not (Test-Path -Path $logDir)) { New-Item -Path $logDir -ItemType Directory
 $timestampStr = (Get-Date).ToString("yyyyMMdd_HHmmss")
 $logFile = Join-Path $logDir "$($scriptName)-$($timestampStr).log"
 
-function Write-ToolLog {
-  param([string]$Message = "", [string]$Level = "INFO")
-  $timeHeader = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  "[$timeHeader] [$Level] $Message" | Out-File -FilePath $logFile -Append -Encoding UTF8
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-Write-ToolLog -Message "Received URI: $Uri" -Level INFO
+Write-LogMessage -LogFile $logFile -Message "Received URI: $Uri" -Level INFO
 
 try {
   # Clean up protocol prefix and decode URL
@@ -107,7 +103,7 @@ try {
 
   if ($null -eq $noExit) { $noExit = $true }
 
-  Write-ToolLog -Message "Parsed Tool: $toolName | Elevated: $elevated | NoExit: $noExit" -Level ACTION
+  Write-LogMessage -LogFile $logFile -Message "Parsed Tool: $toolName | Elevated: $elevated | NoExit: $noExit" -Level ACTION
 
   if (-not (Test-Path -LiteralPath $toolPath)) {
     throw "Target tool file not found: $toolName"
@@ -132,13 +128,13 @@ try {
     $execCmd = "explorer.exe `"$toolPath`""
   }
 
-  Write-ToolLog -Message "Dispatch Command: $execCmd" -Level ACTION
+  Write-LogMessage -LogFile $logFile -Message "Dispatch Command: $execCmd" -Level ACTION
 
   Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmDoClient.psm1')
   $null = Invoke-LcmDaemonCommand -Command $execCmd -Elevated:$elevated
 
-  Write-ToolLog -Message "Successfully dispatched $toolName." -Level SUMMARY
+  Write-LogMessage -LogFile $logFile -Message "Successfully dispatched $toolName." -Level SUMMARY
 } catch {
-  Write-ToolLog -Message "Dispatch error: $_" -Level ERROR
+  Write-LogMessage -LogFile $logFile -Message "Dispatch error: $_" -Level ERROR
 }
 

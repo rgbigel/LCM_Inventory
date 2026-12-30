@@ -14,7 +14,7 @@
   Path: tools/Create-LcmTool.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
 .PARAMETER Name
   The canonical tool file name or base name (e.g. 'Test-NetworkAdapter.ps1' or 'Test-NetworkAdapter').
 .PARAMETER ShortName
@@ -152,23 +152,7 @@ if (-not (Test-Path -Path $cmdDir)) { New-Item -Path $cmdDir -ItemType Directory
 $dateStamp = (Get-Date).ToString("yyyyMMdd")
 $auditLog = Join-Path $logDir "$($scriptName)-$dateStamp.log"
 
-function Write-ToolLog {
-  [CmdletBinding()]
-  param(
-    [Parameter(Mandatory = $true)]
-    [string]$Message,
-    [ValidateSet('INFO', 'ACTION', 'WARN', 'ERROR', 'SUMMARY')]
-    [string]$Level = 'INFO'
-  )
-  $stamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $line = "[$stamp] [$Level] $Message"
-  Add-Content -LiteralPath $auditLog -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue
-  if ($Level -eq 'ERROR') { Write-Host $line -ForegroundColor Red }
-  elseif ($Level -eq 'WARN') { Write-Host $line -ForegroundColor Yellow }
-  elseif ($Level -eq 'ACTION') { Write-Host $line -ForegroundColor Green }
-  elseif ($Level -eq 'SUMMARY') { Write-Host $line -ForegroundColor Cyan }
-  else { Write-Host $line -ForegroundColor Gray }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 # Determine target directory
 $targetDir = switch ($Subsystem) {
@@ -192,7 +176,7 @@ $isChildRepo = ($Subsystem -ne 'LCM')
 
 # Check collision
 if ((Test-Path -LiteralPath $targetFile) -and -not $Force) {
-  Write-ToolLog -Message "File already exists: $targetFile (use -Force to overwrite)" -Level ERROR
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "File already exists: $targetFile (use -Force to overwrite)" -Level ERROR
   return
 }
 
@@ -303,7 +287,7 @@ try {
 
 # Write source file
 [System.IO.File]::WriteAllText($targetFile, $scriptContent, [System.Text.Encoding]::UTF8)
-Write-ToolLog -Message "Created tool source: $targetFile" -Level ACTION
+Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Created tool source: $targetFile" -Level ACTION
 
 # Create symbolic link in tools/ if child repo
 if ($isChildRepo) {
@@ -311,9 +295,9 @@ if ($isChildRepo) {
   if (-not (Test-Path -LiteralPath $symlinkPath)) {
     try {
       New-Item -ItemType SymbolicLink -Path $symlinkPath -Target $targetFile -Force | Out-Null
-      Write-ToolLog -Message "Created tools/ symlink: $symlinkPath -> $targetFile" -Level ACTION
+      Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Created tools/ symlink: $symlinkPath -> $targetFile" -Level ACTION
     } catch {
-      Write-ToolLog -Message "Failed to create symlink: $_" -Level WARN
+      Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Failed to create symlink: $_" -Level WARN
     }
   }
 }
@@ -322,7 +306,7 @@ if ($isChildRepo) {
 $cmdLauncherPath = Join-Path $cmdDir "$ShortName.cmd"
 $cmdContent = "@echo off`r`npwsh.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0..\..\$relPath`" %*`r`n"
 [System.IO.File]::WriteAllText($cmdLauncherPath, $cmdContent, [System.Text.Encoding]::ASCII)
-Write-ToolLog -Message "Generated short-name launcher: $cmdLauncherPath" -Level ACTION
+Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Generated short-name launcher: $cmdLauncherPath" -Level ACTION
 
 # Synchronize catalog
 $updateScript = Join-Path $toolsDir 'Update-ToolCatalog.ps1'

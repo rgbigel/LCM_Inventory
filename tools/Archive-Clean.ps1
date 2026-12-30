@@ -7,7 +7,7 @@
   Path: LCM_Inventory\tools\Archive-Clean.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:46:08
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 .PARAMETER Older
   Age threshold for archived conversations to delete. Default is '1m' (older than 1 month).
@@ -92,23 +92,7 @@ if (-not (Test-Path -Path $logDir)) {
 $dateStamp = (Get-Date).ToString("yyyyMMdd")
 $auditLog = Join-Path $logDir "$($scriptName)-$dateStamp.log"
 
-function Write-ToolLog {
-  [CmdletBinding()]
-  param(
-    [Parameter(Mandatory = $true)]
-    [string]$Message,
-    [ValidateSet('INFO', 'ACTION', 'WARN', 'ERROR', 'SUMMARY')]
-    [string]$Level = 'INFO'
-  )
-  $stamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $line = "[$stamp] [$Level] $Message"
-  Add-Content -LiteralPath $auditLog -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue
-  if ($Level -eq 'ERROR') { Write-Host $line -ForegroundColor Red }
-  elseif ($Level -eq 'WARN') { Write-Host $line -ForegroundColor Yellow }
-  elseif ($Level -eq 'ACTION') { Write-Host $line -ForegroundColor Green }
-  elseif ($Level -eq 'SUMMARY') { Write-Host $line -ForegroundColor Cyan }
-  else { Write-Host $line -ForegroundColor Gray }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 # ------------------------------------------------------------------------------
 # Helper: Parse Duration String into Cutoff DateTime
@@ -142,7 +126,7 @@ function Resolve-OlderCutoffDate {
   }
 }
 
-Write-ToolLog -Message "Executing $scriptName v$scriptVersion (Older: $Older, DryRun: $DryRun)..." -Level INFO
+Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Executing $scriptName v$scriptVersion (Older: $Older, DryRun: $DryRun)..." -Level INFO
 
 # ------------------------------------------------------------------------------
 # 2. Main Execution Block
@@ -150,7 +134,7 @@ Write-ToolLog -Message "Executing $scriptName v$scriptVersion (Older: $Older, Dr
 try {
   $cutoffDate = Resolve-OlderCutoffDate -Duration $Older
   $cutoffStr = $cutoffDate.ToString("yyyy-MM-dd HH:mm:ss")
-  Write-ToolLog -Message "Calculated archive pruning cutoff threshold: $cutoffStr ($Older ago)" -Level INFO
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Calculated archive pruning cutoff threshold: $cutoffStr ($Older ago)" -Level INFO
 
   if ($null -eq $AntigravityDir -or [string]::IsNullOrWhiteSpace($AntigravityDir)) {
     $AntigravityDir = Join-Path $env:USERPROFILE '.gemini\antigravity'
@@ -166,7 +150,7 @@ try {
   $brainDir = Join-Path $AntigravityDir 'brain'
   $presenceDir = Join-Path $AntigravityDir 'presence'
 
-  Write-ToolLog -Message "Inspecting conversation summaries database: $dbPath" -Level INFO
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Inspecting conversation summaries database: $dbPath" -Level INFO
 
   # Query all conversations
   $pyQuery = @"
@@ -203,7 +187,7 @@ print(json.dumps(rows))
   }
 
   $totalCount = $convList.Count
-  Write-ToolLog -Message "Discovered $totalCount total conversations in database." -Level INFO
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Discovered $totalCount total conversations in database." -Level INFO
 
   # Identify items that are ARCHIVED AND older than cutoff
   $deleteTargets = [System.Collections.Generic.List[PSCustomObject]]::new()
@@ -227,7 +211,7 @@ print(json.dumps(rows))
     if (-not $isArchived) {
       $activeIgnored++
       if ($ShowAll) {
-        Write-ToolLog -Message "  [ACTIVE - SKIPPED]  $id - $dispTitle" -Level INFO
+        Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "  [ACTIVE - SKIPPED]  $id - $dispTitle" -Level INFO
       }
       continue
     }
@@ -251,20 +235,20 @@ print(json.dumps(rows))
         LastModified = $conv.last_modified
         DateTime     = $dt
       })
-      Write-ToolLog -Message "  [ARCHIVE PRUNE TARGET] $id - $dispTitle ($($conv.last_modified))" -Level WARN
+      Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "  [ARCHIVE PRUNE TARGET] $id - $dispTitle ($($conv.last_modified))" -Level WARN
     } else {
       $archivedKept++
       if ($ShowAll) {
-        Write-ToolLog -Message "  [ARCHIVED - PRESERVED] $id - $dispTitle (Within $Older threshold)" -Level INFO
+        Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "  [ARCHIVED - PRESERVED] $id - $dispTitle (Within $Older threshold)" -Level INFO
       }
     }
   }
 
   $targetCount = $deleteTargets.Count
-  Write-ToolLog -Message "Evaluated archive: $targetCount item(s) older than $Older threshold ($cutoffStr)." -Level INFO
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Evaluated archive: $targetCount item(s) older than $Older threshold ($cutoffStr)." -Level INFO
 
   if ($targetCount -eq 0) {
-    Write-ToolLog -Message "No archived conversations match the $Older threshold. Nothing to clean." -Level ACTION
+    Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "No archived conversations match the $Older threshold. Nothing to clean." -Level ACTION
     return
   }
 
@@ -274,7 +258,7 @@ print(json.dumps(rows))
     Write-Host "CAUTION: You are about to permanently delete $targetCount conversation(s) from the Antigravity archive!" -ForegroundColor Yellow
     $confirm = Read-Host "Proceed with permanent deletion? (Type 'YES' to confirm)"
     if ($confirm -ne 'YES') {
-      Write-ToolLog -Message "Operation cancelled by operator. No files deleted." -Level WARN
+      Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Operation cancelled by operator. No files deleted." -Level WARN
       return
     }
   }
@@ -327,12 +311,12 @@ print(json.dumps(rows))
     }
 
     $deletedCount++
-    Write-ToolLog -Message "  [DELETED FROM ARCHIVE] $id - $($target.DispTitle)" -Level ACTION
+    Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "  [DELETED FROM ARCHIVE] $id - $($target.DispTitle)" -Level ACTION
   }
 
   # 5. Remove rows from conversation_summaries.db
   if (-not $DryRun -and $targetIds.Count -gt 0) {
-    Write-ToolLog -Message "Purging deleted conversation records from $dbPath..." -Level INFO
+    Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Purging deleted conversation records from $dbPath..." -Level INFO
     $idListJson = ($targetIds | ConvertTo-Json -Compress)
     $pyPurge = @"
 import sqlite3, json, os
@@ -357,21 +341,21 @@ if os.path.exists(db) and len(ids) > 0:
   $statusStr = if ($DryRun) { "DRY_RUN" } else { "COMPLETED" }
 
   Write-Host ""
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
-  Write-ToolLog -Message " $($scriptName.ToUpper()) SUMMARY" -Level SUMMARY
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
-  Write-ToolLog -Message " Status              : $statusStr" -Level SUMMARY
-  Write-ToolLog -Message " Version             : $scriptVersion" -Level SUMMARY
-  Write-ToolLog -Message " Threshold Parameter : -Older $Older ($cutoffStr)" -Level SUMMARY
-  Write-ToolLog -Message " Archived Deleted    : $deletedCount" -Level SUMMARY
-  Write-ToolLog -Message " Archived Preserved  : $archivedKept" -Level SUMMARY
-  Write-ToolLog -Message " Active Skipped      : $activeIgnored" -Level SUMMARY
-  Write-ToolLog -Message " Estimated Space Free: $mbFreed MB" -Level SUMMARY
-  Write-ToolLog -Message " Log File            : $auditLog" -Level SUMMARY
-  Write-ToolLog -Message " Timestamp           : $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))" -Level SUMMARY
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " $($scriptName.ToUpper()) SUMMARY" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Status              : $statusStr" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Version             : $scriptVersion" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Threshold Parameter : -Older $Older ($cutoffStr)" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Archived Deleted    : $deletedCount" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Archived Preserved  : $archivedKept" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Active Skipped      : $activeIgnored" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Estimated Space Free: $mbFreed MB" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Log File            : $auditLog" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Timestamp           : $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "==========================================================================" -Level SUMMARY
 
 } catch {
-  Write-ToolLog -Message "Execution error: $($_.Exception.Message)" -Level ERROR
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Execution error: $($_.Exception.Message)" -Level ERROR
   throw $_
 }

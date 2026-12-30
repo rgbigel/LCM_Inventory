@@ -10,7 +10,7 @@
   Path: LCM_Inventory/tools/Sync-GeminiInbox.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
 .PARAMETER InboxPath
   Path to the Google Drive inbox folder. Defaults to 'D:\GDrive\LCM\INBOX'.
 .PARAMETER ArchivePath
@@ -89,25 +89,7 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
 }
 $script:ActiveLogFile = $LogFile
 
-function Write-ToolLog {
-  param(
-    [string]$Message,
-    [ValidateSet('INFO', 'ACTION', 'DEBUG', 'WARN', 'ERROR', 'SUMMARY')]
-    [string]$Level = 'INFO'
-  )
-  $stamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $line = "[$stamp] [$Level] $Message"
-  Add-Content -LiteralPath $script:ActiveLogFile -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue
-
-  switch ($Level) {
-    'ERROR'   { Write-Host $line -ForegroundColor Red }
-    'WARN'    { Write-Host $line -ForegroundColor Yellow }
-    'ACTION'  { Write-Host $line -ForegroundColor Green }
-    'SUMMARY' { Write-Host $line -ForegroundColor Cyan }
-    'DEBUG'   { }
-    Default   { Write-Host $line -ForegroundColor Gray }
-  }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 # Ensure directories exist
 $ackPath = Join-Path $InboxPath 'acks'
@@ -124,7 +106,7 @@ $pmPath = Join-Path $workspaceRoot 'LCM_Inventory\modules\ProposalManager.psm1'
 if (Test-Path -LiteralPath $pmPath) {
   Import-Module -Name $pmPath -Force
 } else {
-  Write-ToolLog -Message "ProposalManager module not found at: $pmPath" -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Line -Message "ProposalManager module not found at: $pmPath" -Level ERROR
   throw "ProposalManager module missing."
 }
 
@@ -132,7 +114,7 @@ $iwPath = Join-Path $workspaceRoot 'LCM_Inventory\modules\InboxWatcher.psm1'
 if (Test-Path -LiteralPath $iwPath) {
   Import-Module -Name $iwPath -Force
 } else {
-  Write-ToolLog -Message "InboxWatcher module not found at: $iwPath" -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Line -Message "InboxWatcher module not found at: $iwPath" -Level ERROR
   throw "InboxWatcher module missing."
 }
 
@@ -142,7 +124,7 @@ if (Test-Path -LiteralPath $iwPath) {
 function Invoke-InboxIntakeCycle {
   $logCallback = {
     param([string]$Msg, [string]$Lvl)
-    Write-ToolLog -Message $Msg -Level $Lvl
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Line -Message $Msg -Level $Lvl
   }
 
   $outcomes = @(Invoke-TwoPhaseInboxIntake -InboxPath $InboxPath `
@@ -177,14 +159,14 @@ if (-not $Watch) {
   Write-Host " Log File       : $LogFile" -ForegroundColor Gray
   Write-Host "==========================================================================" -ForegroundColor Cyan
 } else {
-  Write-ToolLog -Message "Starting continuous watcher loop on $InboxPath (polling every $($IntervalSeconds)s)..." -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Line -Message "Starting continuous watcher loop on $InboxPath (polling every $($IntervalSeconds)s)..." -Level INFO
   try {
     while ($true) {
       $c = Invoke-InboxIntakeCycle
       Start-Sleep -Seconds $IntervalSeconds
     }
   } catch {
-    Write-ToolLog -Message "Watcher terminated: $($_.Exception.Message)" -Level WARN
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Line -Message "Watcher terminated: $($_.Exception.Message)" -Level WARN
   }
 }
 

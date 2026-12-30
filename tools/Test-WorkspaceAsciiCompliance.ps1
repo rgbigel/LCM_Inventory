@@ -8,7 +8,7 @@
   Path: LCM_Inventory/tools/Test-WorkspaceAsciiCompliance.ps1
   Authors: Rolf, Workspace_AI Engine
   Version: 11.0.0
-  Date: 2026-12-14 00:00:00
+  Date: 2026-12-30 19:58:10
 .PARAMETER SearchPath
   Root path to scan. Defaults to Git_Repositories.
 .PARAMETER Fix
@@ -55,22 +55,12 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
   $LogFile = Join-Path $logDir ("{0}-{1}.log" -f $scriptName, (Get-Date -Format 'yyyyMMdd_HHmmss'))
 }
 
-function Write-ToolLog {
-  param([string]$Message, [string]$Level = 'INFO')
-  $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss.fff')
-  $entry = "[{0}] [{1}] {2}" -f $ts, $Level, $Message
-  Add-Content -Path $LogFile -Value $entry -Encoding UTF8
-  switch ($Level) {
-    'ERROR' { Write-Host $Message -ForegroundColor Red }
-    'WARN'  { Write-Host $Message -ForegroundColor Yellow }
-    default { Write-Host $Message }
-  }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " WORKSPACE ASCII COMPLIANCE & MOJIBAKE AUDITOR (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message " Search Path: $SearchPath (Fix: $Fix)" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message " WORKSPACE ASCII COMPLIANCE & MOJIBAKE AUDITOR (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message " Search Path: $SearchPath (Fix: $Fix)" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "==========================================================================" -Level INFO
 
 $files = @(Get-ChildItem -Path $SearchPath -Recurse -File -Include *.ps1,*.psm1,*.cmd,*.bat |
   Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.FullName -notmatch '\\\.venv\\' })
@@ -84,17 +74,17 @@ foreach ($f in $files) {
   
   if ($hasNonAscii) {
     $nonAsciiCount++
-    Write-ToolLog -Message "Non-ASCII characters detected in: $($f.FullName)" -Level WARN
+    Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Non-ASCII characters detected in: $($f.FullName)" -Level WARN
     
     if ($Fix) {
       $text = [System.Text.Encoding]::UTF8.GetString($bytes)
       $clean = ($text -replace '[^\x00-\x7F]', '-')
       [System.IO.File]::WriteAllText($f.FullName, $clean, [System.Text.UTF8Encoding]::new($false))
-      Write-ToolLog -Message "Sanitized file: $($f.FullName)" -Level INFO
+      Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Sanitized file: $($f.FullName)" -Level INFO
       $fixedCount++
     }
   }
 }
 
-Write-ToolLog -Message "Scan complete. Total files: $($files.Count). Non-ASCII files: $nonAsciiCount (Fixed: $fixedCount)" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Scan complete. Total files: $($files.Count). Non-ASCII files: $nonAsciiCount (Fixed: $fixedCount)" -Level INFO
 Write-Host "`n✓ ASCII compliance scan completed ($($files.Count) files scanned). Non-ASCII files: $nonAsciiCount." -ForegroundColor $(if ($nonAsciiCount -eq 0) { 'Green' } else { 'Yellow' })

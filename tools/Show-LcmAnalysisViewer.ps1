@@ -8,7 +8,7 @@
   Path: tools/Show-LcmAnalysisViewer.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
 .PARAMETER ReportPath
   Path to the Level 1 JSON evidence report.
 .PARAMETER OutputPath
@@ -105,18 +105,7 @@ if ([string]::IsNullOrWhiteSpace($OutputPath)) {
   $OutputPath = Join-Path $artifactDirectory ((Split-Path -Path $ReportPath -LeafBase) + '.html')
 }
 
-function Write-AnalysisLog {
-  param(
-    [Parameter(Mandatory = $true)]
-    [string]$Message,
-
-    [ValidateSet('INFO', 'PASS', 'WARN', 'ERROR')]
-    [string]$Level = 'INFO'
-  )
-
-  $timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-  Add-Content -LiteralPath $logPath -Value "[$timestamp] [$Level] $Message" -Encoding utf8
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 function ConvertTo-HtmlSafe {
   param(
@@ -146,7 +135,7 @@ function Get-PropertyValue {
 }
 
 $logPath = Join-Path $logDirectory "$scriptName-$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
-Write-AnalysisLog -Message "Loading Level 1 report from $ReportPath."
+Write-LogMessage -LogFile $logPath -Message "Loading Level 1 report from $ReportPath."
 
 if (-not (Test-Path -LiteralPath $ReportPath -PathType Leaf)) {
   throw "Level 1 JSON evidence report not found: $ReportPath"
@@ -613,12 +602,12 @@ if (-not [string]::IsNullOrWhiteSpace($outputDirectory)) {
 }
 
 [System.IO.File]::WriteAllText($OutputPath, $html, [System.Text.UTF8Encoding]::new($false))
-Write-AnalysisLog -Message "Rendered $($elements.Count) functional elements to $OutputPath." -Level PASS
+Write-LogMessage -LogFile $logPath -Message "Rendered $($elements.Count) functional elements to $OutputPath." -Level PASS
 Write-Host "Rendered LCM Analysis Viewer dashboard: $OutputPath" -ForegroundColor Green
 
 if (-not $NoLaunch) {
   Import-Module -Name (Join-Path $repositoryRoot 'modules\LcmStandardDisplay.psm1') -Force
   $snapshotId = Publish-LcmEvidenceSnapshot -Path $OutputPath
   Open-LcmStandardDisplay -DisplayId snapshot -SnapshotId $snapshotId -Pane:$Pane
-  Write-AnalysisLog -Message "Launched HTML dashboard: $OutputPath." -Level INFO
+  Write-LogMessage -LogFile $logPath -Message "Launched HTML dashboard: $OutputPath." -Level INFO
 }

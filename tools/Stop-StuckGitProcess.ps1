@@ -8,7 +8,7 @@
   Path: LCM_Inventory/tools/Stop-StuckGitProcess.ps1
   Authors: Rolf, Workspace_AI Engine
   Version: 11.0.0
-  Date: 2026-12-14 00:00:00
+  Date: 2026-12-30 19:58:10
 .PARAMETER Help
   Displays parameter reference.
 .EXAMPLE
@@ -49,21 +49,11 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
   $LogFile = Join-Path $logDir ("{0}-{1}.log" -f $scriptName, (Get-Date -Format 'yyyyMMdd_HHmmss'))
 }
 
-function Write-ToolLog {
-  param([string]$Message, [string]$Level = 'INFO')
-  $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss.fff')
-  $entry = "[{0}] [{1}] {2}" -f $ts, $Level, $Message
-  Add-Content -Path $LogFile -Value $entry -Encoding UTF8
-  switch ($Level) {
-    'ERROR' { Write-Host $Message -ForegroundColor Red }
-    'WARN'  { Write-Host $Message -ForegroundColor Yellow }
-    default { Write-Host $Message }
-  }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " STUCK GIT PROCESS & LOCK TERMINATOR (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message " STUCK GIT PROCESS & LOCK TERMINATOR (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "==========================================================================" -Level INFO
 
 $stuckProcNames = @('git', 'git-credential-manager', 'git-remote-https', 'ssh-agent')
 $killedCount = 0
@@ -73,10 +63,10 @@ foreach ($procName in $stuckProcNames) {
   foreach ($p in $procs) {
     try {
       Stop-Process -Id $p.Id -Force
-      Write-ToolLog -Message "Terminated process: $($p.ProcessName) (PID: $($p.Id))" -Level INFO
+      Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Terminated process: $($p.ProcessName) (PID: $($p.Id))" -Level INFO
       $killedCount++
     } catch {
-      Write-ToolLog -Message "Could not terminate process $($p.ProcessName): $_" -Level WARN
+      Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Could not terminate process $($p.ProcessName): $_" -Level WARN
     }
   }
 }
@@ -87,12 +77,12 @@ $locksRemoved = 0
 foreach ($lock in $staleLocks) {
   try {
     Remove-Item -Path $lock.FullName -Force
-    Write-ToolLog -Message "Removed stale git lock: $($lock.FullName)" -Level INFO
+    Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Removed stale git lock: $($lock.FullName)" -Level INFO
     $locksRemoved++
   } catch {
-    Write-ToolLog -Message "Could not remove lock $($lock.FullName): $_" -Level WARN
+    Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Could not remove lock $($lock.FullName): $_" -Level WARN
   }
 }
 
-Write-ToolLog -Message "Git unlock completed. Processes terminated: $killedCount, Locks removed: $locksRemoved" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Git unlock completed. Processes terminated: $killedCount, Locks removed: $locksRemoved" -Level INFO
 Write-Host "✓ Terminated $killedCount stuck git processes and cleared $locksRemoved lockfiles." -ForegroundColor Green

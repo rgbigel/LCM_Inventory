@@ -21,7 +21,7 @@
   Path: LCM_Inventory/tools/Show-ToolsExplorer.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
   Implementation Choices (BUG-429): header corrected to the current dispatch (DO daemon, no Invoke-InteractiveDesktop,
   no elevation from the Admin column) and the staged edits.
   Implementation Choices (CRP-382 S4): the page is written without tool rows (cards, dropdown options and
@@ -193,20 +193,9 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
   $LogFile = Join-Path $logDir "$($scriptName)-$timestampStr.log"
 }
 
-function Write-ToolLog {
-  [CmdletBinding()]
-  param(
-    [Parameter(Mandatory = $true)]
-    [string]$Message,
-    [ValidateSet('INFO', 'ACTION', 'DEBUG', 'WARN', 'ERROR')]
-    [string]$Level = 'INFO'
-  )
-  $stamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $line = "[$stamp] [$Level] $Message"
-  Add-Content -LiteralPath $LogFile -Value $line -Encoding UTF8
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-Write-ToolLog -Message "Initializing $scriptName v$scriptVersion..." -Level INFO
+Write-LogMessage -LogFile $LogFile -Message "Initializing $scriptName v$scriptVersion..." -Level INFO
 
 # ------------------------------------------------------------------------------
 # 2. Register lcm:// Custom Protocol Handler (HKCU)
@@ -225,9 +214,9 @@ try {
   $protocolScript = Join-Path $toolsDir 'Invoke-LcmProtocol.ps1'
   $handlerCmd = "pwsh.exe -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -File `"$protocolScript`" `"%1`""
   Set-ItemProperty -Path $cmdPath -Name "(Default)" -Value $handlerCmd -ErrorAction SilentlyContinue
-  Write-ToolLog -Message "Verified lcm:// URI protocol registration in HKCU." -Level DEBUG
+  Write-LogMessage -LogFile $LogFile -Message "Verified lcm:// URI protocol registration in HKCU." -Level DEBUG
 } catch {
-  Write-ToolLog -Message "Notice: Protocol handler check: $_" -Level DEBUG
+  Write-LogMessage -LogFile $LogFile -Message "Notice: Protocol handler check: $_" -Level DEBUG
 }
 
 # ------------------------------------------------------------------------------
@@ -323,7 +312,7 @@ $generatedHtmlPath = Build-LcmToolIndexHtml `
   -Filter $Filter `
   -Version $scriptVersion
 
-Write-ToolLog -Message "Interactive HTML dashboard generated: $generatedHtmlPath" -Level ACTION
+Write-LogMessage -LogFile $LogFile -Message "Interactive HTML dashboard generated: $generatedHtmlPath" -Level ACTION
 
 # ------------------------------------------------------------------------------
 # 6. Launch Browser on Interactive Desktop unless -NoLaunch
@@ -342,7 +331,7 @@ if (-not $NoLaunch) {
     Env = $Env
     Filter = $Filter
   }
-  Write-ToolLog -Message 'Launched Tool Explorer through the port 9876 HTTP Standard Display.' -Level ACTION
+  Write-LogMessage -LogFile $LogFile -Message 'Launched Tool Explorer through the port 9876 HTTP Standard Display.' -Level ACTION
 }
 
-Write-ToolLog -Message "$scriptName completed successfully." -Level INFO
+Write-LogMessage -LogFile $LogFile -Message "$scriptName completed successfully." -Level INFO

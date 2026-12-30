@@ -11,7 +11,7 @@
   Path: General_Tools\Sync-ToolSymlinks.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
 .PARAMETER Force
   Overwrites or replaces existing symbolic links without confirmation.
 .PARAMETER ShowAll
@@ -91,45 +91,16 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
 $script:ActiveLogFile = $LogFile
 $script:ShowDetails = $ShowAll
 
-function Write-ToolLog {
-  param(
-    [AllowEmptyString()]
-    [string]$Message = "",
-    [ValidateSet("INFO", "WARN", "ERROR", "DEBUG", "ACTION", "SUMMARY")]
-    [string]$Level = "INFO",
-    [switch]$ConsoleOnly,
-    [switch]$LogOnly
-  )
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-  $timeHeader = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $logEntry = "[$timeHeader] [$Level] $Message"
-
-  if (-not $ConsoleOnly -and -not [string]::IsNullOrWhiteSpace($script:ActiveLogFile)) {
-    try {
-      Add-Content -LiteralPath $script:ActiveLogFile -Value $logEntry -Encoding UTF8 -ErrorAction SilentlyContinue
-    } catch {}
-  }
-
-  if (-not $LogOnly) {
-    switch ($Level) {
-      "ERROR"   { Write-Host "  [!] $Message" -ForegroundColor Red }
-      "WARN"    { Write-Host "  [*] $Message" -ForegroundColor Yellow }
-      "ACTION"  { Write-Host "  -> $Message" -ForegroundColor Cyan }
-      "SUMMARY" { Write-Host "  [SUMMARY] $Message" -ForegroundColor Green }
-      "DEBUG"   { if ($script:ShowDetails) { Write-Host "  [d] $Message" -ForegroundColor DarkGray } }
-      default   { Write-Host $Message }
-    }
-  }
-}
-
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " DYNAMIC TOOL SYMLINK SYNCHRONIZER (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message " Workspace Root: $workspaceRoot" -Level INFO
-Write-ToolLog -Message " Links Hub     : $linksDir" -Level INFO
-Write-ToolLog -Message " Internal Hub  : $internalDir" -Level INFO
-Write-ToolLog -Message " Audit Log     : $LogFile" -Level INFO
-Write-ToolLog -Message " Mode          : Dynamic Catalog Discovery (Zero Static Tables)" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " DYNAMIC TOOL SYMLINK SYNCHRONIZER (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Workspace Root: $workspaceRoot" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Links Hub     : $linksDir" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Internal Hub  : $internalDir" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Audit Log     : $LogFile" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Mode          : Dynamic Catalog Discovery (Zero Static Tables)" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level INFO
 
 # ------------------------------------------------------------------------------
 # 2. Dynamic Catalog Discovery
@@ -143,7 +114,7 @@ if (Test-Path -LiteralPath $modulePath) {
 }
 
 if (-not $catalogData -or $catalogData.Count -eq 0) {
-  Write-ToolLog -Message "Error: Unable to load tool catalog data. Running Update-ToolCatalog..." -Level WARN
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Error: Unable to load tool catalog data. Running Update-ToolCatalog..." -Level WARN
   $updateScript = Join-Path $toolsDir 'Update-ToolCatalog.ps1'
   if (Test-Path -LiteralPath $updateScript) {
     & $updateScript -Silent
@@ -152,7 +123,7 @@ if (-not $catalogData -or $catalogData.Count -eq 0) {
 }
 
 if (-not $catalogData) {
-  Write-ToolLog -Message "Failed to obtain tool catalog. Aborting." -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Failed to obtain tool catalog. Aborting." -Level ERROR
   return
 }
 
@@ -175,12 +146,12 @@ try {
 
     # Skip tools that natively reside in LCM_Inventory/tools directory (not symlinks)
     if ($targetFullPath.ToLowerInvariant() -eq $nativePath.ToLowerInvariant()) {
-      Write-ToolLog -Message "Native platform tool detected: $($tool.Name)" -Level DEBUG
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Native platform tool detected: $($tool.Name)" -Level DEBUG
       continue
     }
 
     if (-not (Test-Path -LiteralPath $targetFullPath)) {
-      Write-ToolLog -Message "Target does not exist on disk: $targetFullPath (skipping $($tool.Name))" -Level WARN
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Target does not exist on disk: $targetFullPath (skipping $($tool.Name))" -Level WARN
       continue
     }
 
@@ -194,7 +165,7 @@ try {
         if ($currentTarget -eq $targetFullPath -or $currentTarget -eq $tool.RelativePath) {
           $needsCreation = $false
           $skippedCount++
-          Write-ToolLog -Message "Verified existing link: $($tool.Name) -> $($tool.RelativePath)" -Level DEBUG
+          Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Verified existing link: $($tool.Name) -> $($tool.RelativePath)" -Level DEBUG
         }
       }
       if ($needsCreation -and ($Force -or $item.LinkType -eq 'SymbolicLink')) {
@@ -205,7 +176,7 @@ try {
     if ($needsCreation) {
       if ($PSCmdlet.ShouldProcess($linkPath, "Create Symbolic Link -> $targetFullPath")) {
         New-Item -ItemType SymbolicLink -Path $linkPath -Target $targetFullPath -Force | Out-Null
-        Write-ToolLog -Message "Linked: $($tool.Name) -> $($tool.RelativePath)" -Level ACTION
+        Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Linked: $($tool.Name) -> $($tool.RelativePath)" -Level ACTION
         $createdCount++
       }
     }
@@ -227,7 +198,7 @@ try {
     }
 
     if (-not $targetExists -or -not $activeLinkNames.Contains($symlink.Name)) {
-      Write-ToolLog -Message "Purging orphaned/stale symlink: $($symlink.Name) (Target: $targetPath)" -Level ACTION
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Purging orphaned/stale symlink: $($symlink.Name) (Target: $targetPath)" -Level ACTION
       Remove-Item -LiteralPath $symlink.FullName -Force -ErrorAction SilentlyContinue
       $purgedCount++
     }
@@ -238,24 +209,24 @@ try {
   # ----------------------------------------------------------------------------
   $updateScript = Join-Path $internalDir 'Update-ToolCatalog.ps1'
   if (Test-Path -LiteralPath $updateScript) {
-    Write-ToolLog -Message "Synchronizing LCM_Inventory/Cmd/ command trampolines and catalog metadata..." -Level ACTION
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Synchronizing LCM_Inventory/Cmd/ command trampolines and catalog metadata..." -Level ACTION
     & $updateScript -Silent
   }
 } catch {
   $execStatus = "FAILED"
-  Write-ToolLog -Message "Execution encountered an error: $_" -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Execution encountered an error: $_" -Level ERROR
 } finally {
   $now = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  Write-ToolLog -Message "" -Level INFO
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
-  Write-ToolLog -Message " [SUMMARY] $scriptName (v$($scriptVersion))" -Level SUMMARY
-  Write-ToolLog -Message " Status    : $execStatus" -Level SUMMARY
-  Write-ToolLog -Message " Created   : $createdCount" -Level SUMMARY
-  Write-ToolLog -Message " Unchanged : $skippedCount" -Level SUMMARY
-  Write-ToolLog -Message " Purged    : $purgedCount" -Level SUMMARY
-  Write-ToolLog -Message " Timestamp : $now" -Level SUMMARY
-  Write-ToolLog -Message " Log File  : $LogFile" -Level SUMMARY
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "" -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " [SUMMARY] $scriptName (v$($scriptVersion))" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Status    : $execStatus" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Created   : $createdCount" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Unchanged : $skippedCount" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Purged    : $purgedCount" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Timestamp : $now" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message " Log File  : $LogFile" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level SUMMARY
 }
 
 

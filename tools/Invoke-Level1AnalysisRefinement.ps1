@@ -9,7 +9,7 @@
   Path: tools/Invoke-Level1AnalysisRefinement.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
 #>
 
 [CmdletBinding()]
@@ -363,10 +363,7 @@ if (Test-Path -LiteralPath $OutputPath -PathType Leaf) {
 }
 
 $logPath = Join-Path $logDirectory "$scriptName-$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
-function Write-AnalysisLog {
-  param([string]$Message, [ValidateSet('INFO', 'PASS', 'WARN', 'ERROR')][string]$Level = 'INFO')
-  Add-Content -LiteralPath $logPath -Value ('[{0}] [{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Level, $Message) -Encoding utf8
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 $baseline = Get-Content -LiteralPath $baselinePath -Raw -Encoding utf8 | ConvertFrom-Json -ErrorAction Stop
 $baselineHash = (Get-FileHash -LiteralPath $baselinePath -Algorithm SHA256).Hash
@@ -378,7 +375,7 @@ $sourceCache = @{}
 $parseLimitations = @()
 foreach ($sourcePath in @($baseline.elements.source_file | Sort-Object -Unique)) {
   if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
-    Write-AnalysisLog -Message "Source file no longer exists and retains baseline-only evidence: $sourcePath" -Level WARN
+    Write-LogMessage -LogFile $logPath -Message "Source file no longer exists and retains baseline-only evidence: $sourcePath" -Level WARN
     continue
   }
 
@@ -390,7 +387,7 @@ foreach ($sourcePath in @($baseline.elements.source_file | Sort-Object -Unique))
     throw "Source file failed PowerShell parsing: $sourcePath"
   }
   if (@($parseErrors).Count -gt 0) {
-    Write-AnalysisLog -Message "Retaining AST analysis with unresolved cross-file type references: $sourcePath" -Level WARN
+    Write-LogMessage -LogFile $logPath -Message "Retaining AST analysis with unresolved cross-file type references: $sourcePath" -Level WARN
     $parseLimitations += [pscustomobject]@{
       source_file = $sourcePath
       limitation = 'unresolved-cross-file-type-reference'
@@ -674,7 +671,7 @@ $report = [ordered]@{
 $outputDirectory = Split-Path -Path $OutputPath -Parent
 $null = New-Item -ItemType Directory -Path $outputDirectory -Force
 [System.IO.File]::WriteAllText($OutputPath, ($report | ConvertTo-Json -Depth 16), [System.Text.UTF8Encoding]::new($false))
-Write-AnalysisLog -Message "Generated $($definition.run_id) with $($counts.public_parameter_gates) public parameter gates." -Level PASS
+Write-LogMessage -LogFile $logPath -Message "Generated $($definition.run_id) with $($counts.public_parameter_gates) public parameter gates." -Level PASS
 
 Write-Host "[SUMMARY] Tool: $scriptName"
 Write-Host "[SUMMARY] Version: $scriptVersion"

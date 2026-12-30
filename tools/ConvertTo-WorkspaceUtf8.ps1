@@ -8,7 +8,7 @@
   Path: LCM_Inventory/tools/ConvertTo-WorkspaceUtf8.ps1
   Authors: Rolf, Workspace_AI Engine
   Version: 11.0.0
-  Date: 2026-12-14 00:00:00
+  Date: 2026-12-30 19:58:10
 .PARAMETER SearchPath
   Root path to convert. Defaults to Git_Repositories.
 .PARAMETER Help
@@ -52,22 +52,12 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
   $LogFile = Join-Path $logDir ("{0}-{1}.log" -f $scriptName, (Get-Date -Format 'yyyyMMdd_HHmmss'))
 }
 
-function Write-ToolLog {
-  param([string]$Message, [string]$Level = 'INFO')
-  $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss.fff')
-  $entry = "[{0}] [{1}] {2}" -f $ts, $Level, $Message
-  Add-Content -Path $LogFile -Value $entry -Encoding UTF8
-  switch ($Level) {
-    'ERROR' { Write-Host $Message -ForegroundColor Red }
-    'WARN'  { Write-Host $Message -ForegroundColor Yellow }
-    default { Write-Host $Message }
-  }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " UTF-8 NO-BOM STANDARDIZATION RUNNER (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message " Target Root: $SearchPath" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message " UTF-8 NO-BOM STANDARDIZATION RUNNER (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message " Target Root: $SearchPath" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "==========================================================================" -Level INFO
 
 $files = @(Get-ChildItem -Path $SearchPath -Recurse -File -Include *.ps1,*.psm1,*.cmd,*.bat,*.json,*.md |
   Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.FullName -notmatch '\\\.venv\\' })
@@ -84,13 +74,13 @@ foreach ($f in $files) {
     if ($hasBom) {
       $text = $text.TrimStart([char]0xFEFF)
       [System.IO.File]::WriteAllText($f.FullName, $text, $utf8NoBom)
-      Write-ToolLog -Message "Stripped BOM: $($f.FullName)" -Level INFO
+      Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Stripped BOM: $($f.FullName)" -Level INFO
       $convertedCount++
     }
   } catch {
-    Write-ToolLog -Message "Could not process $($f.FullName): $_" -Level WARN
+    Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Could not process $($f.FullName): $_" -Level WARN
   }
 }
 
-Write-ToolLog -Message "Conversion complete. Files scanned: $($files.Count), BOMs stripped: $convertedCount" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Conversion complete. Files scanned: $($files.Count), BOMs stripped: $convertedCount" -Level INFO
 Write-Host "✓ UTF-8 scan complete ($($files.Count) files scanned). Standardized $convertedCount files." -ForegroundColor Green

@@ -10,7 +10,7 @@
   Path: LCM_Inventory\tools\Archive-Conversations.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:46:08
   Implementation Choices (CRP-366): Python runs on the registered interpreter (Get-LcmRuntimePath, RULE-PY-010).
 .PARAMETER Older
   Number of newest conversations to preserve active (not archived). Default is 1 (leaves latest active).
@@ -110,25 +110,9 @@ if (-not (Test-Path -Path $logDir)) {
 $dateStamp = (Get-Date).ToString("yyyyMMdd")
 $auditLog = Join-Path $logDir "$($scriptName)-$dateStamp.log"
 
-function Write-ToolLog {
-  [CmdletBinding()]
-  param(
-    [Parameter(Mandatory = $true)]
-    [string]$Message,
-    [ValidateSet('INFO', 'ACTION', 'WARN', 'ERROR', 'SUMMARY')]
-    [string]$Level = 'INFO'
-  )
-  $stamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $line = "[$stamp] [$Level] $Message"
-  Add-Content -LiteralPath $auditLog -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue
-  if ($Level -eq 'ERROR') { Write-Host $line -ForegroundColor Red }
-  elseif ($Level -eq 'WARN') { Write-Host $line -ForegroundColor Yellow }
-  elseif ($Level -eq 'ACTION') { Write-Host $line -ForegroundColor Green }
-  elseif ($Level -eq 'SUMMARY') { Write-Host $line -ForegroundColor Cyan }
-  else { Write-Host $line -ForegroundColor Gray }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-Write-ToolLog -Message "Executing $scriptName v$scriptVersion (Preserve Newest: $Older, DryRun: $DryRun)..." -Level INFO
+Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Executing $scriptName v$scriptVersion (Preserve Newest: $Older, DryRun: $DryRun)..." -Level INFO
 
 # ------------------------------------------------------------------------------
 # 2. Main Execution Block
@@ -149,7 +133,7 @@ try {
     New-Item -Path $annotationsDir -ItemType Directory -Force | Out-Null
   }
 
-  Write-ToolLog -Message "Connecting to conversation database: $dbPath" -Level INFO
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Connecting to conversation database: $dbPath" -Level INFO
 
   # Fetch conversation list sorted by last_modified_time DESC
   $pyQuery = @"
@@ -186,10 +170,10 @@ print(json.dumps(rows))
   }
 
   $totalCount = $convList.Count
-  Write-ToolLog -Message "Discovered $totalCount total conversations." -Level INFO
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Discovered $totalCount total conversations." -Level INFO
 
   if ($totalCount -eq 0) {
-    Write-ToolLog -Message "No conversations found to process." -Level WARN
+    Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "No conversations found to process." -Level WARN
     return
   }
 
@@ -205,7 +189,7 @@ print(json.dumps(rows))
   }
 
   $unarchivedIds = [System.Collections.Generic.List[string]]::new()
-  Write-ToolLog -Message "Preserving newest $preservedCount conversation(s) active." -Level INFO
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Preserving newest $preservedCount conversation(s) active." -Level INFO
   if ($preservedCount -gt 0) {
     foreach ($p in $preservedList) {
       $dispTitle = if ($p.title.Length -gt 45) { $p.title.Substring(0, 42) + '...' } else { $p.title }
@@ -215,17 +199,17 @@ print(json.dumps(rows))
       if (Test-Path -LiteralPath $pbtxtPath) {
         $pContent = [System.IO.File]::ReadAllText($pbtxtPath, [System.Text.Encoding]::UTF8)
         if ($pContent -match 'archived:\s*true') {
-          Write-ToolLog -Message "  [RESTORING TO ACTIVE] $($p.id) - $dispTitle (Within newest $Older)" -Level ACTION
+          Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "  [RESTORING TO ACTIVE] $($p.id) - $dispTitle (Within newest $Older)" -Level ACTION
           if (-not $DryRun) {
             $pContent = $pContent -replace 'archived:\s*true', 'archived:false'
             [System.IO.File]::WriteAllText($pbtxtPath, $pContent, [System.Text.UTF8Encoding]::new($false))
             $unarchivedIds.Add($p.id)
           }
         } else {
-          Write-ToolLog -Message "  [PRESERVED ACTIVE] $($p.id) - $dispTitle ($($p.last_modified))" -Level INFO
+          Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "  [PRESERVED ACTIVE] $($p.id) - $dispTitle ($($p.last_modified))" -Level INFO
         }
       } else {
-        Write-ToolLog -Message "  [PRESERVED ACTIVE] $($p.id) - $dispTitle ($($p.last_modified))" -Level INFO
+        Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "  [PRESERVED ACTIVE] $($p.id) - $dispTitle ($($p.last_modified))" -Level INFO
       }
     }
   }
@@ -254,12 +238,12 @@ print(json.dumps(rows))
     if ($isAlreadyArchived) {
       $alreadyArchivedCount++
       if ($ShowAll) {
-        Write-ToolLog -Message "  [ALREADY ARCHIVED] $id - $dispTitle" -Level INFO
+        Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "  [ALREADY ARCHIVED] $id - $dispTitle" -Level INFO
       }
     } else {
       $archivedCount++
       $newlyArchivedIds.Add($id)
-      Write-ToolLog -Message "  [ARCHIVE TARGET]   $id - $dispTitle ($($t.last_modified))" -Level ACTION
+      Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "  [ARCHIVE TARGET]   $id - $dispTitle ($($t.last_modified))" -Level ACTION
 
       if (-not $DryRun) {
         # Update or create .pbtxt annotation
@@ -281,7 +265,7 @@ print(json.dumps(rows))
 
   # Update conversation_summaries.db FTS table if live execution
   if (-not $DryRun -and ($newlyArchivedIds.Count -gt 0 -or $unarchivedIds.Count -gt 0)) {
-    Write-ToolLog -Message "Updating full-text search index in $dbPath..." -Level INFO
+    Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Updating full-text search index in $dbPath..." -Level INFO
     $idListJson = ($newlyArchivedIds | ConvertTo-Json -Compress)
     $unarchivedListJson = ($unarchivedIds | ConvertTo-Json -Compress)
     $pyUpdate = @"
@@ -307,7 +291,7 @@ if os.path.exists(db):
     & (Get-LcmRuntimePath -Key 'python') -c $pyUpdate
 
     # Notify running Antigravity Hub via Connect-RPC for instant live UI update
-    Write-ToolLog -Message "Broadcasting state to live Antigravity daemon..." -Level INFO
+    Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Broadcasting state to live Antigravity daemon..." -Level INFO
     $pySyncHub = @"
 import urllib.request, json, subprocess, re
 
@@ -346,21 +330,21 @@ except Exception:
 
   $statusStr = if ($DryRun) { "DRY_RUN" } else { "COMPLETED" }
   Write-Host ""
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
-  Write-ToolLog -Message " $($scriptName.ToUpper()) SUMMARY" -Level SUMMARY
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
-  Write-ToolLog -Message " Status             : $statusStr" -Level SUMMARY
-  Write-ToolLog -Message " Version            : $scriptVersion" -Level SUMMARY
-  Write-ToolLog -Message " Total Conversations: $totalCount" -Level SUMMARY
-  Write-ToolLog -Message " Preserved Active   : $preservedCount" -Level SUMMARY
-  Write-ToolLog -Message " Restored to Active : $($unarchivedIds.Count)" -Level SUMMARY
-  Write-ToolLog -Message " Newly Archived     : $archivedCount" -Level SUMMARY
-  Write-ToolLog -Message " Already Archived   : $alreadyArchivedCount" -Level SUMMARY
-  Write-ToolLog -Message " Log File           : $auditLog" -Level SUMMARY
-  Write-ToolLog -Message " Timestamp          : $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))" -Level SUMMARY
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " $($scriptName.ToUpper()) SUMMARY" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Status             : $statusStr" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Version            : $scriptVersion" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Total Conversations: $totalCount" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Preserved Active   : $preservedCount" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Restored to Active : $($unarchivedIds.Count)" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Newly Archived     : $archivedCount" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Already Archived   : $alreadyArchivedCount" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Log File           : $auditLog" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message " Timestamp          : $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))" -Level SUMMARY
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "==========================================================================" -Level SUMMARY
 
 } catch {
-  Write-ToolLog -Message "Execution error: $($_.Exception.Message)" -Level ERROR
+  Write-LogMessage -LogFile $auditLog -HostStyle Line -Message "Execution error: $($_.Exception.Message)" -Level ERROR
   throw $_
 }

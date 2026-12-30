@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Implementation.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 11.0.0
 Status: Authoritative Implementation  
-Date: 2026-12-30 13:44:25  
+Date: 2026-12-30 19:59:51  
 
 ---
 
@@ -1417,3 +1417,15 @@ Read from `src/do/daemon.go` and `tools/lcm_data_service.py`. State-changing met
 ## DoT launchers (BUG-391)
 
 `tools/Update-ToolCatalog.ps1` owns `DoT`. A launcher is generated from its catalog row by file type: `.ps1` through `pwsh`, `.py` through the registered Python, `.cmd` through `call`, `.reg` through `regedit`, `.lnk` through `start`; manual instructions (`.txt`) get none. Hand-written gateways (`do`, `run`, `ShowCrpDates`, `RenameProposal`, `do.exe`) are rows of type `Gateway`: kept, never regenerated. Every catalog update reports missing targets and unowned launchers (`modules/LcmDotIntegrity.psm1`).
+
+### Shared logging, group one (CRP-487, 2026-12-30 19:46:40)
+
+`Archive-Clean`, `Archive-Conversations`, `Complete-ToolDocumentation`, `Format-LcmMarkdownDiagrams` and `Remove-LcmShortName`
+log through `LCM_Shared/Modules/Logging.psm1`; they have no log function of their own.
+
+### Shared logging, remaining tools (CRP-487, 2026-12-30 19:59:51)
+
+The other tools with a local log function log through `LCM_Shared/Modules/Logging.psm1` too. Left as they are, because
+they are reports, records or console timing rather than this log format: `APPLY`, `Invoke-MacriumDailyBcrBaseline` and
+`Invoke-MacriumMountWorker` (a log file per entry), `Show-FailureAnalysis` (JSON records), `Test-Guardrail`,
+`Start-MacriumDailyBackup`, `Show-LcmControl`, and the ledger lines that push, GoodNight and the review tools append.

@@ -5,8 +5,8 @@ Purpose: Move the remaining tools to the shared logging
 Path: LCM_Inventory/docs/Proposals/487_CRP-Move-the-remaining-tools-to-the-shared-logging/Specification CRP-487.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
-Date: 2026-12-30 09:18:07
+Status: In Review  
+Date: 2026-12-30 19:46:40
 
 ```yaml
 CRP-ID: CRP-487
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 09:18:07
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 5
 App-ID: None
 ```
@@ -30,12 +30,14 @@ Carried from CRP-485: about 90 local log function definitions, 53 of them Write-
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+Contract accepted by the operator 2026-12-30 (one group first). The PowerShell tools with own log code log through
+`LCM_Shared/Modules/Logging.psm1` and have no local log function.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+- Console output and log file location are unchanged.
+- Every changed script parses; a sample run of each group writes its log.
+- The operator checks group one before the others follow; the riskier tools (push, GoodNight, proposal actions,
+  review result) come last.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+- Python, Go and command files.

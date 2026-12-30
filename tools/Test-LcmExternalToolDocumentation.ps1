@@ -23,7 +23,7 @@ param(
   Path: LCM_Inventory/tools/Test-LcmExternalToolDocumentation.ps1
   Authors: Rolf, Claude
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
   Implementation Choices (BUG-368): an intent executable is compared by its file name (the registered Python
            interpreter is recorded as a full path).
@@ -49,11 +49,7 @@ $inventoryRoot = Split-Path $PSScriptRoot -Parent
 if ([string]::IsNullOrWhiteSpace($WorkspaceRoot)) { $WorkspaceRoot = Split-Path $inventoryRoot -Parent }
 $logDir = Join-Path $inventoryRoot 'logs'
 $logFile = Join-Path $logDir ('Test-LcmExternalToolDocumentation-{0}.log' -f (Get-Date -Format 'yyyyMMdd_HHmmss'))
-function Write-AuditLog([string]$Level, [string]$Message) {
-  $line = '[{0}] [{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Level, $Message
-  if (Test-Path -LiteralPath $logDir) { Add-Content -LiteralPath $logFile -Value $line -Encoding UTF8 }
-  Write-Host $line
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 # 1. documented names (four tables of the External Tools section)
 $installPath = Join-Path $WorkspaceRoot 'LCM_Inventory\install\Installation.md'
@@ -104,9 +100,9 @@ $registered = @($used.Keys | Where-Object { $documented.ContainsKey($_) -and $do
 if ($ShowAll) {
   foreach ($name in ($used.Keys | Sort-Object)) {
     $where = if ($documented.ContainsKey($name)) { $documented[$name] } else { 'UNDOCUMENTED' }
-    Write-AuditLog 'INFO' ('{0,-28} {1,-14} first seen: {2}' -f $name, $where, $used[$name])
+    Write-LogMessage -LogFile $logFile -HostStyle Echo -Message ('{0,-28} {1,-14} first seen: {2}' -f $name, $where, $used[$name]) -Level 'INFO'
   }
 }
-foreach ($name in $undocumented) { Write-AuditLog 'WARN' ('Undocumented executable: {0} (first seen: {1})' -f $name, $used[$name]) }
-Write-AuditLog 'SUMMARY' ('Test-LcmExternalToolDocumentation: {0} executables named, {1} undocumented, {2} registered for documentation; log {3}' -f $used.Count, $undocumented.Count, $registered.Count, $logFile)
+foreach ($name in $undocumented) { Write-LogMessage -LogFile $logFile -HostStyle Echo -Message ('Undocumented executable: {0} (first seen: {1})' -f $name, $used[$name]) -Level 'WARN' }
+Write-LogMessage -LogFile $logFile -HostStyle Echo -Message ('Test-LcmExternalToolDocumentation: {0} executables named, {1} undocumented, {2} registered for documentation; log {3}' -f $used.Count, $undocumented.Count, $registered.Count, $logFile) -Level 'SUMMARY'
 exit $(if ($undocumented.Count -eq 0) { 0 } else { 1 })

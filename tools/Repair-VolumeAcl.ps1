@@ -18,7 +18,7 @@
   Path: General_Tools\Repair-VolumeAcl.ps1
   Authors: Rolf, LCM_AI Governance
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
 .PARAMETER TargetVolume
   The drive letter or root path to repair (e.g. 'D:', 'A:', 'E:'). Defaults to 'D:'.
 .PARAMETER SkipFolders
@@ -145,36 +145,7 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
 $script:ActiveLogFile = $LogFile
 $script:ShowDetails = $ShowAll
 
-function Write-ToolLog {
-  param(
-    [AllowEmptyString()]
-    [string]$Message = "",
-    [ValidateSet("INFO", "WARN", "ERROR", "DEBUG", "ACTION", "SUMMARY")]
-    [string]$Level = "INFO",
-    [switch]$ConsoleOnly,
-    [switch]$LogOnly
-  )
-
-  $timeHeader = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $formattedLog = "[$timeHeader] [$Level] $Message"
-
-  if (-not $ConsoleOnly -and -not [string]::IsNullOrWhiteSpace($script:ActiveLogFile)) {
-    try {
-      $formattedLog | Out-File -FilePath $script:ActiveLogFile -Append -Encoding UTF8
-    } catch {}
-  }
-
-  if (-not $LogOnly) {
-    switch ($Level) {
-      "WARN"    { Write-Warning $Message }
-      "ERROR"   { Write-Host "  [ERROR] $Message" -ForegroundColor Red }
-      "DEBUG"   { if ($script:ShowDetails) { Write-Host "  [DEBUG] $Message" -ForegroundColor DarkGray } }
-      "ACTION"  { Write-Host "  -> $Message" -ForegroundColor Green }
-      "SUMMARY" { Write-Host $Message -ForegroundColor Cyan }
-      default   { Write-Host $Message }
-    }
-  }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 # ------------------------------------------------------------------------------
 # 4. Elevation Check & Interactive Dispatch (RULE-PS-011 / RULE-ELEV-002)
@@ -184,15 +155,15 @@ $isElevated = $currentUser.IsInRole([Security.Principal.WindowsBuiltInRole]::Adm
 
 if (-not $isElevated) {
   if ($NoElevation) {
-    Write-ToolLog -Message "Administrator elevation required to repair volume security descriptors." -Level ERROR
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Administrator elevation required to repair volume security descriptors." -Level ERROR
     throw "ElevationRequired: Run Repair-VolumeAcl from an elevated console (or omit -NoElevation)."
   }
 
-  Write-ToolLog -Message "Administrator elevation required to repair NTFS security descriptors on $rootPath." -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Administrator elevation required to repair NTFS security descriptors on $rootPath." -Level INFO
   $scriptPath = $MyInvocation.MyCommand.Path
 
   try {
-    Write-ToolLog -Message "Launching elevated repair worker for $rootPath..." -Level ACTION
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Launching elevated repair worker for $rootPath..." -Level ACTION
     $elevatedArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$scriptPath`"", "-TargetVolume", "`"$normRoot`"", "-FromDispatcher")
     if ($SkipFolders.Count -gt 0) {
       $skipJoined = ($SkipFolders | ForEach-Object { "`"$_`"" }) -join ","
@@ -201,9 +172,9 @@ if (-not $isElevated) {
     if ($ShowAll) { $elevatedArgs += "-ShowAll" }
     if (-not [string]::IsNullOrWhiteSpace($LogFile)) { $elevatedArgs += @("-LogFile", "`"$LogFile`"") }
     $elevatedProc = Start-Process -FilePath "pwsh.exe" -ArgumentList ($elevatedArgs -join " ") -Verb RunAs -PassThru -Wait
-    Write-ToolLog -Message "Elevated volume ACL repair process finished with ExitCode: $($elevatedProc.ExitCode)" -Level ACTION
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Elevated volume ACL repair process finished with ExitCode: $($elevatedProc.ExitCode)" -Level ACTION
   } catch {
-    Write-ToolLog -Message "Elevation request was cancelled or blocked: $($_.ToString())" -Level ERROR
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Elevation request was cancelled or blocked: $($_.ToString())" -Level ERROR
   }
   return
 }
@@ -211,21 +182,21 @@ if (-not $isElevated) {
 # ------------------------------------------------------------------------------
 # 5. Execution (Elevated Context)
 # ------------------------------------------------------------------------------
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " DATA VOLUME ACL REPAIR & SECURITY STANDARD TOOL (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message " Target Volume : $($rootPath)" -Level INFO
-Write-ToolLog -Message " Skip Folders  : $(if ($effectiveSkip.Count -gt 0) { ($effectiveSkip -join ', ') } else { 'None' })" -Level INFO
-Write-ToolLog -Message " Log File      : $($LogFile)" -Level INFO
-Write-ToolLog -Message " Standard      : Quad-Principal AuthorizeMasterUser (AuthUsers, Admins, SYSTEM, $env:USERNAME)" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " DATA VOLUME ACL REPAIR & SECURITY STANDARD TOOL (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " Target Volume : $($rootPath)" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " Skip Folders  : $(if ($effectiveSkip.Count -gt 0) { ($effectiveSkip -join ', ') } else { 'None' })" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " Log File      : $($LogFile)" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " Standard      : Quad-Principal AuthorizeMasterUser (AuthUsers, Admins, SYSTEM, $env:USERNAME)" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "==========================================================================" -Level INFO
 
 if (-not (Test-Path -LiteralPath $rootPath)) {
-  Write-ToolLog -Message "Target volume root not found: $rootPath" -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Target volume root not found: $rootPath" -Level ERROR
   return
 }
 
 # Step 1: Strip DENY rules and apply Quad-Principal on Volume Root
-Write-ToolLog -Message "Step 1: Enforcing Quad-Principal standard on volume root: $rootPath" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Step 1: Enforcing Quad-Principal standard on volume root: $rootPath" -Level INFO
 & icacls.exe "$rootPath" /remove:d Everyone /C 2>&1 | Out-Null
 & icacls.exe "$rootPath" /remove:d Users /C 2>&1 | Out-Null
 & icacls.exe "$rootPath" /remove:d "Authenticated Users" /C 2>&1 | Out-Null
@@ -241,7 +212,7 @@ $processedCount = 0
 $skippedCount = 0
 $reparseCount = 0
 
-Write-ToolLog -Message "Step 2: Processing top-level items on $rootPath..." -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Step 2: Processing top-level items on $rootPath..." -Level INFO
 
 foreach ($item in $topItems) {
   $itemName = $item.Name
@@ -253,14 +224,14 @@ foreach ($item in $topItems) {
     if ($itemName -ieq $pf) { $isSystemSkip = $true; break }
   }
   if ($isSystemSkip -or $itemName -like "*.CBM" -or $itemName -ieq "bootTel.dat") {
-    Write-ToolLog -Message "Skipping system-reserved item: $itemName" -Level DEBUG
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Skipping system-reserved item: $itemName" -Level DEBUG
     $skippedCount++
     continue
   }
 
   # Check user-specified skip list
   if ($effectiveSkip.Contains($itemName)) {
-    Write-ToolLog -Message "Skipping user-excluded folder: $itemName" -Level INFO
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Skipping user-excluded folder: $itemName" -Level INFO
     $skippedCount++
     continue
   }
@@ -268,7 +239,7 @@ foreach ($item in $topItems) {
   # Detect directory link / reparse point
   $isReparse = $item.Attributes.HasFlag([System.IO.FileAttributes]::ReparsePoint)
 
-  Write-ToolLog -Message "Repairing permissions on: $itemName $(if ($isReparse) { '[Link/ReparsePoint]' })" -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Repairing permissions on: $itemName $(if ($isReparse) { '[Link/ReparsePoint]' })" -Level INFO
 
   try {
     if ($isReparse) {
@@ -301,21 +272,21 @@ foreach ($item in $topItems) {
     }
 
     $processedCount++
-    Write-ToolLog -Message "✓ Repaired: $itemName" -Level ACTION
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "✓ Repaired: $itemName" -Level ACTION
   } catch {
-    Write-ToolLog -Message "Failed to repair $($itemName) - $($_.ToString())" -Level WARN
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "Failed to repair $($itemName) - $($_.ToString())" -Level WARN
   }
 }
 
 # ------------------------------------------------------------------------------
 # 6. Summary Output
 # ------------------------------------------------------------------------------
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " [SUMMARY] Tool: $scriptName | Version: $scriptVersion | Status: COMPLETED" -Level SUMMARY
-Write-ToolLog -Message " Target Volume     : $($rootPath)" -Level SUMMARY
-Write-ToolLog -Message " Processed Items   : $($processedCount)" -Level SUMMARY
-Write-ToolLog -Message " Links Repaired: $($reparseCount)" -Level SUMMARY
-Write-ToolLog -Message " Skipped Items     : $($skippedCount)" -Level SUMMARY
-Write-ToolLog -Message " Execution Log     : $($LogFile)" -Level SUMMARY
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " [SUMMARY] Tool: $scriptName | Version: $scriptVersion | Status: COMPLETED" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " Target Volume     : $($rootPath)" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " Processed Items   : $($processedCount)" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " Links Repaired: $($reparseCount)" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " Skipped Items     : $($skippedCount)" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message " Execution Log     : $($LogFile)" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -ErrorLine -Message "==========================================================================" -Level INFO
 

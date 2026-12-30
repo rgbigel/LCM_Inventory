@@ -11,7 +11,7 @@
   Path: LCM_Inventory/tools/Set-GitRoot.ps1
   Authors: Rolf, LCM_AI Engine, Claude
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
   Implementation Choices (CRP-434): a Machine PATH entry that no longer exists and is a version sibling of a declared
   external tool folder (same parent folder, same name up to the first digit, at least 3 characters) is removed, e.g.
   D:\Tools\rg\ripgrep-15.2.0-... after an upgrade to ripgrep-16.0.0-...; other dead PATH entries are left alone.
@@ -99,43 +99,14 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
 $script:ActiveLogFile = $LogFile
 $script:ShowDetails = $ShowAll
 
-function Write-ToolLog {
-  param(
-    [AllowEmptyString()]
-    [string]$Message = "",
-    [ValidateSet("INFO", "WARN", "ERROR", "DEBUG", "ACTION", "SUMMARY")]
-    [string]$Level = "INFO",
-    [switch]$ConsoleOnly,
-    [switch]$LogOnly
-  )
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-  $timeHeader = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $formattedLog = "[$timeHeader] [$Level] $Message"
-
-  if (-not $ConsoleOnly -and -not [string]::IsNullOrWhiteSpace($script:ActiveLogFile)) {
-    try {
-      $formattedLog | Out-File -FilePath $script:ActiveLogFile -Append -Encoding UTF8
-    } catch {}
-  }
-
-  if (-not $LogOnly) {
-    switch ($Level) {
-      "WARN"    { Write-Warning $Message }
-      "ERROR"   { Write-Error $Message }
-      "DEBUG"   { if ($script:ShowDetails) { Write-Host "  [DEBUG] $Message" -ForegroundColor DarkGray } }
-      "ACTION"  { Write-Host "  -> $Message" -ForegroundColor Green }
-      "SUMMARY" { Write-Host $Message -ForegroundColor Cyan }
-      default   { Write-Host $Message }
-    }
-  }
-}
-
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " GIT ROOT & LCM PATH CONFIGURATION TOOL (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message " Git_Root Target: $workspaceRoot" -Level INFO
-Write-ToolLog -Message " Command Hub    : $workspaceRoot\LCM_Inventory\DoT in PATH" -Level INFO
-Write-ToolLog -Message " Audit Log      : $LogFile" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " GIT ROOT & LCM PATH CONFIGURATION TOOL (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " Git_Root Target: $workspaceRoot" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " Command Hub    : $workspaceRoot\LCM_Inventory\DoT in PATH" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " Audit Log      : $LogFile" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level INFO
 
 $lcmCmdPath = Join-Path $workspaceRoot 'LCM_Inventory\DoT'
 $allLcmPaths = @($lcmCmdPath)
@@ -147,10 +118,10 @@ try {
 
   # 1. Update Machine Environment Git_Root and PATH (Requires Elevation)
   if ($isElevated) {
-    Write-ToolLog -Message "Running with Administrator privileges. Updating Machine Git_Root and PATH..." -Level INFO
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Running with Administrator privileges. Updating Machine Git_Root and PATH..." -Level INFO
     [Environment]::SetEnvironmentVariable('Git_Root', $workspaceRoot, 'Machine')
     [Environment]::SetEnvironmentVariable('Git_Root', $workspaceRoot, 'Process')
-    Write-ToolLog -Message "Machine Git_Root set to $workspaceRoot." -Level ACTION
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Machine Git_Root set to $workspaceRoot." -Level ACTION
 
     # Scrub redundant User-scope Git_Root (Machine-scope is exclusive canonical)
     # Note: [Environment]::SetEnvironmentVariable('Git_Root', $null, 'User') coerces $null to "" in PowerShell,
@@ -165,10 +136,10 @@ try {
         $envRegKey.Close()
       }
     } catch {}
-    Write-ToolLog -Message "Physically scrubbed redundant User-scope Git_Root registry value (Machine scope is exclusive canonical)." -Level ACTION
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Physically scrubbed redundant User-scope Git_Root registry value (Machine scope is exclusive canonical)." -Level ACTION
 
     # Scrub obsolete paths from User Environment PATH
-    Write-ToolLog -Message "Scrubbing obsolete LCM/tools paths from User Environment PATH..." -Level INFO
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Scrubbing obsolete LCM/tools paths from User Environment PATH..." -Level INFO
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     $legacyPaths = @(
       (([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))) + '\LCM_Inventory\Cmd'),
@@ -189,9 +160,9 @@ try {
     $newUserPathString = ($userParts -join ';')
     if ($userPath -ne $newUserPathString) {
       [Environment]::SetEnvironmentVariable('Path', $newUserPathString, 'User')
-      Write-ToolLog -Message "User PATH registry updated: stripped obsolete tool paths." -Level ACTION
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "User PATH registry updated: stripped obsolete tool paths." -Level ACTION
     } else {
-      Write-ToolLog -Message "User PATH already clean." -Level INFO
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "User PATH already clean." -Level INFO
     }
 
     # Update Machine PATH
@@ -225,13 +196,13 @@ try {
       foreach ($tool in @($req.tools)) {
         if (-not $tool.addToPath) { continue }
         if (-not (Test-Path -LiteralPath (Join-Path $tool.dir $tool.probe))) {
-          Write-ToolLog -Message "External tool $($tool.name) not found at $($tool.dir); PATH entry skipped." -Level WARN
+          Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "External tool $($tool.name) not found at $($tool.dir); PATH entry skipped." -Level WARN
           continue
         }
         $known = @($newParts | Where-Object { $_.TrimEnd('\') -ieq $tool.dir.TrimEnd('\') })
         if ($known.Count -eq 0) {
           $newParts.Add($tool.dir)
-          Write-ToolLog -Message "Machine PATH: added external tool $($tool.name) ($($tool.dir))." -Level ACTION
+          Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Machine PATH: added external tool $($tool.name) ($($tool.dir))." -Level ACTION
         }
       }
       # CRP-434: remove dead version siblings of declared tool folders (e.g. an older ripgrep-<version> folder)
@@ -249,18 +220,18 @@ try {
           })
         foreach ($s in $stale) {
           [void]$newParts.Remove($s)
-          Write-ToolLog -Message "Machine PATH: removed stale entry $s (version sibling of $($tool.name), folder gone)." -Level ACTION
+          Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Machine PATH: removed stale entry $s (version sibling of $($tool.name), folder gone)." -Level ACTION
         }
       }
     } else {
-      Write-ToolLog -Message "Requisites manifest not found: $reqFile" -Level WARN
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Requisites manifest not found: $reqFile" -Level WARN
     }
 
     $newPathString = ($newParts -join ';')
     [Environment]::SetEnvironmentVariable('Path', $newPathString, 'Machine')
-    Write-ToolLog -Message "Machine PATH registry updated with LCM command path ($lcmCmdPath)." -Level ACTION
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Machine PATH registry updated with LCM command path ($lcmCmdPath)." -Level ACTION
   } else {
-    Write-ToolLog -Message "Administrator privileges required to configure Machine Git_Root and system PATH." -Level ERROR
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Administrator privileges required to configure Machine Git_Root and system PATH." -Level ERROR
     throw "Set-GitRoot requires elevated Administrator privileges. Git_Root is strictly a Machine-level variable and cannot be set in standard user context."
   }
 
@@ -279,24 +250,24 @@ public class EnvBroadcaster {
   $WM_SETTINGCHANGE = 0x001A
   $result = [UIntPtr]::Zero
   [EnvBroadcaster]::SendMessageTimeout($HWND_BROADCAST, $WM_SETTINGCHANGE, [UIntPtr]::Zero, "Environment", 2, 5000, [ref]$result) | Out-Null
-  Write-ToolLog -Message "Broadcast WM_SETTINGCHANGE signal dispatched to Windows shell." -Level ACTION
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Broadcast WM_SETTINGCHANGE signal dispatched to Windows shell." -Level ACTION
 
   # 5. Update current process PATH
   $env:PATH = "$lcmCmdPath;$env:PATH"
-  Write-ToolLog -Message "Active process environment updated immediately." -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Active process environment updated immediately." -Level INFO
 
 } catch {
   $execStatus = "FAILED"
-  Write-ToolLog -Message "Error configuring Git_Root and system PATH: $_" -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "Error configuring Git_Root and system PATH: $_" -Level ERROR
 } finally {
   $now = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  Write-ToolLog -Message "" -Level INFO
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
-  Write-ToolLog -Message " [SUMMARY] $scriptName (v$($scriptVersion))" -Level SUMMARY
-  Write-ToolLog -Message " Status    : $execStatus" -Level SUMMARY
-  Write-ToolLog -Message " Git_Root  : $workspaceRoot" -Level SUMMARY
-  Write-ToolLog -Message " Timestamp : $now" -Level SUMMARY
-  Write-ToolLog -Message " Log File  : $LogFile" -Level SUMMARY
-  Write-ToolLog -Message " Path Entry: $lcmCmdPath" -Level SUMMARY
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "" -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " [SUMMARY] $scriptName (v$($scriptVersion))" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " Status    : $execStatus" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " Git_Root  : $workspaceRoot" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " Timestamp : $now" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " Log File  : $LogFile" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message " Path Entry: $lcmCmdPath" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level SUMMARY
 }

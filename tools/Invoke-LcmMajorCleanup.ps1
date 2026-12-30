@@ -36,7 +36,7 @@ param(
   Path: LCM_Inventory/tools/Invoke-LcmMajorCleanup.ps1
   Authors: Rolf, Claude
   Version: 10.7.5
-  Date: 2026-11-18 00:00:00
+  Date: 2026-12-30 19:58:10
   Implementation Choices (CRP-355): the release register is the Markdown table in Major_Version_Milestone_Rollup.md
            (no database table before CRP-358); the origin major of a proposal is derived from lcm_version
            ("Legacy (<10.0)" = before 10, and since 9 was never released, 8 or older). Protected regardless of major:
@@ -73,11 +73,7 @@ $invRoot = Join-Path $WorkspaceRoot 'LCM_Inventory'
 Import-Module -Name (Join-Path $PSScriptRoot '..\modules\ProposalManager.psm1') -Force
 $logDir = Join-Path $invRoot 'logs'
 $logFile = Join-Path $logDir ('Invoke-LcmMajorCleanup-{0}.log' -f (Get-Date -Format 'yyyyMMdd_HHmmss'))
-function Write-CleanupLog([string]$Level, [string]$Message) {
-  $line = '[{0}] [{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Level, $Message
-  if (Test-Path -LiteralPath $logDir) { Add-Content -LiteralPath $logFile -Value $line -Encoding UTF8 }
-  Write-Host $line
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 $rollupPath = Join-Path $WorkspaceRoot 'LCM_AI\docs\Logs\03_Propagation-and-Continuous-History\Major_Version_Milestone_Rollup.md'
 $terminalStates = @('pushed', 'superseded', 'rejected', 'withdrawn')
@@ -141,7 +137,7 @@ if ($Report) {
   $nextRelease = @($register | Where-Object { $_.Major -gt $cutoffMajor } | Sort-Object Date)[0]
   if ($null -eq $nextRelease) { throw "Release register has no release above major $cutoffMajor." }
   $dateCutoff = $nextRelease.Date
-  Write-CleanupLog 'INFO' ("Current major {0}; items of major {1} and older; date cutoff {2:yyyy-MM-dd} (first release of major {3})." -f $currentMajor, $cutoffMajor, $dateCutoff, $nextRelease.Major)
+  Write-LogMessage -LogFile $logFile -HostStyle Echo -Message ("Current major {0}; items of major {1} and older; date cutoff {2:yyyy-MM-dd} (first release of major {3})." -f $currentMajor, $cutoffMajor, $dateCutoff, $nextRelease.Major) -Level 'INFO'
 
   # protected IDs: cited in the continuity files, members of open cohorts
   $protected = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -247,7 +243,7 @@ if ($Report) {
   $md.Add(''); $md.Add("Ledger rows compacted: $($ledger.Count). Protected and kept: $($kept.Count)."); $md.Add(''); $md.Add("Manifest hash: $hash")
   $mdPath = Join-Path $outDir "$runId.md"
   $md | Set-Content -LiteralPath $mdPath -Encoding UTF8
-  Write-CleanupLog 'SUMMARY' ("Report {0}: {1} selected entries ({2} files, {3} bytes), {4} ledger rows, {5} protected kept, {6} candidates listed. Manifest {7}; hash {8}" -f $runId, $sel.Count, (Get-CleanupSum $sel 'files'), (Get-CleanupSum $sel 'bytes'), $ledger.Count, $kept.Count, @($entries | Where-Object { $_.kind -eq 'candidate' }).Count, $jsonPath, $hash)
+  Write-LogMessage -LogFile $logFile -HostStyle Echo -Message ("Report {0}: {1} selected entries ({2} files, {3} bytes), {4} ledger rows, {5} protected kept, {6} candidates listed. Manifest {7}; hash {8}" -f $runId, $sel.Count, (Get-CleanupSum $sel 'files'), (Get-CleanupSum $sel 'bytes'), $ledger.Count, $kept.Count, @($entries | Where-Object { $_.kind -eq 'candidate' }).Count, $jsonPath, $hash) -Level 'SUMMARY'
   [pscustomobject]@{ Manifest = $jsonPath; Summary = $mdPath; ManifestHash = $hash; Selected = $sel.Count; LedgerRows = $ledger.Count }
   return
 }
@@ -330,5 +326,5 @@ $block.Add('* **Protected and kept**: ' + $(if (@($data.protected_kept).Count -g
 $block.Add("* **Manifest**: $Manifest (hash $actual).")
 Add-Content -LiteralPath $rollupPath -Value ($block -join "`r`n") -Encoding UTF8
 
-Write-CleanupLog 'SUMMARY' ("Applied {0}: {1} entries deleted, {2} ledger rows compacted; in-place log appended to {3}. AR: review the deletions with BCR before commit." -f $data.run_id, $deleted.Count, $compacted, $rollupPath)
+Write-LogMessage -LogFile $logFile -HostStyle Echo -Message ("Applied {0}: {1} entries deleted, {2} ledger rows compacted; in-place log appended to {3}. AR: review the deletions with BCR before commit." -f $data.run_id, $deleted.Count, $compacted, $rollupPath) -Level 'SUMMARY'
 [pscustomobject]@{ RunId = $data.run_id; Deleted = $deleted.Count; Compacted = $compacted; Ledger = $ledgerPath; Log = $rollupPath }

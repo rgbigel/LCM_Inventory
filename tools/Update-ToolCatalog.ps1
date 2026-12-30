@@ -14,7 +14,7 @@
   Version: 11.0.0
   Implementation Choices (CRP-427): Admin is 1 (eligible for elevation) or 0; AllowedAtoms lists the elevated
   actions of a tool. The stored value is kept across builds; a new tool starts as 0.
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
   Implementation Choices (CRP-358): the catalog and the intents are read from and written to tools.db through
   Get-LcmToolStoreDocument / Save-LcmToolStoreDocument (modules/LcmToolCatalog.psm1); the JSON files are retired.
   Implementation Choices (BUG-388): generated trampolines never start pwsh with -NoExit.
@@ -121,43 +121,14 @@ $script:ActiveLogFile = $LogFile
 $script:ShowDetails = $ShowAll
 $script:RepoElevationCache = @{}
 
-function Write-ToolLog {
-  param(
-    [AllowEmptyString()]
-    [string]$Message = "",
-    [ValidateSet("INFO", "WARN", "ERROR", "DEBUG", "ACTION", "SUMMARY")]
-    [string]$Level = "INFO",
-    [switch]$ConsoleOnly,
-    [switch]$LogOnly
-  )
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-  $timeHeader = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $formattedLog = "[$timeHeader] [$Level] $Message"
-
-  if (-not $ConsoleOnly -and -not [string]::IsNullOrWhiteSpace($script:ActiveLogFile)) {
-    try {
-      $formattedLog | Out-File -FilePath $script:ActiveLogFile -Append -Encoding UTF8
-    } catch {}
-  }
-
-  if (-not $LogOnly -and -not $Silent) {
-    switch ($Level) {
-      "WARN"    { Write-Warning $Message }
-      "ERROR"   { Write-Error $Message }
-      "DEBUG"   { if ($script:ShowDetails) { Write-Host "  [DEBUG] $Message" -ForegroundColor DarkGray } }
-      "ACTION"  { Write-Host "  -> $Message" -ForegroundColor Green }
-      "SUMMARY" { Write-Host $Message -ForegroundColor Cyan }
-      default   { Write-Host $Message }
-    }
-  }
-}
-
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " TOOL CATALOG SYNCHRONIZATION ENGINE (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message " Workspace Root: $workspaceRoot" -Level INFO
-Write-ToolLog -Message " Command Hub   : $cmdDir" -Level INFO
-Write-ToolLog -Message " Audit Log     : $LogFile" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " TOOL CATALOG SYNCHRONIZATION ENGINE (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " Workspace Root: $workspaceRoot" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " Command Hub   : $cmdDir" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " Audit Log     : $LogFile" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level INFO
 
 # CRP-358: tools.db is the only tool store (no JSON catalog any more)
 $catalogStoreLabel = 'LCM_Inventory/data/tools/tools.db'
@@ -776,9 +747,9 @@ if (-not [string]::IsNullOrWhiteSpace($catalogStoreLabel)) {
         }
       }
     }
-    Write-ToolLog -Message "Loaded authoritative catalog baseline ($($existingCatalogList.Count) tools) from $catalogStoreLabel" -Level INFO
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Loaded authoritative catalog baseline ($($existingCatalogList.Count) tools) from $catalogStoreLabel" -Level INFO
   } catch {
-    Write-ToolLog -Message "Warning: Failed to parse authoritative catalog from $catalogStoreLabel : $_" -Level WARN
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Warning: Failed to parse authoritative catalog from $catalogStoreLabel : $_" -Level WARN
   }
 }
 
@@ -799,7 +770,7 @@ if (Test-Path -LiteralPath $overridesFile) {
         if ($p.Name -eq 'Audience') { $operatorAudience[$tName] = $true }
       }
     }
-    Write-ToolLog -Message "Loaded dynamic runtime overrides from $overridesFile" -Level DEBUG
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Loaded dynamic runtime overrides from $overridesFile" -Level DEBUG
   } catch {}
 }
 
@@ -1113,7 +1084,7 @@ try {
             }
             $finalShortName = $candidate
           }
-          Write-ToolLog -Message "Disambiguated ShortName collision for $fileName -> $finalShortName" -Level WARN
+          Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Disambiguated ShortName collision for $fileName -> $finalShortName" -Level WARN
         }
       }
       if (-not $usedShortNames.ContainsKey($finalShortName)) {
@@ -1256,7 +1227,7 @@ try {
       }
 
       $toolsList.Add($toolEntry)
-      Write-ToolLog -Message "Scanned: $fileName [ShortName: $finalShortName] ($roleVal - $($audVal) - Admin: $adminLevel - NoExit: $noExitRequired)" -Level DEBUG
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Scanned: $fileName [ShortName: $finalShortName] ($roleVal - $($audVal) - Admin: $adminLevel - NoExit: $noExitRequired)" -Level DEBUG
     }
   }
 
@@ -1276,7 +1247,7 @@ try {
   $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
   $jsonContent = ConvertTo-Json -InputObject @($sortedTools) -Depth 5
   Save-LcmToolStoreDocument -Store catalog -Document $jsonContent
-  Write-ToolLog -Message "Persisted canonical catalog: $catalogStoreLabel (tools)" -Level ACTION
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Persisted canonical catalog: $catalogStoreLabel (tools)" -Level ACTION
 
   # ----------------------------------------------------------------------------
   # 5. Generate Short-Name Command Trampolines in LCM_Inventory/Cmd/
@@ -1322,7 +1293,7 @@ try {
         $isManaged = $existingContent.Contains($generatedLauncherMarker) -or $existingContent.Contains('Git_Root') -or $existingContent.Contains('GitRoot')
         if (-not $isManaged) {
           $preservedCmdCount++
-          Write-ToolLog -Message "Preserved unmanaged launcher: $($targetCmdPath)" -Level INFO
+          Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Preserved unmanaged launcher: $($targetCmdPath)" -Level INFO
           continue
         }
       }
@@ -1385,9 +1356,9 @@ try {
       $createdCmdCount++
     }
   }
-  Write-ToolLog -Message "Generated $createdCmdCount short-name .cmd launchers in $cmdDir" -Level ACTION
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Generated $createdCmdCount short-name .cmd launchers in $cmdDir" -Level ACTION
   if ($preservedCmdCount -gt 0) {
-    Write-ToolLog -Message "Preserved $preservedCmdCount unmanaged .cmd launchers in $cmdDir" -Level INFO
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Preserved $preservedCmdCount unmanaged .cmd launchers in $cmdDir" -Level INFO
   }
 
   # Purge only generator-owned orphaned .cmd files in LCM_Inventory/Cmd/
@@ -1401,19 +1372,19 @@ try {
       try {
         Remove-Item -LiteralPath $cf.FullName -Force
         $purgedCmdCount++
-        Write-ToolLog -Message "Purged orphaned launcher: $($cf.Name)" -Level DEBUG
+        Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Purged orphaned launcher: $($cf.Name)" -Level DEBUG
       } catch {}
     }
   }
   if ($purgedCmdCount -gt 0) {
-    Write-ToolLog -Message "Purged $purgedCmdCount orphaned .cmd launchers from $cmdDir" -Level ACTION
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Purged $purgedCmdCount orphaned .cmd launchers from $cmdDir" -Level ACTION
   }
 
   # BUG-391: every run reports targets that do not exist and launchers the generator does not own
   Import-Module -Name (Join-Path $inventoryRoot 'modules\LcmDotIntegrity.psm1')
   $integrity = Get-LcmDotIntegrity -DotDirectory $cmdDir -Marker $generatedLauncherMarker -Gateway $gatewayNames
-  foreach ($item in $integrity.Dangling) { Write-ToolLog -Message "DoT dangling target: $item" -Level WARN }
-  Write-ToolLog -Message "DoT integrity: $($integrity.Dangling.Count) dangling, $($integrity.Unowned.Count) unowned" -Level INFO
+  foreach ($item in $integrity.Dangling) { Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "DoT dangling target: $item" -Level WARN }
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "DoT integrity: $($integrity.Dangling.Count) dangling, $($integrity.Unowned.Count) unowned" -Level INFO
 
   # ----------------------------------------------------------------------------
   # 6. Purge Legacy Long .cmd Companion Files from tools/ Root
@@ -1423,17 +1394,17 @@ try {
     @(Get-ChildItem -LiteralPath $toolsDir -Filter "*.cmd" -File)
   } else {
     @()
-    Write-ToolLog -Message "Legacy internal-tools directory is absent; no companion launchers require cleanup." -Level INFO
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Legacy internal-tools directory is absent; no companion launchers require cleanup." -Level INFO
   }
   foreach ($rc in $existingRootCmds) {
     try {
       Remove-Item -LiteralPath $rc.FullName -Force
       $purgedCount++
-      Write-ToolLog -Message "Cleaned redundant root trampoline: $($rc.Name)" -Level DEBUG
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Cleaned redundant root trampoline: $($rc.Name)" -Level DEBUG
     } catch {}
   }
   if ($purgedCount -gt 0) {
-    Write-ToolLog -Message "Cleaned $purgedCount legacy companion .cmd files from tools/ root." -Level ACTION
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Cleaned $purgedCount legacy companion .cmd files from tools/ root." -Level ACTION
   }
 
   # ----------------------------------------------------------------------------
@@ -1575,7 +1546,7 @@ try {
 
   $intentsJsonContent = $intentsPayload | ConvertTo-Json -Depth 6
   Save-LcmToolStoreDocument -Store intents -Document $intentsJsonContent
-  Write-ToolLog -Message "Synchronized tool intents ledger ($($intentsDict.Count) intents): $catalogStoreLabel (tool_intents)" -Level ACTION
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Synchronized tool intents ledger ($($intentsDict.Count) intents): $catalogStoreLabel (tool_intents)" -Level ACTION
 
   # ----------------------------------------------------------------------------
   # 6.6 Export the DO elevation policy (BUG-429): the daemon decides from data/tools/elevation_policy.json only, so the
@@ -1589,7 +1560,7 @@ try {
   if (0 -ne $LASTEXITCODE) {
     throw ('Elevation policy export failed (exit {0}): {1}' -f $LASTEXITCODE, ($policyOutput -join ' '))
   }
-  Write-ToolLog -Message ('Exported DO elevation policy: {0}' -f [string]($policyOutput | Select-Object -First 1)) -Level ACTION
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message ('Exported DO elevation policy: {0}' -f [string]($policyOutput | Select-Object -First 1)) -Level ACTION
 
   # ----------------------------------------------------------------------------
   # 7. Generate README.md Reference
@@ -1646,24 +1617,24 @@ try {
 
   [System.IO.File]::WriteAllText($readmePath, $sb.ToString().Replace("`r`n", "`n"), $utf8NoBom)  # newline-lf
 
-  Write-ToolLog -Message "Tool catalog synchronized successfully: $($sortedTools.Count) tools ($($userTools.Count) User, $($devTools.Count) Developer or Internal)." -Level ACTION
-  Write-ToolLog -Message "  Manifest : $catalogStoreLabel" -Level INFO
-  Write-ToolLog -Message "  Reference: $readmePath" -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Tool catalog synchronized successfully: $($sortedTools.Count) tools ($($userTools.Count) User, $($devTools.Count) Developer or Internal)." -Level ACTION
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "  Manifest : $catalogStoreLabel" -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "  Reference: $readmePath" -Level INFO
 
 } catch {
   $execStatus = "FAILED"
-  Write-ToolLog -Message "Catalog generation error: $_" -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "Catalog generation error: $_" -Level ERROR
   throw
 } finally {
   $now = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  Write-ToolLog -Message "" -Level INFO
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
-  Write-ToolLog -Message " [SUMMARY] $scriptName (v$($scriptVersion))" -Level SUMMARY
-  Write-ToolLog -Message " Status    : $execStatus" -Level SUMMARY
-  Write-ToolLog -Message " Tools     : $($toolsList.Count)" -Level SUMMARY
-  Write-ToolLog -Message " Launchers : $createdCmdCount" -Level SUMMARY
-  Write-ToolLog -Message " Purged    : $purgedCount" -Level SUMMARY
-  Write-ToolLog -Message " Timestamp : $now" -Level SUMMARY
-  Write-ToolLog -Message " Log File  : $LogFile" -Level SUMMARY
-  Write-ToolLog -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "" -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " [SUMMARY] $scriptName (v$($scriptVersion))" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " Status    : $execStatus" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " Tools     : $($toolsList.Count)" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " Launchers : $createdCmdCount" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " Purged    : $purgedCount" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " Timestamp : $now" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message " Log File  : $LogFile" -Level SUMMARY
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle $(if ($Silent) { 'None' } else { 'Report' }) -ShowDetails:$script:ShowDetails -Message "==========================================================================" -Level SUMMARY
 }

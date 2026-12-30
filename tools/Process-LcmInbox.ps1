@@ -11,7 +11,7 @@
   Path: LCM_Inventory/tools/Process-LcmInbox.ps1
   Authors: Rolf, LCM_AI Engine
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
 .PARAMETER InboxPath
   Path to the source inbox folder. Defaults to 'D:\GDrive\LCM\INBOX'.
 .PARAMETER ArchivePath
@@ -113,38 +113,20 @@ if ([string]::IsNullOrWhiteSpace($AckLedgerPath)) {
   $AckLedgerPath = Join-Path $workspaceRoot 'LCM_Inventory\data\inbox_ack'
 }
 
-function Write-ToolLog {
-  param(
-    [string]$Message,
-    [ValidateSet('INFO', 'ACTION', 'DEBUG', 'WARN', 'ERROR', 'SUMMARY')]
-    [string]$Level = 'INFO'
-  )
-  $stamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $line = "[$stamp] [$Level] $Message"
-  Add-Content -LiteralPath $script:ActiveLogFile -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue
-
-  switch ($Level) {
-    'ERROR'   { Write-Host $line -ForegroundColor Red }
-    'WARN'    { Write-Host $line -ForegroundColor Yellow }
-    'ACTION'  { Write-Host $line -ForegroundColor Green }
-    'SUMMARY' { Write-Host $line -ForegroundColor Cyan }
-    'DEBUG'   { }
-    Default   { Write-Host $line -ForegroundColor Gray }
-  }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
 # Import InboxWatcher module
 $modulePath = Join-Path $workspaceRoot 'LCM_Inventory\modules\InboxWatcher.psm1'
 if (Test-Path -LiteralPath $modulePath) {
   Import-Module -Name $modulePath -Force
 } else {
-  Write-ToolLog -Message "InboxWatcher module not found at: $modulePath" -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Line -Message "InboxWatcher module not found at: $modulePath" -Level ERROR
   throw "InboxWatcher module missing."
 }
 
 $logCallback = {
   param([string]$Msg, [string]$Lvl)
-  Write-ToolLog -Message $Msg -Level $Lvl
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Line -Message $Msg -Level $Lvl
 }
 
 Write-Host "==========================================================================" -ForegroundColor Cyan
@@ -180,7 +162,7 @@ if (-not $Watch) {
   Write-Host "==========================================================================" -ForegroundColor Cyan
   return $outcomes
 } else {
-  Write-ToolLog -Message "Starting continuous watcher loop on $InboxPath (polling every $($IntervalSeconds)s)..." -Level INFO
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Line -Message "Starting continuous watcher loop on $InboxPath (polling every $($IntervalSeconds)s)..." -Level INFO
   try {
     while ($true) {
       $null = Invoke-TwoPhaseInboxIntake -InboxPath $InboxPath `
@@ -193,6 +175,6 @@ if (-not $Watch) {
       Start-Sleep -Seconds $IntervalSeconds
     }
   } catch {
-    Write-ToolLog -Message "Watcher terminated: $($_.Exception.Message)" -Level WARN
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Line -Message "Watcher terminated: $($_.Exception.Message)" -Level WARN
   }
 }

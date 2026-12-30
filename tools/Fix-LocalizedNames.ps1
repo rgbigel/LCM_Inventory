@@ -8,7 +8,7 @@
   Path: LCM_Inventory/tools/Fix-LocalizedNames.ps1
   Authors: Rolf, Workspace_AI Engine
   Version: 11.0.0
-  Date: 2026-12-14 00:00:00
+  Date: 2026-12-30 19:58:10
 .PARAMETER TargetDrive
   Drive letter or root directory to clean. Defaults to C:\.
 .PARAMETER Help
@@ -52,22 +52,12 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
   $LogFile = Join-Path $logDir ("{0}-{1}.log" -f $scriptName, (Get-Date -Format 'yyyyMMdd_HHmmss'))
 }
 
-function Write-ToolLog {
-  param([string]$Message, [string]$Level = 'INFO')
-  $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss.fff')
-  $entry = "[{0}] [{1}] {2}" -f $ts, $Level, $Message
-  Add-Content -Path $LogFile -Value $entry -Encoding UTF8
-  switch ($Level) {
-    'ERROR' { Write-Host $Message -ForegroundColor Red }
-    'WARN'  { Write-Host $Message -ForegroundColor Yellow }
-    default { Write-Host $Message }
-  }
-}
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " EXPLORER LOCALIZED NAMES PURGER (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message " Target Root: $TargetDrive" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message " EXPLORER LOCALIZED NAMES PURGER (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message " Target Root: $TargetDrive" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "==========================================================================" -Level INFO
 
 $targetDirs = @(
   "$TargetDrive\Users",
@@ -84,14 +74,14 @@ foreach ($dir in $targetDirs) {
       try {
         attrib -h -s -r $iniFile 2>$null
         Remove-Item -Path $iniFile -Force
-        Write-ToolLog -Message "Removed localized string definition: $iniFile" -Level INFO
+        Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Removed localized string definition: $iniFile" -Level INFO
         $purgedCount++
       } catch {
-        Write-ToolLog -Message "Could not remove $iniFile : $_" -Level WARN
+        Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Could not remove $iniFile : $_" -Level WARN
       }
     }
   }
 }
 
-Write-ToolLog -Message "Completed localized names purge. Total desktop.ini removed: $purgedCount" -Level INFO
+Write-LogMessage -LogFile $LogFile -HostStyle Plain -Message "Completed localized names purge. Total desktop.ini removed: $purgedCount" -Level INFO
 Write-Host "✓ Localized name mappings purged ($purgedCount items). English folder names restored." -ForegroundColor Green

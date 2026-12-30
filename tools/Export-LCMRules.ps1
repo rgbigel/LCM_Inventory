@@ -15,7 +15,7 @@
   LCM_AI/.agents/version.json next to the exporter version.
   Authors: Rolf, LCM_AI Governance, Claude
   Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Date: 2026-12-30 19:58:10
 .PARAMETER OutputPath
   Target file path for the consolidated markdown artifact. Defaults to LCM_AI/docs/LCM_Rules_Gemini_Export.md.
 .PARAMETER ToClipboard
@@ -100,42 +100,13 @@ if ([string]::IsNullOrWhiteSpace($LogFile)) {
 }
 $script:ActiveLogFile = $LogFile
 
-function Write-ToolLog {
-  param(
-    [AllowEmptyString()]
-    [string]$Message = "",
-    [ValidateSet("INFO", "WARN", "ERROR", "DEBUG", "ACTION", "SUMMARY")]
-    [string]$Level = "INFO",
-    [switch]$ConsoleOnly,
-    [switch]$LogOnly
-  )
+Import-Module -Name (Join-Path $PSScriptRoot '..\..\LCM_Shared\Modules\Logging.psm1')  # CRP-487
 
-  $timeHeader = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-  $formattedLog = "[$timeHeader] [$Level] $Message"
-
-  if (-not $ConsoleOnly -and -not [string]::IsNullOrWhiteSpace($script:ActiveLogFile)) {
-    try {
-      $formattedLog | Out-File -FilePath $script:ActiveLogFile -Append -Encoding UTF8
-    } catch {}
-  }
-
-  if (-not $LogOnly) {
-    switch ($Level) {
-      "WARN"    { Write-Warning $Message }
-      "ERROR"   { Write-Error $Message }
-      "DEBUG"   { Write-Host "  [DEBUG] $Message" -ForegroundColor DarkGray }
-      "ACTION"  { Write-Host "  -> $Message" -ForegroundColor Green }
-      "SUMMARY" { Write-Host $Message -ForegroundColor Cyan }
-      default   { Write-Host $Message }
-    }
-  }
-}
-
-Write-ToolLog -Message "==========================================================================" -Level INFO
-Write-ToolLog -Message " LCM RULES CONSOLIDATION & GEMINI EXPORTER (v$($scriptVersion))" -Level INFO
-Write-ToolLog -Message " Log File : $($LogFile)" -Level INFO
-Write-ToolLog -Message " Date     : $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss')) | Host: $($env:COMPUTERNAME)" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "==========================================================================" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " LCM RULES CONSOLIDATION & GEMINI EXPORTER (v$($scriptVersion))" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Log File : $($LogFile)" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Date     : $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss')) | Host: $($env:COMPUTERNAME)" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "==========================================================================" -Level INFO
 
 # Default output paths
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
@@ -152,7 +123,7 @@ if (-not (Test-Path -Path $rulesDir)) {
 }
 if (-not (Test-Path -Path $rulesDir)) {
   $errMsg = "Canonical rules directory not found in LCM_AI\.agents\rules or .agents\rules"
-  Write-ToolLog -Message $errMsg -Level ERROR
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message $errMsg -Level ERROR
   throw $errMsg
 }
 
@@ -194,7 +165,7 @@ $orderedRuleFiles = @(
 $listedRuleFiles = @($orderedRuleFiles | ForEach-Object { $_.File })
 $unlistedRuleFiles = @(Get-ChildItem -LiteralPath $rulesDir -Filter '*.md' -File | Where-Object { $listedRuleFiles -notcontains $_.Name } | Sort-Object Name)
 foreach ($ur in $unlistedRuleFiles) {
-  Write-ToolLog -Message "Rule file not in the ordered section list, appended to section 5: $($ur.Name)" -Level WARN
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Rule file not in the ordered section list, appended to section 5: $($ur.Name)" -Level WARN
   $orderedRuleFiles += @{ Section = "5. Additional Canonical Rules"; File = $ur.Name }
 }
 
@@ -223,7 +194,7 @@ function Clean-MarkdownContent {
 # ------------------------------------------------------------------------------
 # 3. Build Consolidated Markdown Document
 # ------------------------------------------------------------------------------
-Write-ToolLog -Message "Aggregating canonical rules from $rulesDir..." -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Aggregating canonical rules from $rulesDir..." -Level INFO
 
 $exportTimestamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
 $sb = [System.Text.StringBuilder]::new()
@@ -278,7 +249,7 @@ foreach ($rf in $orderedRuleFiles) {
     $ruleNum++
     $processedCount++
   } else {
-    Write-ToolLog -Message "Warning: Rule file not found: $($rf.File)" -Level WARN
+    Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Warning: Rule file not found: $($rf.File)" -Level WARN
   }
 }
 
@@ -332,8 +303,8 @@ $textOutputPath = [System.IO.Path]::ChangeExtension($OutputPath, ".txt")
 $shortTextPath = Join-Path $outDir "LCM_Rules.txt"
 [System.IO.File]::WriteAllText($shortTextPath, $finalMarkdown, [System.Text.Encoding]::UTF8)
 
-Write-ToolLog -Message "Saved consolidated rules ($($finalMarkdown.Length) chars, $($processedCount) rules) to: $OutputPath" -Level ACTION
-Write-ToolLog -Message "Saved plain-text Gemini mirror to: $textOutputPath" -Level ACTION
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Saved consolidated rules ($($finalMarkdown.Length) chars, $($processedCount) rules) to: $OutputPath" -Level ACTION
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Saved plain-text Gemini mirror to: $textOutputPath" -Level ACTION
 
 # 4.2 Auto-detect active Google Drive mirror destinations (Authoritative path: D:\GDrive)
 $candidateGDrives = [System.Collections.Generic.List[string]]::new()
@@ -360,7 +331,7 @@ foreach ($cand in $candidateGDrives) {
       [System.IO.File]::WriteAllText($targetShortTxt, $finalMarkdown, [System.Text.Encoding]::UTF8)
       
       $mirroredPaths.Add($targetRulesTxt) | Out-Null
-      Write-ToolLog -Message "Mirrored .md and .txt rules to: $cand" -Level ACTION
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Mirrored .md and .txt rules to: $cand" -Level ACTION
 
       # Also mirror the tool catalog as .json and .txt export (exported from tools.db, CRP-358; not a store)
       Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmToolCatalog.psm1')
@@ -370,10 +341,10 @@ foreach ($cand in $candidateGDrives) {
         $targetCatalogTxt = Join-Path $cand "tool_catalog.txt"
         [System.IO.File]::WriteAllText($targetCatalogJson, $catalogExport, [System.Text.UTF8Encoding]::new($false))
         [System.IO.File]::WriteAllText($targetCatalogTxt, $catalogExport, [System.Text.UTF8Encoding]::new($false))
-        Write-ToolLog -Message "Mirrored tool_catalog (.json & .txt) to: $cand" -Level ACTION
+        Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Mirrored tool_catalog (.json & .txt) to: $cand" -Level ACTION
       }
     } catch {
-      Write-ToolLog -Message "Notice: Mirror attempt to $cand skipped ($($_.Exception.Message))" -Level DEBUG
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Notice: Mirror attempt to $cand skipped ($($_.Exception.Message))" -Level DEBUG
     }
 }
 
@@ -382,21 +353,21 @@ foreach ($cand in $candidateGDrives) {
 # ------------------------------------------------------------------------------
 if ($ToClipboard) {
   Set-Clipboard -Value $finalMarkdown
-  Write-ToolLog -Message "Consolidated governance text copied to Windows clipboard (Ready for Gemini Gem paste)!" -Level ACTION
+  Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "Consolidated governance text copied to Windows clipboard (Ready for Gemini Gem paste)!" -Level ACTION
 }
 
 # ------------------------------------------------------------------------------
 # 6. Authoritative Summary Footer (RULE-PS-009)
 # ------------------------------------------------------------------------------
 $now = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss.fff")
-Write-ToolLog -Message "" -Level INFO
-Write-ToolLog -Message "==========================================================================" -Level SUMMARY
-Write-ToolLog -Message " [SUMMARY] $scriptName (v$($scriptVersion))" -Level SUMMARY
-Write-ToolLog -Message " Status        : COMPLETED" -Level SUMMARY
-Write-ToolLog -Message " Rules Bundled : $processedCount" -Level SUMMARY
-Write-ToolLog -Message " Target Output : $OutputPath" -Level SUMMARY
-Write-ToolLog -Message " Clipboard     : $(if ($ToClipboard) { 'COPIED' } else { 'NO' })" -Level SUMMARY
-Write-ToolLog -Message " Timestamp     : $now" -Level SUMMARY
-Write-ToolLog -Message " Log File      : $LogFile" -Level SUMMARY
-Write-ToolLog -Message "==========================================================================" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "" -Level INFO
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "==========================================================================" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " [SUMMARY] $scriptName (v$($scriptVersion))" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Status        : COMPLETED" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Rules Bundled : $processedCount" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Target Output : $OutputPath" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Clipboard     : $(if ($ToClipboard) { 'COPIED' } else { 'NO' })" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Timestamp     : $now" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message " Log File      : $LogFile" -Level SUMMARY
+Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Report -ShowDetails -Message "==========================================================================" -Level SUMMARY
 
