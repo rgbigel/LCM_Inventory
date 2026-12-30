@@ -5,7 +5,7 @@ Purpose: do.exe: start an inactive daemon and repeat the call; report a timeout 
 Path: LCM_Inventory/docs/Proposals/496_BUG-do-exe-start-an-inactive-daemon-and-repeat-the-cal/Specification BUG-496.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: In Review  
+Status: Completed  
 Date: 2026-12-30 13:20:13
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 13:20:13
-Status: In Review
-Plan-State: in_review
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 5
 App-ID: None
 ```
