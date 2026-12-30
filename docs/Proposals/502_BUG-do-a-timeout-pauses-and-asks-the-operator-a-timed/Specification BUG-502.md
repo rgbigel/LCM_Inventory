@@ -5,8 +5,8 @@ Purpose: do: a timeout pauses and asks the operator; a timed-out sync call leave
 Path: LCM_Inventory/docs/Proposals/502_BUG-do-a-timeout-pauses-and-asks-the-operator-a-timed/Specification BUG-502.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
-Date: 2026-12-30 15:39:34
+Status: In Review  
+Date: 2026-12-30 18:52:01
 
 ```yaml
 CRP-ID: BUG-502
@@ -15,9 +15,9 @@ Scope: bug
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 15:39:34
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 4
 App-ID: None
 ```
@@ -30,12 +30,13 @@ Carried from BUG-496: when a sync command runs longer than -timeout, the daemon 
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+A `-sync` call past its timeout keeps running until the operator says stop (desktop dialog, operator choice A 2026-12-30). Stop ends the whole process tree.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+- No answer, No or Cancel keeps the command running; the dialog closes when the command ends.
+- Without a desktop (session 0) the tree is ended at the timeout.
+- Internal runs of the daemon and asynchronous dispatches are unchanged.
+- go vet and go test pass.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+- No job numbers or wait/stop commands; no console prompt.

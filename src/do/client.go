@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : CLI Client dispatcher connecting to the Port 9876 LCM Desktop Daemon.
 AUTHOR         : Rolf
 DATE CREATED   : 2026-11-11 00:00:00
-LAST MODIFIED  : 2026-12-30 13:33:54
-VERSION        : 11.0.1
+LAST MODIFIED  : 2026-12-30 18:51:05
+VERSION        : 11.0.2
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -24,6 +24,7 @@ CHANGE LOG:
 2026-12-30 15:28:37 - 11.0.1: BUG-496 a sandbox daemon is started the same way, by lcm_sandbox.py awake (operator: symmetry).
 2026-12-30 13:33:54 - 11.0.1: BUG-496 a daemon that does not listen is started through its logon task before the call is
                      sent; a timeout is reported as timeout (the call is never sent twice); -h prints the version.
+2026-12-30 18:51:05 - 11.0.2: BUG-502 a synchronous call past its timeout asks the operator instead of being stopped; stop ends the process tree.
 ================================================================================
 */
 
@@ -137,11 +138,13 @@ func RunClient(args []string) (int, error) {
 		return 1, fmt.Errorf("failed to serialize request: %w", err)
 	}
 
+	// BUG-502: a synchronous call waits as long as the operator lets it run; a dispatch answers at once
 	clientTimeout := time.Duration(timeoutSec+10) * time.Second
+	if syncMode {
+		clientTimeout = 0
+	}
 	client := &http.Client{Timeout: clientTimeout}
-
-	ctx, cancel := context.WithTimeout(context.Background(), clientTimeout)
-	defer cancel()
+	ctx := context.Background()
 
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, daemonURL+"/execute", bytes.NewReader(bodyBytes))
 	if err != nil {
@@ -392,7 +395,7 @@ func PrintUsage() {
 	fmt.Println("  -elevated, -e  : Requests elevation; the daemon grants it only when the command names an elevated")
 	fmt.Println("                   action of an eligible tool for an admin user (CRP-427), else refuses (exit 1).")
 	fmt.Println("  -noexit, -k    : Keeps console window open upon completion.")
-	fmt.Println("  -timeout, -t   : Execution timeout in seconds (default: 30).")
+	fmt.Println("  -timeout, -t   : Seconds (default: 30) after which a -sync call asks the operator: stop or keep waiting.")
 	fmt.Println("  -daemon        : Always use the daemon (no local path).")
 	fmt.Println("  -explain       : Print the route (local or daemon) and its reason; execute nothing.")
 	fmt.Println("==========================================================================")

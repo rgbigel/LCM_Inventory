@@ -7,8 +7,8 @@ DESCRIPTION    : Elevation decision (CRP-427: eligible tool, listed atom, admin 
                  CreateProcessWithTokenW).
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-17 00:00:00
-LAST MODIFIED  : 2026-12-29 18:45:17
-VERSION        : 11.0.0
+LAST MODIFIED  : 2026-12-30 18:51:05
+VERSION        : 11.0.2
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================
@@ -22,6 +22,7 @@ CHANGE LOG:
                       startDetached: an elevated asynchronous start gets no redirected standard handles, so an
                       interactive console (pwsh -NoExit, cmd /k) stays open (RULE-ELEV-005). A console started
                       by startDetached or startUnelevated (no capture) is brought to the foreground.
+2026-12-30 18:51:05 - 11.0.2: BUG-502 a synchronous call past its timeout asks the operator instead of being stopped; stop ends the process tree.
 ================================================================================
 Implementation Choices (CRP-343):
   - The policy is LCM_Inventory/data/tools/elevation_policy.json, generated from tools.db by
@@ -406,6 +407,12 @@ var ownTokenElevated = func() bool {
 // With capture, stdout/stderr go to
 // temp files and the call waits up to timeout; otherwise it returns after the start.
 func startUnelevated(program string, args []string, dir string, flags uint32, capture bool, timeout time.Duration) (int, string, string, error) {
+	return startUnelevatedRun(program, args, dir, flags, capture, timeout, false)
+}
+
+// startUnelevatedRun is startUnelevated; with ask the timeout does not end the call: the operator decides and
+// a stop ends the process tree (BUG-502). The internal runs of the daemon keep their fixed timeout.
+func startUnelevatedRun(program string, args []string, dir string, flags uint32, capture bool, timeout time.Duration, ask bool) (int, string, string, error) {
 	direct := !ownTokenElevated()
 	var tok syscall.Token
 	var err error
@@ -476,11 +483,30 @@ func startUnelevated(program string, args []string, dir string, flags uint32, ca
 	if timeout > 0 {
 		ms = uint32(timeout.Milliseconds())
 	}
-	ev, _ := syscall.WaitForSingleObject(pi.Process, ms)
-	timedOut := ev == uint32(syscall.WAIT_TIMEOUT)
-	if timedOut {
-		procTerminateProc.Call(uintptr(pi.Process), 1)
-		_, _ = syscall.WaitForSingleObject(pi.Process, 5000)
+	timedOut, stopped := false, ""
+	if ask {
+		tree, errTree := newProcessTree(int(pi.ProcessId))
+		defer tree.close()
+		done := make(chan struct{})
+		go func() {
+			_, _ = syscall.WaitForSingleObject(pi.Process, syscall.INFINITE)
+			close(done)
+		}()
+		if stopped = awaitOrStop(done, timeout, int(pi.ProcessId), buildCommandLine(program, args)); stopped != "" {
+			if !tree.terminate() {
+				procTerminateProc.Call(uintptr(pi.Process), 1)
+				if errTree != nil {
+					stopped += "; process tree not tracked: " + errTree.Error()
+				}
+			}
+			<-done
+		}
+	} else {
+		ev, _ := syscall.WaitForSingleObject(pi.Process, ms)
+		if timedOut = ev == uint32(syscall.WAIT_TIMEOUT); timedOut {
+			procTerminateProc.Call(uintptr(pi.Process), 1)
+			_, _ = syscall.WaitForSingleObject(pi.Process, 5000)
+		}
 	}
 	var code uint32
 	_ = syscall.GetExitCodeProcess(pi.Process, &code)
@@ -491,6 +517,12 @@ func startUnelevated(program string, args []string, dir string, flags uint32, ca
 	errText := string(stderr)
 	if timedOut {
 		errText += fmt.Sprintf("\n[DO] timed out after %s; process terminated", timeout)
+	}
+	if stopped != "" {
+		errText += fmt.Sprintf("\n[DO] %s; process tree terminated", stopped)
+		if code == 0 {
+			code = 1
+		}
 	}
 	return int(code), string(stdout), errText, nil
 }

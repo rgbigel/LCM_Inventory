@@ -6,8 +6,8 @@ DESCRIPTION    : DO-Little (CRP-361): decides whether a do.exe call runs locally
                  client or through the desktop daemon, and runs the local path.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-19 00:00:00
-LAST MODIFIED  : 2026-12-29 18:45:17
-VERSION        : 11.0.0
+LAST MODIFIED  : 2026-12-30 18:51:05
+VERSION        : 11.0.2
 GO VERSION     : 1.22+
 ENCODING       : UTF-8 (No BOM)
 ================================================================================
@@ -16,6 +16,7 @@ CHANGE LOG:
                      own token (T3), one log format for both paths (T4, log part).
 2026-12-18 - 10.2.14: CRP-410 live test O10: the local path reports each call to the daemon's
                      intent call statistics (clientReportIntentCall, intentcalls.go; T4 statistics part).
+2026-12-30 18:51:05 - 11.0.2: BUG-502 a synchronous call past its timeout asks the operator instead of being stopped; stop ends the process tree.
 ================================================================================
 Implementation Choices (CRP-361):
   - routeDecision is pure and exists once; client and daemon are the same binary, so the
@@ -113,9 +114,7 @@ func runLocal(cmdStr string, syncMode, noExit bool, timeoutSec int, reason strin
 	caller := clientCaller()
 	if syncMode {
 		timeout := time.Duration(timeoutSec) * time.Second
-		ctx, cancel := context.WithTimeout(context.Background(), timeout)
-		defer cancel()
-		exitCode, stdout, stderr, durMs := executeSynchronous(ctx, cmdStr, gitRoot, true, timeout)
+		exitCode, stdout, stderr, durMs := executeSynchronous(context.Background(), cmdStr, gitRoot, true, timeout)
 		status := "COMPLETED"
 		if exitCode != 0 {
 			status = "ERROR"

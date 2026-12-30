@@ -5,8 +5,8 @@ PACKAGE        : main
 DESCRIPTION    : HTTP daemon listener for Session 1 desktop execution and telemetry.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-11-11 00:00:00
-LAST MODIFIED  : 2026-12-29 18:45:17
-VERSION        : 11.0.0
+LAST MODIFIED  : 2026-12-30 18:51:05
+VERSION        : 11.0.2
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -71,6 +71,7 @@ CHANGE LOG:
 2026-11-20 - 10.2.9: BUG-380 B13 /api/action honours the options block (sync, elevated, windowStyle, noExit,
                      timeoutMs) also when the command is given at the top level (parseExecuteBody); the
                      ControlHub sync actions ran asynchronously and its refresh read the old ledger.
+2026-12-30 18:51:05 - 11.0.2: BUG-502 a synchronous call past its timeout asks the operator instead of being stopped; stop ends the process tree.
 ================================================================================
 */
 
@@ -331,10 +332,12 @@ func handleExecute(w http.ResponseWriter, r *http.Request) {
 			timeout = time.Duration(req.TimeoutMs) * time.Millisecond
 		}
 
-		ctx, cancel := context.WithTimeout(context.Background(), timeout)
-		defer cancel()
+		// BUG-502: the call may outlast the server write timeout while the operator lets it run
+		if err := http.NewResponseController(w).SetWriteDeadline(time.Time{}); err != nil {
+			log.Printf("[DO] write deadline of a synchronous call not cleared: %v", err)
+		}
 
-		exitCode, stdout, stderr, durMs := executeSynchronous(ctx, cmdStr, gitRoot, elevate, timeout)
+		exitCode, stdout, stderr, durMs := executeSynchronous(context.Background(), cmdStr, gitRoot, elevate, timeout)
 
 		status := "COMPLETED"
 		if exitCode != 0 {
@@ -485,7 +488,7 @@ func executeSynchronous(ctx context.Context, cmdStr string, wsRoot string, ownTo
 		if p, err := exec.LookPath(program); err == nil {
 			program = p
 		}
-		code, stdout, stderr, err := startUnelevated(program, args, wsRoot, createNoWindow, true, timeout)
+		code, stdout, stderr, err := startUnelevatedRun(program, args, wsRoot, createNoWindow, true, timeout, true)
 		if err != nil {
 			return 1, "", err.Error(), time.Since(start).Milliseconds()
 		}
@@ -507,10 +510,28 @@ func executeSynchronous(ctx context.Context, cmdStr string, wsRoot string, ownTo
 
 	// CRP-358: the running process is registered so POST /abort can end it
 	runErr := cmd.Start()
+	stopped := ""
 	if runErr == nil {
 		unregister := registerRun(cmd.Process.Pid, trimmed)
-		runErr = cmd.Wait()
+		tree, errTree := newProcessTree(cmd.Process.Pid) // BUG-502
+		done := make(chan struct{})
+		go func() {
+			runErr = cmd.Wait()
+			close(done)
+		}()
+		if stopped = awaitOrStop(done, timeout, cmd.Process.Pid, trimmed); stopped != "" {
+			if !tree.terminate() {
+				if errKill := cmd.Process.Kill(); errKill != nil {
+					stopped += "; process not ended: " + errKill.Error()
+				}
+			}
+			<-done
+		}
+		tree.close()
 		unregister()
+		if errTree != nil {
+			fmt.Fprintf(&stderrBuf, "\n[DO] process tree not tracked: %v", errTree)
+		}
 	}
 	dur := time.Since(start).Milliseconds()
 
@@ -523,6 +544,13 @@ func executeSynchronous(ctx context.Context, cmdStr string, wsRoot string, ownTo
 			if stderrBuf.Len() == 0 {
 				stderrBuf.WriteString(runErr.Error())
 			}
+		}
+	}
+
+	if stopped != "" {
+		fmt.Fprintf(&stderrBuf, "\n[DO] %s; process tree terminated", stopped)
+		if exitCode == 0 {
+			exitCode = 1
 		}
 	}
 
