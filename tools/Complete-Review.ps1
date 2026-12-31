@@ -143,6 +143,16 @@ function Assert-LcmBundleWritten([object[]]$Items) {
     }
 }
 
+function Save-LcmForeignBundles {
+    # CRP-522: the completion record in another repository is committed with the completion
+    param([object[]]$Members, [string]$Label)
+    $foreign = Get-LcmForeignBundlePaths -Members $Members -WorkspaceRoot $WorkspaceRoot
+    foreach ($repository in $foreign.Keys) {
+        $sha = Invoke-LcmBookkeepingCommit -RepositoryPath $repository -BundlePaths $foreign[$repository] -Message ('chore(ledger): completion record of {0} (CRP-522)' -f $Label)
+        if ($sha) { Write-Host ('Completion record committed: {0} {1}.' -f (Split-Path $repository -Leaf), $sha) -ForegroundColor Green }
+    }
+}
+
 function Invoke-LcmClosing {
     # BUG-513: closing section of the item documents
     param([string]$Action, [string[]]$Items, [string]$Commits = '')
@@ -185,7 +195,10 @@ if ($targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
         $reviewReceiptPaths[[string]$repositoryPlan.Repository] = [string]$receipt.ReviewReceiptPath
     }
     $updated = Complete-LcmReviewCohortAcceptance -CohortId $cohortId -ResolutionReceiptPath $cohortPlan.ReceiptPath -ReviewReceiptPaths $reviewReceiptPaths -Details $Details
-    if ($isProductionSubmit) { Invoke-LcmClosing -Action write -Items $closingIds -Commits ('see the review receipts of {0}' -f $cohortId) }
+    if ($isProductionSubmit) {
+        Invoke-LcmClosing -Action write -Items $closingIds -Commits ('see the review receipts of {0}' -f $cohortId)
+        Save-LcmForeignBundles -Members @((Get-ProposalStore).proposals | Where-Object { [int]$_.id -in $cohortIds }) -Label $cohortId
+    }
     Write-Host "Completed accepted review cohort $cohortId atomically: $(@($updated).Count) member(s)." -ForegroundColor Green
     return $updated
 }
@@ -388,6 +401,8 @@ if ($isProductionSubmit) {
     & (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_db_store.py') --action purge --items ($identities -join ',')
 
     if ($open.Count -gt 0) { Invoke-LcmClosing -Action write -Items @($open | ForEach-Object { [string]$_.crp_id }) -Commits $shaText }
+
+    Save-LcmForeignBundles -Members $members -Label ($identities -join ', ')
 
     # BUG-395: the bookkeeping this run wrote after its review commits is committed in the same run
     $inventoryPath = Join-Path $WorkspaceRoot 'LCM_Inventory'

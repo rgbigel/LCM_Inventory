@@ -116,6 +116,38 @@ function Test-LcmAdministrativePath {
   return $false
 }
 
+function Get-LcmForeignBundlePaths {
+  <#
+  .SYNOPSIS
+    Bundle folders of items in other repositories than LCM_Inventory, with the casing on disk (CRP-522).
+  .EXAMPLE
+    Get-LcmForeignBundlePaths -Members $members -WorkspaceRoot $root
+  #>
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory = $true)][object[]]$Members,
+    [Parameter(Mandatory = $true)][string]$WorkspaceRoot
+  )
+  $found = @{}
+  foreach ($member in $Members) {
+    $origin = if ($member.PSObject.Properties['origin_repo']) { [string]$member.origin_repo } else { '' }
+    $bundle = if ($member.PSObject.Properties['bundle_dir']) { [string]$member.bundle_dir } else { '' }
+    if (-not $origin -or -not $bundle -or $origin -eq 'LCM_Inventory') { continue }
+    $repository = Join-Path $WorkspaceRoot $origin
+    if (-not (Test-Path -LiteralPath (Join-Path $repository '.git'))) { continue }
+    $folder = $repository
+    $names = foreach ($part in ($bundle -split '[\\/]' | Where-Object { $_ })) {
+      $child = Get-ChildItem -LiteralPath $folder -Directory | Where-Object { $_.Name -eq $part } | Select-Object -First 1
+      if ($null -eq $child) { $null; break }
+      $folder = $child.FullName
+      $child.Name
+    }
+    if (@($names) -contains $null) { continue }
+    $found[$repository] = @($found[$repository]) + (@($names) -join '/') | Where-Object { $_ }
+  }
+  $found
+}
+
 function Invoke-LcmBookkeepingCommit {
   <#
   .SYNOPSIS
@@ -219,4 +251,4 @@ function Get-LcmCommitPathSet {
     StagedCount = $staged.Count
   }
 }
-Export-ModuleMember -Function 'Test-LcmBcrExcludedPath', 'Get-LcmChangedGovernedRepositories', 'Test-LcmAdministrativePath', 'Invoke-LcmBookkeepingCommit', 'Get-LcmCommitPathSet'
+Export-ModuleMember -Function 'Test-LcmBcrExcludedPath', 'Get-LcmChangedGovernedRepositories', 'Test-LcmAdministrativePath', 'Invoke-LcmBookkeepingCommit', 'Get-LcmCommitPathSet', 'Get-LcmForeignBundlePaths'

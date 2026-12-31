@@ -5,7 +5,7 @@ Purpose: Fix completion problems inside the running item instead of opening new 
 Path: LCM_Inventory/docs/Proposals/522_CRP-Fix-completion-problems-inside-the-running-item-in/Specification CRP-522.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-31 19:39:14
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 19:39:14
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 6
 App-ID: None
 ```
@@ -30,12 +30,11 @@ Operator 2026-12-31: while cleaning up errors, or when an item cannot be complet
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+Faults met while completing do not leave uncommitted records and do not multiply items.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+The completion record of an item in another repository is committed by the completion; an AI-authored item needs a stated
+reason and is refused without it; items the operator creates are unaffected; tests for both.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+Merging or closing existing items; other completion steps.

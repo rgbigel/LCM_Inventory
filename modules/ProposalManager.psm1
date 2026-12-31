@@ -411,6 +411,13 @@ function Get-LCM_Proposals {
     return @($items | Sort-Object id)
 }
 
+function Test-LcmNewItemAllowed {
+    # CRP-522: people open items freely; an AI author needs a reason.
+    [CmdletBinding()]
+    param([string]$Author, [string]$Reason)
+    ($Author -notmatch '(?i)claude|copilot|antigravity|gemini') -or -not [string]::IsNullOrWhiteSpace($Reason)
+}
+
 function New-LCM_Proposal {
     [CmdletBinding()]
     [Alias('New-WorkspaceProposal')]
@@ -425,6 +432,7 @@ function New-LCM_Proposal {
         [string]$Author = $env:USERNAME,
         [string]$PlanPath = '',
         [string]$WalkthroughPath = '',
+        [string]$NewItemReason = '',  # CRP-522: required from an AI author
         [string]$AppId = '',
         [string]$PrimaryApp = '',
         [string[]]$AffectedApps = @(),
@@ -434,6 +442,12 @@ function New-LCM_Proposal {
     )
 
     $store = Get-ProposalStore
+    # CRP-522: an AI opens an item only with a stated reason; a fault met on the way joins the running item (RULE-LCM-010)
+    if (-not (Test-LcmNewItemAllowed -Author $Author -Reason $NewItemReason)) {
+        $running = @($store.proposals | Where-Object { [string]$_.state -in 'in_progress', 'verified', 'in_review' } | ForEach-Object { [string]$_.crp_id }) -join ', '
+        throw ('No new item (CRP-522): state -NewItemReason why it cannot join a running or just completed item (running: {0}).' -f $running)
+    }
+    if ($NewItemReason) { $Details = '{0} New item because: {1}' -f $Details, $NewItemReason }
     $newId = [int]$store.last_proposal_id + 1
     $store.last_proposal_id = $newId
 

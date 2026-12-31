@@ -357,6 +357,10 @@ other gate also applies to IMMEDIATELY:
    lifecycle tables = code); the tables follow the rule file on disk, so the item that changes the rule is never blocked
    by its own transition window.
 
+CRP-522: after the closing record, `Complete-Review.ps1` commits the bundle of an item in another repository
+(`Get-LcmForeignBundlePaths`, `Invoke-LcmBookkeepingCommit`); `New-LCM_Proposal` refuses an AI-authored item without
+`-NewItemReason`. Test: `tests/NewItemAndForeignBundle.Tests.ps1`.
+
 The three gate tools find the bundle of an item in `LCM_Inventory/docs/Proposals` first, then in the proposal store of any repository below the git root (`<repository>/docs/Proposals`, e.g. SystemConfiguration, RULE-SUB-008; CRP-434): `lcm_live_review.py` 10.8.7, `lcm_open_items.py` 10.8.5 (before, an item with a subsystem bundle was skipped silently), `lcm_doc_check.py` 10.8.7.
 
 Repositories committed: the changed governed repositories, the unresolved review obligations and, since CRP-434 (`Complete-Review.ps1` 10.8.17), the origin repository of an item outside the governed list (a subsystem such as SystemConfiguration) when it has changes on disk.

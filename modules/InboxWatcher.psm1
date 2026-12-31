@@ -377,7 +377,7 @@ function Invoke-TwoPhaseInboxIntake {
       $proposalTitle = "[$($parsed.Type)] $($parsed.Title)"
       $proposalDetails = "Source: Gemini Inbox ($($file.Name)) | Correlation: $correlationId | Time: $($parsed.Timestamp) | Criticality: $($parsed.Criticality)`n`n$($parsed.Details)"
 
-      $prop = New-WorkspaceProposal -Title $proposalTitle -OriginRepo $parsed.OriginRepo -Details $proposalDetails -Author 'Gemini Cloud'
+      $prop = New-WorkspaceProposal -Title $proposalTitle -OriginRepo $parsed.OriginRepo -Details $proposalDetails -Author 'Gemini Cloud' -NewItemReason 'Submitted through the inbox'
 
       # Persist complete plan payload
       $fullPlanPath = Join-Path $WorkspaceRoot $prop.plan_path

@@ -1,5 +1,11 @@
-# Implementation Plan: CRP-522 - Fix completion problems inside the running item instead of opening new items
+# Implementation Plan: CRP-522
 
-Date: 2026-12-31 19:39:14
+Module: docs/Proposals/522/Implementation Plan CRP-522.md  
+Purpose: Completion faults stay in the running item  
+Authors: rgbig, Claude  
+Version: 11.0  
+Date: 2026-12-31 20:56:10
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+---
+
+Complete-Review.ps1 commits records of other repositories (LcmReviewCompletionAtoms.psm1); New-LCM_Proposal requires -NewItemReason from an AI author; inbox passes one; RULE-LCM-010.

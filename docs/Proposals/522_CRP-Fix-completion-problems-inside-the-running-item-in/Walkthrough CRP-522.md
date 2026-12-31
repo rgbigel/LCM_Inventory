@@ -1,5 +1,17 @@
-# Walkthrough: CRP-522 - Fix completion problems inside the running item instead of opening new items
+# Walkthrough: CRP-522
 
-Date: 2026-12-31 19:39:14
+Module: docs/Proposals/522/Walkthrough CRP-522.md  
+Purpose: Completion faults stay in the running item  
+Authors: rgbig, Claude  
+Version: 11.0  
+Date: 2026-12-31 20:56:10
 
-Not written yet: records the path taken (deviations, decisions made without the operator, issues on the way) and the test evidence during implementation.
+---
+
+- Pester: NewItemAndForeignBundle, ProposalScaffold: 7 passed; 4 scripts parse.
+
+## Closing
+### Result
+- Records of other repositories committed by completion: built and tested for the folder lookup; the commit itself is first seen at a completion of such an item.
+- AI-authored items need a reason: met (test).
+- Open: the reason is not judged, only required; the two BUG-520 and CRP-498 documents already uncommitted stay until a checkpoint.
