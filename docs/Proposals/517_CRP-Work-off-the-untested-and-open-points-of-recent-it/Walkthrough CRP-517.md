@@ -18,3 +18,8 @@ Date: 2026-12-31 21:22:33
 ### Result
 - D rows: done (above). C row: CRP-523. K and untested T rows: CRP-524. Row 9 dropped. Rows 6, 7 seen by the operator.
 - Open: all carried in CRP-524; the cohort path was not run.
+
+### Completion record
+Completed: 2026-12-31 21:28:42  
+Accepted by: rgbig  
+Commits: LCM_Inventory b37db4de
