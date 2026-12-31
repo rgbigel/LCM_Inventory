@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30 20:22:47",
+  "generated_at": "2026-12-31 21:52:57",
   "generator": "LCM_Inventory/tools/Export-LcmElevationPolicy.py",
   "source": "LCM_Inventory/data/tools/tools.db",
   "rule": "CRP-427: elevated only for an atom in the list of a tool with admin 1 and an admin user; without a caller tool the atom lists itself",
@@ -18,16 +18,7 @@
       "executable": "pwsh.exe",
       "intent_keys": [
         "@repair_diagnose-onedrivesync",
-        "lcmtools@repairdiagnoseonedrivesync"
-      ],
-      "parameters": ""
-    },
-    {
-      "script": "General_Tools/tools/@Repair_Test-OneDriveSync.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "@repair_test-onedrivesync",
-        "lcmtools@repairtestonedrivesync"
+        "@repair_diagnoseonedrivesync"
       ],
       "parameters": ""
     },
@@ -269,15 +260,6 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/tools/@00-Skip_TPM_Check_on_Dynamic_Update.cmd",
-      "executable": "cmd.exe /c",
-      "intent_keys": [
-        "@00-skip_tpm_check_on_dynamic_update",
-        "skiptpmcheckdynamicupdate"
-      ],
-      "parameters": ""
-    },
-    {
       "script": "SystemConfiguration/tools/@02-Set_the_date_and_time_format_(ADM_systemwide).ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
@@ -505,16 +487,6 @@
       "parameters": ""
     },
     {
-      "script": "SystemConfiguration/tools/Set-SecureDVolume.ps1",
-      "executable": "pwsh.exe",
-      "intent_keys": [
-        "set-securedvolume",
-        "setsecured",
-        "setsecuredvolume"
-      ],
-      "parameters": ""
-    },
-    {
       "script": "SystemConfiguration/tools/Set-WindowsSearchService.ps1",
       "executable": "pwsh.exe",
       "intent_keys": [
@@ -563,22 +535,21 @@
     "BackgroundModifier\\Source\\BackgroundModifier.ps1": 0,
     "BootEntryManager\\Source\\BootEntryManager.ps1": 0,
     "General_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": 1,
-    "General_Tools\\tools\\@Repair_Test-OneDriveSync.ps1": 1,
     "General_Tools\\tools\\AHK\\CapsOff.ahk": 0,
-    "General_Tools\\tools\\Activate.ps1": 0,
-    "General_Tools\\tools\\Activate_py.ps1": 0,
     "General_Tools\\tools\\Add2Path.ps1": 0,
     "General_Tools\\tools\\AllowSecureWinaeroTweaker.ps1": 0,
     "General_Tools\\tools\\AnalyzeReasoning.ps1": 0,
-    "General_Tools\\tools\\Bad Copy-JunctionsOnly.ps1": 0,
     "General_Tools\\tools\\BootIdentity.ps1": 1,
+    "General_Tools\\tools\\ClaudeAdvisor.py": 0,
     "General_Tools\\tools\\CleanWindowsUpdates.ps1": 1,
+    "General_Tools\\tools\\CmdAdm.cmd": 0,
     "General_Tools\\tools\\Create-ContextSnapshot.ps1": 0,
     "General_Tools\\tools\\Create-LCM-CRP.ps1": 0,
     "General_Tools\\tools\\Create_DesktopBGInfo.ps1": 0,
     "General_Tools\\tools\\DesktopSubFoldersLauncher.ps1": 0,
     "General_Tools\\tools\\DiskAssignmentStatus.ps1": 1,
     "General_Tools\\tools\\DiskState.ps1": 0,
+    "General_Tools\\tools\\DoShell.cmd": 0,
     "General_Tools\\tools\\EFIChecker.ps1": 0,
     "General_Tools\\tools\\Export-AntigravityExtractor.py": 0,
     "General_Tools\\tools\\Export-AntigravityReasoningTranscript.ps1": 0,
@@ -587,9 +558,8 @@
     "General_Tools\\tools\\Export-OneNoteSectionToMarkdown.ps1": 0,
     "General_Tools\\tools\\FolderTimeUpdate.ps1": 0,
     "General_Tools\\tools\\Get-DevicePath-from-DeviceName.ps1": 0,
-    "General_Tools\\tools\\Get-RecoveryVolume.ps1": 0,
-    "General_Tools\\tools\\GetPartialFileContent.ps1": 0,
     "General_Tools\\tools\\GetTailFileContent.ps1": 0,
+    "General_Tools\\tools\\Get_Indexing_Status.vbs": 0,
     "General_Tools\\tools\\Get_SamurizeInfo.ps1": 0,
     "General_Tools\\tools\\Git_Restore_HubToLocal_All.ps1": 0,
     "General_Tools\\tools\\Install-GoEnvironment.ps1": 1,
@@ -602,7 +572,6 @@
     "General_Tools\\tools\\LCM_StructureFix-Post-cleanup.ps1": 0,
     "General_Tools\\tools\\LcmJunctionFixer.ps1": 0,
     "General_Tools\\tools\\List-Device-Name-and-Path.ps1": 0,
-    "General_Tools\\tools\\Migrate-Workspace_CO .ps1": 0,
     "General_Tools\\tools\\OneNoteCOM_DiagnosticHierarchyProbe.ps1": 0,
     "General_Tools\\tools\\OneNoteHierarchyDiscovery.ps1": 0,
     "General_Tools\\tools\\PostWrite.ps1": 0,
@@ -625,7 +594,10 @@
     "General_Tools\\tools\\Test-RepoReadiness.ps1": 0,
     "General_Tools\\tools\\Toggle Windows Search on off.ps1": 1,
     "General_Tools\\tools\\UninstallAutoDT_BG_Info.ps1": 1,
+    "General_Tools\\tools\\WakeUpLog.cmd": 0,
     "General_Tools\\tools\\deactivate.ps1": 0,
+    "General_Tools\\tools\\elsewhere.cmd": 0,
+    "General_Tools\\tools\\getPathAndOwner.cmd": 0,
     "General_Tools\\tools\\remove-duplicateToolInstallations.py": 0,
     "HaSSD06\\analyze_lcm_components.py": 0,
     "HaSSD06\\build_matrix.py": 0,
@@ -655,6 +627,7 @@
     "HaSSD06_Inventory\\tools\\Test-RepoReadiness.ps1": 0,
     "HaSSD06_Inventory\\tools\\Update-HaInventory.ps1": 0,
     "HaSSD06_Inventory\\tools\\extract_ha_central_registry.py": 0,
+    "InstallFonts\\Source\\InstallFonts.ps1": 0,
     "LCM_Inventory\\DoT\\RenameProposal.cmd": 0,
     "LCM_Inventory\\DoT\\ShowCrpDates.cmd": 0,
     "LCM_Inventory\\DoT\\do.cmd": 0,
@@ -748,6 +721,7 @@
     "LCM_Inventory\\tools\\Search-Everything.ps1": 0,
     "LCM_Inventory\\tools\\Set-GitRoot.ps1": 1,
     "LCM_Inventory\\tools\\Set-LcmActionProgress.ps1": 0,
+    "LCM_Inventory\\tools\\Set-LcmElevationGrant.ps1": 0,
     "LCM_Inventory\\tools\\Set-LcmMachineRegistry.ps1": 1,
     "LCM_Inventory\\tools\\Set-LcmReliefMode.ps1": 0,
     "LCM_Inventory\\tools\\Set-LcmWindowZone.py": 0,
@@ -818,11 +792,13 @@
     "LCM_Inventory\\tools\\lcm_atom_calls.py": 0,
     "LCM_Inventory\\tools\\lcm_browser_extension.py": 0,
     "LCM_Inventory\\tools\\lcm_catalog_tables.py": 0,
+    "LCM_Inventory\\tools\\lcm_closing.py": 0,
     "LCM_Inventory\\tools\\lcm_data_service.py": 0,
     "LCM_Inventory\\tools\\lcm_db_store.py": 0,
     "LCM_Inventory\\tools\\lcm_display_contract_check.py": 0,
     "LCM_Inventory\\tools\\lcm_display_registry.py": 0,
     "LCM_Inventory\\tools\\lcm_doc_check.py": 0,
+    "LCM_Inventory\\tools\\lcm_elevation.py": 0,
     "LCM_Inventory\\tools\\lcm_junction_guard.py": 0,
     "LCM_Inventory\\tools\\lcm_lifecycle_tables.py": 0,
     "LCM_Inventory\\tools\\lcm_live_review.py": 0,
@@ -830,6 +806,7 @@
     "LCM_Inventory\\tools\\lcm_proposal_store.py": 0,
     "LCM_Inventory\\tools\\lcm_readiness.py": 0,
     "LCM_Inventory\\tools\\lcm_resume_host.py": 0,
+    "LCM_Inventory\\tools\\lcm_review_table.py": 0,
     "LCM_Inventory\\tools\\lcm_rule_checks.py": 0,
     "LCM_Inventory\\tools\\lcm_rule_drift.py": 0,
     "LCM_Inventory\\tools\\lcm_sandbox.py": 0,
@@ -843,6 +820,8 @@
     "LCM_Supervision\\tools\\Show-Supervision.ps1": 0,
     "LCM_Supervision\\tools\\Test-RepoReadiness.ps1": 0,
     "LCM_Supervision_Inventory\\tools\\lcm_supervision_store.py": 0,
+    "MacriumTemplateUpdater\\Source\\MacriumTemplateUpdater.ps1": 0,
+    "NextBootTray\\NextBootTray.cmd": 0,
     "SystemConfiguration\\tools\\-- 2 Remove 6 Extra Folders from Windows 10 This PC.reg": 0,
     "SystemConfiguration\\tools\\-- 2a Remove 6 Extra Folders from Windows 10 This PC-MedionPC-2.reg": 0,
     "SystemConfiguration\\tools\\-- 2b Remove_all_folders_from_This_PC_in_File_Explorer.reg": 0,
@@ -855,7 +834,6 @@
     "SystemConfiguration\\tools\\@00-RegKeyDefaultTypeSet.cmd": 1,
     "SystemConfiguration\\tools\\@00-Set_System_Font_Verdana-MedionPC.reg": 1,
     "SystemConfiguration\\tools\\@00-Set_System_Font_Verdana.reg": 1,
-    "SystemConfiguration\\tools\\@00-Skip_TPM_Check_on_Dynamic_Update.cmd": 1,
     "SystemConfiguration\\tools\\@01-Use_GPEDIT.msc_to_disable_Encryption.txt": 0,
     "SystemConfiguration\\tools\\@02-Set_the_date_and_time_format_(ADM_systemwide).ps1": 1,
     "SystemConfiguration\\tools\\@03-Set_the_date_and_time_format_(HKCU_and_Current).reg": 0,
@@ -914,8 +892,8 @@
     "SystemConfiguration\\tools\\Set-BluetoothAlwaysOn.ps1": 1,
     "SystemConfiguration\\tools\\Set-MachineWideExecutionPolicy.ps1": 1,
     "SystemConfiguration\\tools\\Set-MouseFlickerInvariants.ps1": 1,
-    "SystemConfiguration\\tools\\Set-SecureDVolume.ps1": 1,
     "SystemConfiguration\\tools\\Set-WindowsSearchService.ps1": 1,
+    "SystemConfiguration\\tools\\SkipTPM.cmd": 0,
     "SystemConfiguration\\tools\\Test-OneDriveSync.ps1": 1,
     "SystemConfiguration\\tools\\Test-PowerShellHklmState.ps1": 0,
     "SystemConfiguration\\tools\\Test-UserProfileHealth.ps1": 0,
@@ -924,14 +902,13 @@
     "SystemConfiguration\\tools\\Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3.txt": 0,
     "SystemConfiguration\\tools\\force_office_links_desktop.reg": 0,
     "SystemConfiguration\\tools\\search certificate stores for private key container Guids.ps1": 0,
+    "TimeStamper\\Source\\TimeStamper.ps1": 0,
+    "VolumeInventory\\src\\Get-RecoveryVolume.ps1": 0,
     "VolumeInventory\\src\\VolumeInventory.ps1": 1
   },
   "allowed_atoms": {
     "General_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": [
       "@repair_diagnose-onedrivesync"
-    ],
-    "General_Tools\\tools\\@Repair_Test-OneDriveSync.ps1": [
-      "@repair_test-onedrivesync"
     ],
     "General_Tools\\tools\\BootIdentity.ps1": [
       "bootidentity"
@@ -1051,9 +1028,6 @@
     "SystemConfiguration\\tools\\@00-Set_System_Font_Verdana.reg": [
       "@00-set_system_font_verdana"
     ],
-    "SystemConfiguration\\tools\\@00-Skip_TPM_Check_on_Dynamic_Update.cmd": [
-      "@00-skip_tpm_check_on_dynamic_update"
-    ],
     "SystemConfiguration\\tools\\@02-Set_the_date_and_time_format_(ADM_systemwide).ps1": [
       "@02-set_the_date_and_time_format_(adm_systemwide)"
     ],
@@ -1134,9 +1108,6 @@
     "SystemConfiguration\\tools\\Set-MouseFlickerInvariants.ps1": [
       "set-mouseflickerinvariants"
     ],
-    "SystemConfiguration\\tools\\Set-SecureDVolume.ps1": [
-      "set-securedvolume"
-    ],
     "SystemConfiguration\\tools\\Set-WindowsSearchService.ps1": [
       "set-windowssearchservice"
     ],
@@ -1152,5 +1123,26 @@
     "VolumeInventory\\src\\VolumeInventory.ps1": [
       "volumeinventory"
     ]
-  }
+  },
+  "operator_grants": [],
+  "agents": [
+    {
+      "name": "Antigravity",
+      "program": "agy.exe;antigravity.exe;antigravity ide.exe",
+      "dialog": false,
+      "use": false
+    },
+    {
+      "name": "Claude Code",
+      "program": "claude.exe",
+      "dialog": true,
+      "use": true
+    },
+    {
+      "name": "GitHub Copilot",
+      "program": "copilot-runtime.exe",
+      "dialog": false,
+      "use": false
+    }
+  ]
 }
