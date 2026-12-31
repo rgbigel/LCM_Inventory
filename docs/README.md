@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-31 14:55:44  
+Updated: 2026-12-31 17:15:20  
 
 ---
 
@@ -243,6 +243,7 @@ TestWorkspaceReadiness
 | **LCMAudit** | [Invoke-LCM_Audit.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Audit.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Audit execution tool. | LCMAudit |
 | **lcmbrowserextension** | [lcm_browser_extension.py](file:///LCM_Inventory/tools/lcm_browser_extension.py) | Utility | LCM_Inventory | Python | Utility | lcm_browser_extension execution tool. | lcmbrowserextension |
 | **lcmcatalogtables** | [lcm_catalog_tables.py](file:///LCM_Inventory/tools/lcm_catalog_tables.py) | Utility | LCM_Inventory | Python | Utility | lcm_catalog_tables execution tool. | lcmcatalogtables |
+| **lcmclosing** | [lcm_closing.py](file:///LCM_Inventory/tools/lcm_closing.py) | Utility | LCM_Inventory | Python | Utility | lcm_closing execution tool. | lcmclosing |
 | **lcmdataservice** | [lcm_data_service.py](file:///LCM_Inventory/tools/lcm_data_service.py) | Utility | LCM_Inventory | Python | Utility | lcm_data_service execution tool. | lcmdataservice |
 | **lcmdbstore** | [lcm_db_store.py](file:///LCM_Inventory/tools/lcm_db_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_db_store execution tool. | lcmdbstore |
 | **LcmDecisionGate** | [Invoke-LcmDecisionGate.ps1](file:///LCM_Inventory/tools/Invoke-LcmDecisionGate.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmDecisionGate execution tool. | LcmDecisionGate |

@@ -206,7 +206,7 @@ function Format-LcmToolCatalogCli {
   $filtered = @($Catalog | Where-Object {
     $itemExt = [System.IO.Path]::GetExtension($_.Name).ToUpper().TrimStart('.')
     $itemSub = if ($_.PSObject.Properties['SubSystem']) { $_.SubSystem } elseif ($_.PSObject.Properties['Subsystem']) { $_.Subsystem } elseif ($_.PSObject.Properties['Group']) { $_.Group } else { '' }
-    ($Audience -eq 'All' -or ($Audience -eq 'User' -and $_.Audience -eq 'User') -or ($Audience -eq 'Dev' -and $_.Audience -eq 'Developer') -or ($Audience -eq 'Internal' -and $_.Audience -eq 'Internal')) -and
+    ($Audience -eq 'All' -or ($Audience -eq 'User' -and $_.Audience -eq 'User') -or ($Audience -eq 'Dev' -and $_.Audience -eq 'Developer') -or ($Audience -eq 'Internal' -and $_.Audience -in 'Internal', 'TestSupport') -or ($Audience -eq 'TestSupport' -and $_.Audience -eq 'TestSupport')) -and
     ($SubSystem -eq 'All' -or $itemSub -eq $SubSystem) -and
     ($Tool -eq 'All' -or $_.Name -eq $Tool) -and
     ($Env -eq 'All' -or $itemExt -eq $Env.ToUpper()) -and
@@ -215,7 +215,7 @@ function Format-LcmToolCatalogCli {
   })
 
   foreach ($t in $filtered) {
-    $audBadge = switch ($t.Audience) { 'User' { "[User]" } 'Internal' { "[Internal]" } default { "[Dev]" } }
+    $audBadge = switch ($t.Audience) { 'User' { "[User]" } 'Internal' { "[Internal]" } 'TestSupport' { "[TestSupport]" } default { "[Dev]" } }
     $X = $t; $admBadge = "[Permission:" + @('no', 'yes')[[int]("$($X.Admin)" -in '1', 'True')] + "]"  # CRP-343
     $noExitBadge = if ($t.NoExit) { "[NoExit:🔴]" } else { "[NoExit:🟢]" }
     $envTag = [System.IO.Path]::GetExtension($t.Name).ToUpper().TrimStart('.')
@@ -491,6 +491,7 @@ function Build-LcmToolIndexHtml {
                                 <option value="User">User</option>
                                 <option value="Developer">Developer</option>
                                 <option value="Internal">Internal</option>
+                                <option value="TestSupport">TestSupport</option>
                             </select>
                         </th>
                         <th>

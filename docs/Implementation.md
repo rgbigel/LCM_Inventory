@@ -905,7 +905,7 @@ the request once (BUG-433), so an open page keeps working without a reload.
 
 - Tool Explorer (`ToolExplorer` / `tools`; `tools/Show-ToolsExplorer.ps1`, page by `Build-LcmToolIndexHtml`,
   client `assets/lcm-tool-explorer.js`, live data view `tool_catalog`):
-  - audience filter All / Internal / User / Developer: matches the stored `audience` only (CRP-428);
+  - audience filter All / Internal / User / Developer / TestSupport: matches the stored `audience` only (CRP-428); `Internal` also shows `TestSupport` (CRP-515);
   - admin column shows yes / no (eligible for elevation);
   - running a tool posts `/api/action` (`DO`, synchronous, never with `-elevated`; the DO decides, 3.19.6); the
     details dialog shows exactly that command (BUG-429); Help writes the tool's `-h` output to

@@ -69,7 +69,7 @@ The whole table is replaced at every catalog build (`write_tools` deletes and re
   Status 2026-12-22: free text, 44 values; 280 of 350 tools carry `Utility`, the default of the catalog build for a
   tool without metadata: ⚠ **REVIEW** current behaviour, under review (CRP-428).
 - **`audience` (TEXT NOT NULL)**: one of `User` (the operator starts it), `Developer` (maintenance and development) or
-  `Internal` (LCM machinery and rarely used repair tools). The Tool Explorer filters on this column only. The catalog
+  `Internal` (LCM machinery and rarely used repair tools) or `TestSupport` (under `Internal`: check programs run by gates and completion; the `Internal` filter shows both; CRP-515). The Tool Explorer filters on this column only. The catalog
   build (`Update-ToolCatalog.ps1`, `Resolve-LcmToolAudience`) reassigns a `Developer` value by the rules approved
   2026-12-30 (CRP-428); an operator edit is kept as entered.
 - **`admin` (BOOLEAN CHECK)**: Declares whether execution requires Administrator UAC elevation (`RULE-ELEV-001`).
@@ -401,7 +401,7 @@ ORDER BY short_name ASC;
 ```
 
 ### 4.2 View: `v_developer_tools` (operator and developer tools)
-The tools of audience `User` and `Developer`; `Internal` tools are left out (CRP-428).
+The tools of audience `User` and `Developer`; `Internal` and `TestSupport` tools are left out (CRP-428, CRP-515).
 
 ```sql
 CREATE VIEW v_developer_tools AS

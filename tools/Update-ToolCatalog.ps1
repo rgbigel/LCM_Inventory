@@ -773,6 +773,10 @@ function Resolve-LcmToolAudience {
   # operator edit is final; only a Developer value is reassigned by these rules.
   param([string]$Audience, [string]$RelativePath, [string]$FileName, [string]$Role, [bool]$OperatorEdit)
 
+  # CRP-515: TestSupport (under Internal) = check programs that gates and completion run, assigned by who runs them
+  $gateChecks = @('Test-GeneralReadiness.ps1', 'Test-RepoReadiness.ps1', 'Test-ReviewCommitGate.ps1', 'Test-Guardrail.ps1',
+    'Test-LCMIncrementalGovernance.ps1', 'Test-LcmDeterministicGate.ps1', 'Test-LcmGitRootPaths.py', 'Test-LcmStrategyConsistency.ps1')
+  if (-not $OperatorEdit -and $Audience -in 'Developer', 'Internal' -and $FileName -in $gateChecks) { return 'TestSupport' }
   if ($OperatorEdit -or $Audience -ne 'Developer') { return $Audience }
   if ($FileName -in @('Invoke-LCM_GoodMorning.ps1', 'Invoke-LCM_GoodNight.ps1', 'Invoke-LCM_Push.ps1', 'Make-Admin.ps1', 'do.exe', 'do.cmd', 'VolumeInventory.ps1')) { return 'User' }
   if ($FileName -in @('Repair-NodeNpm.ps1', 'Install-MermaidCli.ps1', 'Repair-ExternalToolPaths.ps1')) { return 'Internal' }

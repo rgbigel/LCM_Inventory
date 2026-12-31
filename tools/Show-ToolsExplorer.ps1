@@ -28,7 +28,7 @@
   config/tool_explorer_options.json still come from the catalog at render time); the rows, metrics and options come
   live from the data service view tool_catalog (same order and index as here); render only on a format change.
 .PARAMETER Audience
-  Pre-filter by audience category: 'User' (daily operations), 'Dev' (maintenance and development), 'Internal' (LCM machinery), or 'All'. Defaults to 'User'.
+  Pre-filter by audience category: 'User' (daily operations), 'Dev' (maintenance and development), 'Internal' (LCM machinery, including 'TestSupport'), 'TestSupport' (checks run by gates), or 'All'. Defaults to 'User'.
 .PARAMETER Group
   Pre-filter by group or subsystem name (e.g. 'HaSSD06', 'SystemConfiguration', 'LCM_Inventory', 'LCM'). Defaults to 'All'.
 .PARAMETER Subsystem
@@ -72,7 +72,7 @@
 [CmdletBinding()]
 [Alias('ShowTools', 'ToolsExplorer', 'ToolExplorer')]
 param(
-  [ValidateSet('User', 'Dev', 'Internal', 'All')]
+  [ValidateSet('User', 'Dev', 'Internal', 'TestSupport', 'All')]
   [string]$Audience = 'User',
 
   [string]$Group = 'All',

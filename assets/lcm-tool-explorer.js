@@ -32,7 +32,7 @@
  * - Dual-field Rename modal (Source filename + Short-Name alias; route not implemented, see above)
  * - Granular Command Alias management with active tag removal and creation
  * - Bulk Column Assignment and Pattern Replacement (staged until Set, BUG-429)
- * - Audience filter on the stored value: Internal, User, Developer (CRP-428)
+ * - Audience filter on the stored value: Internal, User, Developer (CRP-428); TestSupport under Internal (CRP-515)
  * - AST dependency visualization
  * - Multi-tab sessionStorage isolation & broadcast sync
  * - Unified Action Intent & Execution Feedback Drawer (CRP-309 WP4)
@@ -305,6 +305,8 @@
             let audBadge = '<span class="badge badge-dev">Dev</span>';
             if (t.Audience === 'User') {
                 audBadge = '<span class="badge badge-user">User</span>';
+            } else if (t.Audience === 'TestSupport') {
+                audBadge = '<span class="badge badge-internal badge-internal-solid">TestSupport</span>';
             } else if (t.Audience === 'Internal') {
                 audBadge = '<span class="badge badge-internal badge-internal-solid">Internal</span>';
             }
@@ -1152,7 +1154,8 @@
         let filtered = toolsData.filter(t => {
             // CRP-428: the stored audience is the only criterion
             const wanted = (audVal === 'Dev' ? 'Developer' : audVal).toLowerCase();
-            const matchAud = wanted === 'all' || String(t.Audience || '').toLowerCase() === wanted;
+            const own = String(t.Audience || '').toLowerCase();
+            const matchAud = wanted === 'all' || own === wanted || (wanted === 'internal' && own === 'testsupport');
 
             const matchTool = (toolVal === 'All') || (t.Name === toolVal) || (t.ShortName === toolVal);
             const matchEnv = (envVal === 'All') || (t.Env === envVal.toUpperCase());
@@ -2616,7 +2619,7 @@
         } else if (col === 'Category') {
             options = (window.__LCM_OPTIONS__ && window.__LCM_OPTIONS__.Categories) || Array.from(new Set(toolsData.map(t => t.Category).filter(Boolean)));
         } else if (col === 'Audience') {
-            options = ['User', 'Developer', 'Internal'];
+            options = ['User', 'Developer', 'Internal', 'TestSupport'];
         }
         options = Array.from(new Set(options)).sort();
 
