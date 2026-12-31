@@ -24,7 +24,7 @@ Answer in chat: `y` (take the suggestion), a letter, or a range (`y 1-6`); or wr
 | 9 | 492 | Ext volume never file-system checked, -Repair never ran | drop unless the volume matters to you | X | X |
 | 10 | 496 | Automatic start of the sandbox DO daemon never tried in a sandbox | test at the next sandbox use (CRP-512) | C | C |
 | 11 | 501 | -Undo never tested | I test it on a temporary junction | D | D |
-| 12 | 435 | Beyond Compare entry "IDE preview" not registered; Mermaid display unchecked | registers when BC closes; you check a diagram | T | T |
+| 12 | 435 | Beyond Compare entry "IDE preview" not registered; Mermaid display unchecked | registers when BC closes; you check a diagram | T | done: test worked 2026-12-31 21:37:13 |
 | 13 | 508 | Beyond Compare "Elsewhere" still calls cmd\elsewhere.cmd | you change it to DoT\elsewhere.cmd %b, then I delete the old one | T | T |
 | 14 | 508 | Task DesktopBGInfo_AutoGenerate points to a missing script | repoint or remove the task | C | K |
 | 15 | 511 | Deactivating an agent, and refusal after a kept script changes, not run live | you try both | T | K |

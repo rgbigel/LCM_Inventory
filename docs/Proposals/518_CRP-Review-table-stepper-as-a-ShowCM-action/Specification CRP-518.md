@@ -5,7 +5,7 @@ Purpose: Review table stepper as a ShowCM action
 Path: LCM_Inventory/docs/Proposals/518_CRP-Review-table-stepper-as-a-ShowCM-action/Specification CRP-518.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-31 17:41:28
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 17:41:28
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 3
 App-ID: None
 ```
@@ -30,12 +30,14 @@ Operator 2026-12-31 (will come back to it): generalize the stepwise review table
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+From ShowCM, "Review table" on an item opens a stepper that goes through the undecided rows of the item's table (a
+Markdown table with a `Decision` column), one at a time, and closes the table.
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+From the prototypes (CRP-508, 517, 518, 514, 511): ranges and jumping to a row; own choices per row; free text;
+a row can wait on a test (`W`); the file may be edited meanwhile; before closing, what will be handed over is shown
+and deletions are marked; `y` always means the suggestion. The tool records decisions and carries nothing out.
+Tests for the stepping rules; one live use by the operator.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+Creating tables; carrying out decisions; a web page stepper.

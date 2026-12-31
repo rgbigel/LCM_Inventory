@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-31 20:44:34  
+Updated: 2026-12-31 21:30:33  
 
 ---
 
@@ -267,6 +267,7 @@ TestWorkspaceReadiness
 | **LcmRepositoryNamingMigrationStaged** | [Invoke-LcmRepositoryNamingMigrationStaged.ps1](file:///General_Tools/tools/Invoke-LcmRepositoryNamingMigrationStaged.ps1) | Utility | General_Tools | PowerShell | Utility | Invoke-LcmRepositoryNamingMigrationStaged execution tool. | LcmRepositoryNamingMigrationStaged |
 | **lcmresumehost** | [lcm_resume_host.py](file:///LCM_Inventory/tools/lcm_resume_host.py) | Utility | LCM_Inventory | Python | Utility | lcm_resume_host execution tool. | lcmresumehost |
 | **LCMReviewIntake** | [Invoke-LCMReviewIntake.ps1](file:///General_Tools/tools/Invoke-LCMReviewIntake.ps1) | Utility | General_Tools | PowerShell | Utility | Invoke-LCMReviewIntake execution tool. | LCMReviewIntake |
+| **lcmreviewtable** | [lcm_review_table.py](file:///LCM_Inventory/tools/lcm_review_table.py) | Utility | LCM_Inventory | Python | Utility | lcm_review_table execution tool. | lcmreviewtable |
 | **lcmruledrift** | [lcm_rule_drift.py](file:///LCM_Inventory/tools/lcm_rule_drift.py) | Utility | LCM_Inventory | Python | Utility | lcm_rule_drift execution tool. | lcmruledrift |
 | **lcmsandbox** | [lcm_sandbox.py](file:///LCM_Inventory/tools/lcm_sandbox.py) | Utility | LCM_Inventory | Python | Utility | lcm_sandbox execution tool. | lcmsandbox |
 | **lcmschemadescriptions** | [lcm_schema_descriptions.py](file:///LCM_Inventory/tools/lcm_schema_descriptions.py) | Utility | LCM_Inventory | Python | Utility | lcm_schema_descriptions execution tool. | lcmschemadescriptions |
@@ -350,6 +351,7 @@ TestWorkspaceReadiness
 | **ShowLCMReadiness** | [Show-LCM_Readiness.ps1](file:///LCM_Inventory/tools/Show-LCM_Readiness.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-LCM_Readiness execution tool. | ShowLCMReadiness |
 | **ShowPathPS** | [ShowPathPS.ps1](file:///General_Tools/tools/ShowPathPS.ps1) | Utility | General_Tools | PowerShell | Utility | ShowPathPS execution tool. | ShowPathPS |
 | **ShowRepos** | [Show-Repos.ps1](file:///LCM_Inventory/tools/Show-Repos.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-Repos execution tool. | ShowRepos |
+| **ShowReviewTable** | [Show-ReviewTable.ps1](file:///LCM_Inventory/tools/Show-ReviewTable.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-ReviewTable execution tool. | ShowReviewTable |
 | **ShowRules** | [Show-Rules.ps1](file:///LCM_Inventory/tools/Show-Rules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-Rules execution tool. | ShowRules |
 | **ShowStrategies** | [Show-Strategies.ps1](file:///LCM_Inventory/tools/Show-Strategies.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-Strategies execution tool. | ShowStrategies |
 | **ShowSupervision** | [Show-Supervision.ps1](file:///LCM_Supervision/tools/Show-Supervision.ps1) | Utility | LCM_Supervision | PowerShell | Utility | Show-Supervision execution tool. | ShowSupervision |

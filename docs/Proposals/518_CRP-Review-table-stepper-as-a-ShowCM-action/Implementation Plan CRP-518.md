@@ -1,5 +1,11 @@
-# Implementation Plan: CRP-518 - Review table stepper as a ShowCM action
+# Implementation Plan: CRP-518
 
-Date: 2026-12-31 17:41:28
+Module: docs/Proposals/518/Implementation Plan CRP-518.md  
+Purpose: Review table stepper  
+Authors: rgbig, Claude  
+Version: 11.0  
+Date: 2026-12-31 21:30:23
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+---
+
+lcm_review_table.py (rules) with test; Show-ReviewTable.ps1; hub action; Implementation.md.

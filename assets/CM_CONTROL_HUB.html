@@ -1219,6 +1219,7 @@
           <select class="control-select" id="itemActionSelect" onchange="dispatchSelectedItemMenuAction(this.value); this.value='';" disabled title="Lifecycle actions always apply to the explicit ITEM">
             <option value="">Select ITEM first</option>
             <option value="show_crp">📂 Show CRP</option>
+            <option value="review_table">📋 Review table</option>
             <option value="do">Do / Start ITEM</option>
             <option value="advance">⚡ Advance ITEM</option>
             <option value="accept">✅ Accept ITEM (CDR / AR)</option>
@@ -2175,7 +2176,7 @@
       for (let i = 1; i < actionSelect.options.length; i++) {
         const opt = actionSelect.options[i];
         const val = opt.value;
-        if (val === "show_crp") { opt.disabled = false; continue; }
+        if (val === "show_crp" || val === "review_table") { opt.disabled = false; continue; }
         if (state === "completed" || state === "pushed") {
           opt.disabled = ["advance", "complete", "do", "proceed", "verify", "bcr", "reopen"].includes(val);
         } else if (state === "suggested") {
@@ -2193,6 +2194,10 @@
       const target = getActiveItemTarget();
       if (!target) {
         setActionResult("Select an explicit CRP or COH ITEM before choosing an action; no daemon command was sent.", "error");
+        return;
+      }
+      if (action === "review_table") {
+        if (target.kind === "CRP") openReviewTable(Number(target.item.id));
         return;
       }
       if (action === "show_crp" || action === "crp") {
@@ -2299,6 +2304,10 @@
       const target = getActiveItemTarget();
       if (!target) {
         reconcileActiveItemTarget();
+        return;
+      }
+      if (action === "review_table") {
+        if (target.kind === "CRP") openReviewTable(Number(target.item.id));
         return;
       }
       if (action === "show_crp" || action === "crp") {
@@ -3081,6 +3090,7 @@
               <div class="show-dropdown-menu" id="dropdown-${p.id}">
                 <div class="show-dropdown-title">${crpTag} Lifecycle Actions</div>
                 <button class="show-dropdown-item" onclick="showProposalBundle(${p.id})"><span class="btn-icon">📂</span> Show CRP</button>
+                    <button class="show-dropdown-item" onclick="openReviewTable(${p.id})"><span class="btn-icon">📋</span> Review table</button>
                 ${lifecycleButton("Do ITEM", "▶️", lifecycleState === "suggested", "dispatchTargetAction('do')")}
                 ${lifecycleButton("Advance ITEM", "⚡", !["completed", "pushed", "withdrawn", "rejected", "superseded"].includes(lifecycleState), "dispatchTargetAction('advance')")}
                 ${lifecycleButton("Open Review", "🔍", ["in_progress", "verified"].includes(lifecycleState), "dispatchTargetAction('bcr')")}
@@ -3687,6 +3697,7 @@
             <select class="item-action-select" onchange="handleSingleItemAction(${p.id}, this.value); this.value='';">
               <option value="">Actions...</option>
               <option value="show_crp">📂 Show CRP</option>
+              <option value="review_table">📋 Review table</option>
               <option value="do">▶️ Do / Start</option>
               <option value="proceed">⚡ Proceed</option>
               <option value="bcr">🔍 Open Review</option>
@@ -3802,6 +3813,10 @@
     function handleSingleItemAction(id, action) {
       if (!action) return;
       selectItemTarget(`CRP:${id}`);
+      if (action === "review_table") {
+        openReviewTable(Number(id));
+        return;
+      }
       if (action === "show_crp" || action === "crp") {
         showProposalBundle(Number(id));
         return;
@@ -4415,7 +4430,24 @@
       return m ? `${m[2]}_${m[1].toUpperCase()}` : String(tag || "");
     }
 
-    function showProposalBundle(id) {
+    // CRP-518: the stepper of the item's review table runs in a console of its own
+function openReviewTable(id) {
+  const p = (proposalsData.proposals || []).find(x => Number(x.id) === Number(id));
+  if (!p || !/^(CRP|BUG)-\d+$/.test(p.crp_id || "")) {
+    showToast("No review table without a CRP or BUG identity.");
+    return;
+  }
+  const command = `pwsh -NoProfile -File LCM_Inventory/tools/Show-ReviewTable.ps1 -Item ${p.crp_id}`;
+  fetch(DAEMON_URL + "/api/action", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "DO", target: command, command: command, options: { sync: false }, caller: "ControlHub" })
+  }).then(r => r.json())
+    .then(d => showToast(d.status === "DISPATCHED" ? `Review table of ${p.crp_id} opened in its own window.` : (d.stderr || d.error || "Not started.")))
+    .catch(e => showToast(`Review table not started: ${e.message}`));
+}
+
+function showProposalBundle(id) {
       const p = (proposalsData.proposals || []).find(x => Number(x.id) === Number(id));
       const tag = p?.crp_id || p?.cr_id || ("#" + id);
       if (!p || !p.bundle_dir) {

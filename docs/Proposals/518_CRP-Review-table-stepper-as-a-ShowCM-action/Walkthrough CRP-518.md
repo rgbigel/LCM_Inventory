@@ -1,5 +1,16 @@
-# Walkthrough: CRP-518 - Review table stepper as a ShowCM action
+# Walkthrough: CRP-518
 
-Date: 2026-12-31 17:41:28
+Module: docs/Proposals/518/Walkthrough CRP-518.md  
+Purpose: Review table stepper  
+Authors: rgbig, Claude  
+Version: 11.0  
+Date: 2026-12-31 21:30:23
 
-Not written yet: records the path taken (deviations, decisions made without the operator, issues on the way) and the test evidence during implementation.
+---
+
+- Python test 2 passed; status on the tables of CRP-514, 517, 518 read correctly; hub scripts parse; hub rendered with the action.
+
+## Closing
+### Result
+- Stepper from ShowCM: built; rules tested.
+- Open: the button was not clicked and the console not used live; closing only records, an AI host or you carry out; no web stepper; a table is found only if it has a Decision column.
