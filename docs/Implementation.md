@@ -1422,8 +1422,5 @@ documents: one preview window per bundle folder. The "Edit in Notepad++" buttons
 `getPathAndOwner.cmd` of General_Tools and `VolumeInventory/src/Get-RecoveryVolume.ps1`; repository prefixes of seven launcher
 names are gone (`config/tool_catalog_overrides.json`).
 
-## Review table stepper (CRP-518, 2026-12-31 21:30:23)
-`tools/lcm_review_table.py` (started by `tools/Show-ReviewTable.ps1 -Item <ID>`, ShowCM action "Review table", `openReviewTable` in
-`assets/CM_CONTROL_HUB.html`) steps through the undecided rows of the newest table with a `Decision` column in the
-item's folder: `y` suggestion, a letter (`yes` = a choice Y), ranges, free text, `w` waits on a test, `n <row>`,
-`list`, `close` (shows what is handed over, deletions marked), `q`. It records only. Test: `tests/test_lcm_review_table.py`.
+## Review table stepper (CRP-518, CRP-525)
+See [App 3, Review Tables](App%233-ReviewTables/Implementation.md).

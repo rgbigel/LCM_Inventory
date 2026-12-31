@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-31 21:30:33  
+Updated: 2026-12-31 21:52:57  
 
 ---
 
@@ -351,7 +351,6 @@ TestWorkspaceReadiness
 | **ShowLCMReadiness** | [Show-LCM_Readiness.ps1](file:///LCM_Inventory/tools/Show-LCM_Readiness.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-LCM_Readiness execution tool. | ShowLCMReadiness |
 | **ShowPathPS** | [ShowPathPS.ps1](file:///General_Tools/tools/ShowPathPS.ps1) | Utility | General_Tools | PowerShell | Utility | ShowPathPS execution tool. | ShowPathPS |
 | **ShowRepos** | [Show-Repos.ps1](file:///LCM_Inventory/tools/Show-Repos.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-Repos execution tool. | ShowRepos |
-| **ShowReviewTable** | [Show-ReviewTable.ps1](file:///LCM_Inventory/tools/Show-ReviewTable.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-ReviewTable execution tool. | ShowReviewTable |
 | **ShowRules** | [Show-Rules.ps1](file:///LCM_Inventory/tools/Show-Rules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-Rules execution tool. | ShowRules |
 | **ShowStrategies** | [Show-Strategies.ps1](file:///LCM_Inventory/tools/Show-Strategies.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Show-Strategies execution tool. | ShowStrategies |
 | **ShowSupervision** | [Show-Supervision.ps1](file:///LCM_Supervision/tools/Show-Supervision.ps1) | Utility | LCM_Supervision | PowerShell | Utility | Show-Supervision execution tool. | ShowSupervision |

@@ -1,20 +1,23 @@
 """Stepper for review tables (CRP-518).
 
 Module: tools/lcm_review_table.py
-Purpose: Step through the undecided rows of a Markdown table with a "Decision" column, record one disposition per
-    row (ranges, free text, waiting on a test), and close the table after showing what the decisions will do. The tool
-    records decisions; it carries nothing out.
+Purpose: The tool behind "step <ID>" in the chat: show the next undecided row of a Markdown table with a "Decision"
+    column, check and record an answer, and show what closing hands over. It records decisions; it carries nothing out.
 Path: LCM_Inventory/tools/lcm_review_table.py
 Authors: Rolf, Claude
 Version: 11.0.0
 Date: 2026-12-31 22:30:00
-Usage: lcm_review_table.py run|status --item <CRP-nnn> [-h]; lcm_review_table.py run|status --file <table.md>
-Answers in run: y (suggestion) | yes (the choice Y) | a letter | y 3-7 | d 4 repoint the task | w (waits on a test) | n <row> | list | close | q
+Usage: lcm_review_table.py start|next|status|show --item <CRP-nnn> | --file <table.md>
+       lcm_review_table.py answer "<answer>" --item <CRP-nnn>
+Answers: y (suggestion) | yes (the choice Y) | a letter | y 3-7 | d 4 note | w | n <row> | list | close | close yes
 """
 
 import argparse
+import ctypes
 import datetime
 import re
+import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -59,8 +62,12 @@ class Table:
         return dict(zip(self.header, values + [''] * (len(self.header) - len(values))))
 
     def choices(self, number):
-        own = re.findall(r'\*\*([A-Z])\*\*\s*([^*]*?)(?:\s+-\s+|$)', self.row(number).get('Choices', ''))
-        return {letter: text.strip() for letter, text in own} or DEFAULT_CHOICES
+        legend = next((line for line in self.lines if line.startswith('Dispositions:')), '')
+        for source in (self.row(number).get('Choices', ''), legend):  # the row first, then the table's legend
+            found = re.findall(r'\*\*([A-Z])\*\*\s*([^*]*?)(?=\s+-\s+|$)', source)
+            if found:
+                return {letter: text.strip().rstrip('.') for letter, text in found}
+        return DEFAULT_CHOICES
 
     def suggestion(self, number):
         row = self.row(number)
@@ -77,9 +84,11 @@ class Table:
             letter = 'Y'
         if letter != WAITING and letter not in allowed:
             raise ValueError('row {0}: {1} is not one of {2}'.format(number, letter or '(none)', ', '.join(allowed)))
+        self.set_decision(number, letter if not note else '{0}: {1}'.format(letter, note.replace('|', '/')))
+
+    def set_decision(self, number, text):
         values = cells(self.lines[self.rows[number]])
         values += [''] * (len(self.header) - len(values))
-        text = letter if not note else '{0}: {1}'.format(letter, note.replace('|', '/'))
         values[self.header.index('Decision')] = text
         self.lines[self.rows[number]] = '| ' + ' | '.join(values) + ' |'
         self.save()
@@ -100,6 +109,9 @@ class Table:
             found.append('{0}  row {1}: {2}{3}'.format(decision[:1], number, text.strip()[:100], mark))
         return found
 
+    def is_closed(self):
+        return any(line.startswith('Closed by the operator:') for line in self.lines)
+
     def close(self, stamp):
         if not any(line.startswith('Closed by the operator:') for line in self.lines):
             while self.lines and not self.lines[-1].strip():
@@ -118,62 +130,92 @@ def parse_answer(text, current):
     return match.group(1).upper(), list(range(first, last + 1)), match.group(4).strip()
 
 
-def show(table, number):
+def completed_items(root=WORKSPACE_ROOT):
+    """{item number: completion day} of completed and pushed items, from the ledger; empty when it cannot be read."""
+    ledger = root / 'LCM_Inventory' / 'data' / 'proposals' / 'proposals.db'
+    if not ledger.is_file():
+        return {}
+    connection = sqlite3.connect('file:{0}?mode=ro'.format(ledger.as_posix()), uri=True)
+    try:
+        return {row[0]: str(row[1] or '')[:10] for row in connection.execute(
+            "SELECT id, completed_at FROM proposals WHERE state IN ('completed', 'pushed')")}
+    finally:
+        connection.close()
+
+
+def mark_done(path, finished):
+    """A row decided D whose item is completed says so, and closing no longer hands it over."""
+    marked = []
+    table = Table(path)
+    for number in sorted(table.rows):
+        row = table.row(number)
+        match = re.search(r'(\d{3,})', row.get('Item') or '')
+        if row['Decision'][:1] == 'D' and not row['Decision'].startswith('done') and match and int(match.group(1)) in finished:
+            day = finished[int(match.group(1))]
+            table.set_decision(number, 'done: completed {0}'.format(day).strip())
+            marked.append(number)
+    return marked
+
+
+def describe(table, number):
     row = table.row(number)
-    print('\nRow {0} of {1}  ({2} undecided)'.format(number, len(table.rows), len(table.undecided())))
-    for name, value in row.items():
-        if value and name not in ('#', 'Decision', 'Sugg.', 'Sugg', 'Choices'):
-            print('  {0}: {1}'.format(name, value))
-    for letter, text in table.choices(number).items():
-        print('    {0}  {1}{2}'.format(letter, text, '   (suggested)' if letter == table.suggestion(number) else ''))
+    lines = ['Row {0} of {1} ({2} undecided)'.format(number, len(table.rows), len(table.undecided()))]
+    lines += ['  {0}: {1}'.format(name, value) for name, value in row.items()
+              if value and name not in ('#', 'Decision', 'Sugg.', 'Sugg', 'Choices')]
+    lines += ['    {0}  {1}{2}'.format(letter, text, '   (suggested)' if letter == table.suggestion(number) else '')
+              for letter, text in table.choices(number).items()]
+    return lines
 
 
-def run(path, ask=input):
-    jump = None
-    while True:
-        table = Table(path)  # re-read: the operator may edit the file meanwhile
-        open_rows = table.undecided()
-        current = jump if jump in table.rows else (open_rows[0] if open_rows else None)
-        if current is None:
-            print('\nAll rows have a decision. "close" closes the table, "n <row>" changes one, "q" leaves.')
-        else:
-            show(table, current)
-        answer = ask('> ').strip()
-        word = answer.lower()
-        jump = None
-        if word == 'q':
-            return 0
-        if word == 'list':
-            for number in sorted(table.rows):
-                print('  {0:>3} {1:<10} {2}'.format(number, table.row(number)['Decision'] or '-',
-                                                    ' | '.join(list(table.row(number).values())[1:3])[:110]))
-            jump = current
-        elif re.match(r'^n\s+\d+$', word):
-            jump = int(word.split()[1])
-        elif word == 'close':
-            if open_rows:
-                print('Not closed: rows {0} have no decision.'.format(', '.join(map(str, open_rows))))
-                continue
-            print('\nClosing hands over:')
-            print('\n'.join('  ' + line for line in table.plan()) or '  nothing to do')
-            if ask('Close? (yes) > ').strip().lower() == 'yes':
-                table.close(datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
-                print('Closed. Ask your AI host to carry out the closed table: {0}'.format(path))
-                return 0
-        else:
-            parsed = parse_answer(answer, current)
-            if not parsed or parsed[1][0] is None:
-                print('Not understood.')
-                continue
-            letter, numbers, note = parsed
-            for number in [n for n in numbers if n in table.rows]:
-                try:
-                    Table(path).decide(number, letter, note)
-                except ValueError as error:
-                    print(error)
-                    jump = number
-                    break
+def following(path):
+    """The next undecided row, or what can be done when none is left."""
+    table = Table(path)
+    open_rows = table.undecided()
+    if open_rows:
+        return describe(table, open_rows[0])
+    return ['All rows have a decision. "close" shows what is handed over; "n <row>" shows one again.']
 
+
+def respond(path, text):
+    """One answer given in the chat: record it and return the lines to show. The file is read anew."""
+    table = Table(path)
+    word = text.strip().lower()
+    open_rows = table.undecided()
+    now = re.match(r'^do\s+(?:crp-|bug-)?(\d{3,})$', word)
+    if now:  # work on this one item at once: decided D, the stepping waits until it is completed
+        for number in sorted(table.rows):
+            row = table.row(number)
+            if re.search(r'(?<!\d)0*{0}(?!\d)'.format(int(now.group(1))), row.get('Item') or row.get('From') or ''):
+                table.decide(number, 'D')
+                return ['Row {0}: D, worked on now; "next" continues after it is completed.'.format(number)]
+        return ['No row is about item {0}.'.format(now.group(1))]
+    if word == 'list':
+        return ['{0:>3} {1:<10} {2}'.format(n, table.row(n)['Decision'] or '-',
+                                            ' | '.join(list(table.row(n).values())[1:3])[:110]) for n in sorted(table.rows)]
+    if re.match(r'^n\s+\d+$', word):
+        number = int(word.split()[1])
+        return describe(table, number) if number in table.rows else ['No row {0}.'.format(number)]
+    if word in ('close', 'close yes'):
+        if open_rows:
+            return ['Not closed: rows {0} have no decision.'.format(', '.join(map(str, open_rows)))]
+        if word == 'close':
+            return ['Closing hands over:'] + (['  ' + line for line in table.plan()] or ['  nothing to do']) + [
+                '"close yes" closes the table.']
+        table.close(datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+        return ['Closed: {0}'.format(path)]
+    parsed = parse_answer(text, open_rows[0] if open_rows else None)
+    if not parsed or parsed[1][0] is None:
+        return ['Not understood: ' + text] + following(path)
+    letter, numbers, note = parsed
+    said = []
+    for number in [n for n in numbers if n in table.rows]:
+        try:
+            current = Table(path)
+            current.decide(number, letter, note)
+            said.append('Row {0}: {1}'.format(number, current.row(number)['Decision']))
+        except ValueError as error:
+            return said + [str(error)] + describe(Table(path), number)
+    return said + following(path)
 
 def find_table(item, root=WORKSPACE_ROOT):
     """The review table of an item: the newest file with a Decision column in its bundle."""
@@ -188,9 +230,69 @@ def find_table(item, root=WORKSPACE_ROOT):
     return max(found, key=lambda p: p.stat().st_mtime)
 
 
+def row_documents(table, number, root=WORKSPACE_ROOT):
+    """The documents of the item a row is about (column Item, else From), in the order they are read."""
+    row = table.row(number)
+    match = re.search(r'(\d{3,})', row.get('Item') or row.get('From') or '')
+    if not match:
+        return []
+    for bundle in sorted(root.glob('*/[dD]ocs/Proposals/{0:03d}_*'.format(int(match.group(1))))):
+        found = [p for kind in ('Specification', 'Implementation', 'Walkthrough') for p in sorted(bundle.glob(kind + '*.md'))]
+        if found:
+            return found
+    return []
+
+
+def open_preview(paths, by_folder=False):
+    """Show files in the preview window; a failure is said, the stepping goes on."""
+    opener = WORKSPACE_ROOT / 'SystemConfiguration' / 'tools' / 'Open-InIdePreview.ps1'
+    command = ['pwsh', '-NoProfile', '-File', str(opener)] + (['-ByFolder'] if by_folder else []) + [str(p) for p in paths]
+    return subprocess.run(command, check=False).returncode
+
+
+def is_preview_of(title, folders):
+    """A preview window of one of these folders (title: "LCM Preview - <folder> - <file>")."""
+    return any(title.startswith('LCM Preview - {0} - '.format(folder)) for folder in folders)
+
+
+def close_previews(folders):
+    """Ask the preview windows of these folders to close (operator 2026-12-31: close what stepping opened)."""
+    user32 = ctypes.windll.user32
+    found = []
+
+    def visit(handle, _):
+        title = ctypes.create_unicode_buffer(400)
+        user32.GetWindowTextW(handle, title, 400)
+        if user32.IsWindowVisible(handle) and is_preview_of(title.value, folders):
+            found.append(handle)
+        return True
+
+    user32.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)(visit), 0)
+    for handle in found:
+        user32.PostMessageW(ctypes.c_void_p(handle), 0x0010, 0, 0)  # WM_CLOSE
+    return len(found)
+
+
+def item_folder(table, number):
+    documents = row_documents(table, number)
+    return documents[0].parent.name if documents else None
+
+
+def open_row(path):
+    """Open the item of the next undecided row."""
+    table = Table(path)
+    for number in table.undecided()[:1]:
+        documents = row_documents(table, number)
+        if documents and open_preview(documents, True) == 0:
+            print('(opened the documents of row {0})'.format(number))
+        else:
+            print('(row {0} has no documents to open)'.format(number))
+
+
 def main(argv):
-    parser = argparse.ArgumentParser(description='Stepper for review tables (CRP-518).')
-    parser.add_argument('action', choices=['run', 'status'])
+    parser = argparse.ArgumentParser(description='Review tables stepped through in the chat (CRP-518, CRP-525).')
+    parser.add_argument('action', choices=['start', 'next', 'answer', 'status', 'show'])
+    parser.add_argument('text', nargs='?', default='', help='for answer: y, "k 5-9", "d 3 note", list, "n 7", close')
     parser.add_argument('--item', default='')
     parser.add_argument('--file', default='')
     args = parser.parse_args(argv)
@@ -200,12 +302,28 @@ def main(argv):
     except (ValueError, OSError) as error:
         print('[REVIEW TABLE] {0}'.format(error))
         return 1
-    print('Review table: {0}'.format(path))
+    for number in mark_done(path, completed_items()):  # work done since the last step
+        print('Row {0}: done, its item is completed.'.format(number))
+    table = Table(path)
     if args.action == 'status':
-        print('rows {0}, undecided {1}'.format(len(table.rows), len(table.undecided())))
-        return 0
-    return run(path)
-
+        print('{0}\nrows {1}, undecided {2}'.format(path, len(table.rows), len(table.undecided())))
+    elif args.action == 'show':  # the ShowCM button: the table in the preview window
+        return open_preview([path])
+    else:
+        before = table.undecided()[:1]
+        if args.action == 'start':  # the table first, then the item of the row in question
+            open_preview([path])
+        item = item_folder(table, before[0]) if before else None
+        print('\n'.join(respond(path, args.text) if args.action == 'answer' else following(path)))
+        immediate = bool(re.match(r'(?i)^\s*do\s+(crp-|bug-)?\d', args.text))  # its window stays
+        moved = args.action == 'answer' and not immediate and Table(path).undecided()[:1] != before
+        if moved and item and item != path.parent.name:
+            close_previews([item])  # the decided row's item
+        if args.text.strip().lower() == 'close yes' and Table(path).is_closed():
+            close_previews([path.parent.name] + ([item] if item else []))
+        elif args.action in ('start', 'next') or moved:
+            open_row(path)
+    return 0
 
 if __name__ == '__main__':
     sys.exit(main(sys.argv[1:]))

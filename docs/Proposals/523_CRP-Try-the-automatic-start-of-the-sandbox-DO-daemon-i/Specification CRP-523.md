@@ -5,7 +5,7 @@ Purpose: Try the automatic start of the sandbox DO daemon in a sandbox
 Path: LCM_Inventory/docs/Proposals/523_CRP-Try-the-automatic-start-of-the-sandbox-DO-daemon-i/Specification CRP-523.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
+Status: Held  
 Date: 2026-12-31 21:22:26
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 21:22:26
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: Held
+Plan-State: held
+Progress-State: blocked
 Priority: 2
 App-ID: None
 ```

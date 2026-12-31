@@ -1,0 +1,40 @@
+# App: 3 - Review Tables Requirements
+
+Module: docs/App#3-ReviewTables/Requirements.md  
+Purpose: Binding contract of review tables and their stepper.  
+Path: LCM_Inventory/docs/App#3-ReviewTables/Requirements.md  
+Authors: Rolf, Claude  
+Version: 11.0.0  
+Status: Authoritative  
+Date: 2026-12-31 21:40:58
+
+---
+
+Authors of tables and users of the stepper rely on these statements. Each has a test (see Implementation).
+
+## Table contract
+
+- **REQ-RT-001 (table)**: a review table is the first Markdown table of a file whose header has a column `Decision`; its
+  rows are those whose first column is a number. `Sugg.` (the suggested letter) and `Choices` are optional.
+- **REQ-RT-002 (choices)**: without own choices a row takes D do, T you test or act, C own item, K keep open, X drop.
+  Own choices are written `**Y** text - **P** text`, in the row's `Choices` or, for the whole table, in a line that
+  starts with `Dispositions:`.
+- **REQ-RT-003 (answers)**: `y` takes the suggestion; `yes` picks a choice Y; a letter may name a row or a range
+  (`k 5-9`) and carry a note (`d 3 text`); `w` marks a row waiting on a test; a letter that is no choice is refused.
+- **REQ-RT-004 (file)**: the file is read again for every step, so it may be edited meanwhile; line endings are kept.
+- **REQ-RT-005 (close)**: closing is refused while a row is undecided; before it, what is handed over is shown and
+  rows that delete or remove are marked; a `Closed by the operator:` line records it. Nothing is carried out.
+
+## Calls
+
+- **REQ-RT-006 (entry)**: stepping happens in the chat: `step <ID>`; the AI shows one row and records the operator's
+  answer with the tool. The ShowCM action "Review table" shows the newest table of the item's folder and puts that
+  command on the clipboard (operator 2026-12-31: no terminal dialog).
+- **REQ-RT-007 (see before deciding)**: starting opens the table and the documents of the item of the first undecided row;
+  each new row opens its item's documents; the AI says what the item is and what each letter does (operator 2026-12-31).
+- **REQ-RT-008 (windows)**: moving to the next row closes the preview window of the decided row's item; closing the
+  table closes its window too (operator 2026-12-31).
+- **REQ-RT-009 (do at once)**: `do <item>` decides that item's row D, keeps its window, and the item is worked at once;
+  stepping continues with `next` after it is completed (operator 2026-12-31).
+- **REQ-RT-010 (done work)**: a row decided D whose item is completed reads `done: completed <date>` at the next step
+  and is not handed over again at close.

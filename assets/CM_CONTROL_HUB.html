@@ -4430,23 +4430,23 @@
       return m ? `${m[2]}_${m[1].toUpperCase()}` : String(tag || "");
     }
 
-    // CRP-518: the stepper of the item's review table runs in a console of its own
+    // CRP-525: stepping happens in the chat; the button shows the table and puts "step <ID>" on the clipboard
 function openReviewTable(id) {
   const p = (proposalsData.proposals || []).find(x => Number(x.id) === Number(id));
   if (!p || !/^(CRP|BUG)-\d+$/.test(p.crp_id || "")) {
     showToast("No review table without a CRP or BUG identity.");
     return;
   }
-  const command = `pwsh -NoProfile -File LCM_Inventory/tools/Show-ReviewTable.ps1 -Item ${p.crp_id}`;
+  const command = `python LCM_Inventory/tools/lcm_review_table.py show --item ${p.crp_id}`;
+  navigator.clipboard.writeText(`step ${p.crp_id}`).catch(() => {});
   fetch(DAEMON_URL + "/api/action", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "DO", target: command, command: command, options: { sync: false }, caller: "ControlHub" })
+    body: JSON.stringify({ action: "DO", target: command, command: command, options: { sync: true, timeoutMs: 60000 }, caller: "ControlHub" })
   }).then(r => r.json())
-    .then(d => showToast(d.status === "DISPATCHED" ? `Review table of ${p.crp_id} opened in its own window.` : (d.stderr || d.error || "Not started.")))
-    .catch(e => showToast(`Review table not started: ${e.message}`));
+    .then(d => showToast(d.exitCode === 0 ? `Table of ${p.crp_id} opened. Paste "step ${p.crp_id}" into the chat.` : (d.stdout || d.stderr || d.error || "Not opened.")))
+    .catch(e => showToast(`Review table not opened: ${e.message}`));
 }
-
 function showProposalBundle(id) {
       const p = (proposalsData.proposals || []).find(x => Number(x.id) === Number(id));
       const tag = p?.crp_id || p?.cr_id || ("#" + id);
