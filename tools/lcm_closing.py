@@ -5,7 +5,7 @@ Purpose: check: an item may complete only when its Walkthrough holds "## Closing
     write: adds the completion record (time, acceptor, commits) below it and sets the Specification status.
 Path: LCM_Inventory/tools/lcm_closing.py
 Authors: Rolf, Claude
-Version: 11.0.0
+Version: 11.0.1
 Date: 2026-12-31 15:43:48
 """
 import argparse
@@ -19,16 +19,19 @@ sys.stdout.reconfigure(encoding='utf-8')
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 
 
+def bundles(item, root):
+    """All document folders of the item; one is correct."""
+    number = int(re.sub(r'^(CRP|BUG)-', '', item.strip(), flags=re.IGNORECASE))
+    return sorted(b for store in root.glob('*/docs/Proposals') for b in store.glob('{0:03d}_*'.format(number)))
+
+
 def bundle_document(item, kind, root):
     """Path of the item's Specification or Walkthrough, or None."""
-    number = int(re.sub(r'^(CRP|BUG)-', '', item.strip(), flags=re.IGNORECASE))
-    for store in root.glob('*/docs/Proposals'):
-        for bundle in store.glob('{0:03d}_*'.format(number)):
-            found = sorted(bundle.glob(kind + '*.md'))
-            if found:
-                return found[-1]
+    for bundle in bundles(item, root):
+        found = sorted(bundle.glob(kind + '*.md'))
+        if found:
+            return found[-1]
     return None
-
 
 def closing_span(text):
     """(start, end) of the "## Closing" section, or None."""
@@ -41,6 +44,10 @@ def closing_span(text):
 
 def check(item, root=WORKSPACE_ROOT):
     """Refusal text, empty when the item may complete."""
+    folders = bundles(item, root)
+    if len(folders) > 1:  # BUG-519: documents written beside the recorded folder
+        return '{0}: more than one document folder: {1}'.format(
+            item, ', '.join(f.relative_to(root).as_posix() for f in folders))
     path = bundle_document(item, 'Walkthrough', root)
     if path is None:
         return '{0}: no Walkthrough found'.format(item)

@@ -26,6 +26,11 @@ class ClosingTests(unittest.TestCase):
             self.walk.write_text(text, encoding='utf-8')
             self.assertIn('Result', lcm_closing.check('CRP-007', self.root))
 
+    def test_two_folders_refused(self):
+        self.walk.write_text('## Closing\n### Result\nmet\n', encoding='utf-8')
+        (self.root / 'Other' / 'docs' / 'Proposals' / '007_CRP-x').mkdir(parents=True)
+        self.assertIn('more than one document folder', lcm_closing.check('CRP-007', self.root))
+
     def test_record_and_status(self):
         self.walk.write_text('# W\n\n## Closing\n### Result\nmet\n\n## Later\nx\n', encoding='utf-8')
         self.assertEqual('', lcm_closing.check('CRP-007', self.root))
