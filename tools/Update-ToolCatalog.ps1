@@ -290,15 +290,14 @@ $metadataOverrides = @{
     Description = "Sets system UI font to Verdana across all Windows desktop interface elements."
     Example     = 'reg import "SystemConfiguration\tools\@00-Set_System_Font_Verdana.reg"'
   }
-  "@00-Skip_TPM_Check_on_Dynamic_Update.cmd" = @{
-    ShortName   = "SkipTpmCheckDynamicUpdate"
-    Aliases     = @("@00-Skip_TPM_Check_on_Dynamic_Update", "@00-SkipTPM")
+  "SkipTPM.cmd" = @{
+    ShortName   = "SkipTPM"
     Audience    = "User"
     Role        = "Customization"
     NoExit      = $true
     Category    = "System Setup"
     Description = "Applies bypass registry keys for TPM and CPU compatibility checks during dynamic updates."
-    Example     = 'pwsh -File "SystemConfiguration\tools\@00-Skip_TPM_Check_on_Dynamic_Update.cmd"'
+    Example     = 'pwsh -File "SystemConfiguration\tools\SkipTPM.cmd"'
   }
   "@01-Use_GPEDIT.msc_to_disable_Encryption.txt" = @{
     ShortName   = "DisableEncryptionGuide"
@@ -459,7 +458,7 @@ $metadataOverrides = @{
   }
   "@19-DefineSecureD.ps1" = @{
     ShortName   = "DefineSecureD"
-    Aliases     = @("@19-DefineSecureD")
+    Aliases     = @("@19-DefineSecureD", "SetSecureD")
     Audience    = "User"
     Role        = "Customization"
     NoExit      = $true
@@ -508,14 +507,6 @@ $metadataOverrides = @{
     Category    = "System Customization"
     Description = "Executes all @00- to @21- system customization scripts in numerical order."
     Example     = 'ApplyCustomizations'
-  }
-  "Set-SecureDVolume.ps1" = @{
-    ShortName   = "SetSecureD"
-    Audience    = "User"
-    Role        = "Customization"
-    Category    = "Volume Security"
-    Description = "Configures and locks secure volume attributes and links for D: drive."
-    Example     = 'SetSecureD'
   }
   "Initialize-SharedAiMemory.ps1" = @{
     ShortName   = "InitializeAiMemory"

@@ -7,7 +7,7 @@
   Path: modules/LcmToolScanLocations.psm1
   Authors: Rolf, Copilot
   Version: 11.0.0
-  Date: 2026-12-30 19:30:59
+  Date: 2026-12-31 11:52:20
   Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
 #>
 Set-StrictMode -Version Latest
@@ -22,6 +22,12 @@ function Get-LcmToolScanLocations {
     @{ Group='LCM_Inventory'; Domain='LCM_Inventory'; Path='LCM_Inventory\tools\automation'; Filter='*.ahk' }  # CRP-345: AHK atoms
     @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='*.ps1' }
     @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='*.py' }  # CRP-505
+    @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='CmdAdm.cmd' }  # CRP-508
+    @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='DoShell.cmd' }  # CRP-508
+    @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='WakeUpLog.cmd' }  # CRP-508
+    @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='Get_Indexing_Status.vbs' }  # CRP-508
+    @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='elsewhere.cmd' }  # CRP-508
+    @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools'; Filter='getPathAndOwner.cmd' }  # CRP-508
     @{ Group='General_Tools'; Domain='General_Tools'; Path='General_Tools\tools\AHK'; Filter='CapsOff.ahk' }  # CRP-442: the resident CapsOff atom only
     @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\tools'; Filter='@*' }
     @{ Group='SystemConfiguration'; Domain='SystemConfiguration'; Path='SystemConfiguration\tools'; Filter='*.ps1' }
@@ -39,7 +45,9 @@ function Get-LcmToolScanLocations {
   )
   # CRP-392: the user programs of the other governed repositories, one file each; their helpers are internal
   $apps = foreach ($app in 'AuthorizeMasterUser\Source\AuthorizeMasterUser.ps1', 'BackgroundModifier\Source\BackgroundModifier.ps1',
-    'BootEntryManager\Source\BootEntryManager.ps1', 'VolumeInventory\src\VolumeInventory.ps1') {
+    'BootEntryManager\Source\BootEntryManager.ps1', 'VolumeInventory\src\VolumeInventory.ps1', 'VolumeInventory\src\Get-RecoveryVolume.ps1',
+    'InstallFonts\Source\InstallFonts.ps1', 'TimeStamper\Source\TimeStamper.ps1', 'NextBootTray\NextBootTray.cmd',
+    'MacriumTemplateUpdater\Source\MacriumTemplateUpdater.ps1') {
     $repository = $app.Split('\')[0]
     @{ Group = $repository; Domain = $repository; Path = (Split-Path $app -Parent); Filter = (Split-Path $app -Leaf) }
   }

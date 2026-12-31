@@ -6,7 +6,7 @@ Path: LCM_Inventory/install/Installation.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 11.0.0  
 Status: Authoritative Standard  
-Date: 2026-12-29 18:45:17
+Date: 2026-12-31 14:05:33
 
 ---
 
@@ -49,7 +49,7 @@ Third-party and LCM tools:
 | `AutoHotkey64.exe` (`AutoHotkey.exe`) | `D:\Tools\AutoHotkey\v2\AutoHotkey64.exe` | 2.0.26 | Registered AHK atoms only (`Invoke-LcmAhkAtom`): Macrium Browse Image dialog, Beyond Compare tab atom |
 | `BCompare.exe` | `C:\Program Files\Beyond Compare 5\BCompare.exe` | 5.2 | BCR visual review (`_LCM` profile) |
 | `Reflect.exe` | `C:\Program Files\Macrium\Reflect\Reflect.exe` | 10.0.8989 | Mounting the daily baseline image (elevated mount worker) |
-| `Everything.exe` (`Everything64.exe`) | `D:\Tools\Everything 1.5a\Everything.exe` | 1.5.0.1424b | File index for `es.exe` |
+| `Everything.exe` | `D:\Tools\Everything 1.5a\Everything.exe` | 1.5.0.1424b | File index for `es.exe` |
 | `es.exe` | `D:\Tools\Everything 1.5a\es.exe` | 1.1.0.30 | File-name and content search (`Search-Everything.ps1`, RULE-EFF-007) |
 | `notepad++.exe` | `C:\Program Files\Notepad++\notepad++.exe` | 8.9.8.1 | Document editing from the Control Hub (CRP-354) |
 | `pwsh.exe` | `D:\Tools\PowerShell\7\pwsh.exe` | 7.7.0 | All PowerShell tools |

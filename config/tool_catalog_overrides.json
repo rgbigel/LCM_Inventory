@@ -171,5 +171,47 @@
     "Role": "Utility",
     "ShortName": "OpenInIdePreview",
     "Description": "Opens a file in the separate VS Code Insiders preview window (Markdown rendered)."
+  },
+  "HaSSD06\\analyze_lcm_components.py": {
+    "ShortName": "analyze_lcm_components"
+  },
+  "HaSSD06\\check_specific.py": {
+    "ShortName": "check_specific"
+  },
+  "HaSSD06\\deep_device_scan.py": {
+    "ShortName": "deep_device_scan"
+  },
+  "HaSSD06\\extract_ha_update_crps.py": {
+    "ShortName": "extract_ha_update_crps"
+  },
+  "General_Tools\\tools\\Create-LCM-CRP.ps1": {
+    "ShortName": "CreateLCMCRP"
+  },
+  "General_Tools\\tools\\Export-AntigravityReasoningTranscript.ps1": {
+    "ShortName": "ExportAntigravityReasoningTranscript"
+  },
+  "General_Tools\\tools\\@Repair_Diagnose-OneDriveSync.ps1": {
+    "ShortName": "@Repair_DiagnoseOneDriveSync"
+  },
+  "VolumeInventory\\src\\Get-RecoveryVolume.ps1": {
+    "ShortName": "GetRecoveryVolume"
+  },
+  "General_Tools\\tools\\getPathAndOwner.cmd": {
+    "ShortName": "getPathAndOwner",
+    "Aliases": [
+      "getpath"
+    ]
+  },
+  "General_Tools\\tools\\DoShell.cmd": {
+    "ShortName": "DoShell"
+  },
+  "General_Tools\\tools\\WakeUpLog.cmd": {
+    "ShortName": "WakeUpLog"
+  },
+  "General_Tools\\tools\\Get_Indexing_Status.vbs": {
+    "ShortName": "Get_Indexing_Status"
+  },
+  "General_Tools\\tools\\elsewhere.cmd": {
+    "ShortName": "elsewhere"
   }
 }

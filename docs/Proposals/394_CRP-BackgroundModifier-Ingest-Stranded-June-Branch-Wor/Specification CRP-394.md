@@ -5,8 +5,8 @@ Purpose: BackgroundModifier Ingest Stranded June Branch Work Into Main
 Path: LCM_Inventory/docs/Proposals/394_CRP-BackgroundModifier-Ingest-Stranded-June-Branch-Wor/Specification CRP-394.md  
 Authors: Rolf, Claude  
 Version: 10.8.4  
-Status: In Progress  
-Date: 2026-12-09 17:20:37
+Status: In Review  
+Date: 2026-12-31 14:24:57
 
 ```yaml
 CRP-ID: CRP-394
@@ -16,9 +16,9 @@ Affected-Repos: BackgroundModifier
 Baseline-Version: 10.8.4
 Author: Rolf, Claude
 Date: 2026-12-09 17:20:37
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 1
 App-ID: None
 ```
@@ -80,10 +80,10 @@ Facts found 2026-12-09 00:00:00 (read-only, `git merge-tree`, `git cherry`):
 Divergence closed 2026-12-09 00:00:00 (merge `9cee170`, completed without visual review, see Walkthrough
 section 4). Reopened by the operator for a much later rework of BackgroundModifier:
 
-1. Rework the repository after the 2026 crash recoveries (the June files merged in
+1. DONE (operator decisions 2026-12-29, carried out; checked 2026-12-31 14:25:56): Rework the repository after the 2026 crash recoveries (the June files merged in
    `9cee170` were not visually reviewed: `Modules/`, `-Help/`, `Install/`, `docs/`,
    `Source/`, `assets/`, `scripts/`; 35 added, 3 modified).
-2. New Pester 5 tests for the current modules (the June Pester v4 `Tests/` were removed from the
+2. DONE (tests/Modules.Tests.ps1, 18 passed 2026-12-31 14:25:56): New Pester 5 tests for the current modules (the June Pester v4 `Tests/` were removed from the
    merge and remain in history).
 3. Operator live test of BackgroundModifier. DROPPED (operator 2026-12-29 18:12:52: only items 1 and 2).
 
@@ -128,3 +128,11 @@ Survey by file presence only (no content or readiness check yet), 18 repositorie
 - Logging (operator 2026-12-30): one set of logging tools for all tools under LCM. Findings: LCM_Shared Logging.psm1 lost Write-LogHeader, Write-TraceLog, Write-LogFinalStatus and Close-LogContext in 2f72277 (2026-08-16; d05f283 had them; its own documents still list them); about 90 local log function definitions, 53 of them Write-ToolLog. VolumeInventory.ps1 has no logging, needs administrator rights but is registered without (no elevation permission), so it was not run elevated yet. Carried to CRP-485.
 - Installer elevation (operator 2026-12-30 08:59:04): installers will need self-elevation, also the future LCM installer. Four installers self-elevate today, each in its own way (BackgroundModifier CleanSlate and Setup, NextBootTray, TimeStamper). Proposed: one shared atom in LCM_Shared; decision pending.
 - Next problem child (operator 2026-12-30 09:39:28): 11 scripts of General_Tools call 17 functions defined nowhere. 15 of them were in the June modules of BackgroundModifier (in history at 9cee170, deleted 2026-12-29); Write-BootIdentityLog and Write-VerboseLog were not found. The installer scripts are copies of the BackgroundModifier scripts deleted there.
+
+## 3. Onboarding of the remaining repositories (2026-12-31 14:24:57)
+
+Operator 2026-12-31: the item does what its title says, not only BackgroundModifier.
+
+- Target: HaSSD06, HaSSD06_Inventory, MacriumTemplateUpdater, MSG_file_conversion, NextBootTray, OneDriveMaintenance, OutlookVBAConversion, ReEnableRadeonRx580, RollingCalendar are classified `lcm-governed` (AGENTS.md with an Elevation line, `.agents` link, tripartite documents).
+- Exit: the audit classifies them; readiness is run for each; documents state what the code does, nothing is changed in it.
+- Non-goals: no code repair; existing documents are not rewritten.

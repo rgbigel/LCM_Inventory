@@ -80,3 +80,12 @@ Date: 2026-12-09 17:20:37
 - 2026-12-30 08:34:41 (operator): DiskAssignmentStatus of General_Tools split into the five modules; on this machine the report is identical line by line to the one of the old script (27 lines). JSON output only with -StateFile. 3 Pester cases. VolumeInventory/src/DiskAssignmentStatus.ps1 removed; General_Tools documents updated.
 - 2026-12-30 08:34:41: why the catalog kept the wrong copy: VolumeInventory was not a scan location until 2026-12-29, so the August consolidation was never registered; the absorption of 2026-11-11 registered the old OneDrive script under the plain name; the catalog keys tools by path, only prefixes a second short name, and never checks that referenced modules exist.
 - 2026-12-30 08:48:04 (operator): VolumeInventory.ps1 granted elevation (itself only); CheckElevation 0 violations. Elevated run works: all disks and volumes listed. Seen: a mounted Macrium image is shown with the drive letter D: of its original (volumes are joined by serial number) and further MimVolume rows appear.
+
+## Onboarding (2026-12-31 14:24:57)
+
+- 22 files created (nine `AGENTS.md`, missing documents); no existing file overwritten, no code changed.
+- Elevation declared Administrator for NextBootTray and RollingCalendar (they raise their rights), else User.
+- Audit: all nine `lcm-governed`, links are symbolic links. Readiness OK for eight.
+- OutlookVBAConversion fails readiness: converted scripts do not parse (57 files); it is not published until they do.
+- The other findings of the readiness runs are reports that do not fail the gate.
+- The descriptions of the new documents come from reading the code; nothing was run.

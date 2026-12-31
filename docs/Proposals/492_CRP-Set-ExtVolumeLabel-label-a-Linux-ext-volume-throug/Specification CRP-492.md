@@ -5,7 +5,7 @@ Purpose: Set-ExtVolumeLabel: label a Linux ext volume through WSL
 Path: LCM_Inventory/docs/Proposals/492_CRP-Set-ExtVolumeLabel-label-a-Linux-ext-volume-throug/Specification CRP-492.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-30 19:04:56
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: General_Tools
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 12:16:58
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 4
 App-ID: None
 ```

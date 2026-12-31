@@ -1400,3 +1400,13 @@ file needs a change below that folder (or the bundle statement), and a touched A
 
 The Control Hub action "Show CRP" runs `SystemConfiguration/tools/Open-InIdePreview.ps1 -ByFolder` with the bundle
 documents: one preview window per bundle folder. The "Edit in Notepad++" buttons are unchanged.
+
+## Catalog scan of one General_Tools batch file (CRP-508, 2026-12-31 11:52:42)
+
+`modules/LcmToolScanLocations.psm1` also lists `General_Tools/tools/CmdAdm.cmd`, so that it gets the launcher `cmdadm`.
+
+## Launchers after the duplicate cleanup (CRP-508, 2026-12-31 14:06:21)
+
+`modules/LcmToolScanLocations.psm1` also lists `DoShell.cmd`, `WakeUpLog.cmd`, `Get_Indexing_Status.vbs`, `elsewhere.cmd` and
+`getPathAndOwner.cmd` of General_Tools and `VolumeInventory/src/Get-RecoveryVolume.ps1`; repository prefixes of seven launcher
+names are gone (`config/tool_catalog_overrides.json`).

@@ -34,7 +34,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 CRLF_EXTENSIONS = frozenset({'.cmd', '.bat', '.reg', '.bas', '.cls', '.frm'})
 SKIP_EXTENSIONS = frozenset({'.log', '.jsonl'})
-SKIP_NAMES = frozenset({'activate.ps1', 'activate_py.ps1'})
+SKIP_NAMES = frozenset({'activate.ps1'})
 EXCLUDED_DIRS = frozenset({'.git', 'node_modules', '.venv', 'venv', '__pycache__'})
 BINARY_EXTENSIONS = frozenset({
     '.exe', '.dll', '.db', '.png', '.jpg', '.jpeg', '.gif', '.ico', '.zip', '.7z', '.pdf', '.mrimgx', '.msg',

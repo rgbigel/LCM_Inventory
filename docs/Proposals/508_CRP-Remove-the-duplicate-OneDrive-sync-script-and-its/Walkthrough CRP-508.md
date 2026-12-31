@@ -1,0 +1,15 @@
+# Walkthrough: CRP-508 - Remove the duplicate OneDrive sync script and its launcher
+
+Date: 2026-12-31 11:31:25
+
+- SHA-256 of both scripts equal; `@Repair_Test-OneDriveSync.ps1` moved to the Recycle Bin.
+- Catalog rebuilt: its launcher was purged. Implementation document updated.
+- 2026-12-31 11:52:42: CmdAdm1.cmd and CmdRolf.cmd (identical in both places) moved to the Recycle Bin; cmdadm resolves to the DoT launcher.
+- 2026-12-31 11:58:48: tool extended; temporary-folder test passed (equal copy removable, changed copy not). The list is in
+  `Duplicates CRP-508.md`; nothing of it was removed.
+- 2026-12-31 12:12:56: procedure (operator): collect all decisions first, act only after the whole list is approved; the operator chooses the final name of duplicates and callers are changed to it. Identical rows pre-marked for deletion.
+- Operator 2026-12-31: nothing outside D:\OneDrive\cmd should run something from within it.
+- Operator 2026-12-31: may edit the Decision column of the list; a name written there is the name to use. The list is read again before every change to it.
+- 2026-12-31 14:06:21: list carried out (operator: approve, permanent delete, no archive). 126 files of `D:\OneDrive\cmd` and 14 of the
+  repositories deleted; `cmd\elsewhere.cmd` waits for the Beyond Compare entry. Kept as planned: `activate.ps1` in the
+  line-ending skip list, because it also protects the signed scripts of Python environments.

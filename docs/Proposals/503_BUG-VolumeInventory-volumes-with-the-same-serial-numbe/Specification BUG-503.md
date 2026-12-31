@@ -5,7 +5,7 @@ Purpose: VolumeInventory: volumes with the same serial number get the same disk 
 Path: LCM_Inventory/docs/Proposals/503_BUG-VolumeInventory-volumes-with-the-same-serial-numbe/Specification BUG-503.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-30 18:24:48
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 18:20:28
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 5
 App-ID: None
 ```
