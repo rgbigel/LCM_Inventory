@@ -3292,3 +3292,32 @@
         initApplication();
     }
 })(window, document);
+
+// CRP-511: permanent elevation permissions, listed and removable
+(function (window, document) {
+    'use strict';
+    async function showGrants() {
+        const base = window.location.port ? window.location.origin : 'http://127.0.0.1:9876';
+        const grants = await (await fetch(base + '/api/elevation/grants')).json();
+        for (const g of grants) {
+            if (window.confirm('Permanent elevation permission:\n\n' + g.script + '\nfile ' + g.sha256.slice(0, 12) + '\n\nRemove it?')) {
+                const answer = await fetch(base + '/api/elevation/grants?script=' + encodeURIComponent(g.script),
+                    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                if (!answer.ok) window.alert('Not removed: ' + (await answer.text()));
+            }
+        }
+        if (!grants.length) window.alert('No permanent elevation permissions.');
+    }
+    function addButton() {
+        const button = document.createElement('button');
+        button.textContent = 'Elevation permissions';
+        button.className = 'tab-btn';
+        button.onclick = () => showGrants().catch(e => window.alert('Permissions not available: ' + e.message));
+        // in the toolbar beside Bulk Assign: a floating button lay under the output bar
+        const bulk = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Bulk Assign'));
+        if (bulk) { button.style.cssText = bulk.style.cssText; button.className = bulk.className; bulk.after(button); }
+        else document.body.prepend(button);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton);
+    else addButton();
+})(window, document);

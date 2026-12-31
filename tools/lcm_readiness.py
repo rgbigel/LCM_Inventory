@@ -5,7 +5,7 @@ Purpose: Readiness of an item for a forward state transition (BUG-467): bundle d
          checks. One check for every entry point (lifecycle module, Complete-Review, Status Control).
 Path: LCM_Inventory/tools/lcm_readiness.py
 Authors: Rolf, Claude
-Version: 11.0.0
+Version: 11.0.1
 Date: 2026-12-29 18:45:17
 Implementation Choices (BUG-467, operator 2026-12-27: all forward transitions require the rules checked, including
 docs): documentation gate and rule checks run over the governed repositories with uncommitted changes, for every
@@ -31,6 +31,7 @@ import lcm_doc_check  # noqa: E402
 WORKSPACE = os.path.dirname(os.path.dirname(TOOLS))
 FORWARD = ('in_progress', 'verified', 'in_review', 'completed')
 PLACEHOLDER = re.compile(r'(?m)^Not written yet:')
+GATE0_TEMPLATE = 'Define the observable completed state this proposal will achieve.'
 
 
 def bundle_problems(item, bundle, to_state):
@@ -39,6 +40,10 @@ def bundle_problems(item, bundle, to_state):
     if not any(n.startswith('Specification') for n in names):
         found.append(item + ': no Specification')
     if to_state == 'in_progress':
+        for name in [n for n in names if n.startswith('Specification')]:  # CRP-511 G11: no work on an empty Gate 0
+            with open(os.path.join(bundle, name), encoding='utf-8', errors='replace') as handle:
+                if GATE0_TEMPLATE in handle.read():
+                    found.append(item + ': the Gate 0 Contract still holds the template text')
         return found
     for name in names:
         if re.match(r'(Implementation[ _]Plan|Walkthrough)', name):

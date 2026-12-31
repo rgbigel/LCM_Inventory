@@ -87,6 +87,7 @@ var askStop = func(title, text string) bool {
 	if errTitle != nil || errText != nil {
 		return false
 	}
+	go WaitForWindowForeground(title, 5000) // CRP-511: started by the daemon, the dialog would stay in the taskbar
 	r, _, _ := procMessageBoxW.Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)),
 		yesNoCancel|question|secondDefault|foreground|topmost)
 	return r == answerYes

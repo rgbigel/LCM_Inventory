@@ -18,6 +18,9 @@ Date: 2026-12-30 20:11:02
 | src/do/route.go | local or daemon | routeDecision | route_test.go |
 | src/do/daemon.go | `/execute`, execution, log | handleExecute | execute_body_test.go, contract_test.go |
 | src/do/elevation.go | elevation decision, explorer-token start | verifyLegalElevation | auth_test.go, unelevated_test.go |
+| src/do/consent.go | one-time elevation on request, `do consent` helper | requestConsent, handleConsent, RunConsentHelper | consent_test.go |
+| src/do/invocation.go | the script an elevated command runs and its direct start | elevatedInvocation | invocation_test.go |
+| src/do/grants.go, tools/lcm_elevation.py, tools/Set-LcmElevationGrant.ps1 | kept permissions, agent activation, route /api/elevation/grants | granted, agentRights | grants_test.go, tests/test_lcm_elevation.py |
 | src/do/auth.go, src/do/guard.go | daemon key, origin guard | requireCaller, guardMutations | auth_test.go, guard_test.go |
 | src/do/timeout.go | operator decision, process tree | awaitOrStop | timeout_test.go |
 | src/do/types.go | request and answer | ExecuteRequest, ExecuteResponse | execute_body_test.go |
@@ -31,7 +34,10 @@ Date: 2026-12-30 20:11:02
 | REQ-DO-002 exit codes | TestContractExitCodes, TestSendErrorNamesATimeout |
 | REQ-DO-003 output | TestKeepWaitingLetsTheCommandFinish |
 | REQ-WINV-016 route | TestRouteDecision, TestLocalNeverElevates |
-| REQ-DO-004 elevation | TestElevationDecision, TestElevationDecisionCases, TestElevationRefusal |
+| REQ-DO-004 elevation | TestElevationDecision, TestElevationDecisionCases, TestElevationRefusal, TestOnlyTheRunScriptCounts, TestLiveLaunchersAndAtoms |
+| REQ-DO-011 elevation on request | TestConsentGrantedOnce, TestConsentRefusalIsNotAskedAgain, TestConsentRefusedWhenScriptChanges, TestConsentYesNeedsElevatedCaller |
+| REQ-DO-012 kept permission | TestGrantFollowsFileContent, test_lcm_elevation.py |
+| REQ-DO-013 agents | TestAgentRights, test_lcm_elevation.py |
 | REQ-DO-005 who may ask | TestCallerKey, TestGuardMutations, TestNoCORSWildcard |
 | REQ-DO-006 daemon start | TestEnsureDaemonStartsOnlyWhenNothingListens, TestDaemonStartCommandIsSymmetrical |
 | REQ-DO-007 timeout | TestStopEndsProcessTree, TestKeepWaitingLetsTheCommandFinish, TestWithoutDesktopTheTreeIsEnded |

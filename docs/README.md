@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-31 17:15:20  
+Updated: 2026-12-31 20:09:58  
 
 ---
 
@@ -249,6 +249,7 @@ TestWorkspaceReadiness
 | **LcmDecisionGate** | [Invoke-LcmDecisionGate.ps1](file:///LCM_Inventory/tools/Invoke-LcmDecisionGate.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmDecisionGate execution tool. | LcmDecisionGate |
 | **lcmdisplaycontractcheck** | [lcm_display_contract_check.py](file:///LCM_Inventory/tools/lcm_display_contract_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_display_contract_check execution tool. | lcmdisplaycontractcheck |
 | **lcmdoccheck** | [lcm_doc_check.py](file:///LCM_Inventory/tools/lcm_doc_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_doc_check execution tool. | lcmdoccheck |
+| **lcmelevation** | [lcm_elevation.py](file:///LCM_Inventory/tools/lcm_elevation.py) | Utility | LCM_Inventory | Python | Utility | lcm_elevation execution tool. | lcmelevation |
 | **LcmGiantReview** | [Invoke-LcmGiantReview.ps1](file:///LCM_Inventory/tools/Invoke-LcmGiantReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmGiantReview execution tool. | LcmGiantReview |
 | **LcmJunctionFixer** | [LcmJunctionFixer.ps1](file:///General_Tools/tools/LcmJunctionFixer.ps1) | Utility | General_Tools | PowerShell | Utility | LcmJunctionFixer execution tool. | LcmJunctionFixer |
 | **lcmjunctionguard** | [lcm_junction_guard.py](file:///LCM_Inventory/tools/lcm_junction_guard.py) | Utility | LCM_Inventory | Python | Utility | lcm_junction_guard execution tool. | lcmjunctionguard |
@@ -328,6 +329,7 @@ TestWorkspaceReadiness
 | **SetExtVolumeLabel** | [Set-ExtVolumeLabel.ps1](file:///General_Tools/tools/Set-ExtVolumeLabel.ps1) | Utility | General_Tools | PowerShell | Utility | Set-ExtVolumeLabel execution tool. | SetExtVolumeLabel |
 | **SetGitRoot** | [Set-GitRoot.ps1](file:///LCM_Inventory/tools/Set-GitRoot.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-GitRoot execution tool. | SetGitRoot |
 | **SetLcmActionProgress** | [Set-LcmActionProgress.ps1](file:///LCM_Inventory/tools/Set-LcmActionProgress.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-LcmActionProgress execution tool. | SetLcmActionProgress |
+| **SetLcmElevationGrant** | [Set-LcmElevationGrant.ps1](file:///LCM_Inventory/tools/Set-LcmElevationGrant.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-LcmElevationGrant execution tool. | SetLcmElevationGrant |
 | **SetLcmMachineRegistry** | [Set-LcmMachineRegistry.ps1](file:///LCM_Inventory/tools/Set-LcmMachineRegistry.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-LcmMachineRegistry execution tool. | SetLcmMachineRegistry |
 | **SetLcmReliefMode** | [Set-LcmReliefMode.ps1](file:///LCM_Inventory/tools/Set-LcmReliefMode.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-LcmReliefMode execution tool. | SetLcmReliefMode |
 | **SetLcmWindowZone** | [Set-LcmWindowZone.py](file:///LCM_Inventory/tools/Set-LcmWindowZone.py) | Utility | LCM_Inventory | Python | Utility | Set-LcmWindowZone execution tool. | SetLcmWindowZone |

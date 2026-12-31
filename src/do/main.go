@@ -47,6 +47,14 @@ func main() {
 		os.Exit(0)
 	}
 
+	if len(args) > 0 && strings.ToLower(args[0]) == "consent" { // CRP-511: dialog helper, started by the daemon
+		os.Exit(RunConsentHelper(args[1:]))
+	}
+
+	if len(args) > 0 && args[0] == "utf8" { // CRP-511: UTF-8 output of a captured run
+		os.Exit(RunUtf8(args[1:]))
+	}
+
 	exitCode, err := RunClient(args)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)

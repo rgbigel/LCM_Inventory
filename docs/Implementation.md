@@ -876,6 +876,10 @@ levels 0..3 once from the review table of CRP-427.
 #### 3.19.6 DO Elevation Decision (`src/do/elevation.go`, `callerid.go`, `auth.go`)
 
 For every command the daemon runs (`/execute`, `/api/execute`, `/action`, `/api/action`, all `handleExecute`),
+CRP-511: a refused `-elevated` request of an administrator at the screen is first offered for one elevated run
+(`src/do/consent.go`, route `/api/elevation/consent`, helper `do consent`); `lcm_readiness.py` refuses `do` for an item
+whose Gate 0 Contract still holds the template text.
+
 `verifyLegalElevation` decides (`GET /api/elevation/verify?command=...` returns the verdict without running):
 
 1. Named atoms: the command's words ending in `.ps1`, `.psm1`, `.cmd`, `.bat`, `.reg`, `.py` that are elevated atoms

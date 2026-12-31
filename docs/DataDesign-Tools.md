@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/DataDesign-Tools.md
 Authors: Rolf, LCM_AI Governance, Claude  
 Version: 11.0.0  
 Status: Authoritative Data Specification  
-Date: 2026-12-29 18:45:17  
+Date: 2026-12-31 20:10:19  
 
 ---
 
@@ -442,3 +442,13 @@ Section 2.4 (one row per atom with owning tool, level word, intent keys, permitt
 | **`Export-LcmElevationPolicy.py`** | `tools/Export-LcmElevationPolicy.py` | Reader: exports `data/tools/elevation_policy.json` for the DO daemon, run at the end of every catalog build (BUG-429, Implementation 3.19.5). |
 | **`lcm_atom_calls.py`**, **`lcm_display_registry.py`** | `tools/` | Run by `rebuild_atoms` on every store write: call scan (`atom_calls`), display registry and its export. |
 | DO daemon `POST /sync_json` | `src/do/legacy_routes.go` | Tool Explorer edits: `config/tool_catalog_overrides.json`, then the catalog build (BUG-429). |
+
+## Tables of the elevation permissions (CRP-511)
+Written only by `tools/lcm_elevation.py`; exported into `elevation_policy.json` as `operator_grants` and `agents`.
+
+```sql
+CREATE TABLE operator_grants (script TEXT PRIMARY KEY, sha256 TEXT NOT NULL, granted_at TEXT NOT NULL,
+  granted_by TEXT NOT NULL);
+CREATE TABLE agents (name TEXT PRIMARY KEY, program TEXT NOT NULL, may_dialog INTEGER NOT NULL DEFAULT 0,
+  may_use INTEGER NOT NULL DEFAULT 0, changed_at TEXT);
+```

@@ -140,7 +140,7 @@ func RunClient(args []string) (int, error) {
 
 	// BUG-502: a synchronous call waits as long as the operator lets it run; a dispatch answers at once
 	clientTimeout := time.Duration(timeoutSec+10) * time.Second
-	if syncMode {
+	if syncMode || elevated { // CRP-511: an -elevated request may wait for the operator
 		clientTimeout = 0
 	}
 	client := &http.Client{Timeout: clientTimeout}

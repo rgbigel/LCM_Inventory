@@ -138,6 +138,8 @@ func RunDaemon(port int) error {
 	daemonMux.HandleFunc("/action", handleExecute)
 	daemonMux.HandleFunc("/api/action", handleExecute)
 
+	daemonMux.HandleFunc("/api/elevation/consent", handleConsent) // CRP-511
+	daemonMux.HandleFunc("/api/elevation/grants", handleElevationGrants)
 	daemonMux.HandleFunc("/elevation/verify", handleElevationVerify) // CRP-343 D4 dry run
 	daemonMux.HandleFunc("/api/elevation/verify", handleElevationVerify)
 
@@ -300,6 +302,21 @@ func handleExecute(w http.ResponseWriter, r *http.Request) {
 		verdict.Elevate, verdict.Reason = false, "this daemon is not elevated: runs non-elevated"
 	}
 	elevate, decision := verdict.Elevate, verdict.Path+" path: "+verdict.Reason
+	// CRP-511: a refused -elevated request of an administrator at the screen is offered to the operator, one-time
+	if req.Elevated && !verdict.Elevate {
+		script := commandScript(cmdStr, gitRoot)
+		asked := elevationRequest{Command: cmdStr, Authenticated: isAuthenticated(r), AskedElevated: true, RemoteAddr: r.RemoteAddr}
+		chain, errChain := callerChainFn(r.RemoteAddr, daemonPort)
+		_, mayDialog, _ := agentRights(chain, loadPolicy(gitRoot).Agents)
+		if possible, _ := consentPossible(asked, true, ownTokenElevated(), script); possible && errChain == nil && mayDialog {
+			if err := http.NewResponseController(w).SetWriteDeadline(time.Time{}); err != nil {
+				log.Printf("[DO] write deadline of a consent request not cleared: %v", err)
+			}
+			granted, why := requestConsent(cmdStr, daemonCaller(r), script, gitRoot, consentWait)
+			verdict.Elevate, verdict.Reason = granted, why
+			elevate, decision = granted, verdict.Path+" path: "+why
+		}
+	}
 	if msg, refused := elevationRefusal(req.Elevated, verdict); refused { // BUG-421
 		recordActionLog(ActionLog{
 			Timestamp: time.Now().Format("2006-01-02 15:04:05"),
@@ -325,6 +342,14 @@ func handleExecute(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var run invocation
+	if elevate {
+		if run, err = elevatedInvocation(cmdStr, gitRoot); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+	}
+
 	// Synchronous execution branch
 	if req.Sync {
 		timeout := 60 * time.Second
@@ -337,7 +362,14 @@ func handleExecute(w http.ResponseWriter, r *http.Request) {
 			log.Printf("[DO] write deadline of a synchronous call not cleared: %v", err)
 		}
 
-		exitCode, stdout, stderr, durMs := executeSynchronous(context.Background(), cmdStr, gitRoot, elevate, timeout)
+		var exitCode int
+		var stdout, stderr string
+		var durMs int64
+		if elevate { // CRP-511: exactly the judged script, no shell reads the command text again
+			exitCode, stdout, stderr, durMs = runCaptured(context.Background(), cmdStr, run.Program, run.Args, gitRoot, true, timeout)
+		} else {
+			exitCode, stdout, stderr, durMs = executeSynchronous(context.Background(), cmdStr, gitRoot, false, timeout)
+		}
 
 		status := "COMPLETED"
 		if exitCode != 0 {
@@ -378,7 +410,12 @@ func handleExecute(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Asynchronous dispatch branch
-	directExe, err := executeAsynchronous(cmdStr, elevate, req.NoExit, req.WindowStyle, gitRoot)
+	var directExe string
+	if elevate {
+		directExe, err = startElevatedScript(run, req.NoExit, req.WindowStyle, gitRoot)
+	} else {
+		directExe, err = executeAsynchronous(cmdStr, false, req.NoExit, req.WindowStyle, gitRoot)
+	}
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
@@ -480,9 +517,15 @@ func resolveProgram(trimmed string, psArgs []string) (string, []string) {
 // token: the daemon passes its elevation decision (its own token is elevated), the client's local path
 // passes true (its own token is the caller's, CRP-361 T3); false starts it with the explorer token.
 func executeSynchronous(ctx context.Context, cmdStr string, wsRoot string, ownToken bool, timeout time.Duration) (int, string, string, int64) {
-	start := time.Now()
 	trimmed := strings.TrimSpace(cmdStr)
 	program, args := resolveProgram(trimmed, []string{"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass"})
+	return runCaptured(ctx, trimmed, program, args, wsRoot, ownToken, timeout)
+}
+
+// runCaptured runs program with args and captures its output; trimmed is the command as requested.
+func runCaptured(ctx context.Context, trimmed, program string, args []string, wsRoot string, ownToken bool, timeout time.Duration) (int, string, string, int64) {
+	start := time.Now()
+	program, args = utf8Wrap(program, args) // CRP-511: status marks arrived as "??"
 
 	if !ownToken { // CRP-343 D1: explorer token, medium integrity
 		if p, err := exec.LookPath(program); err == nil {
@@ -555,6 +598,24 @@ func executeSynchronous(ctx context.Context, cmdStr string, wsRoot string, ownTo
 	}
 
 	return exitCode, stdoutBuf.String(), stderrBuf.String(), dur
+}
+
+// startElevatedScript starts the judged script detached, with the daemon's own token.
+func startElevatedScript(run invocation, noExit bool, windowStyle, wsRoot string) (string, error) {
+	args := append([]string{}, run.Args...)
+	if noExit && isCmdShell(run.Program, args) {
+		args[0] = "/k"
+	} else if noExit {
+		args = append([]string{"-NoExit"}, args...)
+	}
+	var flags uint32 = createNewConsole
+	if strings.EqualFold(windowStyle, "Hidden") && !noExit {
+		flags = createNoWindow
+	}
+	if err := startDetached(run.Program, args, wsRoot, flags); err != nil {
+		return "", fmt.Errorf("failed asynchronous dispatch: %w", err)
+	}
+	return run.Program, nil
 }
 
 // executeAsynchronous starts cmdStr detached; ownToken as for executeSynchronous (CRP-361).

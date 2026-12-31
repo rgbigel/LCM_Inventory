@@ -18,7 +18,7 @@ Callers rely on these statements. Each has a test (see Implementation).
   `-s -e -k -t`; `do status`, `do log`, `do -h`, `do -v`. Every other argument is part of the command.
 - **REQ-DO-002 (exit codes)**: with `-sync` the exit code is that of the command. An asynchronous dispatch exits 0 when the
   command was started. A refused `-elevated`, a missing command and a daemon that cannot be reached exit 1.
-- **REQ-DO-003 (output)**: `-sync` returns the command's standard output and error; without it only a `[DISPATCHED]` line.
+- **REQ-DO-003 (output)**: `-sync` returns the command's standard output and error; without it only a `[DISPATCHED]` line. Output of a captured PowerShell run is UTF-8 (CRP-511).
 
 ## Route and elevation
 
@@ -35,8 +35,17 @@ Callers rely on these statements. Each has a test (see Implementation).
   (RULE-ELEV-005) and comes to the foreground, and MUST end with the exit code of that dispatch (BUG-421).
 
 - **REQ-DO-004 (elevation)**: the daemon alone decides elevation: only for an elevated atom in the list of an eligible tool
-  and an administrator user. A request it does not grant runs non-elevated, unless `-elevated` asked for it: then it is
+  and an administrator user. Only the script the command really runs counts (a script file, `pwsh ... -File` or `cmd /c`); it is started directly, so no shell reads the command text again (CRP-511). A request it does not grant runs non-elevated, unless `-elevated` asked for it: then it is
   refused and nothing runs. A daemon that is not elevated grants nothing.
+- **REQ-DO-012 (kept permission, CRP-511)**: for a catalogued script the operator MAY keep the permission; it MUST hold
+  only while the file is unchanged (SHA-256), MUST be removable from the Tool Explorer, and is written only by an
+  elevated process.
+- **REQ-DO-013 (agents, CRP-511)**: a known agent program on the caller chain MUST be activated by the operator to open
+  the elevation dialog or to use kept and catalogued permissions; several agents on one chain need the right in each.
+  Programs that are not agents are not restricted.
+- **REQ-DO-011 (elevation on request, CRP-511)**: before a refusal of `-elevated`, an administrator at the screen is
+  offered an elevated run of a command that runs a script file: LCM dialog, then the Windows elevation prompt. Consent
+  MUST come from an elevated process; nothing is stored unless the operator keeps it (REQ-DO-012); a refused command is not offered again for one minute; composite commands, the sandbox and runs with nobody at the screen are never offered.
 - **REQ-DO-005 (who may ask)**: a request that changes state MUST carry the daemon key (`X-LCM-Key`, new at every daemon
   start), come from no foreign origin and send a body as `application/json`; otherwise it is refused and logged.
 

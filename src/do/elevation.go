@@ -50,6 +50,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -69,6 +70,8 @@ type elevationPolicy struct {
 	ElevatedAtoms []policyAtom        `json:"elevated_atoms"`
 	Tools         map[string]int      `json:"tools"`
 	AllowedAtoms  map[string][]string `json:"allowed_atoms"`
+	Grants        []policyGrant       `json:"operator_grants"`
+	Agents        []policyAgent       `json:"agents"`
 }
 
 // toolEligible is the tools.admin value of a tool that may be granted elevation (CRP-427: 1 yes, 0 no).
@@ -79,10 +82,12 @@ type loadedPolicy struct {
 	Atoms   map[string]string          // normalized elevated script -> required parameter switch ("" = none)
 	Tools   map[string]int             // normalized tool path -> 1 eligible, 0 not
 	Allowed map[string]map[string]bool // normalized tool path -> normalized atom scripts it may call
+	Grants  map[string]string          // normalized script -> sha256 of the permission the operator kept
+	Agents  []policyAgent
 }
 
 func newLoadedPolicy() *loadedPolicy {
-	return &loadedPolicy{Atoms: map[string]string{}, Tools: map[string]int{}, Allowed: map[string]map[string]bool{}}
+	return &loadedPolicy{Atoms: map[string]string{}, Tools: map[string]int{}, Allowed: map[string]map[string]bool{}, Grants: map[string]string{}}
 }
 
 var (
@@ -134,6 +139,12 @@ func loadPolicy(gitRoot string) *loadedPolicy {
 					for _, ik := range a.IntentKeys {
 						byIntent[strings.ToLower(ik)] = key
 					}
+				}
+			}
+			lp.Agents = pol.Agents
+			for _, g := range pol.Grants {
+				if key := normalizeAtomPath(g.Script, gitRoot); key != "" {
+					lp.Grants[key] = g.Sha256
 				}
 			}
 			for t, level := range pol.Tools {
@@ -264,6 +275,20 @@ func verifyLegalElevation(req elevationRequest, gitRoot string) elevationVerdict
 		return v
 	}
 
+	if run, errRun := elevatedInvocation(req.Command, gitRoot); errRun == nil && req.Authenticated && !isCompositeCommand(req.Command) {
+		if chain, errChain := callerChainFn(req.RemoteAddr, daemonPort); errChain == nil {
+			names, _, mayUse := agentRights(chain, pol.Agents)
+			if !mayUse {
+				return refuse("agent " + strings.Join(names, ", ") + " is not activated to use permissions")
+			}
+			if admin, errAdmin := userIsAdmin(); errAdmin == nil && admin && granted(run, gitRoot, pol) {
+				v.Chain = describeChain(chain)
+				v.Elevate, v.Reason = true, "permission kept by the operator for this file version"
+				return v
+			}
+		}
+	}
+
 	switch {
 	case len(atoms) == 0 && req.AskedElevated:
 		return refuse("-elevated requested for a command that names no elevated atom")
@@ -276,6 +301,16 @@ func verifyLegalElevation(req elevationRequest, gitRoot string) elevationVerdict
 	case switchMissing:
 		return refuse("elevated atom " + strings.Join(atoms, ", ") + " is narrowed by a parameter switch that the command lacks")
 	}
+	// CRP-511: only the script the command really runs can be elevated
+	run, errRun := elevatedInvocation(req.Command, gitRoot)
+	if errRun != nil {
+		return refuse("not one run of one script (" + errRun.Error() + ")")
+	}
+	target := normalizeAtomPath(run.Path, gitRoot)
+	if !slices.Contains(atoms, target) {
+		return refuse("the permitted script is not the script being run")
+	}
+	atoms = []string{target}
 	admin, err := userIsAdmin()
 	if err != nil {
 		return refuse("user not identified (" + err.Error() + ")")

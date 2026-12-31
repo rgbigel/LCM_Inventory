@@ -69,6 +69,20 @@ def load(db_path):
     return atoms, tools
 
 
+def operator_tables(db_path):
+    """Permissions kept by the operator and agent activation (CRP-511); empty before the first change."""
+    con = sqlite3.connect('file:' + db_path.replace('\\', '/') + '?mode=ro', uri=True)
+    try:
+        names = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        grants = [{'script': s, 'sha256': h} for s, h in con.execute(
+            'SELECT script, sha256 FROM operator_grants ORDER BY script')] if 'operator_grants' in names else []
+        agents = [{'name': n, 'program': p, 'dialog': bool(d), 'use': bool(u)} for n, p, d, u in con.execute(
+            'SELECT name, program, may_dialog, may_use FROM agents ORDER BY name')] if 'agents' in names else []
+    finally:
+        con.close()
+    return grants, agents
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description='Export the DO elevation policy from tools.db (CRP-343).')
     parser.add_argument('--db', default=DB_PATH, help='tools.db path (read-only)')
@@ -91,6 +105,7 @@ def main(argv):
         'tools': {t['relative_path']: t['admin'] for t in sorted(tools.values(), key=lambda v: v['relative_path'])},
         'allowed_atoms': {t['relative_path']: sorted(t['allowed_atoms']) for t in sorted(tools.values(), key=lambda v: v['relative_path']) if t['allowed_atoms']},
     }
+    policy['operator_grants'], policy['agents'] = operator_tables(args.db)
     tmp = args.out + '.tmp'
     with open(tmp, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(policy, fh, indent=2)
