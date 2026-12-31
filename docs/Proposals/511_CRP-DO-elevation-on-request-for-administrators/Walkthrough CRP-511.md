@@ -33,3 +33,8 @@ Date: 2026-12-31 19:52:46
 - 2026-12-31 20:14:18: parts 2 and 3 deployed (DO 11.1.0) on operator instruction.
 - 2026-12-31 20:14:50: the permission script itself can never be kept; DO 11.1.1 deployed.
 - 2026-12-31 20:25:23: '??' in captured output fixed (operator): do utf8 starter, reproduced and verified; DO 11.1.2 deployed. Live: step 'keep a permission' passed at 20:18:31, repeat without prompt at 20:23:28.
+
+### Completion record
+Completed: 2026-12-31 20:32:20  
+Accepted by: rgbig  
+Commits: Git_Repositories afdfce9, LCM_AI 2d1a9fc, LCM_Inventory 533ac657
