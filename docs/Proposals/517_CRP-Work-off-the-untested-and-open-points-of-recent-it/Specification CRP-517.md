@@ -5,7 +5,7 @@ Purpose: Work off the untested and open points of recent items
 Path: LCM_Inventory/docs/Proposals/517_CRP-Work-off-the-untested-and-open-points-of-recent-it/Specification CRP-517.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
+Status: In Review  
 Date: 2026-12-31 17:37:40
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 17:37:40
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 4
 App-ID: None
 ```
@@ -30,12 +30,10 @@ Operator 2026-12-31 (choice A): collect the open, untested and unchecked points 
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+Every row of the open-points table has a disposition and is carried out or carried on (operator closed the table 2026-12-31).
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+D rows done with evidence; C rows recorded as items; K and untested T rows carried into one item; cmd files deleted only when nothing points to them.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+Work on K rows.

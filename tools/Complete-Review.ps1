@@ -182,6 +182,7 @@ if ($targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
     $closingIds = @($cohortPlan.Repositories | ForEach-Object { $_.Members } | ForEach-Object { 'CRP-{0:D3}' -f [int]$_.Id } | Select-Object -Unique)
     if ($isProductionSubmit) { Invoke-LcmClosing -Action check -Items $closingIds }
     $reviewReceiptPaths = @{}
+    $cohortCommits = [ordered]@{}  # CRP-517: the closing record lists the commits, also for a cohort
     foreach ($repositoryPlan in $cohortPlan.Repositories) {
         $members = @($repositoryPlan.Members)
         $primary = @($members | Where-Object { $_.Id -eq [int]$cohortId.Substring(4) })
@@ -193,10 +194,11 @@ if ($targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
             throw "Accepted review commit for '$($repositoryPlan.Repository)' did not produce a review receipt."
         }
         $reviewReceiptPaths[[string]$repositoryPlan.Repository] = [string]$receipt.ReviewReceiptPath
+        $cohortCommits[[string]$repositoryPlan.Repository] = if ($receipt.PSObject.Properties['CommitSha']) { [string]$receipt.CommitSha } else { '' }
     }
     $updated = Complete-LcmReviewCohortAcceptance -CohortId $cohortId -ResolutionReceiptPath $cohortPlan.ReceiptPath -ReviewReceiptPaths $reviewReceiptPaths -Details $Details
     if ($isProductionSubmit) {
-        Invoke-LcmClosing -Action write -Items $closingIds -Commits ('see the review receipts of {0}' -f $cohortId)
+        Invoke-LcmClosing -Action write -Items $closingIds -Commits (Format-LcmCommitList -Commits $cohortCommits)
         Save-LcmForeignBundles -Members @((Get-ProposalStore).proposals | Where-Object { [int]$_.id -in $cohortIds }) -Label $cohortId
     }
     Write-Host "Completed accepted review cohort $cohortId atomically: $(@($updated).Count) member(s)." -ForegroundColor Green
@@ -358,7 +360,7 @@ foreach ($repository in $repositories) {
     }
 }
 
-$shaText = @($commits.Keys | ForEach-Object { if ($commits[$_]) { '{0} {1}' -f $_, $commits[$_] } else { $_ } }) -join ', '
+$shaText = Format-LcmCommitList -Commits $commits
 foreach ($m in $open) {
     $s = Get-ProposalStore
     $p = @($s.proposals | Where-Object { [int]$_.id -eq [int]$m.id })[0]

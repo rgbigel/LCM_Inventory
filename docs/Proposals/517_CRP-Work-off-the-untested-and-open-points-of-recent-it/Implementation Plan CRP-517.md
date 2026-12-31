@@ -1,5 +1,11 @@
-# Implementation Plan: CRP-517 - Work off the untested and open points of recent items
+# Implementation Plan: CRP-517
 
-Date: 2026-12-31 17:37:40
+Module: docs/Proposals/517/Implementation Plan CRP-517.md  
+Purpose: Open points of recent items  
+Authors: rgbig, Claude  
+Version: 11.0  
+Date: 2026-12-31 21:22:33
 
-Not written yet: filled with the concrete changes per file when implementation starts, or replaced by "Nothing beyond the Specification."
+---
+
+The table of this folder is the plan; D rows carried out, C row as CRP-523, K and T rows as CRP-524. Code: Format-LcmCommitList, Complete-Review.ps1.

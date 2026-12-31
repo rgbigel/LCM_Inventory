@@ -12,6 +12,9 @@ Describe 'CRP-522' {
       Test-LcmNewItemAllowed -Author 'rgbig, Claude' -Reason 'operator asked' | Should -BeTrue
     }
   }
+  It 'lists the commits of a completion' {
+    Format-LcmCommitList -Commits ([ordered]@{ A = '1f'; B = '' }) | Should -Be 'A 1f, B'
+  }
   It 'returns the folder of another repository as it is named on disk' {
     $root = Join-Path $TestDrive 'root'
     $null = New-Item -ItemType Directory -Path (Join-Path $root 'Repo\.git'), (Join-Path $root 'Repo\Docs\Proposals\007_CRP-x') -Force

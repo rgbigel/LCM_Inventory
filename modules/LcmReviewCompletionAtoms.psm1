@@ -116,6 +116,18 @@ function Test-LcmAdministrativePath {
   return $false
 }
 
+function Format-LcmCommitList {
+  <#
+  .SYNOPSIS
+    "Repository sha, ..." of a completion; a repository without a commit is named alone (CRP-517).
+  .EXAMPLE
+    Format-LcmCommitList -Commits ([ordered]@{ A = '1f' })
+  #>
+  [CmdletBinding()]
+  param([Parameter(Mandatory = $true)][System.Collections.IDictionary]$Commits)
+  @($Commits.Keys | ForEach-Object { if ($Commits[$_]) { '{0} {1}' -f $_, $Commits[$_] } else { [string]$_ } }) -join ', '
+}
+
 function Get-LcmForeignBundlePaths {
   <#
   .SYNOPSIS
@@ -251,4 +263,4 @@ function Get-LcmCommitPathSet {
     StagedCount = $staged.Count
   }
 }
-Export-ModuleMember -Function 'Test-LcmBcrExcludedPath', 'Get-LcmChangedGovernedRepositories', 'Test-LcmAdministrativePath', 'Invoke-LcmBookkeepingCommit', 'Get-LcmCommitPathSet', 'Get-LcmForeignBundlePaths'
+Export-ModuleMember -Function 'Test-LcmBcrExcludedPath', 'Get-LcmChangedGovernedRepositories', 'Test-LcmAdministrativePath', 'Invoke-LcmBookkeepingCommit', 'Get-LcmCommitPathSet', 'Get-LcmForeignBundlePaths', 'Format-LcmCommitList'
