@@ -89,3 +89,10 @@ Date: 2026-12-09 17:20:37
 - OutlookVBAConversion fails readiness: converted scripts do not parse (57 files); it is not published until they do.
 - The other findings of the readiness runs are reports that do not fail the gate.
 - The descriptions of the new documents come from reading the code; nothing was run.
+
+## Closing
+### Result
+- All nine repositories outside the governed set onboarded (AGENTS.md, .agents link, missing documents): met; the audit classifies them lcm-governed.
+- Readiness: met for eight repositories.
+- Not met: OutlookVBAConversion fails readiness (Gate 4: 57 converted Python files do not parse). Open point, to be handled in its own item.
+- BackgroundModifier tests: 18 passed (2026-12-31); earlier June open items verified gone.
