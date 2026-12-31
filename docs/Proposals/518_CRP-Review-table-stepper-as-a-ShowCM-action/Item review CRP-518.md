@@ -17,7 +17,7 @@ Order: rows 1-3 are what I want off my back first, then by priority, held items 
 | 1 | CRP-392 | Tool discovery and SystemConfiguration\tools: waiting for your acceptance since long (you said: leave it open) | D | H | in_review | 5 |
 | 2 | CRP-517 | 14 open and untested points of recent items (own stepper table) | D | | suggested | 4 |
 | 3 | CRP-514 | 57 converted scripts do not parse; OutlookVBAConversion fails readiness, so it cannot be published | D | D | suggested | 3 |
-| 4 | CRP-511 | DO elevation prompt for administrators | D | | suggested | 5 |
+| 4 | CRP-511 | DO elevation prompt for administrators | D | D | suggested | 5 |
 | 5 | CRP-385 | Common next step defined at GoodNight | K | | suggested | 5 |
 | 6 | CRP-444 | Rule documentation: adapt tools, retire cross reference and docs/Rules | K | | suggested | 5 |
 | 7 | CRP-507 | Standard displays App and contract | K | | suggested | 5 |
