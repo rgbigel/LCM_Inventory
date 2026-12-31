@@ -21,6 +21,15 @@ func TestAgentRights(t *testing.T) {
 	}
 }
 
+func TestAgentWithSeveralPrograms(t *testing.T) {
+	agents := []policyAgent{{Name: "G", Program: "agy.exe;antigravity ide.exe"}}
+	for _, image := range []string{`C:\x\agy.exe`, `C:\x\Antigravity IDE.exe`} {
+		if names, dialog, use := agentRights([]callerProcess{{Image: image}}, agents); len(names) != 1 || dialog || use {
+			t.Fatal(image, names, dialog, use)
+		}
+	}
+}
+
 func TestGrantFollowsFileContent(t *testing.T) {
 	root := t.TempDir()
 	path := filepath.Join(root, "a.ps1")

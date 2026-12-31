@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -47,9 +48,9 @@ type policyAgent struct {
 func agentRights(chain []callerProcess, agents []policyAgent) (names []string, mayDialog, mayUse bool) {
 	mayDialog, mayUse = true, true
 	for _, a := range agents {
-		program := strings.ToLower(a.Program)
+		programs := strings.Split(strings.ToLower(a.Program), ";") // an agent may run under several names
 		for i := range chain {
-			if program != "" && strings.EqualFold(filepath.Base(chain[i].Image), program) {
+			if image := strings.ToLower(filepath.Base(chain[i].Image)); image != "" && slices.Contains(programs, image) {
 				names = append(names, a.Name)
 				mayDialog, mayUse = mayDialog && a.Dialog, mayUse && a.Use
 				break

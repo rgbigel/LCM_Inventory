@@ -27,7 +27,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(TOOLS, '..', 'data', 'tools', 'tools.db')
-AGENTS = (('Claude Code', 'claude.exe'), ('GitHub Copilot', 'copilot-runtime.exe'), ('Antigravity', 'antigravity.exe'))
+AGENTS = (('Claude Code', 'claude.exe'), ('GitHub Copilot', 'copilot-runtime.exe'), ('Antigravity', 'agy.exe;antigravity.exe;antigravity ide.exe'))
 
 
 def connect(path):
@@ -37,6 +37,8 @@ def connect(path):
     con.execute('CREATE TABLE IF NOT EXISTS agents (name TEXT PRIMARY KEY, program TEXT NOT NULL, '
                 'may_dialog INTEGER NOT NULL DEFAULT 0, may_use INTEGER NOT NULL DEFAULT 0, changed_at TEXT)')
     con.executemany('INSERT OR IGNORE INTO agents (name, program) VALUES (?, ?)', AGENTS)
+    # the program names of a known agent follow this file; its activation stays
+    con.executemany('UPDATE agents SET program = ? WHERE name = ?', [(p, n) for n, p in AGENTS])
     return con
 
 

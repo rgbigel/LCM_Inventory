@@ -22,6 +22,8 @@ Date: 2026-12-31 19:52:46
 - go vet, go test, gofmt clean; test_lcm_elevation.py passed; page script parses. Tables survive a catalog rebuild.
 - Not run: the keep question, an elevated activation, the page button, a deployed daemon.
 
+- Reopened 2026-12-31 20:52:52 (operator): Antigravity runs as agy.exe, registered before as antigravity.exe only, so it was not restricted. Now agy.exe, antigravity.exe and Antigravity IDE.exe; go test and python test pass; DO 11.1.3 deployed. Not run live from Antigravity.
+
 ## Closing
 ### Result
 - Dialog, Windows prompt, elevated run with output: met (live test, part 1); refusal: met (live No test).

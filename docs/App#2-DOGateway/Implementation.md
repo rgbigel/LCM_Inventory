@@ -20,7 +20,7 @@ Date: 2026-12-30 20:11:02
 | src/do/elevation.go | elevation decision, explorer-token start | verifyLegalElevation | auth_test.go, unelevated_test.go |
 | src/do/consent.go | one-time elevation on request, `do consent` helper | requestConsent, handleConsent, RunConsentHelper | consent_test.go |
 | src/do/invocation.go | the script an elevated command runs and its direct start | elevatedInvocation | invocation_test.go |
-| src/do/grants.go, tools/lcm_elevation.py, tools/Set-LcmElevationGrant.ps1 | kept permissions, agent activation, route /api/elevation/grants | granted, agentRights | grants_test.go, tests/test_lcm_elevation.py |
+| src/do/grants.go, tools/lcm_elevation.py, tools/Set-LcmElevationGrant.ps1 | kept permissions, agent activation (an agent may run under several program names, separated by `;`), route /api/elevation/grants | granted, agentRights | grants_test.go, tests/test_lcm_elevation.py |
 | src/do/auth.go, src/do/guard.go | daemon key, origin guard | requireCaller, guardMutations | auth_test.go, guard_test.go |
 | src/do/timeout.go | operator decision, process tree | awaitOrStop | timeout_test.go |
 | src/do/types.go | request and answer | ExecuteRequest, ExecuteResponse | execute_body_test.go |
