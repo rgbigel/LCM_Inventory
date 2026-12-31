@@ -18,3 +18,8 @@ Date: 2026-12-31 21:42:04
 ### Result
 - App with contract, requirements and tests: met. Every requirement has a row; REQ-RT-006 is checked by hand only.
 - Open: ShowCM button and console still not used live; the ledger's contract table is filled by no tool, the contract is in the App's Requirements.
+
+### Completion record
+Completed: 2026-12-31 22:12:53  
+Accepted by: rgbig  
+Commits: LCM_AI 08bd85f, LCM_Inventory 178d75a8
