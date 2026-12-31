@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-31 20:09:58  
+Updated: 2026-12-31 20:44:34  
 
 ---
 
@@ -150,6 +150,7 @@ TestWorkspaceReadiness
 | **check_specific** | [check_specific.py](file:///HaSSD06/check_specific.py) | Utility | HaSSD06 | Python | Utility | check_specific execution tool. | check_specific |
 | **CheckElevation** | [Test-LcmElevationConsistency.py](file:///LCM_Inventory/tools/Test-LcmElevationConsistency.py) | Utility | LCM_Inventory | Python | Utility | Elevation check on request: tool sources against the elevation permissions of tools.db (BUG-457). | CheckElevation |
 | **CheckRules** | [lcm_rule_checks.py](file:///LCM_Inventory/tools/lcm_rule_checks.py) | Utility | LCM_Inventory | Python | Utility | Rule checks of the publish gate on request (--all), rule-to-check table (--table) (CRP-373). | CheckRules |
+| **ClaudeAdvisor** | [ClaudeAdvisor.py](file:///General_Tools/tools/ClaudeAdvisor.py) | Utility | General_Tools | Python | Utility | ClaudeAdvisor execution tool. | ClaudeAdvisor |
 | **CleanWindowsUpdates** | [CleanWindowsUpdates.ps1](file:///General_Tools/tools/CleanWindowsUpdates.ps1) | Utility | General_Tools | PowerShell | Utility | CleanWindowsUpdates execution tool. | CleanWindowsUpdates |
 | **ClearBCReviewTemp** | [Clear-BCReviewTemp.ps1](file:///LCM_Inventory/tools/Clear-BCReviewTemp.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Clear-BCReviewTemp execution tool. | ClearBCReviewTemp |
 | **CmdAdm** | [CmdAdm.cmd](file:///General_Tools/tools/CmdAdm.cmd) | Utility | General_Tools | Batch | Utility | CmdAdm execution tool. | CmdAdm |

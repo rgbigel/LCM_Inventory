@@ -5,7 +5,7 @@ Purpose: System-1 client does not speak the strands-decider request and response
 Path: LCM_Inventory/docs/Proposals/500_BUG-System-1-client-does-not-speak-the-strands-decider/Specification BUG-500.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
+Status: Held  
 Date: 2026-12-30 14:07:52
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: bug
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 14:07:52
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: Held
+Plan-State: held
+Progress-State: blocked
 Priority: 4
 App-ID: None
 ```
