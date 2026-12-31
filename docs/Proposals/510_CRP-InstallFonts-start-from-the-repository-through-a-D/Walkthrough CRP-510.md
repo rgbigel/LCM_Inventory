@@ -16,3 +16,16 @@ Date: 2026-12-31 14:56:51
 
 ## Cmd-folder files waiting for the operator's confirmation
 TimeStamper.cmd, MacriumTemplateUpdater.cmd, MacriumTemplateUpdater_Install.cmd, runtimes\TimeStamper, runtimes\MacriumTemplateUpdater, runtimes\BackgroundModifier.
+
+## Closing
+Completed: 2026-12-31 15:34:39
+
+| Result | |
+|:---|:---|
+| Target state | met: six tools start from their repositories through DoT launchers |
+| Help call through the launcher | met for five; NextBootTray not run (no help call) |
+| DoT integrity | met (integrity test passed) |
+| Outside callers repointed | met: FileMenu Tools entries, logon task |
+| Cmd-folder files removed only after confirmation | nothing removed; confirmation still open |
+
+Commits: LCM_Inventory 65dd8482, LCM_AI 977d798, General_Tools 8f62268, InstallFonts 136b7c6, TimeStamper df14a0b, NextBootTray de51458, BackgroundModifier b8caa02, BootEntryManager 30e453c, MacriumTemplateUpdater 7586fd2.

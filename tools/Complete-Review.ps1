@@ -37,6 +37,9 @@
              committed in LCM_Inventory (Invoke-LcmBookkeepingCommit); unrelated pending work stays untouched. Skipped when
              a test injects another -SubmitScriptPath; the live-review check (CRP-386) and the backup purge (CRP-358)
              use the same production test, which before never matched when called through Invoke-ProposalAction.ps1.
+    Implementation Choices (BUG-513): no member completes without "## Closing" / "### Result" in its Walkthrough
+    (tools/lcm_closing.py check, also under -Force); after the commits the tool adds the completion record and sets the
+    Specification status.
     Implementation Choices (CRP-386): before any change, every open member with a Live Test script needs a complete
              operator live review (tools/lcm_live_review.py check); -Force continues with a warning; skipped when a
              test injects -SubmitScriptPath.
@@ -140,6 +143,18 @@ function Assert-LcmBundleWritten([object[]]$Items) {
     }
 }
 
+function Invoke-LcmClosing {
+    # BUG-513: closing section of the item documents
+    param([string]$Action, [string[]]$Items, [string]$Commits = '')
+    Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
+    $closingArgs = @('-I', (Join-Path $PSScriptRoot 'lcm_closing.py'), $Action, '--items', ($Items -join ','))
+    if ($Action -eq 'write') { $closingArgs += @('--commits', $Commits, '--user', $env:USERNAME) }
+    $closingOut = @(& (Get-LcmRuntimePath -Key 'python') @closingArgs 2>&1)
+    $closingExit = $LASTEXITCODE
+    $closingOut | ForEach-Object { Write-Host $_ }
+    if (0 -ne $closingExit) { throw 'Not ready for completion (no change made): closing section missing or not written (BUG-513).' }
+}
+
 # ----------------------------------------------------------------------------- cohort
 if ($targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
     $cohortId = $targets[0]
@@ -154,6 +169,8 @@ if ($targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
     }
     $cohortIds = @($cohortPlan.Repositories | ForEach-Object { $_.Members } | ForEach-Object { [int]$_.Id })
     Assert-LcmBundleWritten @((Get-ProposalStore).proposals | Where-Object { [int]$_.id -in $cohortIds })
+    $closingIds = @($cohortPlan.Repositories | ForEach-Object { $_.Members } | ForEach-Object { 'CRP-{0:D3}' -f [int]$_.Id } | Select-Object -Unique)
+    if ($isProductionSubmit) { Invoke-LcmClosing -Action check -Items $closingIds }
     $reviewReceiptPaths = @{}
     foreach ($repositoryPlan in $cohortPlan.Repositories) {
         $members = @($repositoryPlan.Members)
@@ -168,6 +185,7 @@ if ($targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
         $reviewReceiptPaths[[string]$repositoryPlan.Repository] = [string]$receipt.ReviewReceiptPath
     }
     $updated = Complete-LcmReviewCohortAcceptance -CohortId $cohortId -ResolutionReceiptPath $cohortPlan.ReceiptPath -ReviewReceiptPaths $reviewReceiptPaths -Details $Details
+    if ($isProductionSubmit) { Invoke-LcmClosing -Action write -Items $closingIds -Commits ('see the review receipts of {0}' -f $cohortId) }
     Write-Host "Completed accepted review cohort $cohortId atomically: $(@($updated).Count) member(s)." -ForegroundColor Green
     return $updated
 }
@@ -207,6 +225,8 @@ $open = @($members | Where-Object { [string]$_.state -ne 'completed' })
 # BUG-467: documents, documentation and rules are checked before anything changes, also for items already in review
 if ($isProductionSubmit -and -not $Plan) { foreach ($m in $open) { Assert-LcmReadiness -Proposal $m -ToState 'completed' } }
 $identities = @($members | ForEach-Object { [string]$_.crp_id })
+# BUG-513: the closing result is checked before anything changes
+if ($isProductionSubmit -and -not $Plan -and $open.Count -gt 0) { Invoke-LcmClosing -Action check -Items @($open | ForEach-Object { [string]$_.crp_id }) }
 if (-not $Plan) { Assert-LcmBundleWritten $members }
 
 # CRP-386: the acceptance review (AR) needs a complete operator live review for items with a Live Test script
@@ -366,6 +386,8 @@ if ($isProductionSubmit) {
     # CRP-358: restructuring backups are deleted once the completion checks passed (learned advice 2026-11-18)
     Import-Module -Name (Join-Path (Split-Path $PSScriptRoot -Parent) 'modules\LcmRuntimeAtoms.psm1')
     & (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_db_store.py') --action purge --items ($identities -join ',')
+
+    if ($open.Count -gt 0) { Invoke-LcmClosing -Action write -Items @($open | ForEach-Object { [string]$_.crp_id }) -Commits $shaText }
 
     # BUG-395: the bookkeeping this run wrote after its review commits is committed in the same run
     $inventoryPath = Join-Path $WorkspaceRoot 'LCM_Inventory'

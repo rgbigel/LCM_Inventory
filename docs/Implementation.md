@@ -345,6 +345,9 @@ made)". Before the gates below, the bundle documents must be written (CRP-454) a
 check of forward transitions (BUG-467). Only an incomplete live review continues under `-Force` with a warning; every
 other gate also applies to IMMEDIATELY:
 
+0. Closing section (BUG-513): `tools/lcm_closing.py check --items <IDs>` refuses a member whose Walkthrough lacks `## Closing`
+   with a non-empty `### Result`; after the commits `lcm_closing.py write` adds `### Completion record` (time, acceptor,
+   commits) and sets the Specification status to Completed. Test: `tests/test_lcm_closing.py`.
 1. Live review (CRP-386): `tools/lcm_live_review.py check <ID>` for every open member.
 2. Open items passed on (BUG-393): `tools/lcm_open_items.py check <ID>`; `Move-LcmProposalLifecycleState`
    (`modules/ProposalManager.psm1`) also refuses `verified` while the item's bundle names an open item that is not
