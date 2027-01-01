@@ -5,7 +5,7 @@ Purpose: Document preview: sidebar hidden and window width 80 percent
 Path: LCM_Inventory/docs/Proposals/544_CRP-Document-preview-sidebar-hidden-and-window-width-8/Specification CRP-544.md  
 Authors: rgbig  
 Version: 11.0  
-Status: In Review  
+Status: Completed  
 Date: 2027-01-01 20:41:32
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig
 Date: 2027-01-01 20:41:32
-Status: In Review
-Plan-State: in_review
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 9
 App-ID: None
 ```

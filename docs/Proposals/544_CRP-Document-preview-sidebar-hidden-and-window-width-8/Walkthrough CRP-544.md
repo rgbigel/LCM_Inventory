@@ -20,3 +20,8 @@ Date: 2027-01-01 20:41:32
 ### Result
 Newly opened preview windows are narrow with and without a running instance: met in a throwaway profile.
 Open points: none
+
+### Completion record
+Completed: 2027-01-01 21:32:57  
+Accepted by: rgbig  
+Commits: LCM_Inventory e43e5861
