@@ -37,3 +37,6 @@ Dispositions: **D** do it - **K** keep open - **X** drop (withdraw)
 | 27 |  | on the operator's profile the width applies once all preview windows have been closed |  |  | CRP-544 |  |  |
 | 28 |  | not tried there. The "open the git repository?" notice seen in the test windows is unchanged behaviour |  |  | CRP-544 |  |  |
 | 29 |  | no real run was made, so link creation itself is untested |  |  | BUG-545 |  |  |
+| 30 |  | decide the scripts of D:\OneDrive\cmd, each checked first for a functional duplicate in the git repositories |  |  | CRP-516 |  |  |
+| 31 |  | correct LCM_AI/docs/Architecture.md, which says Sync-LcmAppCatalog.ps1 builds the App catalog |  |  | CRP-516 |  |  |
+| 32 |  | LoadRules.ps1 has no user left after ValidateRules was archived |  |  | CRP-516 |  |  |
