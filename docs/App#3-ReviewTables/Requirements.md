@@ -58,6 +58,7 @@ Authors of tables and users of the stepper rely on these statements. Each has a 
 - **REQ-RT-020 (self-reload)**: an open page MUST take over a rebuilt page by itself, keeping the view.
 - **REQ-RT-021 (next step on a row)**: a row whose open item has its own table MUST say what it waits for and link there.
 - **REQ-RT-022 (look closer)**: choosing "look closer" MUST ask the AI at once and show its answer on the row.
+- **REQ-RT-023 (Hide undecided)**: it MUST set H on every line without a decision, and those lines MUST still block Close.
 - **REQ-RT-017 (documents in view)**: Documents on the page MUST bring the preview window to the front, else say so.
 - **REQ-RT-010 (done work)**: a row decided D whose item is completed reads `done: completed <date>` at the next step
   and is not handed over again at close.

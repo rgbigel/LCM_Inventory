@@ -127,6 +127,12 @@ class ReviewPageTest(unittest.TestCase):
         request = waiter.wait(self.root, 5, 0.1)
         self.assertEqual((request['action'], request['rows'], request['target']), ('look', [1], 'x/a.ps1'))
 
+    def test_hide_undecided_hides_only_those_and_still_blocks_close(self):
+        page.act('CRP-900', 'mark', 'k 1', self.root)
+        page.act('CRP-900', 'hide_undecided', '', self.root)
+        self.assertEqual([r['line'] for r in page.state('CRP-900', self.root)['rows']], ['', 'H'])
+        self.assertFalse(page.state('CRP-900', self.root)['closable'])
+
     def test_close_needs_every_decision(self):
         with self.assertRaises(page.Refused):
             page.act('CRP-900', 'close', 'yes', self.root)

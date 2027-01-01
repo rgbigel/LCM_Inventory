@@ -64,6 +64,7 @@
     <button id="implement" title="carry out the D and X decisions of the rows shown">Implement</button>
     <button id="publish">Publish</button>
     <button id="bypass" title="set B on all lines">Bypass all</button>
+    <button id="hideopen" title="set H on every line without a decision">Hide undecided</button>
     <button id="reset" title="clear H and B on all lines; P stays">Reset</button>
     <button id="close">Close table</button>
     <button id="ticket">Ticket</button>
@@ -333,6 +334,7 @@ $('reset').onclick = async () => {
   $('show').value = 'all'; $('byState').value = ''; $('byDecision').value = ''; $('filter').value = '';
   if (data) draw();
 };
+$('hideopen').onclick = () => act('hide_undecided', '');
 $('hidden').onclick = () => act('unhide_all', '');
 $('bypass').onclick = () => act('bypass_all', '');
 $('close').onclick = () => { if (data && confirm('Close the table?\n\n' + (data.plan.join('\n') || 'nothing to hand over'))) act('close', 'yes'); };

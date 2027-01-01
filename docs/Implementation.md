@@ -1275,7 +1275,7 @@ stateDiagram-v2
   }
 ```
 
-A decision can be changed until it is done. Implement skips lines marked B or H (a hidden line is not shown); Close waits for every line that is not
+Hide undecided sets H on every line without a decision; they still block Close. A decision can be changed until it is done. Implement skips lines marked B or H (a hidden line is not shown); Close waits for every line that is not
 bypassed to be decided and done. The header shows "Listen: off" while no AI host waits (`lcm_review_wait.py`, started
 at GoodMorning and again after every request).
 

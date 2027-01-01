@@ -227,6 +227,8 @@ def force_all(table, action):
             changes = [(n, 'P', False) for n in rows if 'P' in marks[n]]
         else:
             changes = [(n, 'P', True) for n in rows if not set('HB') & set(marks[n])]
+    elif action == 'hide_undecided':
+        changes = [(n, 'H', True) for n in rows if not table.row(n)['Decision'] and 'H' not in marks[n]]
     elif action == 'unhide_all':
         changes = [(n, 'H', False) for n in rows if 'H' in marks[n]]
     elif action == 'bypass_all':
@@ -254,7 +256,7 @@ def act(item, action, value, root=stepper.WORKSPACE_ROOT):
         return {'message': 'Closed.'}
     if table.is_closed():
         raise Refused('the table is closed')
-    if action in ('publish_all', 'bypass_all', 'reset_all', 'unhide_all'):
+    if action in ('publish_all', 'bypass_all', 'reset_all', 'unhide_all', 'hide_undecided'):
         return force_all(table, action)
     rows = [int(n) for n in (words[1] if action == 'mark' and len(words) > 1 else words[0] if words else '').split(',')
             if n.isdigit() and int(n) in table.rows]

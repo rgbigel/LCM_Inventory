@@ -36,3 +36,4 @@ Commits: LCM_AI 4ab4410, LCM_Inventory d2a13f6a
 - A row with an own review table says "waiting for you: n of m decided" and links to it; the request line reads
   answered and shows the latest only. Test added; not seen in a browser by the operator.
 - "Look closer" asks the AI at once (operator: it must not wait); row 4 of CRP-516 answered by hand.
+- Operator 2027-01-01: button Hide undecided.
