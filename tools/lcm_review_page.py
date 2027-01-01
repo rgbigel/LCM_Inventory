@@ -144,7 +144,8 @@ def unfinished(table, root):
 def implement(table, numbers, root):
     """Carry out what needs no item action and ask the AI for the D rows; X items are withdrawn by the daemon."""
     states = stepper.item_states(root)
-    chosen = [(n, table.row(n)) for n in numbers if pending(table.row(n), stepper.state_of(table.row(n), states))]
+    chosen = [(n, table.row(n)) for n in numbers  # a hidden line is never processed (BUG, operator 2027-01-01)
+              if 'H' not in table.row(n).get('Line', '') and pending(table.row(n), stepper.state_of(table.row(n), states))]
     asked = [(n, row) for n, row in chosen
              if row['Decision'].startswith('D') and due(row, stepper.state_of(row, states))]
     if asked and not listening(root):
@@ -201,6 +202,8 @@ def force_all(table, action):
             changes = [(n, 'P', False) for n in rows if 'P' in marks[n]]
         else:
             changes = [(n, 'P', True) for n in rows if not set('HB') & set(marks[n])]
+    elif action == 'unhide_all':
+        changes = [(n, 'H', False) for n in rows if 'H' in marks[n]]
     elif action == 'bypass_all':
         changes = [(n, 'B', True) for n in rows if 'B' not in marks[n]]
     else:
@@ -226,7 +229,7 @@ def act(item, action, value, root=stepper.WORKSPACE_ROOT):
         return {'message': 'Closed.'}
     if table.is_closed():
         raise Refused('the table is closed')
-    if action in ('publish_all', 'bypass_all', 'reset_all'):
+    if action in ('publish_all', 'bypass_all', 'reset_all', 'unhide_all'):
         return force_all(table, action)
     rows = [int(n) for n in (words[1] if action == 'mark' and len(words) > 1 else words[0] if words else '').split(',')
             if n.isdigit() and int(n) in table.rows]

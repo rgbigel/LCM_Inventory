@@ -32,7 +32,7 @@ The ShowCM action is `openReviewTable` in `assets/CM_CONTROL_HUB.html`.
 | REQ-RT-008 windows | test_lcm_review_table.py |
 | REQ-RT-009 do at once | test_lcm_review_table.py |
 | REQ-RT-010 done work | test_lcm_review_table.py |
-| REQ-RT-016 line choices | test_lcm_review_page.py (test_marks_are_independent_and_leave_the_decisions) |
+| REQ-RT-016 line choices | test_lcm_review_page.py (test_marks_are_independent_and_leave_the_decisions, test_a_hidden_line_is_not_processed_and_unhide_clears_only_h) |
 | REQ-RT-015 Implement | test_lcm_review_page.py (test_implement_asks_for_shown_d_rows_and_close_waits) |
 | REQ-RT-014 page filters and repositories | test_lcm_review_page.py |
 | REQ-RT-013 open points | test_lcm_open_rows.py |

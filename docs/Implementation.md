@@ -1271,11 +1271,11 @@ stateDiagram-v2
   state "H and B marks, each" as hb {
     [*] --> clear
     clear --> set: H or B (B also Bypass all)
-    set --> clear: same letter, or Reset
+    set --> clear: same letter, Reset, or the hidden count (H)
   }
 ```
 
-A decision can be changed until it is done. Implement skips lines marked B; Close waits for every line that is not
+A decision can be changed until it is done. Implement skips lines marked B or H (a hidden line is not shown); Close waits for every line that is not
 bypassed to be decided and done. The header shows "Listen: off" while no AI host waits (`lcm_review_wait.py`, started
 at GoodMorning and again after every request).
 

@@ -49,7 +49,8 @@ Authors of tables and users of the stepper rely on these statements. Each has a 
   undecided, not carried out, or kept without an item.
 - **REQ-RT-016 (line choices, CRP-537)**: the column Line holds the marks P (publish), H (hide) and B (bypass), each on or off by
   itself, and they MUST leave the decision unchanged; Publish clears every P or, with none set, marks all lines not
-  hidden or bypassed; Bypass all sets B; Reset clears H and B. Hidden lines can be shown again from the header. The page opens showing all
+  hidden or bypassed; Bypass all sets B; Reset clears H and B. A hidden line is not shown and MUST NOT be processed; the
+  header count of hidden lines clears H on all of them. The page opens showing all
   lines except hidden ones.
 - **REQ-RT-010 (done work)**: a row decided D whose item is completed reads `done: completed <date>` at the next step
   and is not handed over again at close.

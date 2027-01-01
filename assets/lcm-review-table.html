@@ -32,7 +32,6 @@
   button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   button#publish.marked { background: var(--gold); border-color: var(--gold); color: #172127; }
   td.line { white-space: nowrap; } td.line button { padding: 2px 7px; margin-right: 1px; }
-  tr.hidden-line { opacity: .55; }
   #listen { color: var(--danger); font-weight: 600; }
   button#hidden { background: #e8871e; border-color: #e8871e; color: #172127; font-weight: 600; } button#hidden[hidden] { display: none; }
   button.sugg { border-color: var(--gold); border-width: 2px; }
@@ -91,7 +90,6 @@
 const item = new URLSearchParams(location.search).get('item') || '';
 const $ = id => document.getElementById(id);
 const picked = new Set();
-let showHidden = false;
 let data = null;
 
 function theme(value) { document.documentElement.dataset.theme = value; }
@@ -177,7 +175,7 @@ function matches(row, show) {
 function shown() {
   const needle = $('filter').value.toLowerCase();
   const state = $('byState').value, decided = $('byDecision').value;
-  return data.rows.filter(r => (showHidden || !r.line.includes('H')) && (state || decided ? (!state || r.state === state) && (!decided || decisionKey(r) === decided) : matches(r, $('show').value))
+  return data.rows.filter(r => !r.line.includes('H') && (state || decided ? (!state || r.state === state) && (!decided || decisionKey(r) === decided) : matches(r, $('show').value))
     && JSON.stringify(r.cells).toLowerCase().includes(needle));
 }
 
@@ -204,17 +202,15 @@ function draw() {
   $('listen').textContent = data.listening ? '' : 'Listen: off';
   $('listen').title = data.listening ? '' : 'Type "listen" in the chat to use Do and D rows. Everything else works.';
   const hiddenCount = data.rows.filter(r => r.line.includes('H')).length;
-  if (!hiddenCount) showHidden = false;
   $('hidden').hidden = !hiddenCount;
   $('hidden').textContent = hiddenCount + ' hidden';
-  $('hidden').title = showHidden ? 'Click to hide these lines again' : 'Click to show the hidden lines';
+  $('hidden').title = 'Click to clear H on all lines; they are then shown again';
   $('publish').className = data.rows.some(r => r.line.includes('P')) ? 'marked' : '';
   showOptions();
   const body = $('rows');
   body.replaceChildren();
   for (const row of shown()) {
     const tr = element('tr', undefined, body);
-    tr.className = row.line.includes('H') ? 'hidden-line' : '';
     const box = element('input', undefined, element('td', undefined, tr));
     box.type = 'checkbox'; box.checked = picked.has(row.n);
     box.onchange = () => { box.checked ? picked.add(row.n) : picked.delete(row.n); bulk(); };
@@ -306,7 +302,7 @@ $('help').onclick = () => alert('Mark rows with the letter buttons; tick rows to
 $('back').onclick = () => { location.href = '/home'; };
 $('publish').onclick = () => act('publish_all', '');
 $('reset').onclick = () => act('reset_all', '');
-$('hidden').onclick = () => { showHidden = !showHidden; draw(); };
+$('hidden').onclick = () => act('unhide_all', '');
 $('bypass').onclick = () => act('bypass_all', '');
 $('close').onclick = () => { if (data && confirm('Close the table?\n\n' + (data.plan.join('\n') || 'nothing to hand over'))) act('close', 'yes'); };
 load();

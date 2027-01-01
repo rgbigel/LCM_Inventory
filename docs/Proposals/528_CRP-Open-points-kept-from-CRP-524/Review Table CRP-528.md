@@ -20,9 +20,10 @@ Dispositions: **D** do it - **K** keep open - **X** drop (withdraw)
 | 10 | CRP-444 | Rule documentation convergence | suggested |  |  |  | K: ShowRules columns and checks added; keep for a fresh session |
 | 11 | CRP-507 | Standard Displays App and contract | suggested |  |  |  | K |
 | 12 | CRP-512 | Sandbox App and contract | suggested |  |  |  | K |
-| 13 | CRP-474 | Documentation prose against behaviour | suggested |  |  |  | D: not now: do it as the last step when we close (operator 2027-01-01) |
+| 13 | CRP-474 | Documentation prose against behaviour | suggested |  |  | H | D: not now: do it as the last step when we close (operator 2027-01-01) |
 | 14 | CRP-509 | DoT launchers into OneDrive | held |  |  |  | K: held |
 | 15 | CRP-516 | Clean up unused tools | in_progress |  |  |  | D |
 | 16 |  | Retire the lettered questions at the end of chat replies once rows in this table work (operator 2027-01-01; needs a change of RULE-INV-024) |  |  | CRP-536 |  | K |
-| 17 |  | rows are written after the commit and ride with the next one |  |  | CRP-536 | H | X |
+| 17 |  | rows are written after the commit and ride with the next one |  |  | CRP-536 |  | X |
 | 18 |  | RULE-DSP-001 / 003 name a slate top bar, the displays theme the whole tab: align the rule wording |  |  | CRP-537 |  | D: resolved by the operator 2027-01-01: theme applies to the entire tab; rule aligned in CRP-537 |
+| 19 |  | Implement has not been run on the real page |  |  | CRP-537 |  |  |

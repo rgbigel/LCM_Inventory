@@ -80,6 +80,18 @@ class ReviewPageTest(unittest.TestCase):
         act('publish_all')
         self.assertEqual(both(), [('D', ''), ('', '')])
 
+    def test_a_hidden_line_is_not_processed_and_unhide_clears_only_h(self):
+        act = lambda action, value='': page.act('CRP-900', action, value, self.root)
+        act('mark', 'x 1')
+        act('mark', 'b 1')
+        act('mark', 'b 1')
+        act('mark', 'h 1')
+        act('mark', 'p 1')
+        act('implement', '1')
+        self.assertTrue(page.state('CRP-900', self.root)['rows'][0]['pending'])
+        act('unhide_all')
+        self.assertEqual(page.state('CRP-900', self.root)['rows'][0]['line'], 'P')
+
     def test_close_needs_every_decision(self):
         with self.assertRaises(page.Refused):
             page.act('CRP-900', 'close', 'yes', self.root)
