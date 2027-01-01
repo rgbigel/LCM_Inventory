@@ -375,7 +375,6 @@ Every link of the workspace is a directory symbolic link whose target is relativ
 |:---|:---|
 | `tools/lcm_junction_guard.py` | A link is a junction or a symlink (`is_link`); `--install-hooks` creates `.githooks` as relative symlink; exclude entry `/.githooks` without trailing slash. |
 | `tools/Repair-LCMRules.ps1` | Makes `<repo>\.agents` the relative symlink `..\LCM_AI\.agents` (replaces junctions and wrong targets, refuses a physical `.agents` folder, never deletes `.agents\rules`); `.gitignore` entry `.agents` without trailing slash. |
-| `tools/Initialize-GitWorld.ps1` | Creates the Git World rules link as relative symlink (absolute across drives); resolves relative targets before comparing. |
 | `modules/ChangeRequestManager.psm1` (`Update-CRJunctions`) | Mirrors proposal folders as relative symlinks; replaces junctions. |
 | `tools/Test-LCMRuleHealth.ps1` | Resolves relative link targets; states `Link Valid`, `Link Invalid Target`, `Missing Link`. |
 | `tools/Test-LcmDeterministicGate.ps1` | Checks `<repo>\.agents` as link to `LCM_AI\.agents` (link: warning). |
@@ -932,12 +931,9 @@ the request once (BUG-433), so an open page keeps working without a reload.
 
 | Unit | Role | Called by |
 |:---|:---|:---|
-| `modules/CompactBCompareReview.psm1`, `tools/Invoke-CompactBCompareReview.ps1` | Review projection of manifest-selected files into scratch `Baseline` / `Working` roots; `-Launch` opens Beyond Compare read-only through DO. | operator |
 | `modules/LcmPushRequalification.psm1`, `tools/Invoke-LcmPushRequalification.ps1` | Stepwise requalification before PUBLISH (RULE-DEC-005): resets relief switches, checks syntax and encoding, runs the quality gates, completes minimal-test items, records a receipt. | `Invoke-LCM_Push.ps1`, operator |
 | `tools/Complete-ReviewCohort.ps1` | Forwarding shim to `Complete-Review.ps1` (CRP-357). | launchers |
-| ⚠ `tools/Invoke-BcrDispatcher.ps1` | BCR cohort scope defaulting and confirmation; delegates to `Invoke-ProposalAction.ps1`. | no code caller found |
 | ⚠ `tools/Get-OpenProposals.ps1` | Open items in chronological order. | no code caller found |
-| ⚠ `tools/Get-ReposUnderReview.ps1` | Repositories under review with changed file counts and review status. | operator, named by `ProposalManager.psm1` |
 | `tools/Update-Proposal.ps1` | Writes the disposition of an LCM_AI proposal record. | `Test-LCM_Readiness.ps1` |
 | ⚠ `tools/Sync-LcmProposalsDb.ps1` | Sync, dump, hydrate and query of `proposals.db` (CRP-322; ledger writes are now `lcm_proposal_store.py`). Current behaviour, under review. | `Invoke-LcmMajorCleanup.ps1` |
 | ⚠ `tools/Publish-LCM_ProposalBundles.ps1` | Commits, and optionally pushes, only `docs/Proposals` content of the governed repositories. | no code caller found |
@@ -947,7 +943,6 @@ the request once (BUG-433), so an open page keeps working without a reload.
 | `tools/Dismount-MacriumCurrentBaseline.ps1` | Detaches the current BCR baseline (F: to I:). | `Invoke-MacriumDailyBcrBaseline.ps1` |
 | ⚠ `tools/Test-LCM_Readiness.ps1` | LCM_AI self-readiness checks before testing on real repositories. | no code caller found |
 | `tools/Test-RealRepoProposalCleanup.ps1` | Reports proposal files in a target repository that are void because they are implemented. | `Test-LCM_Readiness.ps1` |
-| ⚠ `tools/Invoke-LcmGiantReview.ps1` | Retired stub of the former review launcher. | none |
 
 ## 4. Data Models & JSON Schemas
 
@@ -1230,6 +1225,8 @@ The DO daemon routes `/add_explorer_option`, `/delete_short_name`, `/query_clean
 `/rename` run `tools/lcm_tool_actions.py` with the explorer token. Catalog changes go into
 `config/tool_catalog_overrides.json` (added options: `config/tool_explorer_added_options.json`), then the catalog
 build runs. Cleanup deletes only `<tool>-*` files. Archive moves the script to `data/retired_tools/<tool>/`.
+Unarchive (CRP-516; button on a review row reading "done: archived") moves the newest copy back, rebuilds the
+catalog and takes the documentation row from the last revision that has it; a trimmed test is not restored.
 Rename and Archive change nothing while repository files, scheduled tasks, URL handlers or FileMenu commands name the
 script: a review table is written to `data/tool_actions/`, stepped through with `lcm_review_table.py --file` and
 carried out by `lcm_tool_actions.py apply --table <table> [--yes]`; `force` proceeds and leaves the references.
@@ -1380,7 +1377,6 @@ Units the sections above did not name; purpose as their file header states it, r
 | `modules/RepositoryIndexManager.psm1` | Discovers workspace repositories and applies an optional user metadata overlay. | `Show-Repos.ps1` |
 | `src/do/types.go` | Data transfer objects and request/response models for LCM DO. | `ConvertTo-LcmTranscript.ps1`, `Copy-JunctionsOnly.psm1`, `EditSecurity.py` |
 | `tools/APPLY.ps1` | Run native LCM_AI fix descriptor validation from PowerShell 7. | `Invoke-LCM_Maintenance.ps1`, `LoadAtoms.ps1`, `LoadFixes.ps1` |
-| ⚠ `tools/Absorb-LcmContextRemark.ps1` | Absorbs an operator remark from ACTIVE_CONTEXT.md into a target CRP specification, performing contradiction checks and uncluttering the source (RULE-LCM-031). | no code caller found |
 | `tools/Advance-Governance.ps1` | Validate native LCM_AI governance readiness and log separation without staging or committing changes. | `Generate-Log.ps1`, `Test-LCM_Readiness.ps1` |
 | ⚠ `tools/Archive-Clean.ps1` | Purges conversations from the Antigravity archive that are older than a specified duration threshold. | no code caller found |
 | ⚠ `tools/Archive-Conversations.ps1` | Archives older Antigravity conversations while preserving the newest N active. | no code caller found |
@@ -1407,19 +1403,15 @@ Units the sections above did not name; purpose as their file header states it, r
 | `tools/Invoke-RealRepoDryRun.ps1` | Report LCM_AI real-repository dry-run readiness without writing to any target repository. | `Test-LCM_Readiness.ps1` |
 | `tools/Invoke-ReasoningAnalysis.ps1` | Generates an evidence-based execution trace from a conversation transcript. | `Invoke-CopilotReasoningAnalysis.ps1`, `Invoke-ReasoningAnalysisAuto.ps1` |
 | ⚠ `tools/Link-LcmLearnedAdvice.ps1` | Links learned advice to a CRP as recognized, and safely purges it only when test harness guarantees satisfaction (RULE-LCM-031). | no code caller found |
-| ⚠ `tools/LoadAtoms.ps1` | Load atom files for LCM_AI fix-module execution. | no code caller found |
 | `tools/LoadFixes.ps1` | Load fix-module descriptors for LCM_AI fix-module execution. | `APPLY.ps1` |
-| ⚠ `tools/LoadMethods.ps1` | Load method script metadata for LCM_AI fix-module execution. | no code caller found |
 | `tools/LoadRules.ps1` | Load LCM_AI rule files for native governance validation. | `ValidateRules.ps1` |
 | ⚠ `tools/New-RepositoryDocumentation.ps1` | Scaffolds standard tripartite specifications and installation runbooks for a repository. | no code caller found |
 | ⚠ `tools/Process-LcmInbox.ps1` | Processes pending LCM inbox items with a two-phase acknowledgement protocol. | no code caller found |
 | ⚠ `tools/Register-LcmDesktopDaemon.ps1` | Registers, manages, and automates the LCM Desktop REST Daemon for auto-start at user logon. | `Invoke-LcmAction.ps1`, `LcmDoClient.psm1`, `Show-LastLog.ps1` |
-| ⚠ `tools/Remove-LcmShortName.ps1` | Safely deletes a duplicate short-name trampoline (.cmd) while preserving the underlying script. | no code caller found |
 | ⚠ `tools/Repair-VolumeAcl.ps1` | Recursively applies the Quad-Principal AuthorizeMasterUser ACL standard across non-OS data volumes. | no code caller found |
 | `tools/Restore-SystemSettings.ps1` | Restores system background services while permanently enforcing all verified Anti-Flicker Invariants. | `Start-RemoteBridge.ps1` |
 | ⚠ `tools/Safe-Copy.ps1` | Recursively copies files with robust path handling, folder exclusions, and execution logging. | no code caller found |
 | `tools/Save-AllSessionMemory.ps1` | "Save all": writes the session memory files and nothing else (no commit, no push). | `Invoke-LCM_GoodMorning.ps1`, `Invoke-LCM_GoodNight.ps1` |
-| ⚠ `tools/Save-LCMRules.ps1` | Direct alias for Export-LCMRules.ps1. | no code caller found |
 | `tools/Search-Everything.ps1` | Instantaneous LCM file and content search powered by Everything 1.5a HTTP REST API & CLI. | `LcmAhkAtoms.psm1`, `Show-LastLog.ps1` |
 | ⚠ `tools/Set-LcmActionProgress.ps1` | Updates and queries the live action progress indicator engine. | no code caller found |
 | `tools/Set-LcmReliefMode.ps1` | Toggles or configures the development relief switches across the LCM workspace. | `LcmPushRequalification.psm1` |

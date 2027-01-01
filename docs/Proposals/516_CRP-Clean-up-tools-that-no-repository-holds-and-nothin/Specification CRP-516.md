@@ -33,6 +33,8 @@ Operator 2026-12-31: there are very many tools which are neither part of a repos
 Tools nothing calls are decided one by one in a review table and handled accordingly: first `LCM_Inventory` and its
 DoT launchers, last the scripts of `D:\OneDrive\cmd` (operator 2027-01-01).
 
+A tool archived by mistake can be brought back whole (Unarchive, operator 2027-01-01).
+
 ### Invariants and Exit Criteria
 Nothing changes before the table is closed and confirmed; archiving keeps the script under `data/retired_tools`.
 

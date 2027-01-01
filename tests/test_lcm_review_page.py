@@ -6,6 +6,7 @@ Version: 11.0.0
 Date: 2027-01-01 12:30:00
 """
 
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -156,6 +157,23 @@ class ReviewPageTest(unittest.TestCase):
 
 
 listening = page.listening
+class RestoreDocumentedTest(unittest.TestCase):
+    def test_the_dropped_row_returns_from_history_to_its_place(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            inventory = root / 'LCM_Inventory'
+            document = inventory / 'docs' / 'Implementation.md'
+            document.parent.mkdir(parents=True)
+            text = b'| Tool |\n|---|\n| `tools/A.ps1` |\n| `tools/B.ps1` |\n| `tools/C.ps1` |\n'
+            document.write_bytes(text)
+            for arguments in (['init', '-q'], ['add', '.'],
+                              ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'a']):
+                subprocess.run(['git', '-C', str(inventory)] + arguments, check=True, capture_output=True)
+            page.drop_documented(root, 'LCM_Inventory/tools/B.ps1')
+            self.assertNotIn(b'B.ps1', document.read_bytes())
+            self.assertTrue(page.restore_documented(root, 'LCM_Inventory/tools/B.ps1'))
+            self.assertEqual(document.read_bytes(), text)
+
 
 if __name__ == '__main__':
     unittest.main()

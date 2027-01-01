@@ -14,7 +14,7 @@ then the catalog build runs. Cleanup deletes only files named <tool>-*.
 
 Usage: python -I lcm_tool_actions.py <action> --request <request.json>
        python -I lcm_tool_actions.py apply --table <review table.md> [--yes]
-Actions: query_cleanup, cleanup, add_option, delete_short_name, archive, rename. Output: one JSON object.
+Actions: query_cleanup, cleanup, add_option, delete_short_name, archive, unarchive, rename. Output: one JSON object.
 """
 
 import argparse
@@ -33,8 +33,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[2]
 NAME_RE = re.compile(r'^[A-Za-z0-9@_+.\- ]+$')
 TEXT_SUFFIXES = {'.ps1', '.psm1', '.psd1', '.py', '.cmd', '.bat', '.go', '.js', '.cjs', '.ahk', '.reg', '.json',
-                 '.md', '.txt', '.xml', '.vbs', '.yaml', '.yml', '.toml'}
-SKIP_DIRS = {'.git', 'data', 'logs', 'scratch', 'out', 'node_modules', '.agents', '.githooks', 'Proposals',
+                 '.md', '.txt', '.xml', '.vbs', '.yaml', '.yml', '.toml', '.sh'}
+SKIP_DIRS = {'.git', 'data', 'logs', 'scratch', 'out', 'node_modules', '.agents', 'Proposals',
              'reference', 'archive'}
 GENERATED = {'LCM_Inventory/docs/README.md', 'LCM_Inventory/config/tool_catalog_overrides.json',
              'LCM_Inventory/config/tool_explorer_options.json', 'LCM_Inventory/docs/INVENTORY_DASHBOARD.md'}
@@ -160,8 +160,10 @@ def references(workspace, entry):
     """[{'where', 'line', 'text', 'file'}] of everything that names the script or one of its launchers."""
     source = workspace.source(entry)
     needles = [source.name] + [n + '.cmd' for n in short_names(entry)]
-    pattern = re.compile('(?<![A-Za-z0-9_-])(' + '|'.join(map(re.escape, needles)) + ')(?![A-Za-z0-9_-])',
-                         re.IGNORECASE)
+    # a VS Code task names its tool without extension: -Tool "<name>" (CRP-516)
+    bare = '-Tool["\', ]+' + re.escape(source.stem)
+    pattern = re.compile('(?<![A-Za-z0-9_-])(' + '|'.join([bare] + list(map(re.escape, needles)))
+                         + ')(?![A-Za-z0-9_-])', re.IGNORECASE)
     own = {(workspace.inventory / 'DoT' / (n + '.cmd')).resolve() for n in short_names(entry)}
     found = []
     for folder, folders, files in os.walk(workspace.root):
@@ -169,7 +171,8 @@ def references(workspace, entry):
         for file in files:
             path = Path(folder, file)
             relative = path.relative_to(workspace.root).as_posix()
-            if path.suffix.lower() not in TEXT_SUFFIXES or relative in GENERATED or path.resolve() in own | {source}:
+            hook = path.parent.name == '.githooks'  # hooks have no suffix and call tools (CRP-516)
+            if (path.suffix.lower() not in TEXT_SUFFIXES and not hook) or relative in GENERATED or path.resolve() in own | {source}:
                 continue
             try:
                 lines = path.read_text(encoding='utf-8-sig').splitlines()
@@ -313,6 +316,24 @@ def archive(workspace, request):
     return {'status': 'ARCHIVED', 'archiveTarget': target}
 
 
+def unarchive(workspace, request):
+    """Move the newest archived copy of a script back to its place and rebuild launchers and catalog (CRP-516)."""
+    relative = str(request.get('relativePath') or '').replace('\\', '/')
+    target = (workspace.root / relative).resolve()
+    if not relative or workspace.root.resolve() not in target.parents:
+        raise Refused('no path below the git root: ' + relative)
+    if target.exists():
+        raise Refused('the script exists already: ' + relative)
+    folder = workspace.inventory / 'data' / 'retired_tools' / target.stem
+    copies = sorted(p for p in folder.glob('*') if p.is_file() and p.name[16:] == target.name)  # date_time_name
+    if not copies:
+        raise Refused('no archived copy of ' + target.name)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(copies[-1]), str(target))
+    workspace.build()
+    return {'status': 'UNARCHIVED', 'restored': relative}
+
+
 def rename_target(workspace, request):
     entry = workspace.entry(request)
     source = workspace.source(entry)
@@ -348,7 +369,7 @@ def rename(workspace, request):
 
 
 ACTIONS = {'add_option': add_option, 'delete_short_name': delete_short_name, 'query_cleanup': query_cleanup,
-           'cleanup': cleanup, 'archive': archive, 'rename': rename}
+           'cleanup': cleanup, 'archive': archive, 'unarchive': unarchive, 'rename': rename}
 
 
 # ------------------------------------------------------------------------------------------------------ apply

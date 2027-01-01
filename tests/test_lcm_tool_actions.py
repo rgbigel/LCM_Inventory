@@ -85,6 +85,14 @@ class ToolActionsTest(unittest.TestCase):
         self.assertTrue((self.root / result['archiveTarget']).is_file())
         self.assertFalse((self.root / 'Repo/tools/Old.ps1').exists())
 
+    def test_unarchive_brings_the_script_back_and_refuses_a_second_time(self):
+        tool.archive(self.space, {'relativePath': 'Repo/tools/Old.ps1', 'force': True})
+        result = tool.unarchive(self.space, {'relativePath': 'Repo/tools/Old.ps1'})
+        self.assertEqual((result['status'], self.builds), ('UNARCHIVED', 2))
+        self.assertEqual((self.root / 'Repo/tools/Old.ps1').read_bytes(), b'x\n')
+        with self.assertRaises(tool.Refused):
+            tool.unarchive(self.space, {'relativePath': 'Repo/tools/Old.ps1'})
+
 
 if __name__ == '__main__':
     unittest.main()

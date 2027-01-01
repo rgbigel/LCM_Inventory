@@ -13,8 +13,10 @@ of the AI (lcm_review_wait.py) takes; without a listening AI it is refused. Ther
 import datetime
 import importlib.util
 import json
+import subprocess
 import re
 import sqlite3
+import subprocess
 from pathlib import Path
 
 import lcm_review_table as stepper
@@ -144,6 +146,53 @@ def drop_documented(root, file):
     kept = [line for line in lines if not (line.startswith(b'|') and mark.encode() in line)]
     if len(kept) != len(lines):
         path.write_bytes(b'\n'.join(kept))
+
+
+def restore_documented(root, file):
+    """Put the table rows of a restored tool back, taken from the last revision of the document that has them."""
+    inventory = root / 'LCM_Inventory'
+    path = inventory / 'docs' / 'Implementation.md'
+    if not path.is_file():
+        return False
+    mark = ('`' + file.split('/', 1)[-1] + '`').encode()
+    raw = path.read_bytes()
+    end = b'\r\n' if b'\r\n' in raw else b'\n'
+    now = raw.split(end)
+    if any(line.startswith(b'|') and mark in line for line in now):
+        return True
+
+    def git(*arguments):
+        return subprocess.run(['git', '-C', str(inventory)] + list(arguments), capture_output=True, check=False).stdout
+
+    for revision in git('log', '--format=%H', '-n', '200', '--', 'docs/Implementation.md').decode().split():
+        old = git('show', revision + ':docs/Implementation.md').replace(b'\r\n', b'\n').split(b'\n')
+        found = [i for i, line in enumerate(old) if line.startswith(b'|') and mark in line]
+        if not found:
+            continue
+        for index in found:
+            for before in reversed(old[:index]):  # after the nearest earlier line that is still there
+                if before.strip() and before in now:
+                    now.insert(now.index(before) + 1, old[index])
+                    break
+        path.write_bytes(end.join(now))
+        return True
+    return False
+
+
+def unarchive_row(table, number, root):
+    """Bring back the tool of a row that reads "done: archived"; the row then reads "done: kept"."""
+    import lcm_tool_actions as actions
+    row = table.row(number)
+    if not work_list(row) or row['Decision'] != 'done: archived':
+        raise Refused('only a row about an archived tool can be unarchived')
+    try:
+        actions.unarchive(tool_workspace(root), {'relativePath': row['File']})
+    except actions.Refused as error:
+        raise Refused(str(error))
+    documented = restore_documented(root, row['File'])
+    table.set_decision(number, 'done: kept')
+    return {'message': 'Restored {0}{1}.'.format(
+        row['File'], '' if documented else '; no documentation row was found to restore')}
 
 
 def settle(table, chosen, root):
@@ -326,6 +375,8 @@ def act(item, action, value, root=stepper.WORKSPACE_ROOT):
         raise Refused('no such row')
     if action == 'implement':
         return implement(table, rows, root)
+    if action == 'unarchive':
+        return unarchive_row(table, rows[0], root)
     if action == 'documents':
         documents = stepper.row_documents(table, rows[0], root)
         if not documents or stepper.open_preview(documents, True) != 0:

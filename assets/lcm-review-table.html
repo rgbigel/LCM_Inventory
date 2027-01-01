@@ -242,6 +242,8 @@ function draw() {
     const more = element('span', undefined, choices);
     more.className = 'more';
     if (row.documents) element('button', 'Documents', more).onclick = () => act('documents', String(row.n));
+    if (row.decision === 'done: archived') element('button', 'Unarchive', more).onclick = () => {
+      if (confirm('Restore ' + row.cells.File + '?')) act('unarchive', String(row.n)); };
     if (row.item && row.choices.D) {
       const button = element('button', 'Do', more);
       button.disabled = data.closed || !data.listening;

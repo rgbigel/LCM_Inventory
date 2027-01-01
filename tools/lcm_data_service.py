@@ -96,7 +96,7 @@ WATCH_INTERVAL = 20.0
 WATCH_FAILURES = 3
 # Code whose change ends the service (the daemon starts the new code).
 WATCHED_CODE = (os.path.abspath(__file__),) + tuple(os.path.join(TOOLS_DIR, name) for name in (
-    "lcm_proposal_store.py", "lcm_status_control.py", "lcm_review_page.py", "lcm_review_table.py", "lcm_readiness.py", "lcm_lifecycle_tables.py", "lcm_db_store.py", "sync_tool_catalog_db.py", "sync_proposals_db.py",
+    "lcm_proposal_store.py", "lcm_status_control.py", "lcm_review_page.py", "lcm_tool_actions.py", "lcm_review_table.py", "lcm_readiness.py", "lcm_lifecycle_tables.py", "lcm_db_store.py", "sync_tool_catalog_db.py", "sync_proposals_db.py",
     "lcm_display_registry.py", "Show-Atoms.py", "Show-Home.py")) + (
     os.path.join(SUPERVISION_TOOLS, "lcm_supervision_store.py"),)
 # Repository documents of the proposal displays (same set the Control Hub renderer gathered before CRP-382).

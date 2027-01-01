@@ -30,6 +30,8 @@ Open from CRP-424..426: missing units and wrong file names are closed; prose was
 
 - Operator 2027-01-01: done as the last step when the CRP-528 step table is closed.
 
+- Goal (operator 2027-01-01): document the code functionality bottom up. The dead code elimination of CRP-516 comes first to reduce that work; a tool found to be wrongly archived is unarchived (CRP-516).
+
 ## 2. Gate 0 Contract
 ### Target State
 Define the observable completed state this proposal will achieve.

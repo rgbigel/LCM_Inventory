@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2027-01-01 19:26:16  
+Updated: 2027-01-01 20:37:04  
 
 ---
 
@@ -124,7 +124,6 @@ TestWorkspaceReadiness
 | **RepairNodeNpm** | [Repair-NodeNpm.ps1](file:///SystemConfiguration/tools/Repair-NodeNpm.ps1) | Repair | SystemConfiguration | PowerShell | Machine Setup | Repair-NodeNpm execution tool. | RepairNodeNpm |
 | **MacriumDailyBcrBaseline** | [Invoke-MacriumDailyBcrBaseline.ps1](file:///LCM_Inventory/tools/Invoke-MacriumDailyBcrBaseline.ps1) | ReviewGate | LCM_Inventory | PowerShell | Beyond Compare Review | Prepares today Macrium Reflect image as writable Beyond Compare baseline with AutoHotkey (AHK) UI automation. | MacriumDailyBcrBaseline |
 | **@Repair_DiagnoseOneDriveSync** | [@Repair_Diagnose-OneDriveSync.ps1](file:///General_Tools/tools/@Repair_Diagnose-OneDriveSync.ps1) | Utility | General_Tools | PowerShell | Utility | @Repair_Diagnose-OneDriveSync execution tool. | @Repair_DiagnoseOneDriveSync |
-| **AbsorbLcmContextRemark** | [Absorb-LcmContextRemark.ps1](file:///LCM_Inventory/tools/Absorb-LcmContextRemark.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Absorb-LcmContextRemark execution tool. | AbsorbLcmContextRemark |
 | **AcronisMiniFilterCleanup** | [Invoke-AcronisMiniFilterCleanup.cmd](file:///SystemConfiguration/tools/Invoke-AcronisMiniFilterCleanup.cmd) | Utility | SystemConfiguration | Batch | Utility | Invoke-AcronisMiniFilterCleanup execution tool. | AcronisMiniFilterCleanup |
 | **Add2Path** | [Add2Path.ps1](file:///General_Tools/tools/Add2Path.ps1) | Utility | General_Tools | PowerShell | Utility | Add2Path execution tool. | Add2Path |
 | **AddallfolderstoThisPCinFileExplorer** | [Add_all_folders_to_This_PC_in_File_Explorer.reg](file:///SystemConfiguration/tools/Add_all_folders_to_This_PC_in_File_Explorer.reg) | Utility | SystemConfiguration | Registry | Utility | Add_all_folders_to_This_PC_in_File_Explorer execution tool. | AddallfolderstoThisPCinFileExplorer |
@@ -139,7 +138,6 @@ TestWorkspaceReadiness
 | **AuthorizeMasterUserAuthorizeMasterUser** | [AuthorizeMasterUser.ps1](file:///AuthorizeMasterUser/Source/AuthorizeMasterUser.ps1) | Utility | AuthorizeMasterUser | PowerShell | Utility | AuthorizeMasterUser execution tool. | AuthorizeMasterUserAuthorizeMasterUser |
 | **BackgroundModifier** | [BackgroundModifier.ps1](file:///BackgroundModifier/Source/BackgroundModifier.ps1) | Utility | BackgroundModifier | PowerShell | Utility | BackgroundModifier execution tool. | BackgroundModifier |
 | **BatchOcr** | [Invoke-BatchOcr.ps1](file:///SystemConfiguration/tools/Invoke-BatchOcr.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Invoke-BatchOcr execution tool. | BatchOcr |
-| **BcrDispatcher** | [Invoke-BcrDispatcher.ps1](file:///LCM_Inventory/tools/Invoke-BcrDispatcher.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-BcrDispatcher execution tool. | BcrDispatcher |
 | **BootEntryManager** | [BootEntryManager.ps1](file:///BootEntryManager/Source/BootEntryManager.ps1) | Utility | BootEntryManager | PowerShell | Utility | BootEntryManager execution tool. | BootEntryManager |
 | **BootIdentity** | [BootIdentity.ps1](file:///General_Tools/tools/BootIdentity.ps1) | Utility | General_Tools | PowerShell | Utility | BootIdentity execution tool. | BootIdentity |
 | **builddo** | [build_do.py](file:///LCM_Inventory/tools/build_do.py) | Utility | LCM_Inventory | Python | Utility | build_do execution tool. | builddo |
@@ -154,7 +152,6 @@ TestWorkspaceReadiness
 | **CleanWindowsUpdates** | [CleanWindowsUpdates.ps1](file:///General_Tools/tools/CleanWindowsUpdates.ps1) | Utility | General_Tools | PowerShell | Utility | CleanWindowsUpdates execution tool. | CleanWindowsUpdates |
 | **ClearBCReviewTemp** | [Clear-BCReviewTemp.ps1](file:///LCM_Inventory/tools/Clear-BCReviewTemp.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Clear-BCReviewTemp execution tool. | ClearBCReviewTemp |
 | **CmdAdm** | [CmdAdm.cmd](file:///General_Tools/tools/CmdAdm.cmd) | Utility | General_Tools | Batch | Utility | CmdAdm execution tool. | CmdAdm |
-| **CompactBCompareReview** | [Invoke-CompactBCompareReview.ps1](file:///LCM_Inventory/tools/Invoke-CompactBCompareReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-CompactBCompareReview execution tool. | CompactBCompareReview |
 | **comparetuyaintegrations** | [compare_tuya_integrations.py](file:///HaSSD06/compare_tuya_integrations.py) | Utility | HaSSD06 | Python | Utility | compare_tuya_integrations execution tool. | comparetuyaintegrations |
 | **CompleteReview** | [Complete-Review.ps1](file:///LCM_Inventory/tools/Complete-Review.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Complete-Review execution tool. | CompleteReview |
 | **CompleteReviewCohort** | [Complete-ReviewCohort.ps1](file:///LCM_Inventory/tools/Complete-ReviewCohort.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Complete-ReviewCohort execution tool. | CompleteReviewCohort |
@@ -209,7 +206,6 @@ TestWorkspaceReadiness
 | **GetRealRepoTargetProfile** | [Get-RealRepoTargetProfile.ps1](file:///LCM_Inventory/tools/Get-RealRepoTargetProfile.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Get-RealRepoTargetProfile execution tool. | GetRealRepoTargetProfile |
 | **GetRealRepoTestPlan** | [Get-RealRepoTestPlan.ps1](file:///LCM_Inventory/tools/Get-RealRepoTestPlan.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Get-RealRepoTestPlan execution tool. | GetRealRepoTestPlan |
 | **GetRecoveryVolume** | [Get-RecoveryVolume.ps1](file:///VolumeInventory/src/Get-RecoveryVolume.ps1) | Utility | General_Tools | PowerShell | Utility | Get-RecoveryVolume execution tool. | GetRecoveryVolume |
-| **GetReposUnderReview** | [Get-ReposUnderReview.ps1](file:///LCM_Inventory/tools/Get-ReposUnderReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Get-ReposUnderReview execution tool. | GetReposUnderReview |
 | **GetSamurizeInfo** | [Get_SamurizeInfo.ps1](file:///General_Tools/tools/Get_SamurizeInfo.ps1) | Utility | General_Tools | PowerShell | Utility | Get_SamurizeInfo execution tool. | GetSamurizeInfo |
 | **GetSystemAclAudit** | [Get-SystemAclAudit.ps1](file:///SystemConfiguration/tools/Get-SystemAclAudit.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Get-SystemAclAudit execution tool. | GetSystemAclAudit |
 | **GetTailFileContent** | [GetTailFileContent.ps1](file:///General_Tools/tools/GetTailFileContent.ps1) | Utility | General_Tools | PowerShell | Utility | GetTailFileContent execution tool. | GetTailFileContent |
@@ -228,7 +224,6 @@ TestWorkspaceReadiness
 | **HaSSD06InventoryHaService** | [Invoke-HaService.ps1](file:///HaSSD06_Inventory/tools/Invoke-HaService.ps1) | Utility | HaSSD06 | PowerShell | Utility | Invoke-HaService execution tool. | HaSSD06InventoryHaService |
 | **HaSSD06InventoryTestRepoReadiness** | [Test-RepoReadiness.ps1](file:///HaSSD06_Inventory/tools/Test-RepoReadiness.ps1) | Utility | HaSSD06 | PowerShell | Utility | Test-RepoReadiness execution tool. | HaSSD06InventoryTestRepoReadiness |
 | **InitializeAdminMode** | [Initialize-AdminMode.ps1](file:///LCM_Inventory/tools/Initialize-AdminMode.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Initialize-AdminMode execution tool. | InitializeAdminMode |
-| **InitializeGitWorld** | [Initialize-GitWorld.ps1](file:///LCM_Inventory/tools/Initialize-GitWorld.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Initialize-GitWorld execution tool. | InitializeGitWorld |
 | **InitializeRealRepoMethodInstance** | [Initialize-RealRepoMethodInstance.ps1](file:///LCM_Inventory/tools/Initialize-RealRepoMethodInstance.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Initialize-RealRepoMethodInstance execution tool. | InitializeRealRepoMethodInstance |
 | **InstallAutoDTBGInfo** | [InstallAutoDT_BG_Info.ps1](file:///General_Tools/tools/InstallAutoDT_BG_Info.ps1) | Utility | General_Tools | PowerShell | Utility | InstallAutoDT_BG_Info execution tool. | InstallAutoDTBGInfo |
 | **InstallFonts** | [InstallFonts.ps1](file:///InstallFonts/Source/InstallFonts.ps1) | Utility | InstallFonts | PowerShell | Utility | InstallFonts execution tool. | InstallFonts |
@@ -247,7 +242,6 @@ TestWorkspaceReadiness
 | **lcmdisplaycontractcheck** | [lcm_display_contract_check.py](file:///LCM_Inventory/tools/lcm_display_contract_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_display_contract_check execution tool. | lcmdisplaycontractcheck |
 | **lcmdoccheck** | [lcm_doc_check.py](file:///LCM_Inventory/tools/lcm_doc_check.py) | Utility | LCM_Inventory | Python | Utility | lcm_doc_check execution tool. | lcmdoccheck |
 | **lcmelevation** | [lcm_elevation.py](file:///LCM_Inventory/tools/lcm_elevation.py) | Utility | LCM_Inventory | Python | Utility | lcm_elevation execution tool. | lcmelevation |
-| **LcmGiantReview** | [Invoke-LcmGiantReview.ps1](file:///LCM_Inventory/tools/Invoke-LcmGiantReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmGiantReview execution tool. | LcmGiantReview |
 | **LcmJunctionFixer** | [LcmJunctionFixer.ps1](file:///General_Tools/tools/LcmJunctionFixer.ps1) | Utility | General_Tools | PowerShell | Utility | LcmJunctionFixer execution tool. | LcmJunctionFixer |
 | **lcmjunctionguard** | [lcm_junction_guard.py](file:///LCM_Inventory/tools/lcm_junction_guard.py) | Utility | LCM_Inventory | Python | Utility | lcm_junction_guard execution tool. | lcmjunctionguard |
 | **lcmlifecycletables** | [lcm_lifecycle_tables.py](file:///LCM_Inventory/tools/lcm_lifecycle_tables.py) | Utility | LCM_Inventory | Python | Utility | lcm_lifecycle_tables execution tool. | lcmlifecycletables |
@@ -283,12 +277,9 @@ TestWorkspaceReadiness
 | **LCMToolsTestRepoReadiness** | [Test-RepoReadiness.ps1](file:///General_Tools/tools/Test-RepoReadiness.ps1) | Utility | General_Tools | PowerShell | Utility | Test-RepoReadiness execution tool. | LCMToolsTestRepoReadiness |
 | **lcmversionlines** | [lcm_version_lines.py](file:///LCM_Inventory/tools/lcm_version_lines.py) | Utility | LCM_Inventory | Python | Utility | lcm_version_lines execution tool. | lcmversionlines |
 | **LearnedAdviceReview** | [Invoke-LearnedAdviceReview.ps1](file:///LCM_Inventory/tools/Invoke-LearnedAdviceReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LearnedAdviceReview execution tool. | LearnedAdviceReview |
-| **Level1AnalysisRefinement** | [Invoke-Level1AnalysisRefinement.ps1](file:///LCM_Inventory/tools/Invoke-Level1AnalysisRefinement.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-Level1AnalysisRefinement execution tool. | Level1AnalysisRefinement |
 | **LinkLcmLearnedAdvice** | [Link-LcmLearnedAdvice.ps1](file:///LCM_Inventory/tools/Link-LcmLearnedAdvice.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Link-LcmLearnedAdvice execution tool. | LinkLcmLearnedAdvice |
 | **ListDeviceNameandPath** | [List-Device-Name-and-Path.ps1](file:///General_Tools/tools/List-Device-Name-and-Path.ps1) | Utility | General_Tools | PowerShell | Utility | List-Device-Name-and-Path execution tool. | ListDeviceNameandPath |
-| **LoadAtoms** | [LoadAtoms.ps1](file:///LCM_Inventory/tools/LoadAtoms.ps1) | Utility | LCM_Inventory | PowerShell | Utility | LoadAtoms execution tool. | LoadAtoms |
 | **LoadFixes** | [LoadFixes.ps1](file:///LCM_Inventory/tools/LoadFixes.ps1) | Utility | LCM_Inventory | PowerShell | Utility | LoadFixes execution tool. | LoadFixes |
-| **LoadMethods** | [LoadMethods.ps1](file:///LCM_Inventory/tools/LoadMethods.ps1) | Utility | LCM_Inventory | PowerShell | Utility | LoadMethods execution tool. | LoadMethods |
 | **LoadRules** | [LoadRules.ps1](file:///LCM_Inventory/tools/LoadRules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | LoadRules execution tool. | LoadRules |
 | **MacriumTemplateUpdater** | [MacriumTemplateUpdater.ps1](file:///MacriumTemplateUpdater/Source/MacriumTemplateUpdater.ps1) | Utility | MacriumTemplateUpdater | PowerShell | Utility | MacriumTemplateUpdater execution tool. | MacriumTemplateUpdater |
 | **mcphareadonly** | [mcp_ha_readonly.py](file:///HaSSD06/mcp_ha_readonly.py) | Utility | HaSSD06 | Python | Utility | mcp_ha_readonly execution tool. | mcphareadonly |
@@ -307,7 +298,6 @@ TestWorkspaceReadiness
 | **ReasoningAnalysisAuto** | [Invoke-ReasoningAnalysisAuto.ps1](file:///General_Tools/tools/Invoke-ReasoningAnalysisAuto.ps1) | Utility | General_Tools | PowerShell | Utility | Invoke-ReasoningAnalysisAuto execution tool. | ReasoningAnalysisAuto |
 | **RegisterBleSupervisionTask** | [Register-BleSupervisionTask.ps1](file:///HaSSD06/tools/Register-BleSupervisionTask.ps1) | Utility | HaSSD06 | PowerShell | Utility | Register-BleSupervisionTask execution tool. | RegisterBleSupervisionTask |
 | **RelocateJunctions** | [RelocateJunctions.ps1](file:///General_Tools/tools/RelocateJunctions.ps1) | Utility | General_Tools | PowerShell | Utility | RelocateJunctions execution tool. | RelocateJunctions |
-| **RemoveLcmShortName** | [Remove-LcmShortName.ps1](file:///LCM_Inventory/tools/Remove-LcmShortName.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Remove-LcmShortName execution tool. | RemoveLcmShortName |
 | **RenameTestFolders** | [RenameTestFolders.ps1](file:///General_Tools/tools/RenameTestFolders.ps1) | Utility | General_Tools | PowerShell | Utility | RenameTestFolders execution tool. | RenameTestFolders |
 | **RepairEdgeWebViewRuntime** | [Repair-EdgeWebViewRuntime.ps1](file:///SystemConfiguration/tools/Repair-EdgeWebViewRuntime.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Repair-EdgeWebViewRuntime execution tool. | RepairEdgeWebViewRuntime |
 | **RepairLcmLineEndings** | [Repair-LcmLineEndings.py](file:///LCM_Inventory/tools/Repair-LcmLineEndings.py) | Utility | LCM_Inventory | Python | Utility | Repair-LcmLineEndings execution tool. | RepairLcmLineEndings |
@@ -324,7 +314,6 @@ TestWorkspaceReadiness
 | **SafelyRepairUserProfile** | [SafelyRepairUserProfile.ps1](file:///General_Tools/tools/SafelyRepairUserProfile.ps1) | Utility | General_Tools | PowerShell | Utility | SafelyRepairUserProfile execution tool. | SafelyRepairUserProfile |
 | **SaveAllSessionMemory** | [Save-AllSessionMemory.ps1](file:///LCM_Inventory/tools/Save-AllSessionMemory.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Save-AllSessionMemory execution tool. | SaveAllSessionMemory |
 | **SaveClipboard** | [Save-Clipboard.ps1](file:///SystemConfiguration/tools/Save-Clipboard.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Save-Clipboard execution tool. | SaveClipboard |
-| **SaveLCMRules** | [Save-LCMRules.ps1](file:///LCM_Inventory/tools/Save-LCMRules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Save-LCMRules execution tool. | SaveLCMRules |
 | **scancommunityissues** | [scan_community_issues.py](file:///HaSSD06/scan_community_issues.py) | Utility | HaSSD06 | Python | Utility | scan_community_issues execution tool. | scancommunityissues |
 | **SearchEverywhere** | [Search-Everywhere.cmd](file:///SystemConfiguration/tools/Search-Everywhere.cmd) | Utility | SystemConfiguration | Batch | Utility | Search-Everywhere execution tool. | SearchEverywhere |
 | **searchsyssensors** | [search_sys_sensors.py](file:///HaSSD06/search_sys_sensors.py) | Utility | HaSSD06 | Python | Utility | search_sys_sensors execution tool. | searchsyssensors |

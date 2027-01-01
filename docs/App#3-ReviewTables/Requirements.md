@@ -55,6 +55,7 @@ Authors of tables and users of the stepper rely on these statements. Each has a 
 - **REQ-RT-018 (Reset)**: Reset MUST leave every line visible: it clears H and B and all filters and sets Show to all.
 - **REQ-RT-019 (work lists and tabs)**: on a row about a file, Implement archives X (unless code or a system entry names it) and settles K, writing done;
   a row that is not complete is visible under open; each table has its own browser tab.
+- **REQ-RT-024 (Unarchive, CRP-516)**: a row reading "done: archived" MUST offer Unarchive, which puts the script, its launchers, its catalog entry and its documentation row back.
 - **REQ-RT-020 (self-reload)**: an open page MUST take over a rebuilt page by itself, keeping the view.
 - **REQ-RT-021 (next step on a row)**: a row whose open item has its own table MUST say what it waits for and link there.
 - **REQ-RT-022 (look closer)**: choosing "look closer" MUST ask the AI at once and show its answer on the row.
