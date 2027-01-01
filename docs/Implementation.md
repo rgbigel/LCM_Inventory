@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 11.0.1
+Version: 11.0.2
 Status: Authoritative Implementation  
-Date: 2027-01-01 10:08:46  
+Date: 2027-01-01 10:17:45  
 
 ---
 
@@ -1234,6 +1234,12 @@ Rename and Archive change nothing while repository files, scheduled tasks, URL h
 script: a review table is written to `data/tool_actions/`, stepped through with `lcm_review_table.py --file` and
 carried out by `lcm_tool_actions.py apply --table <table> [--yes]`; `force` proceeds and leaves the references.
 Tests: `tests/test_lcm_tool_actions.py`, `src/do/page_routes_test.go`.
+
+## Common Next Step (CRP-385)
+
+`Invoke-LCM_GoodNight.ps1 -NextStep <text> -NextTicket <id>` writes section 1 `Next Step` of `ACTIVE_SESSION.md`
+(the ticket must be open); without them the line stays. `Invoke-LCM_GoodMorning.ps1` reports it;
+`LcmSessionStateAtoms.psm1` flags a host block with its own. Tests: `tests/LcmSessionStateAtoms.Tests.ps1`.
 
 ## One name per action (CRP-531, RULE-LCM-038)
 

@@ -7,8 +7,8 @@
            never touches the live .agents files (BUG-336 lesson).
   Path: LCM_Inventory/tests/LcmSessionStateAtoms.Tests.ps1
   Authors: Rolf, Claude
-  Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Version: 11.0.1
+  Date: 2027-01-01 10:17:45
 #>
 
 BeforeAll {
@@ -29,14 +29,12 @@ BeforeAll {
     '- **Conversation ID**: `abc`'
     '- **Last Activity**: 2026-11-14 22:37:21'
     '- **Current Task**: none'
-    '- **Next Step**: none'
     ''
     '### Host: Claude Code'
     '- **Status**: Closed (2026-11-16 22:05:00)'
     '- **Session ID**: `def`'
     '- **Last Activity**: 2026-11-16 22:05:00'
     '- **Current Task**: x'
-    '- **Next Step**: y'
     '- **Open Operator Decisions**: none'
     '- **Attention Items**:'
     '  - first item'
@@ -74,6 +72,11 @@ Describe 'Workspace fields (section 1 only)' {
 }
 
 Describe 'Host blocks' {
+  It 'flags a host block that carries its own next step (CRP-385)' {
+    $content = "## 2. Hosts`n`n### Host: X`n- **Status**: Closed (2027-01-01 10:00:00)`n- **Session ID**: a`n- **Next Step**: own`n"
+    $block = @(Get-LcmSessionHostBlocks -Content $content)[0]
+    @(Get-LcmSessionHostFinding -HostBlock $block -GoodNight $null) -join ';' | Should -Match 'its own Next Step'
+  }
   BeforeAll {
     $script:Blocks = Get-LcmSessionHostBlocks -Content $script:Sample
     $script:GoodNight = ConvertTo-LcmSessionTimestamp -Text '2026-11-16 22:00:00'

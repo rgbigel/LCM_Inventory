@@ -15,8 +15,8 @@
            7. Logs structured [GOOD_NIGHT] audit receipt to cm_activity.log.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 11.0.2
-  Date: 2027-01-01 10:08:46
+  Version: 11.0.3
+  Date: 2027-01-01 10:17:45
   Implementation Choices (BUG-526): after Save All the LCM version lines of the session files are checked against
            version.json and corrected (lcm_version_lines.py).
   Implementation Choices (BUG-478): the root repository is committed last and a repository with nothing staged is
@@ -51,6 +51,12 @@ param(
     [Parameter(Mandatory = $false, HelpMessage = 'AI host running this GoodNight: claude, copilot or antigravity')]
     [string]$AiHost = '',
 
+    [Parameter(Mandatory = $false, HelpMessage = 'The one next step of the workspace, as stated or confirmed by the operator; needs -NextTicket')]
+    [string]$NextStep = '',
+
+    [Parameter(Mandatory = $false, HelpMessage = 'Open CRP or BUG that carries -NextStep')]
+    [string]$NextTicket = '',
+
     [Parameter(Mandatory = $false, HelpMessage = 'Simulate the end-of-day sequence without modifying remotes or files')]
     [switch]$DryRun,
 
@@ -65,7 +71,7 @@ if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt
     throw 'Invoke-LCM_GoodNight.ps1 requires PowerShell 7 (pwsh.exe). Windows PowerShell (powershell.exe) is not supported.'
 }
 
-$scriptVersion = '11.0.2'
+$scriptVersion = '11.0.3'
 $scriptName = 'Invoke-LCM_GoodNight'
 
 if ($Help) {
@@ -78,7 +84,7 @@ if ($Help) {
     Write-Host '  Publishing (push) happens only with -Push.'
     Write-Host ''
     Write-Host 'USAGE:' -ForegroundColor Yellow
-    Write-Host '  pwsh LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1 [[-Reason] <str>] [-Push] [-NoCommit] [-Learn <str[]>] [-Author <name>] [-SkipGemini] [-AiHost <name>] [-DryRun] [-h]'
+    Write-Host '  pwsh LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1 [[-Reason] <str>] [-Push] [-NoCommit] [-Learn <str[]>] [-Author <name>] [-SkipGemini] [-AiHost <name>] [-NextStep <text> -NextTicket <id>] [-DryRun] [-h]'
     Write-Host '  GoodNight'
     Write-Host '  SaveAll'
     Write-Host ''
@@ -89,6 +95,8 @@ if ($Help) {
     Write-Host '  -Learn       : New learned-advice candidates for LEARNED_ADVICE.md'
     Write-Host '  -SkipGemini  : Skip Gemini AI export and knowledge base mirror'
     Write-Host '  -AiHost      : claude, copilot or antigravity; recorded as Resume Host (Claude Code is detected)'
+    Write-Host '  -NextStep    : The one next step of the workspace, operator stated or confirmed (with -NextTicket)'
+    Write-Host '  -NextTicket  : Open CRP or BUG that carries it'
     Write-Host '  -DryRun      : Simulate the sequence without pushing or deleting'
     Write-Host '  -h, -Help, -? : Displays this comprehensive parameter reference'
     Write-Host '==========================================================================' -ForegroundColor Cyan
@@ -154,6 +162,24 @@ if (-not (Test-Path -LiteralPath $saveScript)) { throw "Save-AllSessionMemory.ps
 $saveParams = @{ Learn = $Learn; Author = $Author; Quiescent = $true }
 if ($DryRun) { $saveParams['DryRun'] = $true }
 & $saveScript @saveParams
+
+# CRP-385 (RULE-LCM-030 (8)): one Next Step for the workspace, carried by an open ticket, in section 1.
+if ($NextStep -or $NextTicket) {
+    if (-not ($NextStep -and $NextTicket)) { throw 'A next step needs both -NextStep and -NextTicket; nothing of it was written.' }
+    Import-Module -Name (Join-Path (Split-Path $toolsDir -Parent) 'modules\ProposalManager.psm1')
+    $carrier = @(Get-LCM_Proposals | Where-Object { $_.crp_id -eq $NextTicket })
+    if ($carrier.Count -ne 1 -or $carrier[0].state -in 'completed', 'pushed', 'withdrawn', 'rejected', 'superseded') {
+        throw "$NextTicket is not an open ticket; the next step was not written."
+    }
+    Import-Module -Name (Join-Path (Split-Path $toolsDir -Parent) 'modules\LcmSessionStateAtoms.psm1') -Force
+    $sessionFile = Join-Path $gitRoot 'LCM_AI\.agents\ACTIVE_SESSION.md'
+    $session = [IO.File]::ReadAllText($sessionFile)
+    $session = Set-LcmSessionWorkspaceField -Content $session -Name 'Next Step' -Value ('{0}: {1}' -f $carrier[0].crp_id, $NextStep) -After 'GoodNight Timestamp'
+    if (-not $DryRun) { [IO.File]::WriteAllText($sessionFile, $session, [Text.UTF8Encoding]::new($false)) }
+    Write-Host ('  [OK] Next Step: {0}: {1}' -f $carrier[0].crp_id, $NextStep) -ForegroundColor Green
+} else {
+    Write-Host '  Next Step: unchanged (state it with -NextStep and -NextTicket).' -ForegroundColor Gray
+}
 
 # CRP-451 (RULE-LCM-030 (7)): record the host of this GoodNight. Without a named or detected host (operator shell)
 # the record of the last host close stays.

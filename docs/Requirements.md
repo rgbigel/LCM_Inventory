@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 11.0.1
+Version: 11.0.2
 Status: Authoritative Requirements  
-Date: 2027-01-01 10:08:46
+Date: 2027-01-01 10:17:45
 
 ---
 
@@ -42,6 +42,8 @@ Date: 2027-01-01 10:08:46
 - The Tool Explorer's Rename and Archive `MUST NOT` change anything while something refers to the script, unless the
   operator proceeds explicitly; the references `MUST` be decidable one by one (CRP-529).
 - The ShowCM action that releases a held item `MUST` read "Resume" (CRP-530).
+- The workspace `MUST` have one Next Step with an open ticket, written only by GoodNight from the operator's statement;
+  GoodMorning `MUST` report it and flag a host block with its own (CRP-385).
 - Every lifecycle action `MUST` have one name; a removed word `MUST` be refused with the name to use, and
   `GoodNight -Push` `MUST` push without publishing (CRP-531).
 - GoodNight `MUST` correct statements of the current LCM version in the session continuity files that differ from

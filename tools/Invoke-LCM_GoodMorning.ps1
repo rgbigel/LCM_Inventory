@@ -19,8 +19,8 @@
            5. Prints the confirmation the AI must give before working.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodMorning.ps1
   Authors: Rolf, LCM_AI Engine, Claude
-  Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Version: 11.0.1
+  Date: 2027-01-01 10:17:45
   Implementation Choices (CRP-414): [BROWSER EXTENSION] reports whether the LCM Display Tabs extension is installed and
   active in the default browser (lcm_browser_extension.py status --quiet); a missing or inactive extension is an
   attention item (opening a display then opens a new tab instead of the open one).
@@ -226,6 +226,12 @@ if (-not [string]::IsNullOrWhiteSpace($lastPushStr)) {
     }
 }
 
+# --- CRP-385: the one Next Step of the workspace (section 1) -----------------
+if (-not [string]::IsNullOrEmpty($sessRaw)) {
+    $common = Get-LcmSessionWorkspaceField -Content $sessRaw -Name 'Next Step'
+    Write-Host ("`n[NEXT STEP] {0}" -f $(if ($common) { $common } else { 'none stated' })) -ForegroundColor Yellow
+}
+
 # --- 1a. Multi-Host Session Registry (RULE-LCM-030 (5)) ----------------------
 if (-not [string]::IsNullOrEmpty($sessRaw)) {
     Write-Host "`n[HOST SESSIONS] Registered AI host blocks (ACTIVE_SESSION.md section 2)" -ForegroundColor Yellow
@@ -235,7 +241,7 @@ if (-not [string]::IsNullOrEmpty($sessRaw)) {
         $hLast = if ($hb.Fields.Contains('Last Activity')) { $hb.Fields['Last Activity'] } else { 'missing' }
         $hGap = if ($null -ne $hb.LastActivity) { '{0:N1} h' -f ($now - $hb.LastActivity).TotalHours } else { 'unknown' }
         Write-Host ("  * {0,-20}: [{1}] (Last Activity: {2}, host gap {3})" -f $hb.Name, $hStat, $hLast, $hGap) -ForegroundColor Cyan
-        foreach ($fn in 'Current Task', 'Next Step', 'Open Operator Decisions') {
+        foreach ($fn in 'Current Task', 'Open Operator Decisions') {
             if ($hb.Fields.Contains($fn)) { Write-Host ("    {0}: {1}" -f $fn, (Get-ShortText -Text $hb.Fields[$fn])) -ForegroundColor Gray }
         }
         $aItems = @(if ($hb.Items.ContainsKey('Attention Items')) { $hb.Items['Attention Items'] })

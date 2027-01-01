@@ -7,8 +7,8 @@
            objects; none reads or writes a file, so tests never touch the live .agents files (BUG-336 lesson).
   Path: LCM_Inventory/modules/LcmSessionStateAtoms.psm1
   Authors: Rolf, Claude
-  Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Version: 11.0.1
+  Date: 2027-01-01 10:17:45
   Rule: RULE-LCM-030 (5), RULE-PS-025
   Implementation Choices (CRP-350):
     - Section 1 fields are replaced only inside section 1 ("## 1. ..." up to the next "## n." heading),
@@ -25,7 +25,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$script:RequiredHostFields = @('Status', 'Last Activity', 'Current Task', 'Next Step', 'Open Operator Decisions', 'Attention Items')
+$script:RequiredHostFields = @('Status', 'Last Activity', 'Current Task', 'Open Operator Decisions', 'Attention Items')
 
 function Get-LcmSessionSection {
   [CmdletBinding()]
@@ -138,6 +138,7 @@ function Get-LcmSessionHostFinding {
   )
   $out = [System.Collections.Generic.List[string]]::new()
   $missing = @($script:RequiredHostFields | Where-Object { -not $HostBlock.Fields.Contains($_) })
+  if ($HostBlock.Fields.Contains('Next Step')) { $out.Add('carries its own Next Step; the one Next Step is in section 1 (CRP-385)') }
   if ($null -eq $HostBlock.Id) { $missing = @('Session ID / Conversation ID') + $missing }
   if ($missing.Count -gt 0) { $out.Add(('missing fields: {0}' -f ($missing -join ', '))) }
   $status = if ($HostBlock.Fields.Contains('Status')) { [string]$HostBlock.Fields['Status'] } else { '' }

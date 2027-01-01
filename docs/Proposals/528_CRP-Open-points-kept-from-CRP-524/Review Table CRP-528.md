@@ -10,10 +10,10 @@ Dispositions: **D** do it - **K** keep open - **X** drop (withdraw)
 | 2 | CRP-392 | Governed tool discovery, SystemConfiguration tools folder | completed |  | done: completed |
 | 3 | CRP-495 | Update SystemConfiguration after PC configuration changes | held |  | K |
 | 4 | CRP-504 | Tool Explorer dead actions | withdrawn |  | D: implement the missing functions, done under CRP-529 |
-| 5 | CRP-508 | Duplicate OneDrive sync script | in_review |  | D: resumed by the operator |
+| 5 | CRP-508 | Duplicate OneDrive sync script | completed |  | done: completed |
 | 6 | CRP-379 | Goodies collection | suggested |  | D: released from hold by the operator |
-| 7 | CRP-387 | Reimplementation of large tools | held |  |  |
-| 8 | CRP-523 | Automatic start of the sandbox DO daemon | held |  |  |
+| 7 | CRP-387 | Reimplementation of large tools | held |  | K |
+| 8 | CRP-523 | Automatic start of the sandbox DO daemon | held |  | K |
 | 9 | CRP-385 | Common next step defined at GoodNight | suggested |  |  |
 | 10 | CRP-444 | Rule documentation convergence | suggested |  |  |
 | 11 | CRP-507 | Standard Displays App and contract | suggested |  |  |
