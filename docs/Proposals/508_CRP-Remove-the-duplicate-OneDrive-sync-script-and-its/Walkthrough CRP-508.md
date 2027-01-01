@@ -13,3 +13,14 @@ Date: 2026-12-31 11:31:25
 - 2026-12-31 14:06:21: list carried out (operator: approve, permanent delete, no archive). 126 files of `D:\OneDrive\cmd` and 14 of the
   repositories deleted; `cmd\elsewhere.cmd` waits for the Beyond Compare entry. Kept as planned: `activate.ps1` in the
   line-ending skip list, because it also protects the signed scripts of Python environments.
+
+## Closing
+
+### Result
+
+1. One copy of the OneDrive diagnose and repair script with one launcher: met (2026-12-31).
+2. The kept script is unchanged and the removed one was byte-identical (SHA-256): met.
+3. CmdAdm1.cmd and CmdRolf.cmd removed, cmdadm resolves to the DoT launcher: met.
+4. Duplicate list carried out after operator approval: met.
+
+Open points: `cmd\elsewhere.cmd` waits for the Beyond Compare entry to be changed (carried to CRP-528).

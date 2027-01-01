@@ -107,3 +107,4 @@ than invent or infer, and avoid unnecessary complexity.
 - (2027-01-01) SystemConfiguration/tools/Open-InIdePreview.ps1 line 114 fails when the preview window holds its settings.json (seen while stepping after CRP-392).
 - (2027-01-01) From CRP-504 via CRP-529: catalog build precedence over stored values; tools/Show-ToolIndex.ps1 calls the missing tools/Show-Tools.ps1; staged Tool Explorer edits live in one browser only.
 - (2027-01-01) From CRP-529, not run: the actions from the page itself; a real rename, archive, cleanup, short-name deletion or added option; apply on a real table.
+- (2027-01-01) From CRP-508: delete cmd\elsewhere.cmd after its Beyond Compare entry points elsewhere.
