@@ -31,7 +31,9 @@ import (
 	"time"
 )
 
-var reviewItem = regexp.MustCompile(`^(CRP|BUG)-[0-9]{1,6}$`)
+var reviewItem = regexp.MustCompile(`^(CRP|BUG)-[0-9]{1,6}(,(CRP|BUG)-[0-9]{1,6}){0,49}$`) // a list: one question for all
+
+var reviewRepos = regexp.MustCompile(`^[A-Za-z0-9_]{1,64}(,[A-Za-z0-9_]{1,64})*$`)
 
 // reviewVerbs maps what the page may ask to the lifecycle word; "delete" is withdraw, no file is removed.
 var reviewVerbs = map[string]string{"accept": "complete", "delete": "withdraw", "publish": "publish"}
@@ -161,7 +163,11 @@ func handleReviewAct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	verb, known := reviewVerbs[request.Action]
-	if !known || (verb != "publish" && !reviewItem.MatchString(request.Target)) {
+	valid := reviewItem.MatchString(request.Target)
+	if verb == "publish" {
+		valid = request.Target == "" || reviewRepos.MatchString(request.Target)
+	}
+	if !known || !valid {
 		fail(http.StatusBadRequest, "accept or delete need one CRP or BUG, else publish")
 		return
 	}
@@ -176,6 +182,10 @@ func handleReviewAct(w http.ResponseWriter, r *http.Request) {
 	if verb == "publish" {
 		command = "& " + psQuote(filepath.Join(inventory, "Invoke-LCM_Push.ps1"))
 		text = "Publish: every repository that is ahead leaves this computer"
+		if request.Target != "" {
+			command += " -Repositories " + strings.ReplaceAll(request.Target, ",", ",") // names checked above
+			text = "Publish: " + request.Target + " leave this computer"
+		}
 	}
 	start := time.Now()
 	if yes, why := confirmByOperator(text, gitRoot, reviewWait); !yes {

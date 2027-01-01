@@ -48,6 +48,38 @@ class ReviewPageTest(unittest.TestCase):
         self.assertEqual((request['action'], request['target']), ('do', 'CRP-902'))
         self.assertIsNone(waiter.wait(self.root, 0.2, 0.1))
 
+    def test_repositories_come_from_the_specification(self):
+        (self.root / 'RepoA').mkdir()
+        bundle = self.root / 'LCM_Inventory/docs/Proposals/901_CRP-y'
+        bundle.mkdir()
+        (bundle / 'Specification CRP-901.md').write_text('Scope: RepoA, Nowhere\n', encoding='utf-8')
+        self.assertEqual(page.repositories('CRP-901', self.root), ['RepoA'])
+
+    def test_implement_asks_for_shown_d_rows_and_close_waits(self):
+        page.listening = lambda root, now=None: True
+        self.addCleanup(setattr, page, 'listening', listening)
+        page.act('CRP-900', 'mark', 'd 1,2', self.root)
+        page.act('CRP-900', 'implement', '1', self.root)
+        request = waiter.wait(self.root, 5, 0.1)
+        self.assertEqual((request['action'], request['rows']), ('implement', [1]))
+        with self.assertRaises(page.Refused):
+            page.act('CRP-900', 'close', 'yes', self.root)
+
+    def test_marks_are_independent_and_leave_the_decisions(self):
+        act = lambda action, value='': page.act('CRP-900', action, value, self.root)
+        both = lambda: [(r['decision'], r['line']) for r in page.state('CRP-900', self.root)['rows']]
+        act('mark', 'd 1')
+        act('publish_all')
+        act('mark', 'h 1')
+        self.assertEqual(both(), [('D', 'PH'), ('', 'P')])
+        act('bypass_all')
+        self.assertEqual(both(), [('D', 'PHB'), ('', 'PB')])
+        self.assertFalse(page.state('CRP-900', self.root)['rows'][0]['pending'])
+        act('reset_all')
+        self.assertEqual(both(), [('D', 'P'), ('', 'P')])
+        act('publish_all')
+        self.assertEqual(both(), [('D', ''), ('', '')])
+
     def test_close_needs_every_decision(self):
         with self.assertRaises(page.Refused):
             page.act('CRP-900', 'close', 'yes', self.root)

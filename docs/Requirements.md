@@ -44,6 +44,7 @@ Date: 2027-01-01 10:17:45
 - The ShowCM action that releases a held item `MUST` read "Resume" (CRP-530).
 - Completion and publication asked by an AI agent `MUST` be confirmed by the operator at the screen (CRP-535).
 - The review table page `MUST` be a registered standard display (CRP-534).
+- The review table page `MUST` name its choice letters in the header and use the canonical palette (CRP-537).
 - The workspace `MUST` have one Next Step with an open ticket, written only by GoodNight from the operator's statement;
   GoodMorning `MUST` report it and flag a host block with its own (CRP-385).
 - Every lifecycle action `MUST` have one name; a removed word `MUST` be refused with the name to use, and

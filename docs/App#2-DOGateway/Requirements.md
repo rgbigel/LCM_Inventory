@@ -54,7 +54,7 @@ Callers rely on these statements. Each has a test (see Implementation).
 - **REQ-DO-014 (Tool Explorer actions, CRP-529)**: the daemon MUST run add option, delete short name, cleanup, archive
   and rename through the governed action tool; Rename and Archive MUST change nothing while something refers to the
   script, unless the caller proceeds explicitly.
-- **REQ-DO-015 (confirmed page actions, CRP-532)**: accept, delete (withdraw) and publish asked by a page MUST run only
+- **REQ-DO-015 (confirmed page actions, CRP-532)**: accept, delete (withdraw, also a list of items with one question) and publish asked by a page MUST run only
   after the operator confirmed with the dialog and the Windows elevation prompt; the daemon runs the tool itself.
 - **REQ-DO-016 (confirm for AI callers, CRP-535)**: `/review/confirm` MUST allow a caller without an AI agent on its chain
   and MUST ask the operator otherwise.

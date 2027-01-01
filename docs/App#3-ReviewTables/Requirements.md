@@ -42,5 +42,14 @@ Authors of tables and users of the stepper rely on these statements. Each has a 
   table is brought up to date at every step (operator 2027-01-01, RULE-LCM-037).
 - **REQ-RT-013 (open points, CRP-536)**: completing an item adds each open point of its closing as an undecided row to
   the running table, once.
+- **REQ-RT-014 (page filters and repositories, CRP-537)**: the page offers all (default), open, unfinished work, undecided,
+  all, drop-downs in the State and Decision headings, and names the affected repositories of an item where known.
+- **REQ-RT-015 (Implement, CRP-537)**: Implement carries out the D and X decisions of the rows shown; D rows need a
+  listening AI, else nothing changes. The table closes itself when nothing is left, and MUST NOT close while a row is
+  undecided, not carried out, or kept without an item.
+- **REQ-RT-016 (line choices, CRP-537)**: the column Line holds the marks P (publish), H (hide) and B (bypass), each on or off by
+  itself, and they MUST leave the decision unchanged; Publish clears every P or, with none set, marks all lines not
+  hidden or bypassed; Bypass all sets B; Reset clears H and B. Hidden lines can be shown again from the header. The page opens showing all
+  lines except hidden ones.
 - **REQ-RT-010 (done work)**: a row decided D whose item is completed reads `done: completed <date>` at the next step
   and is not handed over again at close.

@@ -13,35 +13,57 @@
 <title>Review table</title>
 <link rel="stylesheet" href="/assets/StandardTableDisplay.css">
 <style>
-  :root { --bg:#fff; --fg:#1b1f24; --line:#d0d7de; --soft:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --bad:#b42318; }
-  :root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --line:#30363d; --soft:#161b22; --accent:#58a6ff; --ok:#3fb950; --bad:#ff7b72; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.4 "IBM Plex Sans", system-ui, sans-serif; }
-  header { position:sticky; top:0; background:var(--soft); border-bottom:1px solid var(--line); padding:8px 12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; z-index:1; }
-  header h1 { font-size:15px; margin:0; }
-  .right { margin-left:auto; display:flex; gap:6px; }
-  button, input, select { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:3px 9px; }
-  button { cursor:pointer; }
-  button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button.sugg { border-color:var(--accent); border-width:2px; }
-  table { border-collapse:collapse; width:100%; }
-  th, td { border-bottom:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
-  td.choices { white-space:nowrap; }
-  .muted { opacity:.7; }
-  #listen.yes { color:var(--ok); } #listen.no { color:var(--bad); }
-  #out { padding:6px 12px; min-height:1.4em; white-space:pre-wrap; }
+  /* Palette: StandardTableDisplay.css (RULE-DSP-001); header and body follow one theme (operator 2027-01-01). */
+  :root { --gold: #d8a840; }
+  body { font: 13px/1.4 "IBM Plex Sans", system-ui, sans-serif; background: var(--bg-primary); color: var(--text-primary); }
+  header { flex: 0 0 auto; background: var(--bg-secondary); color: var(--text-primary); border-bottom: 2px solid var(--gold); padding: 8px 12px; display: flex; gap: 10px; align-items: center; justify-content: flex-start; flex-wrap: wrap; }
+  header h1 { font-size: 15px; }
+  #legend { order: 9; flex-basis: 100%; font-size: 12px; color: var(--text-secondary); }
+  #legend b { color: var(--accent); margin-right: 3px; }
+  #legend span { margin-right: 14px; }
+  h1 { order: 1; } .right { order: 2; margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  header .lcm-std-controls { order: 3; margin-left: 0 !important; }
+  .break { order: 4; flex-basis: 100%; height: 0; }
+  header > #hidden, header > #count, header > #listen, header > label, header > span:not(.right):not(.break):not(.lcm-std-controls) { order: 5; }
+  button#implement.go { background: var(--success); border-color: var(--success); color: #fff; }
+  button, input, select { font: inherit; color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 5px; padding: 3px 9px; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button#publish.marked { background: var(--gold); border-color: var(--gold); color: #172127; }
+  td.line { white-space: nowrap; } td.line button { padding: 2px 7px; margin-right: 1px; }
+  tr.hidden-line { opacity: .55; }
+  #listen { color: var(--danger); font-weight: 600; }
+  button#hidden { background: #e8871e; border-color: #e8871e; color: #172127; font-weight: 600; } button#hidden[hidden] { display: none; }
+  button.sugg { border-color: var(--gold); border-width: 2px; }
+  #out { flex: 0 0 auto; padding: 6px 12px; min-height: 1.4em; white-space: pre-wrap; }
+  main { flex: 1 1 auto; overflow: auto; margin: 0 12px 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--card-shadow); }
+  table { border-collapse: collapse; width: 100%; }
+  th { position: sticky; top: 0; background: var(--bg-tertiary); color: var(--text-secondary); }
+  th, td { border-bottom: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: top; }
+  main table { table-layout: fixed; width: 100%; min-width: 0; }
+  main th, main td { padding: 5px 8px; vertical-align: top; }
+  main th { color: var(--text-secondary); }
+  th:nth-child(1) { width: 34px; } th:nth-child(2) { width: 40px; } th:nth-child(4) { width: 96px; } th:nth-child(5) { width: 40%; } th:nth-child(6) { width: 108px; }
+  td { overflow-wrap: break-word; }
+  td:nth-child(2), td:nth-child(4) { white-space: nowrap; }
+  .choices { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+  .more { display: contents; }
+  .more > div { flex-basis: 100%; }
+  main th select { font-weight: 400; max-width: 100%; margin-top: 2px; }
+  .pending { color: var(--warning); font-weight: 600; }
+  .muted { color: var(--text-muted); }
+  
 </style>
 </head>
 <body>
 <header>
   <h1 id="title">Review table</h1>
-  <span id="count" class="muted"></span>
-  <span id="listen"></span>
-  <label>Filter <input id="filter" size="18"></label>
-  <label>Show <select id="show"></select></label>
-  <label>Note <input id="note" size="24"></label>
-  <span>Marked rows: <span id="bulk"></span></span>
   <span class="right">
+    <button id="implement" title="carry out the D and X decisions of the rows shown">Implement</button>
     <button id="publish">Publish</button>
+    <button id="bypass" title="set B on all lines">Bypass all</button>
+    <button id="reset" title="clear H and B on all lines; P stays">Reset</button>
     <button id="close">Close table</button>
     <button id="theme">Theme</button>
     <button onclick="window.print()">Print</button>
@@ -49,16 +71,27 @@
     <button id="help">? Help</button>
     <button class="btn-back-nav" id="back">&#8592; Back</button>
   </span>
-</header>
+  <span class="break"></span>
+  <span id="count" class="muted"></span>
+  <span id="listen"></span>
+  <button id="hidden" hidden></button>
+  <label>Filter <input id="filter" size="12"></label>
+  <label>Show <select id="show"></select></label>
+  <label>Note <input id="note" size="14"></label>
+  <span>Marked rows: <span id="bulk"></span></span>
+  <div id="legend" aria-label="choice letters"></div></header>
 <div id="out" role="status"></div>
+<main>
 <table>
-  <thead><tr><th><input type="checkbox" id="all" aria-label="select all shown"></th><th>#</th><th>About</th><th>State</th><th>Decision</th><th>Choose</th><th></th></tr></thead>
+  <thead><tr><th><input type="checkbox" id="all" aria-label="select all shown"></th><th>#</th><th>About</th><th><div>State</div><select id="byState" aria-label="filter by state"></select></th><th><div>Decision</div><select id="byDecision" aria-label="filter by decision"></select></th><th>Line</th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
+</main>
 <script>
 const item = new URLSearchParams(location.search).get('item') || '';
 const $ = id => document.getElementById(id);
 const picked = new Set();
+let showHidden = false;
 let data = null;
 
 function theme(value) { document.documentElement.dataset.theme = value; }
@@ -90,8 +123,11 @@ async function act(action, value) {
       body: JSON.stringify({ target: item, action: 'review_' + action, value: value }) });
     const answer = await response.json();
     say((answer.data && (answer.data.message || answer.data.error)) || answer.error || 'no answer');
+    await load();
+    return answer.data && !answer.data.error ? answer.data : false;
   } catch (error) { say('Failed: ' + error.message); }
   await load();
+  return false;
 }
 
 // accept, delete (withdraw) and publish: the daemon asks with a dialog and the Windows prompt, then runs the tool itself.
@@ -108,55 +144,93 @@ async function gated(action, target) {
 
 function mark(letter, numbers) { act('mark', letter + ' ' + numbers.join(',') + ' ' + $('note').value); }
 
-// A row is unfinished while its item is not closed; a row without an item while it is not marked done.
-const CLOSED_STATES = ['completed', 'pushed', 'withdrawn', 'rejected', 'superseded'];
-const unfinished = r => r.state ? !CLOSED_STATES.includes(r.state) : !r.decision.startsWith('done');
+// As in ShowCM: "open" leaves out finished items; "unfinished work" keeps completed ones, which are not published.
+// A row without an item is open while it is not marked done or dropped.
+const DISCARDED = ['pushed', 'withdrawn', 'rejected', 'superseded'];
+const openRow = r => r.state ? !DISCARDED.includes(r.state) && r.state !== 'completed' : !/^(done|X)/.test(r.decision);
+const unfinishedRow = r => r.state ? !DISCARDED.includes(r.state) : !/^(done|X)/.test(r.decision);
+const decisionKey = r => !r.decision ? 'undecided' : r.decision.startsWith('done') ? 'done' : r.decision.slice(0, 1);
+
+function fill(select, entries, chosen, fallback) {
+  select.replaceChildren();
+  for (const [value, text, count] of entries) element('option', text + ' (' + count + ')', select).value = value;
+  select.value = [...select.options].some(o => o.value === chosen) ? chosen : fallback;
+}
 
 function showOptions() {
-  const select = $('show');
-  const chosen = select.value || localStorage.getItem('lcm_review_show') || 'all';
   const states = [...new Set(data.rows.map(r => r.state).filter(Boolean))].sort();
-  select.replaceChildren();
-  for (const [value, text] of [['all', 'all'], ['unfinished', 'unfinished'], ['undecided', 'undecided'], ...states.map(s => ['state:' + s, s])]) {
-    const count = data.rows.filter(r => matches(r, value)).length;
-    element('option', text + ' (' + count + ')', select).value = value;
-  }
-  select.value = [...select.options].some(o => o.value === chosen) ? chosen : 'all';
+  const decisions = [...new Set(data.rows.map(decisionKey))].sort();
+  fill($('show'), [['open', 'open'], ['unfinished', 'unfinished work'], ['undecided', 'undecided'], ['all', 'all']]
+    .map(([v, t]) => [v, t, data.rows.filter(r => matches(r, v)).length]), $('show').value, 'all');
+  fill($('byState'), [['', 'all', data.rows.length], ...states.map(s => [s, s, data.rows.filter(r => r.state === s).length])], $('byState').value, '');
+  fill($('byDecision'), [['', 'all', data.rows.length], ...decisions.map(d => [d, d, data.rows.filter(r => decisionKey(r) === d).length])], $('byDecision').value, '');
 }
 
 function matches(row, show) {
-  if (show === 'unfinished') return unfinished(row);
+  if (show === 'open') return openRow(row);
+  if (show === 'unfinished') return unfinishedRow(row);
   if (show === 'undecided') return !row.decision;
-  if (show.startsWith('state:')) return row.state === show.slice(6);
   return true;
 }
 
+// A heading filter wins over Show, so that a finished state can be picked while Show is "open".
 function shown() {
   const needle = $('filter').value.toLowerCase();
-  return data.rows.filter(r => matches(r, $('show').value) && JSON.stringify(r.cells).toLowerCase().includes(needle));
+  const state = $('byState').value, decided = $('byDecision').value;
+  return data.rows.filter(r => (showHidden || !r.line.includes('H')) && (state || decided ? (!state || r.state === state) && (!decided || decisionKey(r) === decided) : matches(r, $('show').value))
+    && JSON.stringify(r.cells).toLowerCase().includes(needle));
+}
+
+// The letters of all rows with their meaning; a row's own choices may differ and show on the button.
+function legend() {
+  const letters = {};
+  data.rows.forEach(r => Object.entries(r.choices).forEach(([letter, text]) => { (letters[letter] = letters[letter] || new Set()).add(text); }));
+  Object.entries({ P: 'publish', H: 'hide', B: 'bypass' }).forEach(([letter, text]) => { (letters[letter] = letters[letter] || new Set()).add('Line: ' + text); });
+  const area = $('legend');
+  area.replaceChildren();
+  for (const [letter, texts] of Object.entries(letters)) {
+    const entry = element('span', undefined, area);
+    element('b', letter, entry);
+    entry.appendChild(document.createTextNode([...texts].join(' / ')));
+  }
 }
 
 function draw() {
+  legend();
   $('title').textContent = 'Review table ' + data.item + (data.closed ? ' (closed)' : '');
-  $('count').textContent = data.rows.filter(r => !r.decision).length + ' of ' + data.rows.length + ' undecided';
-  $('listen').textContent = data.listening ? 'AI listening' : 'no AI listening';
-  $('listen').className = data.listening ? 'yes' : 'no';
+  const open = data.rows.filter(r => r.pending).length;
+  $('implement').className = open ? 'go' : '';
+  $('count').textContent = data.rows.filter(r => !r.decision).length + ' of ' + data.rows.length + ' undecided' + (open ? ', ' + open + ' not complete' : '');
+  $('listen').textContent = data.listening ? '' : 'Listen: off';
+  $('listen').title = data.listening ? '' : 'Type "listen" in the chat to use Do and D rows. Everything else works.';
+  const hiddenCount = data.rows.filter(r => r.line.includes('H')).length;
+  if (!hiddenCount) showHidden = false;
+  $('hidden').hidden = !hiddenCount;
+  $('hidden').textContent = hiddenCount + ' hidden';
+  $('hidden').title = showHidden ? 'Click to hide these lines again' : 'Click to show the hidden lines';
+  $('publish').className = data.rows.some(r => r.line.includes('P')) ? 'marked' : '';
   showOptions();
   const body = $('rows');
   body.replaceChildren();
   for (const row of shown()) {
     const tr = element('tr', undefined, body);
+    tr.className = row.line.includes('H') ? 'hidden-line' : '';
     const box = element('input', undefined, element('td', undefined, tr));
     box.type = 'checkbox'; box.checked = picked.has(row.n);
     box.onchange = () => { box.checked ? picked.add(row.n) : picked.delete(row.n); bulk(); };
     element('td', row.n, tr);
     const about = element('td', undefined, tr);
-    Object.entries(row.cells).forEach(([name, value], index) => {
-      element('div', index ? name + ': ' + value : value, about).className = index ? 'muted' : '';
-    });
+    // Item and title share the first line; "From" and other cells follow below in muted text.
+    const { Item: id, What: what, ...rest } = row.cells;
+    const first = element('div', undefined, about);
+    if (id) element('b', id + '  ', first);
+    if (what) first.appendChild(document.createTextNode(what));
+    Object.entries(rest).forEach(([name, value]) => { element('div', name + ': ' + value, about).className = 'muted'; });
+    if (row.repos && row.repos.length) element('div', 'Repos: ' + row.repos.join(', '), about).className = 'muted';
     element('td', row.state, tr);
-    element('td', row.decision, tr);
-    const choices = element('td', undefined, tr);
+    const decided = element('td', undefined, tr);
+    element('div', (row.decision || '-') + (row.pending ? '  (not complete)' : ''), decided).className = row.pending ? 'pending' : '';
+    const choices = element('div', undefined, decided);
     choices.className = 'choices';
     for (const [letter, text] of Object.entries(row.choices)) {
       const button = element('button', letter, choices);
@@ -165,8 +239,8 @@ function draw() {
       button.disabled = data.closed;
       button.onclick = () => mark(letter, [row.n]);
     }
-    const more = element('td', undefined, tr);
-    more.className = 'choices';
+    const more = element('span', undefined, choices);
+    more.className = 'more';
     if (row.documents) element('button', 'Documents', more).onclick = () => act('documents', String(row.n));
     if (row.item && row.choices.D) {
       const button = element('button', 'Do', more);
@@ -175,6 +249,15 @@ function draw() {
     }
     if (row.item && row.state === 'in_review') element('button', 'Accept', more).onclick = () => gated('accept', row.item);
     if (row.item && !['completed', 'pushed', 'withdrawn', ''].includes(row.state)) element('button', 'Delete', more).onclick = () => gated('delete', row.item);
+    const lines = element('td', undefined, tr);
+    lines.className = 'line';
+    for (const [letter, text] of Object.entries({ P: 'publish', H: 'hide the line', B: 'bypass' })) {
+      const button = element('button', letter, lines);
+      button.title = text;
+      button.className = row.line.includes(letter) ? 'on' : '';
+      button.disabled = data.closed;
+      button.onclick = () => mark(letter, [row.n]);
+    }
     for (const request of data.requests.filter(q => q.row === row.n)) {
       element('div', 'do: ' + request.status + (request.answer ? ' - ' + request.answer : ''), more).className = 'muted';
     }
@@ -189,6 +272,7 @@ function bulk() {
   element('span', picked.size + ' ', area);
   const letters = {};
   data.rows.filter(r => picked.has(r.n)).forEach(r => Object.assign(letters, r.choices));
+  Object.assign(letters, { P: 'line: publish', H: 'line: hide', B: 'line: bypass' });
   for (const [letter, text] of Object.entries(letters)) {
     const button = element('button', letter, area);
     button.title = text;
@@ -198,14 +282,35 @@ function bulk() {
 
 $('all').onchange = () => { shown().forEach(r => $('all').checked ? picked.add(r.n) : picked.delete(r.n)); draw(); };
 $('filter').oninput = draw;
-$('show').onchange = () => { localStorage.setItem('lcm_review_show', $('show').value); draw(); };
+$('byState').onchange = draw;
+$('byDecision').onchange = draw;
+$('show').onchange = () => { draw(); };
 $('refresh').onclick = load;
+// Implement works on the rows shown: X items are withdrawn by the daemon after one Windows prompt, D rows go to the
+// AI. Refused D rows stop it. The table closes itself when nothing is left; else every row is shown again.
+$('implement').onclick = async () => {
+  const rows = shown().filter(r => r.pending);
+  if (!rows.length) { say('Nothing to implement in the rows shown.'); return; }
+  const line = r => r.n + '  ' + r.decision.slice(0, 1) + (r.line ? ' ' + r.line : '') + '  ' + (r.item || r.cells.What || '');
+  if (!confirm('Implement these rows?\n\n' + rows.map(line).join('\n'))) return;
+  const answer = await act('implement', rows.map(r => r.n).join(','));
+  if (!answer) return;
+  if (answer.publish && answer.publish.length) await gated('publish', answer.publish.join(','));
+  const drop = rows.filter(r => r.decision.startsWith('X') && r.item && r.state !== 'completed').map(r => r.item);
+  if (drop.length) await gated('delete', drop.join(','));
+  if (data.closable) { await act('close', 'yes'); return; }
+  $('show').value = 'all'; $('byState').value = ''; $('byDecision').value = ''; $('filter').value = '';
+  draw();
+};
 $('help').onclick = () => alert('Mark rows with the letter buttons; tick rows to mark several. Show filters the rows. Documents opens the files of a row. Do asks the listening AI. Accept, Delete (withdraw) and Publish ask you with the Windows prompt. Close ends the table.');
 $('back').onclick = () => { location.href = '/home'; };
-$('publish').onclick = () => gated('publish', '');
+$('publish').onclick = () => act('publish_all', '');
+$('reset').onclick = () => act('reset_all', '');
+$('hidden').onclick = () => { showHidden = !showHidden; draw(); };
+$('bypass').onclick = () => act('bypass_all', '');
 $('close').onclick = () => { if (data && confirm('Close the table?\n\n' + (data.plan.join('\n') || 'nothing to hand over'))) act('close', 'yes'); };
 load();
-setInterval(() => { if (document.visibilityState === 'visible' && document.activeElement.tagName !== 'INPUT') load(); }, 5000);
+setInterval(() => { if (document.visibilityState === 'visible' && !['INPUT', 'SELECT'].includes(document.activeElement.tagName)) load(); }, 5000);
 </script>
 </body>
 </html>

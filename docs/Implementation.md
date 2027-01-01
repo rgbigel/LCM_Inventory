@@ -1235,6 +1235,50 @@ script: a review table is written to `data/tool_actions/`, stepped through with 
 carried out by `lcm_tool_actions.py apply --table <table> [--yes]`; `force` proceeds and leaves the references.
 Tests: `tests/test_lcm_tool_actions.py`, `src/do/page_routes_test.go`.
 
+## Review table page: legend and colors (CRP-537)
+
+`assets/lcm-review-table.html` takes its palette from `StandardTableDisplay.css` (slate header, gold border), lists the
+choice letters of the table in the header and scrolls its table below the fixed header. Show offers all (default), open,
+unfinished work, undecided and all (meanings of ShowCM); the State and Decision headings filter too; the repositories
+of an item come from the ledger and its specification (`lcm_review_page.repositories`).
+
+## Review table page: Implement (CRP-537)
+
+`review_implement` carries out the shown rows with a D or X decision that is not done: X rows without an item are
+marked done, X items go to `/review/act` as one list (DO 11.5.0), D rows become one request for the listening AI.
+Implement is green while anything is outstanding; the table closes itself when nothing is left, else all rows show.
+
+P, H and B are kept in a table column `Line`, apart from the decision. P lines of completed items are published by Implement: the repositories of those items go to `/review/act` (DO 11.6.0).
+
+### States of a review table line (CRP-537)
+
+```mermaid
+stateDiagram-v2
+  state "Decision" as d {
+    [*] --> undecided
+    undecided --> K
+    undecided --> D
+    undecided --> X
+    D --> done: item completed
+    X --> done: item withdrawn
+  }
+  state "P mark" as p {
+    [*] --> off
+    off --> P: P, or Publish when no line has P
+    P --> off: P, or Publish when a line has P
+    P --> published: Implement, item completed
+  }
+  state "H and B marks, each" as hb {
+    [*] --> clear
+    clear --> set: H or B (B also Bypass all)
+    set --> clear: same letter, or Reset
+  }
+```
+
+A decision can be changed until it is done. Implement skips lines marked B; Close waits for every line that is not
+bypassed to be decided and done. The header shows "Listen: off" while no AI host waits (`lcm_review_wait.py`, started
+at GoodMorning and again after every request).
+
 ## Open points as rows (CRP-536)
 
 `tools/lcm_open_rows.py --item <CRP>...` is called by `Complete-Review.ps1` after the closing record: each part of the
