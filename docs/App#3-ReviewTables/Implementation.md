@@ -32,5 +32,6 @@ The ShowCM action is `openReviewTable` in `assets/CM_CONTROL_HUB.html`.
 | REQ-RT-008 windows | test_lcm_review_table.py |
 | REQ-RT-009 do at once | test_lcm_review_table.py |
 | REQ-RT-010 done work | test_lcm_review_table.py |
+| REQ-RT-013 open points | test_lcm_open_rows.py |
 | REQ-RT-012 item states | test_lcm_review_table.py (test_state_column_follows_the_ledger) |
 | REQ-RT-011 reference tables | test_lcm_tool_actions.py (test_rename_with_references_changes_nothing_then_applies_the_table) |

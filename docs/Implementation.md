@@ -1235,6 +1235,11 @@ script: a review table is written to `data/tool_actions/`, stepped through with 
 carried out by `lcm_tool_actions.py apply --table <table> [--yes]`; `force` proceeds and leaves the references.
 Tests: `tests/test_lcm_tool_actions.py`, `src/do/page_routes_test.go`.
 
+## Open points as rows (CRP-536)
+
+`tools/lcm_open_rows.py --item <CRP>...` is called by `Complete-Review.ps1` after the closing record: each part of the
+Walkthrough's `Open points:` becomes an undecided row, with the item in column `From`, of the review table marked`Running table: yes` that is not closed. Tests: `tests/test_lcm_open_rows.py`.
+
 ## Operator confirmation for AI callers (CRP-535)
 
 `modules/LcmOperatorConfirm.psm1` is called by `Complete-Review.ps1` and `Invoke-LCM_Push.ps1` on the live tree; it asks`POST /review/confirm` of the daemon, which allows a caller without an AI agent on its chain and else asks by dialog and

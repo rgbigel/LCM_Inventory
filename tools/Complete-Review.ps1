@@ -407,6 +407,11 @@ if ($isProductionSubmit) {
     & (Get-LcmRuntimePath -Key 'python') -I (Join-Path $PSScriptRoot 'lcm_db_store.py') --action purge --items ($identities -join ',')
 
     if ($open.Count -gt 0) { Invoke-LcmClosing -Action write -Items @($open | ForEach-Object { [string]$_.crp_id }) -Commits $shaText }
+    if ($open.Count -gt 0) {
+        # CRP-536: open points of the closing become rows of the running review table; a failure never undoes a completion.
+        $rowArgs = @('-I', (Join-Path $PSScriptRoot 'lcm_open_rows.py'), '--root', $WorkspaceRoot, '--item') + @($open | ForEach-Object { [string]$_.crp_id })
+        & (Get-LcmRuntimePath -Key 'python') @rowArgs | ForEach-Object { Write-Host $_ }
+    }
 
     Save-LcmForeignBundles -Members $members -Label ($identities -join ', ')
 

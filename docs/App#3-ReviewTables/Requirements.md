@@ -40,5 +40,7 @@ Authors of tables and users of the stepper rely on these statements. Each has a 
   reference decisions (update, archive, leave).
 - **REQ-RT-012 (item states, CRP-529)**: a shown row and the list name each item's ledger state; a `State` column of the
   table is brought up to date at every step (operator 2027-01-01, RULE-LCM-037).
+- **REQ-RT-013 (open points, CRP-536)**: completing an item adds each open point of its closing as an undecided row to
+  the running table, once.
 - **REQ-RT-010 (done work)**: a row decided D whose item is completed reads `done: completed <date>` at the next step
   and is not handed over again at close.
