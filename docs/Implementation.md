@@ -1235,6 +1235,11 @@ script: a review table is written to `data/tool_actions/`, stepped through with 
 carried out by `lcm_tool_actions.py apply --table <table> [--yes]`; `force` proceeds and leaves the references.
 Tests: `tests/test_lcm_tool_actions.py`, `src/do/page_routes_test.go`.
 
+## Window placement: activate (CRP-533)
+
+`tools/Set-LcmWindowZone.py --activate` brings the placed window to the front through the daemon's `/foreground` with the
+daemon key; a failure is reported and the placement stays. Tests: `tests/test_set_lcm_window_zone.py`.
+
 ## Review table display, prototype (CRP-532)
 
 `assets/lcm-review-table.html?item=<CRP>` shows the review table of an item (data view `review_table`, actions

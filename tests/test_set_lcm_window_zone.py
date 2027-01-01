@@ -23,6 +23,17 @@ _spec.loader.exec_module(wz)
 AREA = (0, 0, 2000, 1000)
 
 
+class ActivateTests(unittest.TestCase):
+    def test_no_daemon_key_is_reported_not_raised(self):
+        with tempfile.TemporaryDirectory() as folder:
+            old = os.environ.get('LOCALAPPDATA')
+            os.environ['LOCALAPPDATA'] = folder
+            try:
+                self.assertFalse(wz.activate('x'))
+            finally:
+                os.environ['LOCALAPPDATA'] = old
+
+
 class ZoneGeometryTests(unittest.TestCase):
 
     def test_halves(self):

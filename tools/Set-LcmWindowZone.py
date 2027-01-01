@@ -4,8 +4,8 @@ Purpose: Window-placement atom (CRP-361 T6): places a visible top-level window i
          work area, e.g. Notepad++ beside VS Code.
 Path: LCM_Inventory/tools/Set-LcmWindowZone.py
 Authors: Rolf, Claude
-Version: 11.0.0
-Date: 2026-12-29 18:45:17
+Version: 11.0.1
+Date: 2027-01-01 13:03:07
 Rule: RULE-PY-010 (registered interpreter), CRP-361 T6
 Implementation Choices (CRP-361):
   - Python with ctypes (Win32 user32 only, no packages; operator 2026-11-19: Python default for new tools).
@@ -13,6 +13,8 @@ Implementation Choices (CRP-361):
     the reference window on its monitor; below 400 px the right half is used instead).
   - The window is found by a case-insensitive title substring (--title) and/or the process image name (--process);
     --wait-ms waits for a window that is still starting. A maximized window is restored before it is moved.
+  - --activate (goodie G1 of CRP-379) asks the DO daemon (/foreground, with its key) to bring the placed window to
+    the front, because Windows limits this for background programs; a failure is said, the placement stays.
   - Non-elevated: moving windows of the same integrity level needs no rights; the DO local path runs it.
 Caveats: per-monitor DPI awareness is set so the coordinates are physical pixels; windows of elevated processes
   cannot be moved from a non-elevated caller (Windows UIPI) and are reported as failed.
@@ -21,9 +23,11 @@ Caveats: per-monitor DPI awareness is set so the coordinates are physical pixels
 import argparse
 import ctypes
 import ctypes.wintypes as wt
+import json
 import os
 import sys
 import time
+import urllib.request
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -135,6 +139,23 @@ def zone_rect(zone, area, reference=None):
     raise ValueError('unknown zone: ' + zone)
 
 
+def activate(title):
+    """Ask the DO daemon to bring the window with this title to the front; True when it reports it in front."""
+    port = int(os.environ.get('LCM_DAEMON_PORT', '9876'))
+    try:
+        with open(os.path.join(os.environ['LOCALAPPDATA'], 'LCM', 'do.key'), encoding='utf-8') as handle:
+            key = handle.read().strip()
+        request = urllib.request.Request('http://127.0.0.1:{0}/foreground'.format(port),
+                                         data=json.dumps({'title': title, 'waitMs': 1000}).encode('utf-8'),
+                                         headers={'Content-Type': 'application/json', 'X-LCM-Key': key})
+        with urllib.request.urlopen(request, timeout=10) as response:
+            answer = json.load(response)
+    except (OSError, KeyError, ValueError) as error:
+        print('window not activated: ' + str(error), file=sys.stderr)
+        return False
+    return bool(answer.get('found') and answer.get('active', True))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='Set-LcmWindowZone.py',
                                      description='Place a window in a named zone (left, right, top, bottom, full, '
@@ -143,6 +164,7 @@ def main(argv=None):
     parser.add_argument('--process', help='process image name, e.g. notepad++.exe')
     parser.add_argument('--zone', required=True, help='left | right | top | bottom | full | beside:<title>')
     parser.add_argument('--wait-ms', type=int, default=0, help='wait up to this long for the window to appear')
+    parser.add_argument('--activate', action='store_true', help='bring the placed window to the front (DO daemon)')
     args = parser.parse_args(argv)
     if not args.title and not args.process:
         parser.error('give --title and/or --process')
@@ -170,6 +192,8 @@ def main(argv=None):
         print('SetWindowPos failed (error ' + str(ctypes.get_last_error()) + '); an elevated window cannot be moved '
               'from a non-elevated caller', file=sys.stderr)
         return 1
+    if args.activate and not activate(window_title(hwnd)):
+        print('placed, but not brought to the front', file=sys.stderr)
     print('placed "' + window_title(hwnd) + '" in zone ' + args.zone + ' at ' + str((x, y, w, h)))
     return 0
 

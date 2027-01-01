@@ -33,7 +33,7 @@ they are packaged into a CRP of their own (operator 2026-11-19 00:00:00); until 
 
 | # | Goodie | Origin | Notes |
 |:---|:---|:---|:---|
-| G1 | `Set-LcmWindowZone.py --activate`: bring the placed window to the foreground | CRP-361 live test 2026-11-19 00:00:00 (operator) | Windows limits foreground changes by background programs; route through the daemon's existing `/foreground` |
+| G1 | `Set-LcmWindowZone.py --activate`: bring the placed window to the foreground | CRP-361 live test 2026-11-19 00:00:00 (operator) | Windows limits foreground changes by background programs; route through the daemon's existing `/foreground`; packaged as CRP-533 (2027-01-01) |
 
 ## 3. Gate 0 Contract
 
