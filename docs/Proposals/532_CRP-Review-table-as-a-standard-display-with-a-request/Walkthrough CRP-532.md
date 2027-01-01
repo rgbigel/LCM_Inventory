@@ -25,3 +25,8 @@ Date: 2027-01-01 12:20:24
 3. The page says whether an AI listens: built, not seen in a browser.
 
 Open points: the browser test; long waits; other hosts.
+
+### Completion record
+Completed: 2027-01-01 13:02:32  
+Accepted by: rgbig  
+Commits: LCM_Inventory 9dd760ce
