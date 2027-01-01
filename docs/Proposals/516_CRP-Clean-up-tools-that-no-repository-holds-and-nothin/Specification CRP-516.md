@@ -5,7 +5,7 @@ Purpose: Clean up tools that no repository holds and nothing calls
 Path: LCM_Inventory/docs/Proposals/516_CRP-Clean-up-tools-that-no-repository-holds-and-nothin/Specification CRP-516.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
+Status: In Progress  
 Date: 2026-12-31 17:33:24
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 17:33:24
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: In Progress
+Plan-State: in_progress
+Progress-State: in_progress
 Priority: 3
 App-ID: None
 ```
@@ -30,12 +30,11 @@ Operator 2026-12-31: there are very many tools which are neither part of a repos
 
 ## 2. Gate 0 Contract
 ### Target State
-Define the observable completed state this proposal will achieve.
+Tools nothing calls are decided one by one in a review table and handled accordingly: first `LCM_Inventory` and its
+DoT launchers, last the scripts of `D:\OneDrive\cmd` (operator 2027-01-01).
 
 ### Invariants and Exit Criteria
-Define the evidence that proves the target state while preserving applicable governance safeguards.
+Nothing changes before the table is closed and confirmed; archiving keeps the script under `data/retired_tools`.
 
 ### Explicit Non-Goals
-Define work intentionally excluded from this proposal. When this is ordinary,
-evidently scoped work, the default Non-Goal applies: Cause no havoc; ask rather
-than invent or infer, and avoid unnecessary complexity.
+Tools of other repositories, unless the operator adds them.

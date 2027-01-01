@@ -1235,6 +1235,14 @@ script: a review table is written to `data/tool_actions/`, stepped through with 
 carried out by `lcm_tool_actions.py apply --table <table> [--yes]`; `force` proceeds and leaves the references.
 Tests: `tests/test_lcm_tool_actions.py`, `src/do/page_routes_test.go`.
 
+## Review table display, prototype (CRP-532)
+
+`assets/lcm-review-table.html?item=<CRP>` shows the review table of an item (data view `review_table`, actions
+`review_mark`, `review_documents`, `review_do`, `review_close` on `/control/execute`; `tools/lcm_review_page.py`).
+The Markdown table stays the only record. "Do" writes a request to `data/review_requests/`, taken by
+`tools/lcm_review_wait.py`, which the AI host runs as a background command; without it the page refuses "do". The AI
+answers with a `<id>.result` file. Accept, Delete (withdraw) and Publish go to `POST /review/act` of the daemon (`src/do/review_consent.go`), which asks with the consent dialog and the Windows prompt and then runs the lifecycle tool; no AI is involved. Tests: `tests/test_lcm_review_page.py`.
+
 ## Common Next Step (CRP-385)
 
 `Invoke-LCM_GoodNight.ps1 -NextStep <text> -NextTicket <id>` writes section 1 `Next Step` of `ACTIVE_SESSION.md`

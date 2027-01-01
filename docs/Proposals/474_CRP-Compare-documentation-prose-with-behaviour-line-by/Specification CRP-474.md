@@ -28,6 +28,8 @@ App-ID: None
 Open from CRP-424..426: missing units and wrong file names are closed; prose was not compared with behaviour line by line, and Architecture was only marked. Scope: the six LCM repositories.
 - Review: this Specification only (Plan and Walkthrough not written yet).
 
+- Operator 2027-01-01: done as the last step when the CRP-528 step table is closed.
+
 ## 2. Gate 0 Contract
 ### Target State
 Define the observable completed state this proposal will achieve.

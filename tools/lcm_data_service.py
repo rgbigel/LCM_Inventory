@@ -69,6 +69,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: sibling helpers also under -I
 import lcm_proposal_store  # noqa: E402
+import lcm_review_page  # noqa: E402
 import lcm_status_control  # noqa: E402
 import sync_proposals_db  # noqa: E402
 import sync_tool_catalog_db  # noqa: E402
@@ -95,7 +96,7 @@ WATCH_INTERVAL = 20.0
 WATCH_FAILURES = 3
 # Code whose change ends the service (the daemon starts the new code).
 WATCHED_CODE = (os.path.abspath(__file__),) + tuple(os.path.join(TOOLS_DIR, name) for name in (
-    "lcm_proposal_store.py", "lcm_status_control.py", "lcm_readiness.py", "lcm_lifecycle_tables.py", "lcm_db_store.py", "sync_tool_catalog_db.py", "sync_proposals_db.py",
+    "lcm_proposal_store.py", "lcm_status_control.py", "lcm_review_page.py", "lcm_review_table.py", "lcm_readiness.py", "lcm_lifecycle_tables.py", "lcm_db_store.py", "sync_tool_catalog_db.py", "sync_proposals_db.py",
     "lcm_display_registry.py", "Show-Atoms.py", "Show-Home.py")) + (
     os.path.join(SUPERVISION_TOOLS, "lcm_supervision_store.py"),)
 # Repository documents of the proposal displays (same set the Control Hub renderer gathered before CRP-382).
@@ -121,6 +122,7 @@ VIEWS = {
     "home": ("home", "tools.db, proposals.db, failure-analysis reports", "rows and reports of the home page"),
     "live_review": ("live_review", "proposals.db", "latest live review run per item with its steps"),
     "supervision": ("supervision", "supervision.db", "supervision tasks with their derived state and the run history"),
+    "review_table": ("review_table", "review table of an item bundle", "rows, choices and requests (?item=), CRP-532"),
     "control_state": ("control", "proposals.db", "lifecycle state and actions of a target (?target=), CRP-266"),
     "control_preview": ("control", "proposals.db", "what an action would change (?target=&action=&revision=&value=), CRP-266"),
 }
@@ -648,6 +650,11 @@ def make_handler(service):
                     self._send(404, {"error": "document not in the index: " + key})
                     return
                 data = {"key": key, "content": content}
+            elif kind == "review_table":  # CRP-532
+                try:
+                    data = lcm_review_page.state(query.get("item", [""])[0])
+                except lcm_review_page.Refused as error:
+                    data = {"error": str(error)}
             elif kind == "control":  # CRP-266: typed, read-only
                 data = lcm_status_control.request(name.split("_", 1)[1], {k: v[0] for k, v in query.items()})
             elif kind == "activity_log":
@@ -673,6 +680,13 @@ def make_handler(service):
             try:
                 text = {k: str(body.get(k) or "") for k in ("target", "action", "revision", "details", "changes", "value", "obligation", "override")}
                 service.log.write("INFO", "execute {0} {1}".format(text["action"], text["target"]))
+                if text["action"].startswith("review_"):  # CRP-532: the review table display
+                    try:
+                        data = lcm_review_page.act(text["target"], text["action"][7:], text["value"])
+                    except lcm_review_page.Refused as error:
+                        data = {"error": str(error)}
+                    self._send(200, {"view": "control_execute", "data": data})
+                    return
                 try:
                     data = lcm_status_control.execute(text["target"], text["action"], text["revision"],
                                                       details=text["details"], successor=successor,

@@ -4,7 +4,7 @@ Module: docs/App#2-DOGateway/Requirements.md
 Purpose: Binding contract of the DO gateway (do.exe client and daemon execution).  
 Path: LCM_Inventory/docs/App#2-DOGateway/Requirements.md  
 Authors: Rolf, Claude  
-Version: 11.0.1  
+Version: 11.0.2  
 Status: Authoritative  
 Date: 2027-01-01 09:48:32
 
@@ -54,6 +54,8 @@ Callers rely on these statements. Each has a test (see Implementation).
 - **REQ-DO-014 (Tool Explorer actions, CRP-529)**: the daemon MUST run add option, delete short name, cleanup, archive
   and rename through the governed action tool; Rename and Archive MUST change nothing while something refers to the
   script, unless the caller proceeds explicitly.
+- **REQ-DO-015 (confirmed page actions, CRP-532)**: accept, delete (withdraw) and publish asked by a page MUST run only
+  after the operator confirmed with the dialog and the Windows elevation prompt; the daemon runs the tool itself.
 - **REQ-DO-006 (daemon not running)**: before a call that needs the daemon, `do` MUST start it and send the call once. It
   MUST NOT run such a call locally instead.
 - **REQ-DO-007 (timeout)**: `-timeout` (default 30 s) never ends a `-sync` command by itself. Each time it passes, the

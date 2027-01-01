@@ -14,10 +14,10 @@ Dispositions: **D** do it - **K** keep open - **X** drop (withdraw)
 | 6 | CRP-379 | Goodies collection | suggested |  | D: released from hold by the operator |
 | 7 | CRP-387 | Reimplementation of large tools | held |  | K |
 | 8 | CRP-523 | Automatic start of the sandbox DO daemon | held |  | K |
-| 9 | CRP-385 | Common next step defined at GoodNight | suggested |  |  |
-| 10 | CRP-444 | Rule documentation convergence | suggested |  |  |
-| 11 | CRP-507 | Standard Displays App and contract | suggested |  |  |
-| 12 | CRP-512 | Sandbox App and contract | suggested |  |  |
-| 13 | CRP-474 | Documentation prose against behaviour | suggested |  |  |
-| 14 | CRP-509 | DoT launchers into OneDrive | suggested |  |  |
-| 15 | CRP-516 | Clean up unused tools | suggested |  |  |
+| 9 | CRP-385 | Common next step defined at GoodNight | completed |  | done: completed |
+| 10 | CRP-444 | Rule documentation convergence | suggested |  | K: ShowRules columns and checks added; keep for a fresh session |
+| 11 | CRP-507 | Standard Displays App and contract | suggested |  | K |
+| 12 | CRP-512 | Sandbox App and contract | suggested |  | K |
+| 13 | CRP-474 | Documentation prose against behaviour | suggested |  | D: not now: do it as the last step when we close (operator 2027-01-01) |
+| 14 | CRP-509 | DoT launchers into OneDrive | held |  | K: held |
+| 15 | CRP-516 | Clean up unused tools | suggested |  | D |

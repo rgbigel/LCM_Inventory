@@ -5,7 +5,7 @@ Purpose: Move the DoT launchers into OneDrive
 Path: LCM_Inventory/docs/Proposals/509_CRP-Move-the-DoT-launchers-into-OneDrive/Specification CRP-509.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Suggested  
+Status: Held  
 Date: 2026-12-31 12:19:49
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 12:19:49
-Status: Suggested
-Plan-State: suggested
-Progress-State: undecided
+Status: Held
+Plan-State: held
+Progress-State: blocked
 Priority: 2
 App-ID: None
 ```

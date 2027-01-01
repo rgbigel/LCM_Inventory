@@ -43,6 +43,14 @@ Follow-up of the Rule-Implementation CRP: adapt Show-Rules.ps1, build_offline_do
 - Every page of `Rule-Implementation/` is refreshed from the rules as they stand after the restructuring and code corrections: goal, demand and enforcement of each row are checked against the current rule text and tools; every rule identifier has exactly one entry and all links resolve.
 - Manual corrections already made to the pages are kept (the pages are not regenerated over them).
 
+### Added by the operator (2027-01-01): the cross reference becomes a display
+- `ShowRules` shows per rule its tag from the rule file and "Goal" and "Enforced by" from `Rule-Implementation`,
+  filterable, built from these two sources each time. No hand-kept or generated index document replaces the cross
+  reference.
+- Checks: a rule without a row fails; a hook, test or tool named under "Enforced by" that does not exist fails.
+- The link layout and the rule precedence of the cross reference move to the `Rule-Implementation` README.
+- Found 2027-01-01, no row by ID: RULE-LCM-035 to 038, RULE-EFF-011, RULE-REV-015 (others may use rule names).
+
 ### Explicit Non-Goals
 - Changing what any rule demands.
 

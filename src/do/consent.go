@@ -51,6 +51,7 @@ type consentOffer struct {
 	Script  string `json:"script"`
 	Hash    string `json:"hash"`
 	CanKeep bool   `json:"canKeep"`
+	Text    string `json:"text,omitempty"` // CRP-532: a plain question instead of the elevation text
 	keep    bool
 	answer  chan bool
 }
@@ -295,7 +296,12 @@ func RunConsentHelper(args []string) int {
 	text := fmt.Sprintf("DO has no permission to run this command elevated.\n\nCommand: %s\n\nCalled by (observed): %s\n\n"+
 		"Script: %s\nFile version: %s\n\nIt gets full administrator rights, not limited by LCM. This is for this one run.\n\n"+
 		"Continue to the Windows prompt?", offer.Command, offer.Caller, offer.Script, offer.Hash[:min(12, len(offer.Hash))])
-	if !askStop("LCM DO: elevation requested", text) || !startElevatedSelf("consent -nonce "+nonce+" -granted") {
+	title := "LCM DO: elevation requested"
+	if offer.Text != "" {
+		title = "LCM: your confirmation"
+		text = fmt.Sprintf("%s\n\nAsked by the %s.\n\nContinue to the Windows prompt?", offer.Text, offer.Caller)
+	}
+	if !askStop(title, text) || !startElevatedSelf("consent -nonce "+nonce+" -granted") {
 		_, _, _ = consentCall(http.MethodPost, nonce, "no")
 		return 1
 	}
