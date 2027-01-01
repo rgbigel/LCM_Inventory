@@ -29,9 +29,9 @@ Live run (operator, 2027-01-01): Implement on the CRP-516 table archived rows 4,
 Open points: the browser test; long waits; other hosts.
 
 ### Completion record
-Completed: 2027-01-01 17:23:17  
+Completed: 2027-01-01 19:28:40  
 Accepted by: rgbig  
-Commits: LCM_Inventory c5f2bd39
+Commits: LCM_Inventory a4a3bf32
 
 ## Revision (operator 2027-01-01)
 
