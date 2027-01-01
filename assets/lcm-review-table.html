@@ -11,10 +11,11 @@
 <head>
 <meta charset="utf-8">
 <title>Review table</title>
+<link rel="stylesheet" href="/assets/StandardTableDisplay.css">
 <style>
   :root { --bg:#fff; --fg:#1b1f24; --line:#d0d7de; --soft:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --bad:#b42318; }
   :root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --line:#30363d; --soft:#161b22; --accent:#58a6ff; --ok:#3fb950; --bad:#ff7b72; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.4 system-ui, sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.4 "IBM Plex Sans", system-ui, sans-serif; }
   header { position:sticky; top:0; background:var(--soft); border-bottom:1px solid var(--line); padding:8px 12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; z-index:1; }
   header h1 { font-size:15px; margin:0; }
   .right { margin-left:auto; display:flex; gap:6px; }
@@ -45,6 +46,8 @@
     <button id="theme">Theme</button>
     <button onclick="window.print()">Print</button>
     <button id="refresh">Refresh</button>
+    <button id="help">? Help</button>
+    <button class="btn-back-nav" id="back">&#8592; Back</button>
   </span>
 </header>
 <div id="out" role="status"></div>
@@ -197,6 +200,8 @@ $('all').onchange = () => { shown().forEach(r => $('all').checked ? picked.add(r
 $('filter').oninput = draw;
 $('show').onchange = () => { localStorage.setItem('lcm_review_show', $('show').value); draw(); };
 $('refresh').onclick = load;
+$('help').onclick = () => alert('Mark rows with the letter buttons; tick rows to mark several. Show filters the rows. Documents opens the files of a row. Do asks the listening AI. Accept, Delete (withdraw) and Publish ask you with the Windows prompt. Close ends the table.');
+$('back').onclick = () => { location.href = '/home'; };
 $('publish').onclick = () => gated('publish', '');
 $('close').onclick = () => { if (data && confirm('Close the table?\n\n' + (data.plan.join('\n') || 'nothing to hand over'))) act('close', 'yes'); };
 load();

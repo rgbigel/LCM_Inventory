@@ -241,6 +241,11 @@ if ($isProductionSubmit -and -not $Plan) { foreach ($m in $open) { Assert-LcmRea
 $identities = @($members | ForEach-Object { [string]$_.crp_id })
 # BUG-513: the closing result is checked before anything changes
 if ($isProductionSubmit -and -not $Plan -and $open.Count -gt 0) { Invoke-LcmClosing -Action check -Items @($open | ForEach-Object { [string]$_.crp_id }) }
+# CRP-535 (RULE-REV-016): an AI caller needs the operator's confirmation at the screen.
+if ($isProductionSubmit -and -not $Plan -and $open.Count -gt 0) {
+    Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmOperatorConfirm.psm1')
+    Assert-LcmOperatorConfirmed -Text ('Accept and commit {0}' -f (@($open | ForEach-Object { [string]$_.crp_id }) -join ', ')) -Root $WorkspaceRoot
+}
 if (-not $Plan) { Assert-LcmBundleWritten $members }
 
 # CRP-386: the acceptance review (AR) needs a complete operator live review for items with a Live Test script

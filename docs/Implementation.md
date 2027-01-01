@@ -1235,6 +1235,12 @@ script: a review table is written to `data/tool_actions/`, stepped through with 
 carried out by `lcm_tool_actions.py apply --table <table> [--yes]`; `force` proceeds and leaves the references.
 Tests: `tests/test_lcm_tool_actions.py`, `src/do/page_routes_test.go`.
 
+## Operator confirmation for AI callers (CRP-535)
+
+`modules/LcmOperatorConfirm.psm1` is called by `Complete-Review.ps1` and `Invoke-LCM_Push.ps1` on the live tree; it asks`POST /review/confirm` of the daemon, which allows a caller without an AI agent on its chain and else asks by dialog and
+Windows prompt. Programs that write the ledger or run git themselves are not stopped. The review table page is the
+registered display `review_table` (route `/review_table?item=<CRP>`, CRP-534).
+
 ## Window placement: activate (CRP-533)
 
 `tools/Set-LcmWindowZone.py --activate` brings the placed window to the front through the daemon's `/foreground` with the

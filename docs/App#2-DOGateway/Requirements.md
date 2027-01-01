@@ -56,6 +56,8 @@ Callers rely on these statements. Each has a test (see Implementation).
   script, unless the caller proceeds explicitly.
 - **REQ-DO-015 (confirmed page actions, CRP-532)**: accept, delete (withdraw) and publish asked by a page MUST run only
   after the operator confirmed with the dialog and the Windows elevation prompt; the daemon runs the tool itself.
+- **REQ-DO-016 (confirm for AI callers, CRP-535)**: `/review/confirm` MUST allow a caller without an AI agent on its chain
+  and MUST ask the operator otherwise.
 - **REQ-DO-006 (daemon not running)**: before a call that needs the daemon, `do` MUST start it and send the call once. It
   MUST NOT run such a call locally instead.
 - **REQ-DO-007 (timeout)**: `-timeout` (default 30 s) never ends a `-sync` command by itself. Each time it passes, the

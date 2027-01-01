@@ -62,3 +62,32 @@ func TestReviewActRunsOnlyAfterConsent(t *testing.T) {
 		t.Errorf("confirmed: %d ran %v", code, ran)
 	}
 }
+
+func TestReviewConfirmAsksOnlyForAgents(t *testing.T) {
+	withoutActionLog(t)
+	oldHelper, oldAgents, oldPossible := startConsentHelper, agentsOnChain, reviewPossible
+	t.Cleanup(func() { startConsentHelper, agentsOnChain, reviewPossible = oldHelper, oldAgents, oldPossible })
+	reviewPossible = func() (bool, string) { return true, "" }
+	asked := 0
+	startConsentHelper = func(nonce, gitRoot string) error {
+		asked++
+		consentLock.Lock()
+		defer consentLock.Unlock()
+		consentPending[nonce].answer <- false
+		return nil
+	}
+	call := func() int {
+		rec := httptest.NewRecorder()
+		r := httptest.NewRequest(http.MethodPost, "/review/confirm", strings.NewReader(`{"text":"Complete CRP-1"}`))
+		handleReviewConfirm(rec, r.WithContext(context.WithValue(r.Context(), authContextKey{}, true)))
+		return rec.Code
+	}
+	agentsOnChain = func(string, string) ([]string, error) { return nil, nil }
+	if code := call(); code != http.StatusOK || asked != 0 {
+		t.Errorf("operator shell: %d asked %d", code, asked)
+	}
+	agentsOnChain = func(string, string) ([]string, error) { return []string{"agent"}, nil }
+	if code := call(); code != http.StatusForbidden || asked != 1 {
+		t.Errorf("agent refused: %d asked %d", code, asked)
+	}
+}

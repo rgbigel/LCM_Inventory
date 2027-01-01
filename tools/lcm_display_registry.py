@@ -119,6 +119,9 @@ SEED = [
     ('live_review', 'Live Review', 'ShowLiveReview', INV + 'tools/Show-LiveReview.py', None,
      'Show-LiveReview.py / SHOW_LIVE_REVIEW.html', ART + 'SHOW_LIVE_REVIEW.html', '/live_review,/livereview', None, 13,
      'hub', None, None, 1, 1),
+    ('review_table', 'Review Table', 'ShowReviewTable', INV + 'assets/lcm-review-table.html', None,
+     'static / lcm-review-table.html', INV + 'assets/lcm-review-table.html', '/review_table', None, 15,
+     'hub', None, None, 0, 0),
 ]
 
 # CRP-411: home number <group>-<position> of a display (operator 2026-12-26). A number is assigned once, stays with
@@ -127,7 +130,7 @@ SEED = [
 NUMBERS = {
     'home': (0, 0), 'data_design': (1, 0), 'tools': (1, 1), 'hub': (1, 2), 'rules': (1, 3), 'tool_intents': (1, 4),
     'atoms': (1, 5), 'dates': (1, 6), 'strategies': (1, 7), 'inventory': (1, 8), 'readiness': (1, 9),
-    'failure-analysis': (1, 10), 'live_review': (1, 11), 'supervision': (2, 1), 'ha_inventory': (3, 1),
+    'failure-analysis': (1, 10), 'live_review': (1, 11), 'review_table': (1, 12), 'supervision': (2, 1), 'ha_inventory': (3, 1),
 }
 
 # CRP-382: views of the live displays, written where data_views is NULL (S2: hub, dates; S4: tool and strategy displays).

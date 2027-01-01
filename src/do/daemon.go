@@ -202,6 +202,7 @@ func RunDaemon(port int) error {
 	daemonMux.HandleFunc("/data/", handleData)                     // CRP-382 S2
 	daemonMux.HandleFunc("/control/execute", handleControlExecute) // CRP-266
 	daemonMux.HandleFunc("/review/act", handleReviewAct)           // CRP-532
+	daemonMux.HandleFunc("/review/confirm", handleReviewConfirm) // CRP-535
 	daemonMux.HandleFunc("/assets/", handleAssets)
 
 	// CRP-410: display routes come from the registry (registry.go); handleStatusOrPing serves them.

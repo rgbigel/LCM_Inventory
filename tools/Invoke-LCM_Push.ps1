@@ -130,6 +130,11 @@ if ($Help) {
 }
 
 $workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
+# CRP-535 (RULE-REV-016): an AI caller needs the operator's confirmation at the screen.
+if (-not $DryRun) {
+  Import-Module -Name (Join-Path $PSScriptRoot '..\modules\LcmOperatorConfirm.psm1')
+  Assert-LcmOperatorConfirmed -Text 'Publish: repositories leave this computer' -Root $workspaceRoot
+}
 $cmLogFile = Join-Path $workspaceRoot "LCM_Inventory\logs\cm_activity.log"
 $proposalsFile = Join-Path $workspaceRoot "LCM_Inventory\data\proposals\proposals.db"
 $eligibilityModule = Join-Path $workspaceRoot "LCM_Inventory\modules\LCM_PushEligibility.psm1"

@@ -108,3 +108,4 @@ than invent or infer, and avoid unnecessary complexity.
 - (2027-01-01) From CRP-504 via CRP-529: catalog build precedence over stored values; tools/Show-ToolIndex.ps1 calls the missing tools/Show-Tools.ps1; staged Tool Explorer edits live in one browser only.
 - (2027-01-01) From CRP-529, not run: the actions from the page itself; a real rename, archive, cleanup, short-name deletion or added option; apply on a real table.
 - (2027-01-01) From CRP-508: delete cmd\elsewhere.cmd after its Beyond Compare entry points elsewhere.
+- (2027-01-01) src/do/winutil.go IsProcessElevated passes a process id as a handle and always answers false; route.go uses it for CallerElevated (found in CRP-535).
