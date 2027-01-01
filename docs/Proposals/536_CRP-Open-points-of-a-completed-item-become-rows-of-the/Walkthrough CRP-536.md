@@ -12,3 +12,8 @@ Date: 2027-01-01 13:19:09
 Met by tests; the first real use is the completion of this item.
 
 Open points: rows are written after the commit and ride with the next one
+
+### Completion record
+Completed: 2027-01-01 13:21:25  
+Accepted by: rgbig  
+Commits: LCM_Inventory ab705908
