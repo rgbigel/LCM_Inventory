@@ -27,9 +27,9 @@ Date: 2027-01-01 12:20:24
 Open points: the browser test; long waits; other hosts.
 
 ### Completion record
-Completed: 2027-01-01 13:02:32  
+Completed: 2027-01-01 16:37:40  
 Accepted by: rgbig  
-Commits: LCM_Inventory 9dd760ce
+Commits: LCM_AI 4ab4410, LCM_Inventory d2a13f6a
 
 ## Revision (operator 2027-01-01)
 
