@@ -30,3 +30,9 @@ Open points: the browser test; long waits; other hosts.
 Completed: 2027-01-01 13:02:32  
 Accepted by: rgbig  
 Commits: LCM_Inventory 9dd760ce
+
+## Revision (operator 2027-01-01)
+
+- A row with an own review table says "waiting for you: n of m decided" and links to it; the request line reads
+  answered and shows the latest only. Test added; not seen in a browser by the operator.
+- "Look closer" asks the AI at once (operator: it must not wait); row 4 of CRP-516 answered by hand.

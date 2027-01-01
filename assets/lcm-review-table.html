@@ -52,6 +52,7 @@
   main th select { font-weight: 400; max-width: 100%; margin-top: 2px; }
   .pending { color: var(--warning); font-weight: 600; }
   .muted { color: var(--text-muted); }
+  a { color: var(--accent); }
   
 </style>
 </head>
@@ -254,8 +255,15 @@ function draw() {
       button.disabled = data.closed;
       button.onclick = () => mark(letter, [row.n]);
     }
-    for (const request of data.requests.filter(q => q.row === row.n)) {
-      element('div', 'do: ' + request.status + (request.answer ? ' - ' + request.answer : ''), more).className = 'muted';
+    // the latest request only: "answered" says the AI replied, not that the work is done
+    for (const request of data.requests.filter(q => q.row === row.n || (q.rows || []).includes(row.n)).slice(-1)) {
+      element('div', 'request ' + request.status + (request.answer ? ': ' + request.answer : ''), more).className = 'muted';
+    }
+    if (row.sub) {
+      const own = element('div', 'waiting for you: ' + row.sub.decided + ' of ' + row.sub.total + ' decided  ', about);
+      const open = element('a', 'Open table', own);
+      open.href = '/review_table?item=' + encodeURIComponent(row.sub.item);
+      open.target = '_blank';
     }
   }
   bulk();

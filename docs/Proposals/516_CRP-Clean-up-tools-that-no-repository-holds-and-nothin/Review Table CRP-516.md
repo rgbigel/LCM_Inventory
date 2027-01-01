@@ -9,10 +9,10 @@ Dispositions: **K** keep - **X** archive - **C** look closer
 
 | # | Tool | Launchers | Named in | What | File | Sugg. | Decision |
 |:--|:--|:--|:--|:--|:--|:--|:--|
-| 1 | Absorb-LcmContextRemark.ps1 | AbsorbLcmContextRemark |  | Absorb-LcmContextRemark execution tool. | LCM_Inventory/tools/Absorb-LcmContextRemark.ps1 |  |  |
-| 2 | Archive-Conversations.ps1 | ArchiveConversations |  | Archive-Conversations execution tool. | LCM_Inventory/tools/Archive-Conversations.ps1 |  |  |
-| 3 | Complete-ToolDocumentation.ps1 | CompleteToolDocumentation |  | Complete-ToolDocumentation execution tool. | LCM_Inventory/tools/Complete-ToolDocumentation.ps1 |  |  |
-| 4 | ConvertTo-WorkspaceUtf8.ps1 | ConvertToWorkspaceUtf8 |  | ConvertTo-WorkspaceUtf8 execution tool. | LCM_Inventory/tools/ConvertTo-WorkspaceUtf8.ps1 |  |  |
+| 1 | Absorb-LcmContextRemark.ps1 | AbsorbLcmContextRemark |  | Absorb-LcmContextRemark execution tool. | LCM_Inventory/tools/Absorb-LcmContextRemark.ps1 |  | X |
+| 2 | Archive-Conversations.ps1 | ArchiveConversations |  | Archive-Conversations execution tool. | LCM_Inventory/tools/Archive-Conversations.ps1 |  | K |
+| 3 | Complete-ToolDocumentation.ps1 | CompleteToolDocumentation |  | Complete-ToolDocumentation execution tool. | LCM_Inventory/tools/Complete-ToolDocumentation.ps1 |  | K |
+| 4 | ConvertTo-WorkspaceUtf8.ps1 | ConvertToWorkspaceUtf8 |  | ConvertTo-WorkspaceUtf8 execution tool. | LCM_Inventory/tools/ConvertTo-WorkspaceUtf8.ps1 |  | C |
 | 5 | Disable-WakeDevices.ps1 | DisableWakeDevices |  | Disable-WakeDevices execution tool. | LCM_Inventory/tools/Disable-WakeDevices.ps1 |  |  |
 | 6 | Export-LcmKnowledgeBase.ps1 | ExportLcmKnowledgeBase |  | Export-LcmKnowledgeBase execution tool. | LCM_Inventory/tools/Export-LcmKnowledgeBase.ps1 |  |  |
 | 7 | Find-ChangeRequest.ps1 | FindChangeRequest |  | Find-ChangeRequest execution tool. | LCM_Inventory/tools/Find-ChangeRequest.ps1 |  |  |

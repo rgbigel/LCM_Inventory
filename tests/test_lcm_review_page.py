@@ -110,6 +110,23 @@ class ReviewPageTest(unittest.TestCase):
         self.assertEqual(page.state('CRP-900', self.root)['rows'][0]['decision'], 'X')
         self.assertTrue(page.state('CRP-900', self.root)['closable'])
 
+    def test_a_row_names_the_open_table_of_its_item(self):
+        bundle = self.root / 'LCM_Inventory/docs/Proposals/901_CRP-y'
+        bundle.mkdir()
+        (bundle / 'Review Table CRP-901.md').write_text('| # | Tool | Decision |\n|:--|:--|:--|\n| 1 | a | K |\n| 2 | b |  |\n', encoding='utf-8', newline='\n')
+        rows = page.state('CRP-900', self.root)['rows']
+        self.assertEqual(rows[0]['sub'], {'item': 'CRP-901', 'total': 2, 'decided': 1})
+        self.assertIsNone(rows[1]['sub'])
+
+    def test_look_closer_is_asked_at_once(self):
+        table = self.root / 'LCM_Inventory/docs/Proposals/900_CRP-x/Review Table CRP-900.md'
+        table.write_text('Dispositions: **K** keep - **C** look closer\n\n| # | Tool | File | Decision |\n|:--|:--|:--|:--|\n| 1 | a.ps1 | x/a.ps1 |  |\n', encoding='utf-8', newline='\n')
+        page.listening = lambda root, now=None: True
+        self.addCleanup(setattr, page, 'listening', listening)
+        page.act('CRP-900', 'mark', 'c 1', self.root)
+        request = waiter.wait(self.root, 5, 0.1)
+        self.assertEqual((request['action'], request['rows'], request['target']), ('look', [1], 'x/a.ps1'))
+
     def test_close_needs_every_decision(self):
         with self.assertRaises(page.Refused):
             page.act('CRP-900', 'close', 'yes', self.root)

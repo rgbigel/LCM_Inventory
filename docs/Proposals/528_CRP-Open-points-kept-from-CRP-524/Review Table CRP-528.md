@@ -26,7 +26,7 @@ Dispositions: **D** do it - **K** keep open - **X** drop (withdraw)
 | 16 |  | Retire the lettered questions at the end of chat replies once rows in this table work (operator 2027-01-01; needs a change of RULE-INV-024) |  |  | CRP-536 |  | K |
 | 17 |  | rows are written after the commit and ride with the next one |  |  | CRP-536 |  | done: dropped |
 | 18 |  | RULE-DSP-001 / 003 name a slate top bar, the displays theme the whole tab: align the rule wording |  |  | CRP-537 |  | done: rule wording aligned (CRP-537) |
-| 19 |  | Implement has not been run on the real page |  |  | CRP-537 |  |  |
-| 20 |  | Show open leaves out an X row that is not complete, so Implement misses it. Decide: D include every not-complete row in open, K leave it |  |  | BUG-539 |  |  |
-| 21 |  | Implement on the tool table would mark X rows done without archiving anything. Decide: D fix before you use it there, K leave it |  |  | CRP-516 |  |  |
-| 22 |  | A second review table can reuse the tab of the first (LCM Display Tabs matches by path, not by item). Decide: D one tab per table, K leave it |  |  | CRP-532 |  |  |
+| 19 |  | Implement has not been run on the real page |  |  | CRP-537 |  | done: Implement was run on the real page |
+| 20 |  | Show open leaves out an X row that is not complete, so Implement misses it. Decide: D include every not-complete row in open, K leave it |  |  | BUG-539 |  | done: fixed in BUG-539 |
+| 21 |  | Implement on the tool table would mark X rows done without archiving anything. Decide: D fix before you use it there, K leave it |  |  | CRP-516 |  | done: fixed in BUG-539 |
+| 22 |  | A second review table can reuse the tab of the first (LCM Display Tabs matches by path, not by item). Decide: D one tab per table, K leave it |  |  | CRP-532 |  | done: fixed in BUG-539 |

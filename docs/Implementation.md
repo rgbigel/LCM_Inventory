@@ -1279,6 +1279,12 @@ A decision can be changed until it is done. Implement skips lines marked B or H 
 bypassed to be decided and done. The header shows "Listen: off" while no AI host waits (`lcm_review_wait.py`, started
 at GoodMorning and again after every request).
 
+A row whose open item has its own review table says how many rows are decided and links to it; a row's latest
+request reads waiting, taken or answered.
+
+A letter that means "look closer" in its table asks the listening AI at once (request `look`); the answer shows on
+the row.
+
 Documents opens the files in the preview window and raises it through the daemon's `/foreground` (`raise_window`),
 because the data service runs in the background. Reset also sets Show to all and clears the heading and text filters. Opened by its route, the page compares the daemon's
 `lcm-presentation-revision` every 5 s and reloads itself when its file changed, keeping Show and the filters.

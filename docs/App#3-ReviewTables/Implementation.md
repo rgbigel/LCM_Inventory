@@ -35,6 +35,8 @@ The ShowCM action is `openReviewTable` in `assets/CM_CONTROL_HUB.html`.
 | REQ-RT-018 Reset | test_lcm_review_page.py (test_marks_are_independent_and_leave_the_decisions); filters by hand |
 | REQ-RT-019 work lists and tabs | test_lcm_review_page.py (test_a_tool_row_is_left_for_after_closing); tabs by hand |
 | REQ-RT-020 self-reload | (run by hand: change the page while it is open) |
+| REQ-RT-021 next step on a row | test_lcm_review_page.py (test_a_row_names_the_open_table_of_its_item) |
+| REQ-RT-022 look closer | test_lcm_review_page.py (test_look_closer_is_asked_at_once) |
 | REQ-RT-017 documents in view | test_lcm_review_page.py (test_documents_raises_the_preview_window) |
 | REQ-RT-016 line choices | test_lcm_review_page.py (test_marks_are_independent_and_leave_the_decisions, test_a_hidden_line_is_not_processed_and_unhide_clears_only_h) |
 | REQ-RT-015 Implement | test_lcm_review_page.py (test_implement_asks_for_shown_d_rows_and_close_waits) |

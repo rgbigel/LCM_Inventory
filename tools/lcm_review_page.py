@@ -62,7 +62,7 @@ def requests_of(item, root):
         result = path.with_suffix('.result')
         request['status'] = 'waiting' if path.suffix == '.json' else 'taken'
         if result.is_file():
-            request.update(status='done', answer=result.read_text(encoding='utf-8').strip())
+            request.update(status='answered', answer=result.read_text(encoding='utf-8').strip())
         found.append(request)
     return found[-10:]
 
@@ -73,6 +73,18 @@ def raise_window(title):
     zone = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(zone)
     return zone.activate(title)
+
+
+def own_table(row, row_state, current, root):
+    """{item, decided, total} of the review table of the row's item, while that item is open; else None."""
+    item = str(row.get('Item') or '').upper()
+    if item == current or not ITEM_RE.match(item) or row_state in ('completed', 'pushed', 'withdrawn'):
+        return None
+    try:
+        table = table_of(item, root)
+    except Refused:
+        return None
+    return {'item': item, 'total': len(table.rows), 'decided': len(table.rows) - len(table.undecided())}
 
 
 def repositories(text, root):
@@ -180,7 +192,7 @@ def write_request(root, table, action, rows):
     item = table.path.stem.split()[-1]
     request = {'id': 'page-{0:%Y%m%d%H%M%S%f}'.format(now), 'action': action, 'table': item, 'item': item,
                'row': rows[0][0], 'rows': [n for n, _ in rows],
-               'target': ', '.join(r.get('Item') or r.get('What', '') for _, r in rows),
+               'target': ', '.join(r.get('Item') or r.get('File') or r.get('What', '') for _, r in rows),
                'written': '{0:%Y-%m-%d %H:%M:%S}'.format(now)}
     temporary = folder / (request['id'] + '.tmp')
     temporary.write_text(json.dumps(request), encoding='utf-8')
@@ -199,6 +211,7 @@ def state(item, root=stepper.WORKSPACE_ROOT):
                      'suggestion': table.suggestion(number), 'decision': row['Decision'],
                      'pending': pending(row, stepper.state_of(row, states)),
                      'item': row.get('Item', ''),
+                     'sub': own_table(row, stepper.state_of(row, states), str(item).upper(), root),
                      'repos': repositories(row.get('Item') or row.get('From'), root), 'documents': bool(stepper.row_documents(table, number, root))})
     return {'item': str(item).upper(), 'file': table.path.name, 'rows': rows, 'closed': table.is_closed(),
             'listening': listening(root), 'closable': not table.is_closed() and not unfinished(table, root), 'requests': requests_of(str(item).upper(), root), 'plan': table.plan()}
@@ -269,6 +282,12 @@ def act(item, action, value, root=stepper.WORKSPACE_ROOT):
                 raise Refused('{0} is no choice of row {1}; nothing was changed'.format(letter, number))
         for number in rows:
             table.decide(number, letter, note)
+        look = [(n, table.row(n)) for n in rows if table.choices(n).get(letter) == 'look closer']
+        if look:  # answered at once, not kept for later (operator 2027-01-01)
+            if not listening(root):
+                return {'message': 'Marked, but no AI is listening: type "listen" in the chat to get the closer look.'}
+            write_request(root, table, 'look', look)
+            return {'message': 'Asked the AI for a closer look; the answer appears on the row.'}
         return {'message': '{0} row(s) marked.'.format(len(rows))}
     if action == 'do':
         row = table.row(rows[0])
