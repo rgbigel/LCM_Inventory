@@ -13,3 +13,15 @@ Date: 2026-12-29 18:34:36
 - Pester (DotIntegrity, ToolPermissionLevels, ToolValidation, TrampolineBanner): 12 passed, 0 failed.
 - Parse of SystemConfiguration/tools and General_Tools/tools: 0 errors. SystemConfiguration/Source is gone.
 - DoT integrity: 0 dangling; without gateway list 3 unowned (RenameProposal, run, ShowCrpDates), all catalog rows of type Gateway, so 0 unowned.
+
+## Closing
+
+### Result
+
+1. DoT integrity 0 dangling, 0 unowned: met (2026-12-30; three gateway rows are catalog entries).
+2. Former launcher names resolve or are listed as retired: met (16 listed above).
+3. tools.sql dump before the change: not recorded in this Walkthrough.
+4. Parse gate for moved and edited scripts: met (0 errors, 2026-12-30).
+
+Open points: none new. The 75 atom rows under the former Source folder are archived history. Accepted by the operator
+on 2027-01-01 against this record; the BCR baseline is newer than the change.
