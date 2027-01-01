@@ -8,12 +8,17 @@
            Automatically purges orphaned or stale symlinks, and keeps LCM_Inventory/Cmd/ trampolines synchronized.
            Zero static precompiled tables — fully dynamic, self-healing, and 100% catalog-driven.
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
-  Path: General_Tools\Sync-ToolSymlinks.ps1
+  Path: LCM_Inventory/tools/Sync-ToolSymlinks.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 11.0.0
-  Date: 2026-12-30 19:58:10
+  Version: 11.0.1
+  Date: 2027-01-01 21:10:00
+  Implementation Choices (BUG, operator 2027-01-01): the links are made in General_Tools (they were made in
+  LCM_Inventory/tools), with relative targets; a file that is not a link is never replaced, and only links
+  pointing below the git root are removed. -DryRun changes nothing (replaces -WhatIf, RULE-PS-024).
 .PARAMETER Force
   Overwrites or replaces existing symbolic links without confirmation.
+.PARAMETER DryRun
+  Logs what would be linked and removed; changes nothing.
 .PARAMETER ShowAll
   Displays detailed diagnostic inspection for every evaluated link.
 .PARAMETER LogFile
@@ -28,9 +33,10 @@
   pwsh tools/Sync-ToolSymlinks.ps1 -ShowAll
 #>
 
-[CmdletBinding(SupportsShouldProcess)]
+[CmdletBinding()]
 param(
   [switch]$Force,
+  [switch]$DryRun,
   [switch]$ShowAll,
   [string]$LogFile = "",
   [Alias('h', '?')]
@@ -55,11 +61,12 @@ if ($Help) {
   Write-Host "  NTFS symbolic links directly into $([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))\General_Tools for instant shell access."
   Write-Host ""
   Write-Host "USAGE:" -ForegroundColor Yellow
-  Write-Host "  SyncSymlinks [-Force] [-ShowAll] [-h]"
+  Write-Host "  SyncSymlinks [-Force] [-DryRun] [-ShowAll] [-h]"
   Write-Host "  pwsh tools/Sync-ToolSymlinks.ps1 [-Force] [-ShowAll] [-LogFile <path>] [-h]"
   Write-Host ""
   Write-Host "PARAMETERS:" -ForegroundColor Yellow
   Write-Host "  -Force         : Forces re-creation of all symbolic links."
+  Write-Host "  -DryRun        : Reports links to make and remove; changes nothing."
   Write-Host "  -ShowAll       : Exposes verbose evaluation logs for every link target."
   Write-Host "  -LogFile <str> : Custom log file destination."
   Write-Host "  -h, -Help, -?  : Displays this comprehensive parameter reference."
@@ -77,7 +84,7 @@ if ($Help) {
 $workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $inventoryRoot = Join-Path $workspaceRoot 'LCM_Inventory'
 $internalDir = Join-Path $inventoryRoot 'tools'
-$linksDir = Join-Path $inventoryRoot 'tools'
+$linksDir = Join-Path $workspaceRoot 'General_Tools'
 $modulesDir = Join-Path $inventoryRoot 'modules'
 $logDir = Join-Path $inventoryRoot 'data\logs\lcm'
 $configDir = Join-Path $inventoryRoot 'config'
@@ -115,10 +122,10 @@ if (Test-Path -LiteralPath $modulePath) {
 
 if (-not $catalogData -or $catalogData.Count -eq 0) {
   Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Error: Unable to load tool catalog data. Running Update-ToolCatalog..." -Level WARN
-  $updateScript = Join-Path $toolsDir 'Update-ToolCatalog.ps1'
+  $updateScript = Join-Path $internalDir 'Update-ToolCatalog.ps1'
   if (Test-Path -LiteralPath $updateScript) {
     & $updateScript -Silent
-    $catalogData = (Get-LcmToolCatalogData).Catalog  # CRP-358: tools.db
+    $catalogData = (Get-LcmToolCatalogData -ToolsDir $internalDir).Catalog  # CRP-358: tools.db
   }
 }
 
@@ -140,75 +147,67 @@ try {
   foreach ($tool in $catalogData) {
     if ([string]::IsNullOrWhiteSpace($tool.RelativePath) -or [string]::IsNullOrWhiteSpace($tool.Name)) { continue }
 
-    $targetFullPath = Join-Path $workspaceRoot $tool.RelativePath
+    $targetFullPath = [System.IO.Path]::GetFullPath((Join-Path $workspaceRoot $tool.RelativePath))
     $linkPath = Join-Path $linksDir $tool.Name
-    $nativePath = Join-Path $internalDir $tool.Name
 
-    # Skip tools that natively reside in LCM_Inventory/tools directory (not symlinks)
-    if ($targetFullPath.ToLowerInvariant() -eq $nativePath.ToLowerInvariant()) {
-      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Native platform tool detected: $($tool.Name)" -Level DEBUG
+    # General_Tools' own tools need no link
+    if ($targetFullPath.StartsWith($linksDir + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) {
       continue
     }
-
     if (-not (Test-Path -LiteralPath $targetFullPath)) {
       Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Target does not exist on disk: $targetFullPath (skipping $($tool.Name))" -Level WARN
       continue
     }
+    if (-not $activeLinkNames.Add($tool.Name)) {
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Name used twice, first one linked: $($tool.Name) ($($tool.RelativePath))" -Level WARN
+      continue
+    }
 
-    $activeLinkNames.Add($tool.Name) | Out-Null
-
-    $needsCreation = $true
-    if (Test-Path -LiteralPath $linkPath) {
-      $item = Get-Item -LiteralPath $linkPath -Force
-      if ($item.LinkType -eq 'SymbolicLink') {
-        $currentTarget = $item.Target
-        if ($currentTarget -eq $targetFullPath -or $currentTarget -eq $tool.RelativePath) {
-          $needsCreation = $false
-          $skippedCount++
-          Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Verified existing link: $($tool.Name) -> $($tool.RelativePath)" -Level DEBUG
-        }
+    $relativeTarget = [System.IO.Path]::GetRelativePath($linksDir, $targetFullPath)
+    $item = Get-Item -LiteralPath $linkPath -Force -ErrorAction SilentlyContinue
+    if ($null -ne $item) {
+      if ($item.LinkType -ne 'SymbolicLink') {
+        Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Not a link, left as it is: $linkPath" -Level WARN
+        continue
       }
-      if ($needsCreation -and ($Force -or $item.LinkType -eq 'SymbolicLink')) {
-        Remove-Item -LiteralPath $linkPath -Force -ErrorAction SilentlyContinue
+      if (-not $Force -and $item.Target -eq $relativeTarget) {
+        $skippedCount++
+        continue
       }
     }
 
-    if ($needsCreation) {
-      if ($PSCmdlet.ShouldProcess($linkPath, "Create Symbolic Link -> $targetFullPath")) {
-        New-Item -ItemType SymbolicLink -Path $linkPath -Target $targetFullPath -Force | Out-Null
-        Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Linked: $($tool.Name) -> $($tool.RelativePath)" -Level ACTION
-        $createdCount++
-      }
+    if ($DryRun) {
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$true -Message "Would link: $($tool.Name) -> $relativeTarget" -Level ACTION
+    } else {
+      if ($null -ne $item) { $item.Delete() }
+      $null = [System.IO.File]::CreateSymbolicLink($linkPath, $relativeTarget)
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Linked: $($tool.Name) -> $($tool.RelativePath)" -Level ACTION
     }
+    $createdCount++
   }
 
   # ----------------------------------------------------------------------------
-  # 4. Clean up Orphaned Symlinks in LCM_Inventory/Cmd/
+  # 4. Remove orphaned links in General_Tools (only links into the git root)
   # ----------------------------------------------------------------------------
   $existingSymlinks = @(Get-ChildItem -LiteralPath $linksDir -File -Force | Where-Object { $_.LinkType -eq 'SymbolicLink' })
   foreach ($symlink in $existingSymlinks) {
-    $targetPath = $symlink.Target
-    $targetExists = $false
-    if ($targetPath) {
-      if (Test-Path -LiteralPath $targetPath) {
-        $targetExists = $true
-      } elseif (Test-Path -LiteralPath (Join-Path $workspaceRoot $targetPath)) {
-        $targetExists = $true
-      }
+    if ($activeLinkNames.Contains($symlink.Name)) { continue }
+    $targetPath = [System.IO.Path]::GetFullPath([string]$symlink.Target, $linksDir)
+    if (-not $targetPath.StartsWith($workspaceRoot.TrimEnd('\') + '\', [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+    if ($DryRun) {
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$true -Message "Would remove: $($symlink.Name) (Target: $targetPath)" -Level ACTION
+    } else {
+      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Removing orphaned link: $($symlink.Name) (Target: $targetPath)" -Level ACTION
+      $symlink.Delete()
     }
-
-    if (-not $targetExists -or -not $activeLinkNames.Contains($symlink.Name)) {
-      Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Purging orphaned/stale symlink: $($symlink.Name) (Target: $targetPath)" -Level ACTION
-      Remove-Item -LiteralPath $symlink.FullName -Force -ErrorAction SilentlyContinue
-      $purgedCount++
-    }
+    $purgedCount++
   }
 
   # ----------------------------------------------------------------------------
   # 5. Synchronize LCM_Inventory/Cmd/ Short-Name Trampolines
   # ----------------------------------------------------------------------------
   $updateScript = Join-Path $internalDir 'Update-ToolCatalog.ps1'
-  if (Test-Path -LiteralPath $updateScript) {
+  if (-not $DryRun -and (Test-Path -LiteralPath $updateScript)) {
     Write-LogMessage -LogFile $script:ActiveLogFile -HostStyle Marks -ShowDetails:$script:ShowDetails -Message "Synchronizing LCM_Inventory/Cmd/ command trampolines and catalog metadata..." -Level ACTION
     & $updateScript -Silent
   }

@@ -45,13 +45,13 @@ Dispositions: **K** keep - **X** archive - **C** look closer
 | 34 | Set-OneDriveGitExclusions.ps1 | SetOneDriveGitExclusions |  | Set-OneDriveGitExclusions execution tool. | LCM_Inventory/tools/Set-OneDriveGitExclusions.ps1 |  |  | X |
 | 35 | Show-LcmAnalysisViewer.ps1 | ShowLcmAnalysisViewer |  | Show-LcmAnalysisViewer execution tool. | LCM_Inventory/tools/Show-LcmAnalysisViewer.ps1 |  |  | K |
 | 36 | Show-Repos.ps1 | ShowRepos |  | Show-Repos execution tool. | LCM_Inventory/tools/Show-Repos.ps1 |  |  | K |
-| 37 | Start-RemoteBridge.ps1 | StartRemoteBridge |  | Start-RemoteBridge execution tool. | LCM_Inventory/tools/Start-RemoteBridge.ps1 |  |  |  |
-| 38 | Stop-StuckGitProcess.ps1 | StopStuckGitProcess |  | Stop-StuckGitProcess execution tool. | LCM_Inventory/tools/Stop-StuckGitProcess.ps1 |  |  |  |
-| 39 | Sync-LcmAppCatalog.ps1 | SyncLcmAppCatalog |  | Sync-LcmAppCatalog execution tool. | LCM_Inventory/tools/Sync-LcmAppCatalog.ps1 | K |  |  |
+| 37 | Start-RemoteBridge.ps1 | StartRemoteBridge |  | Start-RemoteBridge execution tool. | LCM_Inventory/tools/Start-RemoteBridge.ps1 |  |  | X |
+| 38 | Stop-StuckGitProcess.ps1 | StopStuckGitProcess |  | Stop-StuckGitProcess execution tool. | LCM_Inventory/tools/Stop-StuckGitProcess.ps1 |  |  | K |
+| 39 | Sync-LcmAppCatalog.ps1 | SyncLcmAppCatalog |  | Sync-LcmAppCatalog execution tool. | LCM_Inventory/tools/Sync-LcmAppCatalog.ps1 | K |  | K |
 | 40 | Sync-LcmCatalogMacros.ps1 | SyncLcmCatalogMacros |  | Sync-LcmCatalogMacros execution tool. | LCM_Inventory/tools/Sync-LcmCatalogMacros.ps1 |  |  | done: kept |
 | 41 | Sync-LcmModuleVersions.ps1 | SyncLcmModuleVersions |  | Sync-LcmModuleVersions execution tool. | LCM_Inventory/tools/Sync-LcmModuleVersions.ps1 |  |  | done: kept |
 | 42 | Sync-LcmToolCatalogDb.ps1 | SyncLcmToolCatalogDb |  | Sync-LcmToolCatalogDb execution tool. | LCM_Inventory/tools/Sync-LcmToolCatalogDb.ps1 | K |  |  |
-| 43 | Sync-ToolSymlinks.ps1 | SyncToolSymlinks |  | Sync-ToolSymlinks execution tool. | LCM_Inventory/tools/Sync-ToolSymlinks.ps1 |  |  |  |
+| 43 | Sync-ToolSymlinks.ps1 | SyncToolSymlinks |  | Sync-ToolSymlinks execution tool. | LCM_Inventory/tools/Sync-ToolSymlinks.ps1 |  |  | done: kept |
 | 44 | Test-DocumentationCompleteness.ps1 | TestDocumentationCompleteness |  | Test-DocumentationCompleteness execution tool. | LCM_Inventory/tools/Test-DocumentationCompleteness.ps1 |  |  | done: kept |
 | 45 | Test-LCM_Drift.ps1 | TestLCMDrift |  | Test-LCM_Drift execution tool. | LCM_Inventory/tools/Test-LCM_Drift.ps1 | K |  |  |
 | 46 | Test-LcmExternalToolDocumentation.ps1 | TestLcmExternalToolDocumentation |  | Test-LcmExternalToolDocumentation execution tool. | LCM_Inventory/tools/Test-LcmExternalToolDocumentation.ps1 | K |  |  |

@@ -772,7 +772,7 @@ Other writers:
 | Writer | Effect |
 |:--|:--|
 | `tools/Create-LcmTool.ps1` 10.8.2 | scaffolds a new PowerShell tool (DOX header, StrictMode, `-h`, logging), its trampoline and, in a child repository, a symbolic link, then runs the catalog build |
-| `tools/Sync-ToolSymlinks.ps1` 10.8.2 | keeps symbolic links in `General_Tools` to the catalogued tools of child repositories and removes orphaned links |
+| `tools/Sync-ToolSymlinks.ps1` | keeps relative symbolic links in `General_Tools` to the catalogued tools of the other repositories; never replaces a file that is no link, removes only orphaned links into the git root; `-DryRun` changes nothing. Tests: `tests/Sync-ToolSymlinks.Tests.ps1` |
 | Tool Explorer (BUG-429) | edits (cell, bulk, NoExit) are staged in the browser and block the tool; Set posts the staged fields to the DO daemon `POST /sync_json`, which merges them field by field into `config/tool_catalog_overrides.json` (allowed fields, `Admin` 0 or 1, other entries kept; atomic write) and runs the catalog build with the explorer token; the page reports success only on status OK, else the reason, and the tool stays blocked; Revert is local |
 | DO daemon, `src/do/intentcalls.go` | every command run through `/execute` updates `call_count`, `last_called_at`, `last_duration_ms` of its intent through `Update-LcmToolIntentCall` (`record-call`); a full queue drops the statistic |
 
