@@ -24,3 +24,8 @@ Date: 2026-12-31 11:31:25
 4. Duplicate list carried out after operator approval: met.
 
 Open points: `cmd\elsewhere.cmd` waits for the Beyond Compare entry to be changed (carried to CRP-528).
+
+### Completion record
+Completed: 2027-01-01 09:56:36  
+Accepted by: rgbig  
+Commits: LCM_Inventory 8723ea29, SystemConfiguration 99043d25f6011bbddd7f83cfb6a94dd230f80ba0, OutlookVBAConversion 7c51176c621275517b8b3d22a35edd0258bd07d6
