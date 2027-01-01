@@ -11,9 +11,11 @@ of the AI (lcm_review_wait.py) takes; without a listening AI it is refused. Ther
 """
 
 import datetime
+import importlib.util
 import json
 import re
 import sqlite3
+from pathlib import Path
 
 import lcm_review_table as stepper
 from lcm_review_wait import folder_of
@@ -65,6 +67,14 @@ def requests_of(item, root):
     return found[-10:]
 
 
+def raise_window(title):
+    """Bring the window to the front through the DO daemon: a background service may not do that itself."""
+    spec = importlib.util.spec_from_file_location('window_zone', Path(__file__).with_name('Set-LcmWindowZone.py'))
+    zone = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(zone)
+    return zone.activate(title)
+
+
 def repositories(text, root):
     """The repositories an item or cohort affects, as far as the ledger and the specification tell."""
     match = re.search(r'(CRP|BUG|COH)-(\d+)', str(text or ''))
@@ -102,6 +112,8 @@ def due(row, item_state):
     """True while a D or X decision of a row has not been carried out."""
     if row['Decision'].startswith('done') or row['Decision'][:1] not in ('D', 'X'):
         return False
+    if not row.get('Item') and not row.get('From'):
+        return False  # a row of a work list (a tool): carried out after closing, never by Implement
     return item_state not in ('completed', 'pushed', 'withdrawn', 'rejected', 'superseded')
 
 
@@ -137,7 +149,7 @@ def unfinished(table, root):
     states = stepper.item_states(root)
     return [n for n in sorted(table.rows) if (not table.row(n)['Decision']
             or pending(table.row(n), stepper.state_of(table.row(n), states))
-            or (table.row(n)['Decision'].startswith('K') and not table.row(n).get('Item')))
+            or (table.row(n)['Decision'].startswith('K') and table.row(n).get('From') and not table.row(n).get('Item')))
             and 'B' not in table.row(n).get('Line', '')]
 
 
@@ -241,7 +253,9 @@ def act(item, action, value, root=stepper.WORKSPACE_ROOT):
         documents = stepper.row_documents(table, rows[0], root)
         if not documents or stepper.open_preview(documents, True) != 0:
             raise Refused('row {0} has no documents to open'.format(rows[0]))
-        return {'message': 'Opened the documents of row {0}.'.format(rows[0])}
+        front = raise_window('LCM Preview - {0} - '.format(documents[0].parent.name))
+        return {'message': 'Opened the documents of row {0}{1}.'.format(
+            rows[0], '' if front else '; the window may be behind this one')}
     if action == 'mark':
         letter = words[0].upper()
         note = words[2] if len(words) > 2 else ''

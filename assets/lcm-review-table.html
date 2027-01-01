@@ -165,8 +165,8 @@ function showOptions() {
 }
 
 function matches(row, show) {
-  if (show === 'open') return openRow(row);
-  if (show === 'unfinished') return unfinishedRow(row);
+  if (show === 'open') return row.pending || openRow(row);  // not complete is never out of sight
+  if (show === 'unfinished') return row.pending || unfinishedRow(row);
   if (show === 'undecided') return !row.decision;
   return true;
 }
@@ -301,12 +301,43 @@ $('implement').onclick = async () => {
 $('help').onclick = () => alert('Mark rows with the letter buttons; tick rows to mark several. Show filters the rows. Documents opens the files of a row. Do asks the listening AI. Accept, Delete (withdraw) and Publish ask you with the Windows prompt. Close ends the table.');
 $('back').onclick = () => { location.href = '/home'; };
 $('publish').onclick = () => act('publish_all', '');
-$('reset').onclick = () => act('reset_all', '');
+$('reset').onclick = async () => {
+  await act('reset_all', '');
+  $('show').value = 'all'; $('byState').value = ''; $('byDecision').value = ''; $('filter').value = '';
+  if (data) draw();
+};
 $('hidden').onclick = () => act('unhide_all', '');
 $('bypass').onclick = () => act('bypass_all', '');
 $('close').onclick = () => { if (data && confirm('Close the table?\n\n' + (data.plan.join('\n') || 'nothing to hand over'))) act('close', 'yes'); };
-load();
-setInterval(() => { if (document.visibilityState === 'visible' && !['INPUT', 'SELECT'].includes(document.activeElement.tagName)) load(); }, 5000);
+// The daemon stamps the page with a revision that changes with its file: a rebuilt page reloads itself and keeps the
+// view. It waits while the operator is typing or choosing.
+const revisionOf = text => (text.match(/name="lcm-presentation-revision" content="([^"]+)"/) || [])[1];
+const ownRevision = (document.querySelector('meta[name="lcm-presentation-revision"]') || {}).content;
+const VIEW = ['show', 'byState', 'byDecision', 'filter', 'note'];
+const kept = JSON.parse(sessionStorage.getItem('lcm_review_view') || 'null');
+sessionStorage.removeItem('lcm_review_view');
+
+async function reloadWhenRebuilt() {
+  if (!ownRevision) return;
+  try {
+    const now = revisionOf(await (await fetch(location.href, { cache: 'no-store' })).text());
+    if (now && now !== ownRevision) {
+      sessionStorage.setItem('lcm_review_view', JSON.stringify(VIEW.map(id => $(id).value)));
+      location.reload();
+    }
+  } catch (error) { /* the daemon restarts: try again at the next turn */ }
+}
+
+load().then(() => {
+  if (!kept) return;
+  VIEW.forEach((id, index) => { $(id).value = kept[index]; });
+  draw();
+});
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+  reloadWhenRebuilt();
+  load();
+}, 5000);
 </script>
 </body>
 </html>

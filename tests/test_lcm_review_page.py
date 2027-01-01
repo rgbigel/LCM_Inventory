@@ -92,6 +92,24 @@ class ReviewPageTest(unittest.TestCase):
         act('unhide_all')
         self.assertEqual(page.state('CRP-900', self.root)['rows'][0]['line'], 'P')
 
+    def test_documents_raises_the_preview_window(self):
+        (self.root / 'LCM_Inventory/docs/Proposals/901_CRP-y').mkdir()
+        (self.root / 'LCM_Inventory/docs/Proposals/901_CRP-y/Specification CRP-901.md').write_text('x', encoding='utf-8')
+        raised = []
+        for owner, name, value in ((page.stepper, 'open_preview', lambda *a: 0), (page, 'raise_window', lambda t: raised.append(t) or True)):
+            self.addCleanup(setattr, owner, name, getattr(owner, name))
+            setattr(owner, name, value)
+        page.act('CRP-900', 'documents', '1', self.root)
+        self.assertEqual(raised, ['LCM Preview - 901_CRP-y - '])
+
+    def test_a_tool_row_is_left_for_after_closing(self):
+        table = self.root / 'LCM_Inventory/docs/Proposals/900_CRP-x/Review Table CRP-900.md'
+        table.write_text('| # | Tool | Decision |\n|:--|:--|:--|\n| 1 | a.ps1 | X |\n| 2 | b.ps1 | K |\n', encoding='utf-8', newline='\n')
+        self.assertFalse(any(r['pending'] for r in page.state('CRP-900', self.root)['rows']))
+        page.act('CRP-900', 'implement', '1', self.root)
+        self.assertEqual(page.state('CRP-900', self.root)['rows'][0]['decision'], 'X')
+        self.assertTrue(page.state('CRP-900', self.root)['closable'])
+
     def test_close_needs_every_decision(self):
         with self.assertRaises(page.Refused):
             page.act('CRP-900', 'close', 'yes', self.root)

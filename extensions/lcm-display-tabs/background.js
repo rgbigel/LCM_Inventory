@@ -4,14 +4,14 @@
            already open LCM standard display tab to the front when a local tool asks for it.
   Path: LCM_Inventory/extensions/lcm-display-tabs/background.js
   Authors: Rolf, Claude
-  Version: 11.0.1
-  Date: 2026-12-30 18:56:14
+  Version: 11.0.2
+  Date: 2027-01-01 16:10:00
   Implementation Choices (BUG-499): match patterns carry no port, Firefox-based browsers reject one; the port is
   checked in the code, so only tabs of the daemon port are read or changed.
   Implementation Choices (CRP-414, operator 2026-12-20: daemon endpoint): GET /ext/poll with the header X-LCM-Ext
   (the daemon's only extension route; GET passes its browser guard without an exception); the result of a request
   rides on the next poll (done, found, title). A display matches by host and path (/ and /home are one display);
-  when the asked URL differs (query, hash) the existing tab loads it. Only tabs of http://127.0.0.1:9876/ (and
+  when the asked URL differs (query, hash) the existing tab loads it; review tables also match by item (BUG-539). Only tabs of http://127.0.0.1:9876/ (and
   localhost) are read or changed. The tab title is reported after the load, so the daemon can raise the browser
   window by its title (Windows does not let a browser raise itself from the background).
   Implementation Choices (CRP-414, operator 2026-12-20: Edge too): one script for both builds. Firefox-based
@@ -36,6 +36,8 @@ function displayKey(raw) {
   const u = new URL(raw);
   let path = u.pathname.replace(/\/+$/, '').toLowerCase();
   if (path === '' || path === '/home') path = '/home';
+  // a review table page shows one item: each item is its own display (BUG-539)
+  if (path.endsWith('review_table') || path.endsWith('review-table.html')) path += '?item=' + (u.searchParams.get('item') || '').toUpperCase();
   return u.port + path;
 }
 

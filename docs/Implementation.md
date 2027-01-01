@@ -1279,6 +1279,10 @@ A decision can be changed until it is done. Implement skips lines marked B or H 
 bypassed to be decided and done. The header shows "Listen: off" while no AI host waits (`lcm_review_wait.py`, started
 at GoodMorning and again after every request).
 
+Documents opens the files in the preview window and raises it through the daemon's `/foreground` (`raise_window`),
+because the data service runs in the background. Reset also sets Show to all and clears the heading and text filters. Opened by its route, the page compares the daemon's
+`lcm-presentation-revision` every 5 s and reloads itself when its file changed, keeping Show and the filters.
+
 ## Open points as rows (CRP-536)
 
 `tools/lcm_open_rows.py --item <CRP>...` is called by `Complete-Review.ps1` after the closing record: each part of the
