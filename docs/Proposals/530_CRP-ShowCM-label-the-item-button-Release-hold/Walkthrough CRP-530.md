@@ -11,3 +11,8 @@ Date: 2027-01-01 09:57:04
 
 Met by the text change: the button reads "Resume" and dispatches the same action for held items only.
 Open points: not tried in the browser.
+
+### Completion record
+Completed: 2027-01-01 10:04:54  
+Accepted by: rgbig  
+Commits: LCM_Inventory 56c359cf

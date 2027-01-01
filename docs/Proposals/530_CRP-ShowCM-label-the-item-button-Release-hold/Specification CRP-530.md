@@ -5,7 +5,7 @@ Purpose: ShowCM: label the item button Resume
 Path: LCM_Inventory/docs/Proposals/530_CRP-ShowCM-label-the-item-button-Release-hold/Specification CRP-530.md  
 Authors: Claude (Anthropic)  
 Version: 11.0  
-Status: In Review  
+Status: Completed  
 Date: 2027-01-01 09:57:04
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: Claude (Anthropic)
 Date: 2027-01-01 09:57:04
-Status: In Review
-Plan-State: in_review
-Progress-State: verification
+Status: Completed
+Plan-State: completed
+Progress-State: completed
 Priority: 3
 App-ID: None
 ```
