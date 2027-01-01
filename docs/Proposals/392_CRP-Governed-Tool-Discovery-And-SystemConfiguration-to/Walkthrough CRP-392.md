@@ -25,3 +25,8 @@ Date: 2026-12-29 18:34:36
 
 Open points: none new. The 75 atom rows under the former Source folder are archived history. Accepted by the operator
 on 2027-01-01 against this record; the BCR baseline is newer than the change.
+
+### Completion record
+Completed: 2027-01-01 09:32:55  
+Accepted by: rgbig  
+Commits: LCM_AI 2bd3831, LCM_Inventory 5a534b60
