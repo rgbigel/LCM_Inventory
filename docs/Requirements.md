@@ -39,6 +39,8 @@ Date: 2026-12-29 18:45:17
 ### REQ-WINV-001: Review Gate Enforcement (`RULE-REV-001`)
 - No automated tool or AI assistant `MAY` commit changes to Git repositories without explicit operator visual review through the Macrium BCR flow (`Invoke-MacriumBcrReview.ps1` and the Beyond Compare 5 `_LCM` profile).
 - Direct invocation of `git commit` outside the review runner is strictly prohibited during interactive development.
+- The Tool Explorer's Rename and Archive `MUST NOT` change anything while something refers to the script, unless the
+  operator proceeds explicitly; the references `MUST` be decidable one by one (CRP-529).
 - GoodNight `MUST` correct statements of the current LCM version in the session continuity files that differ from
   `LCM_AI/.agents/version.json`, before its checkpoint commit (BUG-526).
 - Checkpoint commits (`RULE-REV-001` item 7, CRP-406 revision 1) are no review action: GoodNight and the push bookkeeping commit record the disk state of every repository with changes, `MUST` declare themselves to the hook (`LCM_COMMIT_KIND=checkpoint`) instead of skipping hooks, and `MUST NOT` change lifecycle state, review status or versions.

@@ -4,9 +4,9 @@ Module: docs/App#2-DOGateway/Implementation.md
 Purpose: Modules, routines and tests of the DO gateway.  
 Path: LCM_Inventory/docs/App#2-DOGateway/Implementation.md  
 Authors: Rolf, Claude  
-Version: 11.0.0  
+Version: 11.0.1  
 Status: Authoritative  
-Date: 2026-12-30 20:11:02
+Date: 2027-01-01 09:48:32
 
 ---
 
@@ -44,6 +44,7 @@ Date: 2026-12-30 20:11:02
 | REQ-DO-008 request | TestParseExecuteBodyHonoursActionOptions, TestParseExecuteBodyKeepsPlainExecuteRequest, TestParseExecuteBodyRejectsMissingCommand |
 | REQ-DO-009 answer | TestContractExitCodes |
 | REQ-DO-010 log | TestContractLog |
+| REQ-DO-014 Tool Explorer actions | TestToolActionRoutesRunTheTool, test_lcm_tool_actions.py |
 
 Elevation details: section 3.19.6 of the root [Implementation](../Implementation.md). The daemon routes that serve the
 display pages belong to App 1 (standard displays).

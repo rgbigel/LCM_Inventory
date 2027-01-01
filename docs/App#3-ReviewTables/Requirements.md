@@ -4,9 +4,9 @@ Module: docs/App#3-ReviewTables/Requirements.md
 Purpose: Binding contract of review tables and their stepper.  
 Path: LCM_Inventory/docs/App#3-ReviewTables/Requirements.md  
 Authors: Rolf, Claude  
-Version: 11.0.0  
+Version: 11.0.1  
 Status: Authoritative  
-Date: 2026-12-31 21:40:58
+Date: 2027-01-01 09:48:32
 
 ---
 
@@ -36,5 +36,9 @@ Authors of tables and users of the stepper rely on these statements. Each has a 
   table closes its window too (operator 2026-12-31).
 - **REQ-RT-009 (do at once)**: `do <item>` decides that item's row D, keeps its window, and the item is worked at once;
   stepping continues with `next` after it is completed (operator 2026-12-31).
+- **REQ-RT-011 (reference tables, CRP-529)**: a row with a `File` column opens that file; closing also hands over the
+  reference decisions (update, archive, leave).
+- **REQ-RT-012 (item states, CRP-529)**: a shown row and the list name each item's ledger state; a `State` column of the
+  table is brought up to date at every step (operator 2027-01-01, RULE-LCM-037).
 - **REQ-RT-010 (done work)**: a row decided D whose item is completed reads `done: completed <date>` at the next step
   and is not handed over again at close.

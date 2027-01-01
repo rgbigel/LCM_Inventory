@@ -5,8 +5,8 @@ Purpose: The tool behind "step <ID>" in the chat: show the next undecided row of
     column, check and record an answer, and show what closing hands over. It records decisions; it carries nothing out.
 Path: LCM_Inventory/tools/lcm_review_table.py
 Authors: Rolf, Claude
-Version: 11.0.0
-Date: 2026-12-31 22:30:00
+Version: 11.0.1
+Date: 2027-01-01 09:48:10
 Usage: lcm_review_table.py start|next|status|show --item <CRP-nnn> | --file <table.md>
        lcm_review_table.py answer "<answer>" --item <CRP-nnn>
 Answers: y (suggestion) | yes (the choice Y) | a letter | y 3-7 | d 4 note | w | n <row> | list | close | close yes
@@ -102,7 +102,7 @@ class Table:
         for number in sorted(self.rows):
             row = self.row(number)
             decision = row['Decision']
-            if decision[:1] not in ('D', 'C', 'H', 'X'):
+            if decision[:1] not in ('D', 'C', 'H', 'X', 'U', 'A', 'L'):
                 continue
             text = ' '.join(row.get(c, '') for c in ('Open point', 'What', 'Question', 'Suggestion', 'Name'))
             mark = '  <- deletes or removes' if DESTRUCTIVE.search(text + ' ' + decision) else ''
@@ -143,6 +143,42 @@ def completed_items(root=WORKSPACE_ROOT):
         connection.close()
 
 
+def item_states(root=WORKSPACE_ROOT):
+    """{item number: ledger state} of all items; empty when the ledger cannot be read."""
+    ledger = root / 'LCM_Inventory' / 'data' / 'proposals' / 'proposals.db'
+    if not ledger.is_file():
+        return {}
+    connection = sqlite3.connect('file:{0}?mode=ro'.format(ledger.as_posix()), uri=True)
+    try:
+        return {row[0]: str(row[1]) for row in connection.execute('SELECT id, state FROM proposals')}
+    finally:
+        connection.close()
+
+
+def state_of(row, states):
+    match = re.search(r'(\d{3,})', row.get('Item') or '')
+    return states.get(int(match.group(1)), '') if match else ''
+
+
+def refresh_states(path, states):
+    """Write the current ledger state into the table's "State" column, where it has one (CRP-529)."""
+    table = Table(path)
+    if 'State' not in table.header:
+        return
+    changed = False
+    for number in sorted(table.rows):
+        row = table.row(number)
+        state = state_of(row, states)
+        if state and row['State'] != state:
+            values = cells(table.lines[table.rows[number]])
+            values += [''] * (len(table.header) - len(values))
+            values[table.header.index('State')] = state
+            table.lines[table.rows[number]] = '| ' + ' | '.join(values) + ' |'
+            changed = True
+    if changed:
+        table.save()
+
+
 def mark_done(path, finished):
     """A row decided D whose item is completed says so, and closing no longer hands it over."""
     marked = []
@@ -161,7 +197,9 @@ def describe(table, number):
     row = table.row(number)
     lines = ['Row {0} of {1} ({2} undecided)'.format(number, len(table.rows), len(table.undecided()))]
     lines += ['  {0}: {1}'.format(name, value) for name, value in row.items()
-              if value and name not in ('#', 'Decision', 'Sugg.', 'Sugg', 'Choices')]
+              if value and name not in ('#', 'Decision', 'Sugg.', 'Sugg', 'Choices', 'State')]
+    state = state_of(row, item_states()) or row.get('State', '')
+    lines += ['  State: ' + state] if state else []
     lines += ['    {0}  {1}{2}'.format(letter, text, '   (suggested)' if letter == table.suggestion(number) else '')
               for letter, text in table.choices(number).items()]
     return lines
@@ -190,7 +228,8 @@ def respond(path, text):
                 return ['Row {0}: D, worked on now; "next" continues after it is completed.'.format(number)]
         return ['No row is about item {0}.'.format(now.group(1))]
     if word == 'list':
-        return ['{0:>3} {1:<10} {2}'.format(n, table.row(n)['Decision'] or '-',
+        states = item_states()
+        return ['{0:>3} {1:<10} {2:<12} {3}'.format(n, table.row(n)['Decision'] or '-', state_of(table.row(n), states),
                                             ' | '.join(list(table.row(n).values())[1:3])[:110]) for n in sorted(table.rows)]
     if re.match(r'^n\s+\d+$', word):
         number = int(word.split()[1])
@@ -233,6 +272,9 @@ def find_table(item, root=WORKSPACE_ROOT):
 def row_documents(table, number, root=WORKSPACE_ROOT):
     """The documents of the item a row is about (column Item, else From), in the order they are read."""
     row = table.row(number)
+    named = root / row['File'] if row.get('File') else None  # CRP-529: a reference row
+    if named and named.is_file():
+        return [named]
     match = re.search(r'(\d{3,})', row.get('Item') or row.get('From') or '')
     if not match:
         return []
@@ -304,6 +346,7 @@ def main(argv):
         return 1
     for number in mark_done(path, completed_items()):  # work done since the last step
         print('Row {0}: done, its item is completed.'.format(number))
+    refresh_states(path, item_states())
     table = Table(path)
     if args.action == 'status':
         print('{0}\nrows {1}, undecided {2}'.format(path, len(table.rows), len(table.undecided())))

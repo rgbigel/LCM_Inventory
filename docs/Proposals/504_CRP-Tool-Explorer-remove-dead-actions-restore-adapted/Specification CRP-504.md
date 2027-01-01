@@ -5,7 +5,7 @@ Purpose: Tool Explorer: remove dead actions, restore adapted later
 Path: LCM_Inventory/docs/Proposals/504_CRP-Tool-Explorer-remove-dead-actions-restore-adapted/Specification CRP-504.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Held  
+Status: Withdrawn  
 Date: 2026-12-30 19:11:17
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-30 19:11:17
-Status: Held
-Plan-State: held
-Progress-State: blocked
+Status: Withdrawn
+Plan-State: withdrawn
+Progress-State: deferred
 Priority: 3
 App-ID: None
 ```

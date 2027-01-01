@@ -5,7 +5,7 @@ Purpose: Goodies Collection
 Path: LCM_Inventory/docs/Proposals/379_CRP-Goodies-Collection/Specification CRP-379.md  
 Authors: Rolf  
 Version: 10.7.4  
-Status: Held  
+Status: Suggested  
 Date: 2026-12-09 19:21:22
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 10.7.4
 Author: Rolf
 Date: 2026-11-19 23:50:40
-Status: Held
-Plan-State: held
-Progress-State: blocked
+Status: Suggested
+Plan-State: suggested
+Progress-State: undecided
 Priority: 2
 App-ID: None
 ```

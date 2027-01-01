@@ -10,8 +10,8 @@
   Purpose: Loads the governed tool catalog and generates the HTTP-backed Tool Explorer.
   Path: tools/modules/LcmToolCatalog.psm1
   Authors: Rolf, Copilot
-  Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Version: 11.0.1
+  Date: 2027-01-01 09:48:10
   Implementation Choices (BUG-429): the details dialog labels the command as the one the DO daemon runs
   (/api/action, synchronous); the DO decides elevation.
 Implementation Choices (CRP-382 S4): the metric cards User, Admin, Invariants and Customizations carry ids, so the live
@@ -266,6 +266,18 @@ function Build-LcmToolIndexHtml {
 
   # Compile authoritative dropdown options from catalog and persist to LCM_Inventory/config/tool_explorer_options.json
   $optionsPath = Join-Path $inventoryRoot 'config\tool_explorer_options.json'
+  # CRP-529: values added in the Tool Explorer are offered with the ones the catalog holds.
+  $addedPath = Join-Path $inventoryRoot 'config\tool_explorer_added_options.json'
+  if (Test-Path -LiteralPath $addedPath) {
+    $added = Get-Content -LiteralPath $addedPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($group in @('Subsystems', 'Roles', 'Categories')) {
+      if ($added.PSObject.Properties[$group]) {
+        $key = 'Distinct' + $group
+        $metrics.$key = @(@($metrics.$key) + @($added.$group) | Sort-Object -Unique)
+      }
+    }
+  }
+
   $optionsObj = [PSCustomObject]@{
     Subsystems = @($metrics.DistinctSubsystems)
     Categories = @($metrics.DistinctCategories)

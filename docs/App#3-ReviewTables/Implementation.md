@@ -4,9 +4,9 @@ Module: docs/App#3-ReviewTables/Implementation.md
 Purpose: Modules, routines and tests of review tables.  
 Path: LCM_Inventory/docs/App#3-ReviewTables/Implementation.md  
 Authors: Rolf, Claude  
-Version: 11.0.0  
+Version: 11.0.1  
 Status: Authoritative  
-Date: 2026-12-31 21:40:58
+Date: 2027-01-01 09:48:32
 
 ---
 
@@ -32,3 +32,5 @@ The ShowCM action is `openReviewTable` in `assets/CM_CONTROL_HUB.html`.
 | REQ-RT-008 windows | test_lcm_review_table.py |
 | REQ-RT-009 do at once | test_lcm_review_table.py |
 | REQ-RT-010 done work | test_lcm_review_table.py |
+| REQ-RT-012 item states | test_lcm_review_table.py (test_state_column_follows_the_ledger) |
+| REQ-RT-011 reference tables | test_lcm_tool_actions.py (test_rename_with_references_changes_nothing_then_applies_the_table) |

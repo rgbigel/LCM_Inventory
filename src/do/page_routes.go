@@ -7,8 +7,8 @@ DESCRIPTION    : Routes the pages still call from the legacy PowerShell daemon (
                  the governed tools and the tables, plus the registry of running synchronous executions.
 AUTHOR         : Rolf, Claude
 DATE CREATED   : 2026-12-09 00:00:00
-LAST MODIFIED  : 2026-12-29 18:45:17
-VERSION        : 11.0.0
+LAST MODIFIED  : 2027-01-01 09:46:28
+VERSION        : 11.0.1
 GO VERSION     : 1.22+
 ENCODING       : ASCII (No BOM)
 ================================================================================
@@ -24,6 +24,8 @@ CHANGE LOG:
                       the catalog source that wins over the stored tools.db row (Implementation 3.19.2), so an
                       edit survives later builds. /rename, /archive, /cleanup, /query_cleanup,
                       /delete_short_name, /add_explorer_option answer 501 (not implemented, nothing changed).
+2027-01-01 - 11.0.1: CRP-529 those routes run tools/lcm_tool_actions.py (explorer token); the 501 answers are
+                      gone.
 ================================================================================
 */
 
@@ -136,8 +138,9 @@ var overrideFields = map[string]bool{
 	"Example": true, "Group": true, "Domain": true, "Subsystem": true, "SubSystem": true, "Admin": true, "NoExit": true,
 }
 
-// retiredToolRoutes are Tool Explorer routes of the retired PowerShell daemon that the DO daemon does not implement.
-var retiredToolRoutes = []string{"/rename", "/archive", "/cleanup", "/query_cleanup", "/delete_short_name", "/add_explorer_option"}
+// toolActionRoutes maps the Tool Explorer routes to the actions of tools/lcm_tool_actions.py (CRP-529).
+var toolActionRoutes = map[string]string{"/rename": "rename", "/archive": "archive", "/cleanup": "cleanup",
+	"/query_cleanup": "query_cleanup", "/delete_short_name": "delete_short_name", "/add_explorer_option": "add_option"}
 
 // validateOverrides checks an edit set: at least one tool, known fields only, Admin an integer level 0..3.
 func validateOverrides(edits map[string]map[string]interface{}) error {
@@ -257,10 +260,55 @@ func handleSyncOverrides(w http.ResponseWriter, r *http.Request) {
 		"store": "LCM_Inventory/config/tool_catalog_overrides.json, LCM_Inventory/data/tools/tools.db"})
 }
 
-// handleRetiredToolRoute answers a Tool Explorer route the DO daemon does not implement with an explicit error.
-func handleRetiredToolRoute(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusNotImplemented, map[string]string{"status": "ERROR",
-		"error": r.URL.Path + " is not available in the DO daemon (BUG-429); nothing was changed"})
+// toolActionRunner runs the action tool on a request file; replaced in tests.
+var toolActionRunner = func(action string, requestFile string) (int, string, string, error) {
+	inventory := filepath.Join(GetGitRoot(), "LCM_Inventory")
+	command := "Import-Module -Name " + psQuote(filepath.Join(inventory, "modules", "LcmRuntimeAtoms.psm1")) +
+		"; & (Get-LcmRuntimePath -Key 'python') -I " + psQuote(filepath.Join(inventory, "tools", "lcm_tool_actions.py")) +
+		" " + action + " --request " + psQuote(requestFile)
+	return runGovernedTool(command, 10*time.Minute)
+}
+
+// handleToolAction serves a Tool Explorer action: the request body goes to the action tool, whose JSON is the answer.
+func handleToolAction(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	action, known := toolActionRoutes[r.URL.Path]
+	if r.Method != http.MethodPost || !known {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"})
+		return
+	}
+	body, err := io.ReadAll(r.Body)
+	var request map[string]interface{}
+	if err != nil || json.Unmarshal(body, &request) != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"status": "ERROR", "error": "Invalid JSON body; nothing was changed"})
+		return
+	}
+	file, err := os.CreateTemp("", "lcm-tool-action-*.json")
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"status": "ERROR", "error": err.Error() + "; nothing was changed"})
+		return
+	}
+	defer os.Remove(file.Name())
+	_, werr := file.Write(body)
+	cerr := file.Close()
+	if werr != nil || cerr != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"status": "ERROR", "error": "request file not written; nothing was changed"})
+		return
+	}
+	code, stdout, stderr, runErr := toolActionRunner(action, file.Name())
+	var answer map[string]interface{}
+	lines := strings.Split(strings.TrimSpace(stdout), "\n")
+	if runErr != nil || json.Unmarshal([]byte(lines[len(lines)-1]), &answer) != nil {
+		logRoute(r, "lcm_tool_actions.py "+action, code, "ERROR", stdout, stderr, start)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"status": "ERROR", "error": "the action tool gave no answer: " + strings.TrimSpace(stderr)})
+		return
+	}
+	status, result := http.StatusOK, "COMPLETED"
+	if code != 0 {
+		status, result = http.StatusBadRequest, "ERROR"
+	}
+	logRoute(r, "lcm_tool_actions.py "+action, code, result, stdout, stderr, start)
+	writeJSON(w, status, answer)
 }
 
 // --------------------------------------------------------------------------------------------------- routes

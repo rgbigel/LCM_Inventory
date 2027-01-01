@@ -116,13 +116,24 @@ func TestSyncOverridesRefusesWithoutChange(t *testing.T) {
 	}
 }
 
-func TestRetiredToolRoutesAnswer501(t *testing.T) {
-	for _, p := range retiredToolRoutes {
+func TestToolActionRoutesRunTheTool(t *testing.T) {
+	withoutActionLog(t)
+	old := toolActionRunner
+	t.Cleanup(func() { toolActionRunner = old })
+	var ran []string
+	toolActionRunner = func(action string, requestFile string) (int, string, string, error) {
+		ran = append(ran, action)
+		return 0, "{\"status\":\"OK\"}\n", "", nil
+	}
+	for route := range toolActionRoutes {
 		rec := httptest.NewRecorder()
-		handleRetiredToolRoute(rec, httptest.NewRequest(http.MethodPost, p, strings.NewReader(`{}`)))
-		if rec.Code != http.StatusNotImplemented || !strings.Contains(rec.Body.String(), "nothing was changed") {
-			t.Errorf("%s: code %d body %s", p, rec.Code, rec.Body.String())
+		handleToolAction(rec, httptest.NewRequest(http.MethodPost, route, strings.NewReader(`{}`)))
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "OK") {
+			t.Errorf("%s: code %d body %s", route, rec.Code, rec.Body.String())
 		}
+	}
+	if len(ran) != len(toolActionRoutes) {
+		t.Errorf("ran %v", ran)
 	}
 }
 

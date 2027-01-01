@@ -84,6 +84,14 @@ class StepperTests(unittest.TestCase):
         table = stepper.Table(self.path)
         self.assertEqual(['X', 'D: repoint the task', ''], [table.row(n)['Decision'] for n in (1, 2, 3)])
 
+    def test_state_column_follows_the_ledger(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'table.md'
+            path.write_text('| # | Item | State | Decision |\n|:--|:--|:--|:--|\n| 1 | CRP-508 | held |  |\n',
+                            encoding='utf-8', newline='\n')
+            stepper.refresh_states(path, {508: 'in_review'})
+            self.assertEqual(stepper.Table(path).row(1)['State'], 'in_review')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1224,6 +1224,17 @@ a failure is reported and never stops GoodNight. Tests: `tests/test_lcm_version_
 and the missing argument is reported after the help check. The same holds for `tools/Fix-Documentation.ps1`.
 `tools/Invoke-MacriumBcrReview.ps1` takes the repository name of the git root as the workspace root.
 
+## Tool Explorer actions (CRP-529)
+
+The DO daemon routes `/add_explorer_option`, `/delete_short_name`, `/query_cleanup`, `/cleanup`, `/archive` and
+`/rename` run `tools/lcm_tool_actions.py` with the explorer token. Catalog changes go into
+`config/tool_catalog_overrides.json` (added options: `config/tool_explorer_added_options.json`), then the catalog
+build runs. Cleanup deletes only `<tool>-*` files. Archive moves the script to `data/retired_tools/<tool>/`.
+Rename and Archive change nothing while repository files, scheduled tasks, URL handlers or FileMenu commands name the
+script: a review table is written to `data/tool_actions/`, stepped through with `lcm_review_table.py --file` and
+carried out by `lcm_tool_actions.py apply --table <table> [--yes]`; `force` proceeds and leaves the references.
+Tests: `tests/test_lcm_tool_actions.py`, `src/do/page_routes_test.go`.
+
 ## IMMEDIATELY and FORCE (CRP-454)
 
 `Invoke-ProposalAction.ps1 -Immediately` and `Complete-Review.ps1 -Immediately` (alias `-Force` in both) carry the operator instruction `IMMEDIATELY` (RULE-REV-001): implicit acceptance, no Beyond Compare review. The open-items, documentation and lifecycle checks are never skipped, and completion refuses while an Implementation Plan or Walkthrough is still the scaffold placeholder. `COH-<prime>` completes every member of the open cohort through the items path; a single member of a cohort is only recorded as accepted (`bcr_bypass_authorized`) and completes with the cohort. The Control Hub offers one Force / Immediately item action and shows a recorded `IMMEDIATELY` badge (`bcr_bypass_authorized`, time and user; cohort id from `bcr_scope`) on the item and its cohort card.

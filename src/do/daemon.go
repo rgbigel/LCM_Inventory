@@ -174,8 +174,8 @@ func RunDaemon(port int) error {
 	for _, p := range []string{"/sync_json", "/sync_overrides"} {
 		daemonMux.HandleFunc(p, handleSyncOverrides)
 	}
-	for _, p := range retiredToolRoutes {
-		daemonMux.HandleFunc(p, handleRetiredToolRoute)
+	for p := range toolActionRoutes {
+		daemonMux.HandleFunc(p, handleToolAction)
 	}
 
 	daemonMux.HandleFunc("/session_state", handleSessionState)

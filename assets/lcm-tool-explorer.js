@@ -1,6 +1,8 @@
 /**
- * LCM Tool Explorer Client Application (10.8.3)
- * Date: 2026-12-22 13:58:35
+ * LCM Tool Explorer Client Application (10.8.4)
+ * Date: 2027-01-01 09:46:28
+ * Implementation Choices (CRP-529): Rename and Archive show the references that stop them; the operator steps
+ *   through the written table in the chat (the command is shown) or proceeds and leaves every reference as it is.
  * Implementation Choices (BUG-433): Help reports success only on an accepted DO answer, else the reason (before, any
  *   HTTP answer, also a 401 after a daemon restart, showed "Help opened").
  * Implementation Choices (BUG-429): every edit (cell, bulk, NoExit) is staged in the browser and blocks the tool until
@@ -824,7 +826,14 @@
                 relativePath: activeRenameTool.RelativePath,
                 aliases: modalAliases
             })
-        }).then(r => r.json()).then(async data => {
+        }).then(r => r.json()).then(data => resolveReferences(data, '/rename', {
+            oldName: activeRenameTool.Name,
+            newName: newSrc,
+            newShortName: newShort,
+            relativePath: activeRenameTool.RelativePath,
+            aliases: modalAliases
+        })).then(async data => {
+            if (!data) return;
             if (data.error) {
                 alert('Rename failed: ' + data.error);
             } else {
@@ -837,6 +846,24 @@
         }).catch(err => {
             alert('Connection to REST daemon (Port 9876) failed: ' + err.message);
         });
+    }
+
+    // CRP-529: references stop Rename and Archive until they are stepped through, or the operator proceeds anyway.
+    async function resolveReferences(data, route, body) {
+        if (!data || data.status !== 'REFERENCES') return data;
+        const proceed = confirm(data.message + '\n\nTo decide each one, paste into the AI chat:\n' + data.step +
+            '\n\nOK = proceed now and leave every reference as it is.\nCancel = change nothing and step through them.');
+        if (!proceed) {
+            if (navigator.clipboard) navigator.clipboard.writeText(data.step).catch(() => {});
+            showToast('Nothing changed. Command copied: ' + data.step);
+            return null;
+        }
+        const response = await fetch(DAEMON_URL + route, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ force: true }, body))
+        });
+        return response.json();
     }
 
     function openCleanupModal(idx) {
@@ -926,7 +953,11 @@
                 toolName: tool.Name,
                 relativePath: tool.RelativePath
             })
-        }).then(r => r.json()).then(async data => {
+        }).then(r => r.json()).then(data => resolveReferences(data, '/archive', {
+            toolName: tool.Name,
+            relativePath: tool.RelativePath
+        })).then(async data => {
+            if (!data) return;
             if (data.error) {
                 alert('Archive failed: ' + data.error);
             } else {

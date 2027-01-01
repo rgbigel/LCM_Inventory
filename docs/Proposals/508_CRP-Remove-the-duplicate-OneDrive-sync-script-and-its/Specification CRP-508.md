@@ -5,7 +5,7 @@ Purpose: Remove the duplicate OneDrive sync script and its launcher
 Path: LCM_Inventory/docs/Proposals/508_CRP-Remove-the-duplicate-OneDrive-sync-script-and-its/Specification CRP-508.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Held  
+Status: In Review  
 Date: 2026-12-31 11:32:39
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: General_Tools
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 11:31:25
-Status: Held
-Plan-State: held
-Progress-State: blocked
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 3
 App-ID: None
 ```
