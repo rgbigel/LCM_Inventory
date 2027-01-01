@@ -22,8 +22,8 @@
     repositories as obligations without a lifecycle change (R1).
     Implementation Choices (BUG-352): the BCR exclusion rule comes from modules/LcmReviewCompletionAtoms.psm1.
     Implementation Choices (CRP-359): bundle Specification paths come from Resolve-LcmBundleDocumentPath.
-    Version: 11.0.0
-    Date: 2026-12-29 18:45:17
+    Version: 11.0.1
+    Date: 2027-01-01 10:08:46
     Implementation Choices (CRP-416): LCM_Supervision_Inventory (supervision inventory, LCM core) joins the core repository list.
     Implementation Choices (CRP-406 revision 1): -Preview is defined for bcr only; every other action refuses it before
     dispatch, so a preview never changes the ledger.
@@ -39,7 +39,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $false, Position = 0, HelpMessage = 'Action to perform on proposals or governance settings')]
-    [ValidateSet('do', 'delete', 'defer', 'deferred', 'complete', 'completed', 'accept', 'accepted', 'advance', 'suggest', 'suggested', 'granularity', 'mode', 'testing-mode', 'testing', 'minimal-tests', 'doit-mode', 'list', 'progress', 'state', 'reject', 'rejected', 'approve', 'approved', 'bug', 'push', 'pushed', 'verify', 'bcr', 'cohort', 'priority', 'commit', 'committed', 'proceed', 'regression', 'regressions', 'check-regressions', 'generate-regression', 'workon', 'work-on', 'app', 'new-app', 'apps', 'list-apps', 'sync-apps', 'catalog', 'split-docs', 'splitdocs', 'doc', 'docs', 'show-doc', 'purge-bundle', 'hold', 'held', 'resume', 'continue', 'withdraw', 'retire', 'supersede', 'superseded', 'superceeded', 'supersedes', 'reopen', 'reinstate', 'reset', 'analyze', 'implement', 'operating-mode', 'analysis-mode', 'trip-breaker', 'circuit-breaker', 'reset-breaker', 'rename', 'title')]
+    [ValidateSet('publish', 'do', 'delete', 'defer', 'deferred', 'complete', 'completed', 'accept', 'accepted', 'advance', 'suggest', 'suggested', 'granularity', 'mode', 'testing-mode', 'testing', 'minimal-tests', 'doit-mode', 'list', 'progress', 'state', 'reject', 'rejected', 'approve', 'approved', 'bug', 'push', 'pushed', 'verify', 'bcr', 'cohort', 'priority', 'commit', 'committed', 'proceed', 'regression', 'regressions', 'check-regressions', 'generate-regression', 'workon', 'work-on', 'app', 'new-app', 'apps', 'list-apps', 'sync-apps', 'catalog', 'split-docs', 'splitdocs', 'doc', 'docs', 'show-doc', 'purge-bundle', 'hold', 'held', 'resume', 'continue', 'withdraw', 'retire', 'supersede', 'superseded', 'superceeded', 'supersedes', 'reopen', 'reinstate', 'reset', 'analyze', 'implement', 'operating-mode', 'analysis-mode', 'trip-breaker', 'circuit-breaker', 'reset-breaker', 'rename', 'title')]
     [string]$Action = 'list',
 
     [Parameter(Mandatory = $false, Position = 1, HelpMessage = 'Target proposal expression (e.g. all, #1, 105, 100-105)')]
@@ -115,7 +115,7 @@ param(
     [string]$BaseCommit = 'HEAD',
 
     [Parameter(Mandatory = $false, HelpMessage = 'Cohort action: create, add, remove, hold, reopen, or close')]
-    [ValidateSet('create', 'add', 'remove', 'hold', 'reopen', 'close')]
+    [ValidateSet('create', 'add', 'remove', 'hold', 'reopen', 'resume', 'close')]
     [string]$CohortAction,
 
     [Parameter(Mandatory = $false, HelpMessage = 'Declared cohort ID (COH-<prime proposal ID>)')]
@@ -219,7 +219,7 @@ function Invoke-LcmReviewCompletion {
 
     $completeArgs = @{ Target = $Identity; Details = $Details; SubmitScriptPath = $script:LcmSubmitReviewResultPath; WorkspaceRoot = $workspaceRoot }
     if ($MinimalTests) { $completeArgs.MinimalTests = $true }
-    if ($Force) { $completeArgs.Force = $true }
+    if ($Force) { $completeArgs.Immediately = $true }
     & $script:LcmCompleteReviewPath @completeArgs
 }
 function Add-LcmBugMergedFinding {
@@ -258,7 +258,28 @@ function Add-LcmBugMergedFinding {
     return $target
 }
 
-# CRP-454: -Force is an alias of -Immediately (operator instruction IMMEDIATELY, RULE-REV-001)
+# CRP-531 (RULE-LCM-038): one name per action. A removed word is refused with the name to use; the public names
+# publish and resume are handed to the lifecycle code under its own words.
+$removedNames = @{
+  'continue' = 'resume'; 'accept' = 'proceed (a specification) or complete (a review)'; 'accepted' = 'proceed or complete'
+  'completed' = 'complete'; 'commit' = 'complete'; 'committed' = 'complete'; 'push' = 'publish'; 'pushed' = 'publish'
+  'advance' = 'proceed'; 'held' = 'hold'; 'deferred' = 'defer'; 'rejected' = 'reject'; 'approved' = 'approve'
+  'suggested' = 'suggest'; 'superseded' = 'supersede'; 'superceeded' = 'supersede'; 'supersedes' = 'supersede'
+}
+$Action = $Action.ToLowerInvariant()
+if ($removedNames.ContainsKey($Action)) { throw ("'{0}' is not an action name; use {1} (RULE-LCM-038)." -f $Action, $removedNames[$Action]) }
+if ($Force) { throw '-Force is not a switch of this tool; use -Immediately (RULE-LCM-038).' }
+if ($CohortAction -eq 'reopen') { throw "'reopen' is not a cohort action; use resume (RULE-LCM-038)." }
+if ($CohortAction -eq 'resume') { $CohortAction = 'reopen' }
+if ($Action -eq 'publish') { $Action = 'push' }
+if ($TargetExpression -match '^COH-\d+$') {
+  if ($Action -eq 'reopen') { throw "use resume for a held cohort (RULE-LCM-038)." }
+  if ($Action -eq 'resume') { $Action = 'reopen' }
+} elseif ($Action -eq 'reopen' -and $TargetExpression) {
+  $reopenIds = @(Resolve-ProposalIdExpression -Expression $TargetExpression)
+  $heldIds = @((Get-ProposalStore).proposals | Where-Object { $_.id -in $reopenIds -and $_.state -eq 'held' })
+  if ($heldIds.Count -gt 0) { throw "use resume for a held item; reopen sends a verified or reviewed item back (RULE-LCM-038)." }
+}
 if ($Immediately) { $Force = [switch]$true }
 
 # Assert implementation allowed for modifying actions unless -Force is specified
@@ -710,7 +731,7 @@ switch -Regex ($Action) {
                 Notes = $Details
             }
             if ($IncludeUnreviewed) { $cohortArgs.IncludeUnreviewed = $true }
-            & $script:LcmCompleteReviewPath -Target $targetCohortId -Details $Details -Force:$Force  # CRP-357; CRP-454: IMMEDIATELY reaches the cohort
+            & $script:LcmCompleteReviewPath -Target $targetCohortId -Details $Details -Immediately:$Force  # CRP-357; CRP-454: IMMEDIATELY reaches the cohort
             break
         }
         $targetIds = @(Resolve-ProposalIdExpression -Expression $TargetExpression)
@@ -781,67 +802,6 @@ switch -Regex ($Action) {
             }
         }
         Write-Host "`nAdvanced Proposal(s):" -ForegroundColor Cyan
-        Format-ProposalsTable -Proposals $updated
-        break
-    }
-    '^(accept|accepted)$' {
-        if ([string]::IsNullOrWhiteSpace($TargetExpression)) {
-            throw "TargetExpression is required for action '$Action'."
-        }
-        $targetIds = @(Resolve-ProposalIdExpression -Expression $TargetExpression)
-        $updated = @()
-        $gate2Identities = [System.Collections.Generic.List[string]]::new()
-        $store = Get-ProposalStore
-        foreach ($id in $targetIds) {
-            $existing = $store.proposals | Where-Object { $_.id -eq $id } | Select-Object -First 1
-            if ($null -eq $existing) { throw "Proposal #$id was not found." }
-            $cur = if ($existing.state) { $existing.state } else { 'suggested' }
-            switch ($cur) {
-                'suggested' {
-                    # CDR Acceptance: Accept specification -> start implementation (in_progress)
-                    $g1Details = if ($Details) { $Details } else { "CDR Acceptance: Specification accepted by operator" }
-                    Move-LcmProposalLifecycleState -Id $id -State 'in_progress' -Details $g1Details | Out-Null
-                }
-                'held' {
-                    $resume = if ($existing.resume_state -and $existing.resume_state -ne 'suggested') { $existing.resume_state } else { 'in_progress' }
-                    $heldDetails = if ($Details) { $Details } else { "Resumed from hold via accept" }
-                    Move-LcmProposalLifecycleState -Id $id -State $resume -Details $heldDetails | Out-Null
-                }
-                default {
-                    # AR Acceptance: Accept implementation/review -> complete
-                    if ($cur -in @('verified', 'in_progress')) {
-                        if ($cur -eq 'in_progress') {
-                            Move-LcmProposalLifecycleState -Id $id -State 'verified' -Details "Auto-transitioned to verified for AR acceptance" | Out-Null
-                        }
-                        Move-LcmProposalLifecycleState -Id $id -State 'in_review' -Details "Auto-transitioned to in_review for AR acceptance" | Out-Null
-                        $store = Get-ProposalStore
-                        $existing = $store.proposals | Where-Object { $_.id -eq $id } | Select-Object -First 1
-                    }
-                    $crpTag = if ($existing.crp_id) { $existing.crp_id } elseif ($existing.cr_id) { $existing.cr_id } else { "CRP-$id" }
-                    $gate2Identities.Add([string]$crpTag)  # CRP-357: completed together after the loop
-                }
-            }
-            if ($MinimalTests) {
-                $store = Get-ProposalStore
-                foreach ($item in $store.proposals) {
-                    if ($item.id -eq $id) {
-                        $item.minimal_tests = $true
-                        $item.test_scope = 'minimal'
-                    }
-                }
-                Set-ProposalStore -Store $store
-            }
-            $p = Get-ProposalStore | ForEach-Object { @($_.proposals | Where-Object { $_.id -eq $id })[0] }
-            if ($p) {
-                $updated += $p
-            }
-        }
-        if ($gate2Identities.Count -gt 0) {
-            $gate2Details = if ($Details) { $Details } else { 'AR Acceptance: Operator accepted item' }
-            Invoke-LcmReviewCompletion -Identity @($gate2Identities) -Details $gate2Details -MinimalTests:$MinimalTests -Force:$Force  # CRP-357: together
-            $updated = @(Get-ProposalStore | ForEach-Object { $_.proposals } | Where-Object { $_.id -in $targetIds })
-        }
-        Write-Host "`nAccepted Proposal(s):" -ForegroundColor Cyan
         Format-ProposalsTable -Proposals $updated
         break
     }

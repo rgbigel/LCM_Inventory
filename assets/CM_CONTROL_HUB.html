@@ -1,7 +1,7 @@
 <!--
   Template: CM_CONTROL_HUB.html
-  Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Version: 11.0.1
+  Date: 2027-01-01 10:08:46
   Implementation Choices (CRP-450): a click on a proposal name (work queue and dates table) performs "Show CRP"
   (showProposalBundle); the click does not also select the row. The rest of the row selects the ITEM as before.
   Implementation Choices (CRP-381 T3): the selected ITEM is an item view with its own URL (?Item=CRP:<id> or
@@ -1221,15 +1221,15 @@
             <option value="show_crp">📂 Show CRP</option>
             <option value="review_table">📋 Review table</option>
             <option value="do">Do / Start ITEM</option>
-            <option value="advance">⚡ Advance ITEM</option>
-            <option value="accept">✅ Accept ITEM (CDR / AR)</option>
+            <option value="proceed">⚡ Proceed ITEM</option>
+            <option value="complete">✅ Complete ITEM</option>
             <option value="proceed">Proceed ITEM</option>
             <option value="verify">Verify ITEM</option>
             <option value="bcr">Open Review for ITEM</option>
             <option value="complete">Complete ITEM</option>
-            <option value="push">Push ITEM</option>
+            <option value="publish">Publish ITEM</option>
             <option value="hold">Hold ITEM</option>
-            <option value="reopen">Resume ITEM</option>
+            <option value="resume">Resume ITEM</option>
           </select>
         </div>
         <div class="control-group">
@@ -1848,7 +1848,7 @@
         { key: "pushed", label: "Published" }
       ];
       const activeIndex = stages.findIndex(stage => stage.key === state);
-      const labels = ["do", "verify", "BCR", "complete", "push"];
+      const labels = ["do", "verify", "BCR", "complete", "publish"];
       return `<div class="lifecycle-strip" title="Lifecycle actions are available through ACTIONS only">${stages.map((stage, index) => {
         const className = index < activeIndex ? "done" : index === activeIndex ? "current" : "";
         const node = `<span class="lifecycle-node ${className}">${stage.label}</span>`;
@@ -2178,11 +2178,11 @@
         const val = opt.value;
         if (val === "show_crp" || val === "review_table") { opt.disabled = false; continue; }
         if (state === "completed" || state === "pushed") {
-          opt.disabled = ["advance", "complete", "do", "proceed", "verify", "bcr", "reopen"].includes(val);
+          opt.disabled = ["proceed", "complete", "do", "proceed", "verify", "bcr", "resume"].includes(val);
         } else if (state === "suggested") {
-          opt.disabled = ["complete", "verify", "bcr", "reopen", "push"].includes(val);
+          opt.disabled = ["complete", "verify", "bcr", "resume", "publish"].includes(val);
         } else if (state === "held") {
-          opt.disabled = ["complete", "push"].includes(val);
+          opt.disabled = ["complete", "publish"].includes(val);
         } else {
           opt.disabled = false;
         }
@@ -2337,11 +2337,11 @@
       }
       if (target.kind === "CRP") {
         const state = getLifecycleState(target.item);
-        if (action === "advance" && ["completed", "pushed", "withdrawn", "rejected", "superseded"].includes(state)) {
+        if (action === "proceed" && ["completed", "pushed", "withdrawn", "rejected", "superseded"].includes(state)) {
           showErrorModal("Advance Not Allowed", `Proposal #${target.item.id} is currently in state '${state.toUpperCase()}'.\n\nAdvancing is only valid for active lifecycle states (suggested, in_progress, verified, in_review, held).\n- To publish completed changes: use 'Push ITEM'.\n- To reopen for further edits: use 'Reinstate Revision'.`);
           return;
         }
-        if (action === "reopen" && state !== "held") {
+        if (action === "resume" && state !== "held") {
           showErrorModal("Resume Not Allowed", `Proposal #${target.item.id} is currently in state '${state.toUpperCase()}'.\n\n'Resume' applies only to proposals that are currently HELD.\n${state === "suggested" ? "• For a SUGGESTED proposal: use 'Do / Start ITEM' or 'Accept ITEM (CDR)' to start implementation." : state === "completed" ? "• For a COMPLETED proposal: use 'Reinstate Revision' to reopen." : ""}`);
           return;
         }
@@ -2355,7 +2355,7 @@
       const effectiveAction = target.kind === "COH" && target.item.synthetic && ["do", "proceed"].includes(action)
         ? "bcr"
         : action;
-      if (["force", "retire", "supersede", "reinstate"].includes(action)) { openTargetActionModal(action); return; }
+      if (["immediately", "retire", "supersede", "reinstate"].includes(action)) { openTargetActionModal(action); return; }
       if (target.kind === "COH" && ["do", "proceed", "verify", "bcr", "complete"].includes(action)) {
         const continuation = target.item.synthetic && ["do", "proceed"].includes(action)
           ? `Starting blocking 1 - REVIEW for ${targetLabel} before its parent 2 - REVIEW can complete.`
@@ -2368,8 +2368,8 @@
           effectiveAction === "complete"
             ? { obligation: target.item.obligation_id, details: `Operator accepted ${target.item.id}` }
             : { obligation: target.item.obligation_id })
-        : controlRequest(expression, effectiveAction === "advance" ? "proceed" : effectiveAction);
-      const command = effectiveAction === "push" ? publishCommand(target.kind === "COH" ? "" : expression, false)
+        : controlRequest(expression, effectiveAction === "proceed" ? "proceed" : effectiveAction);
+      const command = effectiveAction === "publish" ? publishCommand(target.kind === "COH" ? "" : expression, false)
         : effectiveAction === "commit" ? `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action commit -TargetExpression "${expression}"`
         : "";
       executeDaemonCommand(command || request, `Applying ${effectiveAction.toUpperCase()} to ${targetLabel}...`, `Target ITEM: ${targetLabel}\n${command || `${effectiveAction} ${request.target}`}`);
@@ -2395,7 +2395,7 @@
       pendingTargetAction = action;
       const tag = target.item.crp_id || target.item.cr_id || `CRP-${target.item.id}`;
       const descriptions = {
-        force: "Force means IMMEDIATELY: implicit acceptance, the item is completed without a Beyond Compare review. Code rules, documentation and ledger checks still apply.",
+        immediately: "Immediately: implicit acceptance, the item is completed without a Beyond Compare review. Code rules, documentation and ledger checks still apply.",
         retire: "Retire changes this CRP to withdrawn and records a required retirement reason.",
         supersede: "Supersede records the selected CRP as superseded and stores the relationship on both it and its active successor.",
         reinstate: "Reinstate preserves prior delivery evidence. Leave concrete correction requests empty to return this CRP to Suggested; provide them to resume implementation, verification, and exact-identity BCR."
@@ -2407,7 +2407,7 @@
       $("targetActionSuccessorId").value = "";
       $("targetActionChanges").value = "";
       $("targetActionReason").value = "";
-      $("targetActionReasonLabel").innerText = action === "force" ? "Optional review note" : action === "reinstate" ? "Revision note" : "Documented reason";
+      $("targetActionReasonLabel").innerText = action === "immediately" ? "Optional review note" : action === "reinstate" ? "Revision note" : "Documented reason";
       openModal("targetActionModal");
     }
 
@@ -2671,7 +2671,7 @@
 
     function manageReviewCohort(action) {
       const ids = Array.from(selectedIds);
-      if (!["close", "hold", "reopen"].includes(action) && ids.length === 0) {
+      if (!["close", "hold", "resume"].includes(action) && ids.length === 0) {
         showErrorModal("Selection Required", "Select proposal members first. For Create, select the prime proposal first; it determines the COH-nnn identity.");
         return;
       }
@@ -2937,7 +2937,7 @@
             const isHeld = getLifecycleState(p) === "held";
             if (v.includes("doit") && !isDoit) return false;
             if (v.includes("min") && !isMinTests) return false;
-            if (v.includes("force") && !isBypass) return false;
+            if (v.includes("immediately") && !isBypass) return false;
             if (v.includes("held") && !isHeld) return false;
           } else if (k === "ver" || k === "version") {
             if (!ver.toLowerCase().includes(v)) return false;
@@ -3092,14 +3092,14 @@
                 <button class="show-dropdown-item" onclick="showProposalBundle(${p.id})"><span class="btn-icon">📂</span> Show CRP</button>
                     <button class="show-dropdown-item" onclick="openReviewTable(${p.id})"><span class="btn-icon">📋</span> Review table</button>
                 ${lifecycleButton("Do ITEM", "▶️", lifecycleState === "suggested", "dispatchTargetAction('do')")}
-                ${lifecycleButton("Advance ITEM", "⚡", !["completed", "pushed", "withdrawn", "rejected", "superseded"].includes(lifecycleState), "dispatchTargetAction('advance')")}
+                ${lifecycleButton("Proceed ITEM", "⚡", !["completed", "pushed", "withdrawn", "rejected", "superseded"].includes(lifecycleState), "dispatchTargetAction('proceed')")}
                 ${lifecycleButton("Open Review", "🔍", ["in_progress", "verified"].includes(lifecycleState), "dispatchTargetAction('bcr')")}
                 ${lifecycleState === "suggested"
-                  ? lifecycleButton("Accept Proposal", "✅", true, "dispatchTargetAction('accept')")
-                  : lifecycleButton("Accept Review", "✅", ["in_progress", "verified", "in_review"].includes(lifecycleState), "dispatchTargetAction('accept')")
+                  ? lifecycleButton("Proceed Proposal", "✅", true, "dispatchTargetAction('proceed')")
+                  : lifecycleButton("Complete Review", "✅", ["in_progress", "verified", "in_review"].includes(lifecycleState), "dispatchTargetAction('complete')")
                 }
                 ${lifecycleButton("Complete ITEM", "🏁", ["in_progress", "verified", "in_review"].includes(lifecycleState), "dispatchTargetAction('complete')")}
-                ${lifecycleButton("Resume", "↩️", lifecycleState === "held", "dispatchTargetAction('reopen')")}
+                ${lifecycleButton("Resume", "↩️", lifecycleState === "held", "dispatchTargetAction('resume')")}
                 ${["completed", "pushed"].includes(lifecycleState) ? lifecycleButton("Reinstate Revision", "↻", true, "openTargetActionModal('reinstate')") : ""}
                 ${lifecycleButton("Hold ITEM", "⏸️", !["completed", "pushed", "held", "withdrawn", "rejected", "superseded"].includes(lifecycleState), "dispatchTargetAction('hold')")}
                 <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
@@ -3107,7 +3107,7 @@
                 <button class="show-dropdown-item" onclick="manageCrpCohort('create', ${p.id})"><span class="btn-icon">➕</span> Create Head Cohort</button>
                 <button class="show-dropdown-item" onclick="manageCrpCohort('add', ${p.id})"><span class="btn-icon">↪</span> Add as Cohort Member</button>
                 <button class="show-dropdown-item" onclick="manageCrpCohort('remove', ${p.id})"><span class="btn-icon">⊖</span> Remove Cohort Member</button>
-                ${getProposalCohorts(p.id).map(cohort => `<button class="show-dropdown-item" onclick="dispatchCohortAction('${esc(cohort.id)}', 'bcr')"><span class="btn-icon">🔍</span> BCR ${esc(cohort.id)}</button><button class="show-dropdown-item" onclick="dispatchCohortAction('${esc(cohort.id)}', 'hold')"><span class="btn-icon">⏸️</span> Hold ${esc(cohort.id)}</button><button class="show-dropdown-item" onclick="dispatchCohortAction('${esc(cohort.id)}', 'reopen')"><span class="btn-icon">↩️</span> Reopen ${esc(cohort.id)}</button><button class="show-dropdown-item" onclick="manageCohortState('${esc(cohort.id)}', 'close')"><span class="btn-icon">✕</span> Close ${esc(cohort.id)}</button>`).join("")}
+                ${getProposalCohorts(p.id).map(cohort => `<button class="show-dropdown-item" onclick="dispatchCohortAction('${esc(cohort.id)}', 'bcr')"><span class="btn-icon">🔍</span> BCR ${esc(cohort.id)}</button><button class="show-dropdown-item" onclick="dispatchCohortAction('${esc(cohort.id)}', 'hold')"><span class="btn-icon">⏸️</span> Hold ${esc(cohort.id)}</button><button class="show-dropdown-item" onclick="dispatchCohortAction('${esc(cohort.id)}', 'resume')"><span class="btn-icon">↩️</span> Reopen ${esc(cohort.id)}</button><button class="show-dropdown-item" onclick="manageCohortState('${esc(cohort.id)}', 'close')"><span class="btn-icon">✕</span> Close ${esc(cohort.id)}</button>`).join("")}
                 ${getObligationWorkQueueCohorts().filter(cohort => Number(cohort.prime_proposal_id) === Number(p.id) && !cohort.resolved).map(cohort => `<button class="show-dropdown-item" onclick="dispatchCohortAction('${esc(cohort.id)}', 'bcr')"><span class="btn-icon">🔍</span> Open BCR ${esc(cohort.id)}</button>`).join("")}
                 <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
                 <div class="show-dropdown-title">Documents (#${p.id})</div>
@@ -3116,7 +3116,7 @@
                 <button class="show-dropdown-item" onclick="showStateHistory(${p.id})"><span class="btn-icon">📜</span> Show State History</button>
                 <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
                 <div class="show-dropdown-title" style="color:var(--red);">FIX</div>
-                <button class="show-dropdown-item" onclick="openTargetActionModal('force')"><span class="btn-icon">🚨</span> Force / Immediately (accept without review)</button>
+                <button class="show-dropdown-item" onclick="openTargetActionModal('immediately')"><span class="btn-icon">🚨</span> Immediately (accept without review)</button>
                 <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
                 <div class="show-dropdown-title">Terminal Disposition</div>
                 ${["completed", "pushed"].includes(getLifecycleState(p)) ? `<button class="show-dropdown-item" onclick="openTargetActionModal('reinstate')"><span class="btn-icon">↻</span> Reinstate Revision</button>` : ""}
@@ -3704,7 +3704,7 @@
               <option value="reviewed">✅ Reviewed</option>
               <option value="hold">⏸️ Hold with Reason</option>
               <option value="complete">✅ Complete</option>
-              <option value="push">🚀 Push</option>
+              <option value="publish">🚀 Publish</option>
               <option value="delete">🗑️ Defer / Cancel</option>
             </select>
           </div>
@@ -3728,9 +3728,9 @@
       toggleButtonPassive("btnBulkReview", !selectedList.every(p => isLifecycleActionAvailable(p, "bcr")));
       toggleButtonPassive("btnBulkReviewed", !selectedList.every(p => isLifecycleActionAvailable(p, "reviewed")));
       toggleButtonPassive("btnBulkComplete", !selectedList.every(p => isLifecycleActionAvailable(p, "complete")));
-      toggleButtonPassive("btnBulkPush", !selectedList.every(p => isLifecycleActionAvailable(p, "push")));
+      toggleButtonPassive("btnBulkPush", !selectedList.every(p => isLifecycleActionAvailable(p, "publish")));
       toggleButtonPassive("btnBulkHold", !selectedList.every(p => isLifecycleActionAvailable(p, "hold")));
-      toggleButtonPassive("btnBulkReopen", !selectedList.every(p => isLifecycleActionAvailable(p, "reopen")));
+      toggleButtonPassive("btnBulkReopen", !selectedList.every(p => isLifecycleActionAvailable(p, "resume")));
       toggleButtonPassive("btnBulkDelete", !selectedList.every(p => isLifecycleActionAvailable(p, "delete")));
 
       // Purge Temp: always executable
@@ -3746,15 +3746,14 @@
 
     const lifecycleActionStates = {
       do: ["suggested"],
-      advance: ["suggested", "in_progress", "verified", "in_review", "held"],
-      accept: ["suggested", "in_progress", "verified", "in_review", "held"],
+      proceed: ["suggested", "in_progress", "verified", "in_review", "held"],
       proceed: ["suggested", "in_progress", "verified", "in_review", "held"],
       bcr: ["in_progress", "verified"],
       reviewed: ["in_progress", "verified", "in_review"],
       complete: ["in_progress", "verified", "in_review"],
-      push: ["completed"],
+      publish: ["completed"],
       hold: ["suggested", "in_progress", "verified", "in_review", "completed"],
-      reopen: ["held"],
+      resume: ["held"],
       delete: ["suggested", "in_progress", "held"]
     };
 
@@ -3905,25 +3904,25 @@
       }
 
       // Publishing and the legacy bulk actions are no Status Control actions and keep their command.
-      if (action === "push") cmd = publishCommand(ids.length === 1 ? ids[0] : "", overrideSwitch === "-Force");
+      if (action === "publish") cmd = publishCommand(ids.length === 1 ? ids[0] : "", overrideSwitch === "-Force");
       else if (["commit", "delete", "defer"].includes(action)) cmd = `pwsh -NoProfile -ExecutionPolicy Bypass -File LCM_Inventory/tools/Invoke-ProposalAction.ps1 -Action ${action} -TargetExpression "${idStr}"${sw}`;
 
       const actionTitles = {
         do: `Starting / Doing #${idStr}...`,
         proceed: `Proceeding #${idStr}...`,
-        reopen: `Resuming held proposal(s) #${idStr}...`,
+        resume: `Resuming held proposal(s) #${idStr}...`,
         bcr: `Opening Beyond Compare Review for #${idStr}...`,
         reviewed: `Recording Review Accepted for #${idStr}...`,
         complete: `Completing Proposal #${idStr}...`,
         commit: `Creating Git Commit for #${idStr}...`,
-        push: `Publishing Commits to Remote Repositories...`,
+        publish: `Publishing Commits to Remote Repositories...`,
         delete: `Deleting Proposal #${idStr}...`,
         defer: `Deferring Proposal #${idStr}...`,
         hold: `Placing Proposal #${idStr} on Hold...`,
         purge_temp: `Purging Temporary Scratch & Review Artifacts...`
       };
       const title = actionTitles[action] || `Executing ${action.toUpperCase()} on #${idStr}...`;
-      const controlAction = action === "reviewed" ? "complete" : action === "advance" ? "proceed" : action;
+      const controlAction = action === "reviewed" ? "complete" : action === "proceed" ? "proceed" : action;
       const override = overrideSwitch === "-Force" ? "immediately" : overrideSwitch === "-MinimalTests" ? "minimal-tests" : "";
       const typed = cmd ? null : controlRequest(idStr, controlAction, { override });
       executeDaemonCommand(typed || cmd, title, typed ? `${controlAction} ${idStr}` : cmd);
@@ -4088,7 +4087,7 @@
     }
 
     // CRP-266: lifecycle actions on one item or cohort are typed requests; Status Control decides and runs them.
-    const CONTROL_ACTIONS = ["do", "verify", "bcr", "complete", "hold", "reopen", "reinstate", "supersede", "force", "retire", "continue", "proceed", "priority"];
+    const CONTROL_ACTIONS = ["do", "verify", "bcr", "complete", "hold", "resume", "reinstate", "supersede", "immediately", "retire", "resume", "proceed", "priority"];
 
     // BUG-472: push is PUBLISH (its own script and process); Status Control executes neither push nor commit.
     function publishCommand(ids, force) {

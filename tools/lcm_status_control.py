@@ -5,8 +5,8 @@ Purpose: Status Control (APP-002, CRP-266): which lifecycle actions a target all
          change; execute runs it through Invoke-ProposalAction.ps1. Transitions and actions come from the lifecycle tables of proposals.db (CRP-398).
 Path: LCM_Inventory/tools/lcm_status_control.py
 Authors: Rolf, Claude
-Version: 11.0.0
-Date: 2026-12-29 18:45:17
+Version: 11.0.1
+Date: 2027-01-01 10:08:46
 Implementation Choices (CRP-266 step 1):
   - Targets: one item (CRP-nnn, BUG-nnn or nnn), one cohort (COH-nnn) or 'workspace' (the flow switches; the
     action names the switch, --value the wanted setting; the breaker is left only by reset-breaker).
@@ -40,21 +40,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # RULE-PY-007: s
 import lcm_readiness  # noqa: E402
 
 ACTION_TARGET = {'do': 'in_progress', 'verify': 'verified', 'bcr': 'in_review', 'complete': 'completed'}
-ACTION_TARGET.update({'push': 'pushed', 'hold': 'held', 'withdraw': 'withdrawn', 'supersede': 'superseded'})
+ACTION_TARGET.update({'publish': 'pushed', 'hold': 'held', 'withdraw': 'withdrawn', 'supersede': 'superseded'})
 ACTION_TARGET.update({'reset': 'suggested', 'reinstate': 'suggested', 'reopen': 'in_progress', 'reject': 'rejected'})
-UNCHANGED = ('edit', 'view', 'commit')  # actions that move no item
-COHORT_ACTIONS = ('do', 'proceed', 'verify', 'bcr', 'complete', 'push', 'hold', 'reopen', 'withdraw')
+UNCHANGED = ('edit', 'view')  # actions that move no item
+COHORT_ACTIONS = ('do', 'proceed', 'verify', 'bcr', 'complete', 'publish', 'hold', 'reopen', 'resume', 'withdraw')
 NEXT_STATE = {'suggested': 'in_progress', 'in_progress': 'verified', 'verified': 'in_review', 'in_review': 'completed'}
 MAIN_PATH = ('suggested', 'in_progress', 'verified', 'in_review', 'completed', 'pushed')
 GATES = {'do': 'in_progress', 'proceed': 'in_progress', 'verify': 'verified'}
-MEMBERSHIP = ('create', 'add', 'remove', 'hold', 'reopen', 'close')
+MEMBERSHIP = ('create', 'add', 'remove', 'hold', 'resume', 'close')
 OVERRIDES = {'immediately': '-Immediately', 'minimal-tests': '-MinimalTests'}
 
 
 ACTION_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Invoke-ProposalAction.ps1')
-NOT_EXECUTABLE = UNCHANGED + ('push',)
+NOT_EXECUTABLE = UNCHANGED + ('publish',)
 RUN_TIMEOUT = 570  # seconds, below the daemon's 590
-FIX_ACTIONS = ('force', 'retire')
+FIX_ACTIONS = ('immediately', 'retire')
 FORCE_STATES = ('in_progress', 'verified', 'in_review')  # Complete-Review.ps1: main path, not yet completed
 ON_OFF = ('active', 'paused')
 SWITCHES = {'mode': ('LCM', ON_OFF, '-Mode'), 'testing-mode': ('Testing', ON_OFF, '-TestingMode'),
@@ -240,10 +240,10 @@ def membership_preview(target, action, ledger, expected_revision):
         if any(c.get('id') == name for c in cohorts):
             return refuse('not_allowed', name + ' exists')
         return change(name, 'none', 'paused' if opened else 'open')
-    if verb == 'reopen':
+    if verb == 'resume':
         idle = [c for c in cohorts if c.get('state') in ('held', 'paused') and (not named or c.get('id') == text)]
         if opened or len(idle) != 1:
-            return refuse('not_allowed', 'reopen needs no open cohort and exactly one held or paused cohort')
+            return refuse('not_allowed', 'resume needs no open cohort and exactly one held or paused cohort')
         return change(idle[0]['id'], idle[0]['state'], 'open')
     if not opened or (named and opened[0].get('id') != text):
         return refuse('not_allowed', 'the cohort is not the open review cohort')
@@ -272,7 +272,7 @@ def fix_change(item, action, model, ledger):
         to, reason = member_change(item, 'withdraw', model)
         return to, reason.replace("'withdraw'", "'retire'")
     if state not in FORCE_STATES:
-        return None, "'force' needs an item in {0}".format(', '.join(FORCE_STATES))
+        return None, "'immediately' needs an item in {0}".format(', '.join(FORCE_STATES))
     shared = any(c.get('state') == 'open' and len(c.get('proposal_ids', [])) > 1
                  and int(item['id']) in [int(i) for i in c['proposal_ids']] for c in ledger.get('review_cohorts', []))
     return (state if shared else 'completed'), ''
@@ -290,7 +290,7 @@ def member_change(item, action, model):
         return None, "'{0}' is not an action of state '{1}'".format(action, state)
     if action in UNCHANGED:
         return state, ''
-    to = item.get('resume_state') if action == 'continue' else ACTION_TARGET.get(action)
+    to = item.get('resume_state') if action == 'resume' else ACTION_TARGET.get(action)
     if not to or to not in model['transitions'].get(state, []):
         return None, "'{0}' cannot move from '{1}'".format(action, state)
     return to, ''
@@ -417,7 +417,7 @@ def execute(target, action, expected_revision, load=load_model, run=run_action, 
             arguments += ['-Confirm']
     elif action == 'priority':
         arguments += ['-Priority', value]
-    elif action == 'force':
+    elif action == 'immediately':
         arguments = ['-Action', 'complete', '-TargetExpression', expression, '-Immediately']
     if kind == 'LIST' and action == 'bcr':
         arguments += ['-Confirm']

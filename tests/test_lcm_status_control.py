@@ -117,10 +117,10 @@ class StatusControlTests(unittest.TestCase):
 
     def test_fix_actions(self):
         data = ledger('verified', 'verified')
-        self.assertEqual(control.preview('1', 'force', MODEL, data)['changes'][0]['to'], 'completed')
+        self.assertEqual(control.preview('1', 'immediately', MODEL, data)['changes'][0]['to'], 'completed')
         data['review_cohorts'][0]['state'] = 'open'
-        self.assertEqual(control.preview('1', 'force', MODEL, data)['changes'][0]['to'], 'verified')
-        self.assertEqual(control.preview('COH-1', 'force', MODEL, data)['errors'][0]['code'], 'not_a_cohort_action')
+        self.assertEqual(control.preview('1', 'immediately', MODEL, data)['changes'][0]['to'], 'verified')
+        self.assertEqual(control.preview('COH-1', 'immediately', MODEL, data)['errors'][0]['code'], 'not_a_cohort_action')
         model = {'actions': {'verified': ['withdraw']}, 'transitions': {'verified': ['withdrawn']}}
         revision = control.state('1', model, ledger('verified'))['revision']
         result = control.execute('1', 'retire', revision, lambda: (model, ledger('verified')), lambda a: self.fail())

@@ -10,8 +10,8 @@
              Items already completed only get their remaining repositories committed (CRP-346 R1).
     Path: LCM_Inventory/tools/Complete-Review.ps1
     Authors: Rolf, Claude
-    Version: 11.0.0
-    Date: 2026-12-29 18:45:17
+    Version: 11.0.1
+    Date: 2027-01-01 10:08:46
     Implementation Choices (CRP-434): the origin repository of an item is committed too when it is outside the
     governed list of Get-LcmChangedGovernedRepositories (a subsystem such as SystemConfiguration) and has changes on
     disk; before, such an item completed with its own repository left uncommitted.
@@ -75,8 +75,7 @@ param(
 
     [switch]$MinimalTests,
 
-    [Alias('Immediately')]
-    [switch]$Force,
+    [switch]$Immediately,
 
     [switch]$Plan,
 
@@ -121,7 +120,7 @@ $targets = @($Target | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Tr
 
 # CRP-454: IMMEDIATELY COH-<prime> accepts every member without a review
 $immediateCohort = ''
-if ($Force -and $targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
+if ($Immediately -and $targets.Count -eq 1 -and $targets[0] -match '^COH-\d+$') {
     $immediateCohort = $targets[0]
     $declared = @((Get-ProposalStore) | Where-Object { $_.PSObject.Properties['review_cohorts'] } | ForEach-Object { $_.review_cohorts } | Where-Object { $_.id -eq $immediateCohort -and $_.state -eq 'open' })
     if ($declared.Count -ne 1) { throw "Cohort '$immediateCohort' is not the open review cohort." }
@@ -222,7 +221,7 @@ if ($notReady.Count -gt 0) {
     throw ("Not ready for completion (no change made): {0}." -f (@($notReady | ForEach-Object { '{0} is {1}' -f $_.crp_id, $_.state }) -join '; '))
 }
 # CRP-454: IMMEDIATELY on a single member of the open cohort accepts that member only; the cohort completes later
-if ($Force -and -not $immediateCohort -and $members.Count -eq 1) {
+if ($Immediately -and -not $immediateCohort -and $members.Count -eq 1) {
     $cohortStore = Get-ProposalStore
     $owner = @($cohortStore | Where-Object { $_.PSObject.Properties['review_cohorts'] } | ForEach-Object { $_.review_cohorts } | Where-Object { $_.state -eq 'open' -and [int]$members[0].id -in @($_.proposal_ids) -and @($_.proposal_ids).Count -gt 1 })
     if ($owner.Count -eq 1) {
@@ -253,7 +252,7 @@ if ($isProductionSubmit) {
         if (0 -ne $LASTEXITCODE) { ($checkOut -join ' ') }
     }
     if (@($incomplete).Count -gt 0) {
-        if ($Force) {
+        if ($Immediately) {
             Write-Warning ('Live review incomplete, continued under -Force: {0}' -f (@($incomplete) -join '; '))
         } else {
             throw ('Not ready for completion (no change made): live review incomplete: {0}' -f (@($incomplete) -join '; '))
@@ -329,7 +328,7 @@ $receipts = @{}
 foreach ($repository in $repositories) {
     $submitArgs = @{ RepositoryPath = $repository; Result = $Result; Notes = $message }
     if ($MinimalTests) { $submitArgs.MinimalTests = $true }
-    if ($Force) { $submitArgs.Force = $true }
+    if ($Immediately) { $submitArgs.Force = $true }
     if ($open.Count -gt 0) {
         $submitArgs.CRP = [string]$open[0].crp_id
         $submitArgs.SkipLifecycleSynchronization = $true
@@ -365,7 +364,7 @@ foreach ($m in $open) {
     $s = Get-ProposalStore
     $p = @($s.proposals | Where-Object { [int]$_.id -eq [int]$m.id })[0]
     $p | Add-Member -NotePropertyName 'bcr_disposition' -NotePropertyValue $Result -Force
-    if ($Force) {  # CRP-454: the instruction IMMEDIATELY is recorded as a fact of the item
+    if ($Immediately) {  # CRP-454: the instruction IMMEDIATELY is recorded as a fact of the item
         $p | Add-Member -NotePropertyName 'bcr_bypass_authorized' -NotePropertyValue $true -Force
         $p | Add-Member -NotePropertyName 'bcr_bypass_authorized_by' -NotePropertyValue $env:USERNAME -Force
         $p | Add-Member -NotePropertyName 'bcr_bypass_authorized_at' -NotePropertyValue (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') -Force

@@ -4,9 +4,9 @@ Module: docs/Requirements.md
 Purpose: Normative technical requirements, environmental prerequisites, safety boundaries, and compliance constraints for LCM_Inventory.  
 Path: LCM_Inventory/docs/Requirements.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 11.0.0
+Version: 11.0.1
 Status: Authoritative Requirements  
-Date: 2026-12-29 18:45:17
+Date: 2027-01-01 10:08:46
 
 ---
 
@@ -42,6 +42,8 @@ Date: 2026-12-29 18:45:17
 - The Tool Explorer's Rename and Archive `MUST NOT` change anything while something refers to the script, unless the
   operator proceeds explicitly; the references `MUST` be decidable one by one (CRP-529).
 - The ShowCM action that releases a held item `MUST` read "Resume" (CRP-530).
+- Every lifecycle action `MUST` have one name; a removed word `MUST` be refused with the name to use, and
+  `GoodNight -Push` `MUST` push without publishing (CRP-531).
 - GoodNight `MUST` correct statements of the current LCM version in the session continuity files that differ from
   `LCM_AI/.agents/version.json`, before its checkpoint commit (BUG-526).
 - Checkpoint commits (`RULE-REV-001` item 7, CRP-406 revision 1) are no review action: GoodNight and the push bookkeeping commit record the disk state of every repository with changes, `MUST` declare themselves to the hook (`LCM_COMMIT_KIND=checkpoint`) instead of skipping hooks, and `MUST NOT` change lifecycle state, review status or versions.

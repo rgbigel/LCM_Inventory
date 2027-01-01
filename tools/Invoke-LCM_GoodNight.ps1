@@ -10,13 +10,13 @@
               unused temporary items of LCM_Inventory/scratch (lcm_scratch_cleanup.py, CRP-448; -DryRun only lists).
            4. Refreshes Control Hub data and AI governance exports (Update-Gemini.ps1, Show-LcmControl.ps1 -NoLaunch).
            5. Checkpoint commit of every Git repository below the git root that has changes (RULE-REV-001 item 7).
-           6. Only with -Push: lockstep multi-repository publish (Invoke-LCM_Push.ps1).
+           6. Only with -Push: Git push with hooks of every repository ahead of its upstream (no publish, CRP-531).
               Step 2 also records the AI host as Resume Host (lcm_resume_host.py, CRP-451).
            7. Logs structured [GOOD_NIGHT] audit receipt to cm_activity.log.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 11.0.1
-  Date: 2027-01-01 08:40:00
+  Version: 11.0.2
+  Date: 2027-01-01 10:08:46
   Implementation Choices (BUG-526): after Save All the LCM version lines of the session files are checked against
            version.json and corrected (lcm_version_lines.py).
   Implementation Choices (BUG-478): the root repository is committed last and a repository with nothing staged is
@@ -33,7 +33,7 @@ param(
     [Parameter(Mandatory = $false, Position = 0, HelpMessage = 'Commit and audit reason for the end-of-day push')]
     [string]$Reason = 'chore(workspace): save all and good night - end of day synchronization',
 
-    [Parameter(Mandatory = $false, HelpMessage = 'Publish (git push) all repos after committing. Default: off; Good Night ends at Committed.')]
+    [Parameter(Mandatory = $false, HelpMessage = 'Git push of every repository ahead of its upstream after committing; no publish. Default: off.')]
     [switch]$Push,
 
     [Parameter(Mandatory = $false, HelpMessage = 'Skip the commit step (save all, archival and exports only)')]
@@ -65,7 +65,7 @@ if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt
     throw 'Invoke-LCM_GoodNight.ps1 requires PowerShell 7 (pwsh.exe). Windows PowerShell (powershell.exe) is not supported.'
 }
 
-$scriptVersion = '11.0.1'
+$scriptVersion = '11.0.2'
 $scriptName = 'Invoke-LCM_GoodNight'
 
 if ($Help) {
@@ -84,7 +84,7 @@ if ($Help) {
     Write-Host ''
     Write-Host 'PARAMETERS:' -ForegroundColor Yellow
     Write-Host '  -Reason      : Commit/audit reason for the push operation'
-    Write-Host '  -Push        : Also publish (git push) after committing. Default: off, the sequence ends at Committed'
+    Write-Host '  -Push        : Also Git push (no publish) after committing. Default: off, the sequence ends at Committed'
     Write-Host '  -NoCommit    : Skip the commit step'
     Write-Host '  -Learn       : New learned-advice candidates for LEARNED_ADVICE.md'
     Write-Host '  -SkipGemini  : Skip Gemini AI export and knowledge base mirror'
@@ -273,27 +273,23 @@ if (-not $NoCommit -and -not $DryRun) {
 }
 
 # ------------------------------------------------------------------------------
-# 6. Publish (only with -Push)
+# 6. Push (only with -Push): the Git action with its hooks, not a publish (CRP-531, RULE-LCM-013)
 # ------------------------------------------------------------------------------
 if (-not $Push) {
-    Write-Host "`n[6/6] Not publishing (default). State is Committed; use -Push to publish." -ForegroundColor DarkGray
+    Write-Host "`n[6/6] Not pushing (default). State is Committed; use -Push to push." -ForegroundColor DarkGray
 } else {
-    Write-Host "`n[6/6] Publishing (Invoke-LCM_Push.ps1)..." -ForegroundColor Yellow
-    $pushScript = Join-Path $toolsDir 'Invoke-LCM_Push.ps1'
-    if (Test-Path -LiteralPath $pushScript) {
-        $pushParams = @{ Reason = $Reason }
-        if ($DryRun) { $pushParams['DryRun'] = $true }
-        if ($SkipGemini) { $pushParams['SkipGemini'] = $true }
-        try {
-            & pwsh -File $pushScript @pushParams
-        } catch {
-            Write-Warning "Push pipeline halted: $($_.Exception.Message)"
-        }
-    } else {
-        Write-Warning "Invoke-LCM_Push.ps1 not found at $pushScript"
+    Write-Host "`n[6/6] Pushing every repository that is ahead of its upstream..." -ForegroundColor Yellow
+    foreach ($repo in $governedRepos) {
+        $repoPath = if ($repo -eq 'Git_Repositories') { $gitRoot } else { Join-Path $gitRoot $repo }
+        if (-not (Test-Path -LiteralPath (Join-Path $repoPath '.git'))) { continue }
+        $ahead = git -C $repoPath rev-list --count '@{u}..HEAD' 2>$null
+        if ($LASTEXITCODE -ne 0 -or [int]$ahead -eq 0) { continue }
+        if ($DryRun) { Write-Host "  [DryRun] would push $repo ($ahead)" -ForegroundColor Gray; continue }
+        git -C $repoPath push 2>&1 | Out-Host
+        if ($LASTEXITCODE -eq 0) { Write-Host "  [OK] $repo pushed." -ForegroundColor Green }
+        else { Write-Warning "$repo was not pushed (hook or git refused)." }
     }
 }
-
 # ------------------------------------------------------------------------------
 # 6. Audit Logging & Summary
 # ------------------------------------------------------------------------------

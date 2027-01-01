@@ -4,9 +4,9 @@ Module: docs/Implementation.md
 Purpose: Code-level catalog, data schemas, exported functions, tool parameters, and testing traceability for LCM_Inventory.  
 Path: LCM_Inventory/docs/Implementation.md  
 Authors: Rolf, LCM_AI Engine, Claude  
-Version: 11.0.0
+Version: 11.0.1
 Status: Authoritative Implementation  
-Date: 2027-01-01 08:37:18  
+Date: 2027-01-01 10:08:46  
 
 ---
 
@@ -1235,9 +1235,16 @@ script: a review table is written to `data/tool_actions/`, stepped through with 
 carried out by `lcm_tool_actions.py apply --table <table> [--yes]`; `force` proceeds and leaves the references.
 Tests: `tests/test_lcm_tool_actions.py`, `src/do/page_routes_test.go`.
 
-## IMMEDIATELY and FORCE (CRP-454)
+## One name per action (CRP-531, RULE-LCM-038)
 
-`Invoke-ProposalAction.ps1 -Immediately` and `Complete-Review.ps1 -Immediately` (alias `-Force` in both) carry the operator instruction `IMMEDIATELY` (RULE-REV-001): implicit acceptance, no Beyond Compare review. The open-items, documentation and lifecycle checks are never skipped, and completion refuses while an Implementation Plan or Walkthrough is still the scaffold placeholder. `COH-<prime>` completes every member of the open cohort through the items path; a single member of a cohort is only recorded as accepted (`bcr_bypass_authorized`) and completes with the cohort. The Control Hub offers one Force / Immediately item action and shows a recorded `IMMEDIATELY` badge (`bcr_bypass_authorized`, time and user; cohort id from `bcr_scope`) on the item and its cohort card.
+`tools/Invoke-ProposalAction.ps1` refuses removed words (`continue`, `accept`, `completed`, `commit`, `push`,
+`advance`, spelling variants, `-Force`) with the name to use, takes `publish` and `resume`, and refuses `reopen` on a
+held item. `Complete-Review.ps1` has `-Immediately` only. `lcm_status_control.py` and `CM_CONTROL_HUB.html` use the
+same names. `Invoke-LCM_GoodNight.ps1 -Push` runs `git push` (hooks run) for each repository ahead of its upstream.
+
+## Immediately (CRP-454)
+
+`Invoke-ProposalAction.ps1 -Immediately` and `Complete-Review.ps1 -Immediately` carry the operator instruction `immediately` (RULE-REV-001): implicit acceptance, no Beyond Compare review. The open-items, documentation and lifecycle checks are never skipped, and completion refuses while an Implementation Plan or Walkthrough is still the scaffold placeholder. `COH-<prime>` completes every member of the open cohort through the items path; a single member of a cohort is only recorded as accepted (`bcr_bypass_authorized`) and completes with the cohort. The Control Hub offers one Immediately item action and shows a recorded `IMMEDIATELY` badge (`bcr_bypass_authorized`, time and user; cohort id from `bcr_scope`) on the item and its cohort card.
 
 ## Sandbox tool (CRP-253)
 

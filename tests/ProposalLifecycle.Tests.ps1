@@ -69,8 +69,9 @@ Describe 'Proposal lifecycle authority' {
       Test-LcmProposalLifecycleTransition -FromState $from -ToState suggested | Should -BeTrue
       Test-LcmProposalLifecycleTransition -FromState $from -ToState in_progress | Should -BeTrue
     }
-    @(Get-LcmProposalLifecycleActions -State held) | Should -Contain 'continue'
-    Resolve-LcmLifecycleAction -State held -Action reopen | Should -Be 'continue'
+    @(Get-LcmProposalLifecycleActions -State held) | Should -Contain 'resume'
+    Resolve-LcmLifecycleAction -State held -Action resume | Should -Be 'resume'
+    Resolve-LcmLifecycleAction -State held -Action reopen | Should -BeNullOrEmpty
     Resolve-LcmLifecycleAction -State verified -Action reopen | Should -Be 'reopen'
     @(Get-LcmProposalLifecycleActions -State rejected) | Should -Contain 'create-linked-bug'
   }
