@@ -1218,6 +1218,12 @@ separate; `DOIT` may automate flow to, but never through, the latter.
 `--apply`, 2 input missing. `Invoke-LCM_GoodNight.ps1` runs it with `--apply` after Save All (a dry run only checks);
 a failure is reported and never stops GoodNight. Tests: `tests/test_lcm_version_lines.py`.
 
+## Help without arguments (CRP-524)
+
+`tools/Invoke-LcmProtocol.ps1` and `tools/Remove-LcmShortName.ps1` declare no mandatory parameter: `-h` works alone,
+and the missing argument is reported after the help check. The same holds for `tools/Fix-Documentation.ps1`.
+`tools/Invoke-MacriumBcrReview.ps1` takes the repository name of the git root as the workspace root.
+
 ## IMMEDIATELY and FORCE (CRP-454)
 
 `Invoke-ProposalAction.ps1 -Immediately` and `Complete-Review.ps1 -Immediately` (alias `-Force` in both) carry the operator instruction `IMMEDIATELY` (RULE-REV-001): implicit acceptance, no Beyond Compare review. The open-items, documentation and lifecycle checks are never skipped, and completion refuses while an Implementation Plan or Walkthrough is still the scaffold placeholder. `COH-<prime>` completes every member of the open cohort through the items path; a single member of a cohort is only recorded as accepted (`bcr_bypass_authorized`) and completes with the cohort. The Control Hub offers one Force / Immediately item action and shows a recorded `IMMEDIATELY` badge (`bcr_bypass_authorized`, time and user; cohort id from `bcr_scope`) on the item and its cohort card.

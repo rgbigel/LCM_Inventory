@@ -9,8 +9,8 @@
     Purpose: Opens or reuses the governed Macrium BCR window and records the exact lifecycle review state.
     Path: LCM_Inventory/tools/Invoke-MacriumBcrReview.ps1
     Authors: Rolf, LCM_AI Engine, Claude
-    Version: 11.0.0
-    Date: 2026-12-29 18:45:17
+    Version: 11.0.1
+    Date: 2027-01-01 09:12:53
     Implementation Choices (CRP-397): BCR runs at any time, with or without an item; the ID is only the window
     title (a bare number is accepted like CRP-/BUG-nnn); the refusal of items outside verified/in_review is removed
     (operator 2026-12-10); the ledger moves verified -> in_review only when a verified item is reviewed. -Drive,
@@ -127,7 +127,8 @@ if (-not [string]::IsNullOrWhiteSpace($CRP)) {
 }
 $reviewName = if ([string]::IsNullOrWhiteSpace($CRP)) { 'BCR' } else { $CRP }
 
-$repositoryPath = Join-Path $workspaceRoot $RepositoryName
+# CRP-524: the root repository is the workspace root itself, not a folder below it.
+$repositoryPath = if ($RepositoryName -eq (Split-Path -Leaf $workspaceRoot)) { $workspaceRoot } else { Join-Path $workspaceRoot $RepositoryName }
 if (-not (Test-Path -LiteralPath (Join-Path $repositoryPath '.git'))) {
   throw "Repository '$RepositoryName' is not available for BCR review."
 }

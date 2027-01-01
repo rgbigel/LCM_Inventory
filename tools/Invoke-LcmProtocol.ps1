@@ -9,8 +9,9 @@
            Conforms to RULE-PS-008 (Metadata Headers), RULE-PS-009 (Audit Logging), and RULE-PS-010 (CLI Help).
   Path: tools/Invoke-LcmProtocol.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 11.0.0
-  Date: 2026-12-30 19:58:10
+  Version: 11.0.1
+  Date: 2027-01-01 08:56:29
+  Implementation Choices (CRP-524): -Uri is checked after -h, so that help needs no argument.
   Implementation Choices (CRP-366): .py targets start on the registered interpreter (RULE-PY-010).
 .PARAMETER Uri
   The incoming lcm:// URI string (e.g. lcm://run?tool=Kill-LogitechUpdate.ps1&elevated=true).
@@ -20,7 +21,7 @@
 
 [CmdletBinding()]
 param(
-  [Parameter(Position = 0, Mandatory = $true)]
+  [Parameter(Position = 0)]
   [string]$Uri,
 
   [Alias('h', '?')]
@@ -30,7 +31,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = "10.0.0"
+$scriptVersion = "11.0.1"
 $scriptName = "Invoke-LcmProtocol"
 
 if ($Help) {
@@ -40,6 +41,7 @@ if ($Help) {
   Write-Host "SYNOPSIS: Dispatches URI requests to the interactive user desktop."
   return
 }
+if ([string]::IsNullOrWhiteSpace($Uri)) { throw 'Missing -Uri (lcm://...); see -h.' }
 
 $workspaceRoot = ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')))
 $lcdRoot = Join-Path $workspaceRoot 'LCM_Inventory'

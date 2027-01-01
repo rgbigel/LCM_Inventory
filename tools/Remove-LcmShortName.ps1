@@ -11,8 +11,10 @@
            Conforms to RULE-PS-001 through RULE-PS-014.
   Path: LCM_Inventory/tools/Remove-LcmShortName.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 11.0.0
-  Date: 2026-12-30 19:46:08
+  Version: 11.0.1
+  Date: 2027-01-01 08:56:29
+  Implementation Choices (CRP-524): -ShortName is checked after -h, so that help needs no argument; unused
+           SupportsShouldProcess removed (RULE-PS-024).
 
 .PARAMETER ShortName
   The short-name command alias to remove (with or without .cmd extension).
@@ -33,9 +35,9 @@
   pwsh LCM_Inventory/tools/Remove-LcmShortName.ps1 -ShortName "ApplyAllCustomzations"
 #>
 
-[CmdletBinding(SupportsShouldProcess = $true)]
+[CmdletBinding()]
 param(
-  [Parameter(Mandatory = $true, Position = 0)]
+  [Parameter(Position = 0)]
   [string]$ShortName,
 
   [Parameter(Mandatory = $false)]
@@ -52,7 +54,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$scriptVersion = '10.0.0'
+$scriptVersion = '11.0.1'
 $scriptName = 'Remove-LcmShortName'
 
 # ------------------------------------------------------------------------------
@@ -74,6 +76,7 @@ if ($Help) {
   Write-Host "==========================================================================" -ForegroundColor Cyan
   return
 }
+if ([string]::IsNullOrWhiteSpace($ShortName)) { throw 'Missing -ShortName; see -h.' }
 
 # ------------------------------------------------------------------------------
 # 1. Environment & Logging Setup

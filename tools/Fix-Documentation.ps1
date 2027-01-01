@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0, HelpMessage = 'Explicit CRP/BUG scope, for example CRP-196,BUG-205')]
+    [Parameter(Mandatory = $false, Position = 0, HelpMessage = 'Explicit CRP/BUG scope, for example CRP-196,BUG-205')]
     [Alias('Scope')]
     [string]$CrpScope,
 
@@ -32,7 +32,8 @@ param(
     Reconciles explicit CRP and BUG documentation payloads into tripartite LCM documents.
 .DESCRIPTION
     Module: tools/Fix-Documentation.ps1
-    Version: 10.8.3
+    Version: 11.0.1
+    Implementation Choices (CRP-524): -CrpScope is checked after -h, so that help needs no argument.
     Implementation Choices (CRP-358 step 4): the ledger is read through Read-LcmProposalDocument (live path = proposals.db).
     Purpose: Provides the review-gated FixDocumentation <crp-scope> workflow.
     Caller Contract: Bundles must declare updates in a Documentation Updates section.
@@ -42,7 +43,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $scriptName = 'Fix-Documentation'
-$scriptVersion = '10.0.0'
+$scriptVersion = '11.0.1'
 
 function Write-DocumentationTrace {
     [CmdletBinding()]
@@ -177,6 +178,7 @@ if ($Help) {
     Write-Host 'Default behavior is dry run: it writes a manifest but does not alter documentation.'
     return
 }
+if ([string]::IsNullOrWhiteSpace($CrpScope)) { throw 'Missing <CRP/BUG scope>; see -h.' }
 
 Write-Host "$scriptName v$scriptVersion" -ForegroundColor Cyan
 
