@@ -15,3 +15,8 @@ Date: 2027-01-01 20:41:32
 Sidebar hidden and width 80 % on newly opened preview windows: met in a throwaway profile.
 Open points: on the operator's profile the width applies once all preview windows have been closed; not tried there.
 The "open the git repository?" notice seen in the test windows is unchanged behaviour.
+
+### Completion record
+Completed: 2027-01-01 20:51:08  
+Accepted by: rgbig  
+Commits: LCM_Inventory f581efa0
