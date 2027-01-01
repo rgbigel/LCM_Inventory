@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2026-12-31 22:18:38  
+Updated: 2027-01-01 08:50:18  
 
 ---
 
@@ -281,6 +281,7 @@ TestWorkspaceReadiness
 | **LCMToolsKillLogitechUpdateFull** | [KillLogitechUpdateFull.ps1](file:///General_Tools/tools/KillLogitechUpdateFull.ps1) | Utility | General_Tools | PowerShell | Utility | KillLogitechUpdateFull execution tool. | LCMToolsKillLogitechUpdateFull |
 | **LCMToolsSafeCopy** | [SafeCopy.ps1](file:///General_Tools/tools/SafeCopy.ps1) | Utility | General_Tools | PowerShell | Utility | SafeCopy execution tool. | LCMToolsSafeCopy |
 | **LCMToolsTestRepoReadiness** | [Test-RepoReadiness.ps1](file:///General_Tools/tools/Test-RepoReadiness.ps1) | Utility | General_Tools | PowerShell | Utility | Test-RepoReadiness execution tool. | LCMToolsTestRepoReadiness |
+| **lcmversionlines** | [lcm_version_lines.py](file:///LCM_Inventory/tools/lcm_version_lines.py) | Utility | LCM_Inventory | Python | Utility | lcm_version_lines execution tool. | lcmversionlines |
 | **LearnedAdviceReview** | [Invoke-LearnedAdviceReview.ps1](file:///LCM_Inventory/tools/Invoke-LearnedAdviceReview.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LearnedAdviceReview execution tool. | LearnedAdviceReview |
 | **Level1AnalysisRefinement** | [Invoke-Level1AnalysisRefinement.ps1](file:///LCM_Inventory/tools/Invoke-Level1AnalysisRefinement.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-Level1AnalysisRefinement execution tool. | Level1AnalysisRefinement |
 | **LinkLcmLearnedAdvice** | [Link-LcmLearnedAdvice.ps1](file:///LCM_Inventory/tools/Link-LcmLearnedAdvice.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Link-LcmLearnedAdvice execution tool. | LinkLcmLearnedAdvice |
