@@ -36,3 +36,4 @@ Dispositions: **D** do it - **K** keep open - **X** drop (withdraw)
 | 26 |  | the ticket has not been granted and used live |  |  | CRP-540 |  |  |
 | 27 |  | on the operator's profile the width applies once all preview windows have been closed |  |  | CRP-544 |  |  |
 | 28 |  | not tried there. The "open the git repository?" notice seen in the test windows is unchanged behaviour |  |  | CRP-544 |  |  |
+| 29 |  | no real run was made, so link creation itself is untested |  |  | BUG-545 |  |  |

@@ -29,7 +29,7 @@ Dispositions: **K** keep - **X** archive - **C** look closer
 | 18 | Invoke-CompactBCompareReview.ps1 | CompactBCompareReview |  | Invoke-CompactBCompareReview execution tool. | LCM_Inventory/tools/Invoke-CompactBCompareReview.ps1 | X |  | done: archived |
 | 19 | Invoke-LcmGiantReview.ps1 | LcmGiantReview |  | Invoke-LcmGiantReview execution tool. | LCM_Inventory/tools/Invoke-LcmGiantReview.ps1 | X |  | done: archived |
 | 20 | Invoke-LcmMajorCleanup.ps1 | LcmMajorCleanup |  | Invoke-LcmMajorCleanup execution tool. | LCM_Inventory/tools/Invoke-LcmMajorCleanup.ps1 |  |  | done: kept |
-| 21 | Invoke-LcmPushRequalification.ps1 | LcmPushRequalification |  | Invoke-LcmPushRequalification execution tool. | LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1 | K |  |  |
+| 21 | Invoke-LcmPushRequalification.ps1 | LcmPushRequalification |  | Invoke-LcmPushRequalification execution tool. | LCM_Inventory/tools/Invoke-LcmPushRequalification.ps1 | K |  | done: kept |
 | 22 | Invoke-Level1AnalysisRefinement.ps1 | Level1AnalysisRefinement |  | Invoke-Level1AnalysisRefinement execution tool. | LCM_Inventory/tools/Invoke-Level1AnalysisRefinement.ps1 |  |  | done: archived |
 | 23 | Link-LcmLearnedAdvice.ps1 | LinkLcmLearnedAdvice |  | Link-LcmLearnedAdvice execution tool. | LCM_Inventory/tools/Link-LcmLearnedAdvice.ps1 |  |  | done: kept |
 | 24 | LoadAtoms.ps1 | LoadAtoms |  | LoadAtoms execution tool. | LCM_Inventory/tools/LoadAtoms.ps1 | X |  | done: archived |
@@ -40,29 +40,31 @@ Dispositions: **K** keep - **X** archive - **C** look closer
 | 29 | Repair-VolumeAcl.ps1 | RepairVolumeAcl |  | Repair-VolumeAcl execution tool. | LCM_Inventory/tools/Repair-VolumeAcl.ps1 |  |  | done: kept |
 | 30 | Safe-Copy.ps1 | SafeCopy |  | Safe-Copy execution tool. | LCM_Inventory/tools/Safe-Copy.ps1 |  |  | done: kept |
 | 31 | Save-LCMRules.ps1 | SaveLCMRules |  | Save-LCMRules execution tool. | LCM_Inventory/tools/Save-LCMRules.ps1 | X |  | done: archived |
-| 32 | Set-LcmActionProgress.ps1 | SetLcmActionProgress |  | Set-LcmActionProgress execution tool. | LCM_Inventory/tools/Set-LcmActionProgress.ps1 |  |  | K |
-| 33 | Set-LcmWindowZone.py | SetLcmWindowZone |  | Set-LcmWindowZone execution tool. | LCM_Inventory/tools/Set-LcmWindowZone.py | K |  | K |
-| 34 | Set-OneDriveGitExclusions.ps1 | SetOneDriveGitExclusions |  | Set-OneDriveGitExclusions execution tool. | LCM_Inventory/tools/Set-OneDriveGitExclusions.ps1 |  |  | X |
-| 35 | Show-LcmAnalysisViewer.ps1 | ShowLcmAnalysisViewer |  | Show-LcmAnalysisViewer execution tool. | LCM_Inventory/tools/Show-LcmAnalysisViewer.ps1 |  |  | K |
-| 36 | Show-Repos.ps1 | ShowRepos |  | Show-Repos execution tool. | LCM_Inventory/tools/Show-Repos.ps1 |  |  | K |
-| 37 | Start-RemoteBridge.ps1 | StartRemoteBridge |  | Start-RemoteBridge execution tool. | LCM_Inventory/tools/Start-RemoteBridge.ps1 |  |  | X |
-| 38 | Stop-StuckGitProcess.ps1 | StopStuckGitProcess |  | Stop-StuckGitProcess execution tool. | LCM_Inventory/tools/Stop-StuckGitProcess.ps1 |  |  | K |
-| 39 | Sync-LcmAppCatalog.ps1 | SyncLcmAppCatalog |  | Sync-LcmAppCatalog execution tool. | LCM_Inventory/tools/Sync-LcmAppCatalog.ps1 | K |  | K |
+| 32 | Set-LcmActionProgress.ps1 | SetLcmActionProgress |  | Set-LcmActionProgress execution tool. | LCM_Inventory/tools/Set-LcmActionProgress.ps1 |  |  | done: kept |
+| 33 | Set-LcmWindowZone.py | SetLcmWindowZone |  | Set-LcmWindowZone execution tool. | LCM_Inventory/tools/Set-LcmWindowZone.py | K |  | done: kept |
+| 34 | Set-OneDriveGitExclusions.ps1 | SetOneDriveGitExclusions |  | Set-OneDriveGitExclusions execution tool. | LCM_Inventory/tools/Set-OneDriveGitExclusions.ps1 |  |  | done: archived |
+| 35 | Show-LcmAnalysisViewer.ps1 | ShowLcmAnalysisViewer |  | Show-LcmAnalysisViewer execution tool. | LCM_Inventory/tools/Show-LcmAnalysisViewer.ps1 |  |  | done: kept |
+| 36 | Show-Repos.ps1 | ShowRepos |  | Show-Repos execution tool. | LCM_Inventory/tools/Show-Repos.ps1 |  |  | done: kept |
+| 37 | Start-RemoteBridge.ps1 | StartRemoteBridge |  | Start-RemoteBridge execution tool. | LCM_Inventory/tools/Start-RemoteBridge.ps1 |  |  | done: archived |
+| 38 | Stop-StuckGitProcess.ps1 | StopStuckGitProcess |  | Stop-StuckGitProcess execution tool. | LCM_Inventory/tools/Stop-StuckGitProcess.ps1 |  |  | done: kept |
+| 39 | Sync-LcmAppCatalog.ps1 | SyncLcmAppCatalog |  | Sync-LcmAppCatalog execution tool. | LCM_Inventory/tools/Sync-LcmAppCatalog.ps1 | K |  | done: archived |
 | 40 | Sync-LcmCatalogMacros.ps1 | SyncLcmCatalogMacros |  | Sync-LcmCatalogMacros execution tool. | LCM_Inventory/tools/Sync-LcmCatalogMacros.ps1 |  |  | done: kept |
 | 41 | Sync-LcmModuleVersions.ps1 | SyncLcmModuleVersions |  | Sync-LcmModuleVersions execution tool. | LCM_Inventory/tools/Sync-LcmModuleVersions.ps1 |  |  | done: kept |
-| 42 | Sync-LcmToolCatalogDb.ps1 | SyncLcmToolCatalogDb |  | Sync-LcmToolCatalogDb execution tool. | LCM_Inventory/tools/Sync-LcmToolCatalogDb.ps1 | K |  |  |
-| 43 | Sync-ToolSymlinks.ps1 | SyncToolSymlinks |  | Sync-ToolSymlinks execution tool. | LCM_Inventory/tools/Sync-ToolSymlinks.ps1 |  |  | done: kept |
+| 42 | Sync-LcmToolCatalogDb.ps1 | SyncLcmToolCatalogDb |  | Sync-LcmToolCatalogDb execution tool. | LCM_Inventory/tools/Sync-LcmToolCatalogDb.ps1 | K |  | done: kept |
+| 43 | Sync-ToolSymlinks.ps1 | SyncToolSymlinks |  | Sync-ToolSymlinks execution tool. | LCM_Inventory/tools/Sync-ToolSymlinks.ps1 |  |  | done: archived |
 | 44 | Test-DocumentationCompleteness.ps1 | TestDocumentationCompleteness |  | Test-DocumentationCompleteness execution tool. | LCM_Inventory/tools/Test-DocumentationCompleteness.ps1 |  |  | done: kept |
-| 45 | Test-LCM_Drift.ps1 | TestLCMDrift |  | Test-LCM_Drift execution tool. | LCM_Inventory/tools/Test-LCM_Drift.ps1 | K |  |  |
-| 46 | Test-LcmExternalToolDocumentation.ps1 | TestLcmExternalToolDocumentation |  | Test-LcmExternalToolDocumentation execution tool. | LCM_Inventory/tools/Test-LcmExternalToolDocumentation.ps1 | K |  |  |
-| 47 | Test-MacriumCurrentBaseline.ps1 | TestMacriumBaseline |  | Read-only plausibility and snapshot-evidence check for the current F:-I: Macrium | LCM_Inventory/tools/Test-MacriumCurrentBaseline.ps1 |  |  |  |
-| 48 | Test-WorkspaceAsciiCompliance.ps1 | TestWorkspaceAsciiCompliance |  | Test-WorkspaceAsciiCompliance execution tool. | LCM_Inventory/tools/Test-WorkspaceAsciiCompliance.ps1 |  |  |  |
-| 49 | Validate-CopilotProfile.ps1 | ValidateCopilotProfile |  | Validate-CopilotProfile execution tool. | LCM_Inventory/tools/Validate-CopilotProfile.ps1 | X |  |  |
-| 50 | ValidateRules.ps1 | ValidateRules |  | ValidateRules execution tool. | LCM_Inventory/tools/ValidateRules.ps1 | X |  |  |
-| 51 | convert_crp427_admin.py | convertcrp427admin |  | convert_crp427_admin execution tool. | LCM_Inventory/tools/convert_crp427_admin.py | X |  |  |
-| 52 | lcm_display_contract_check.py | lcmdisplaycontractcheck |  | lcm_display_contract_check execution tool. | LCM_Inventory/tools/lcm_display_contract_check.py | K |  |  |
+| 45 | Test-LCM_Drift.ps1 | TestLCMDrift |  | Test-LCM_Drift execution tool. | LCM_Inventory/tools/Test-LCM_Drift.ps1 | K |  | done: kept |
+| 46 | Test-LcmExternalToolDocumentation.ps1 | TestLcmExternalToolDocumentation |  | Test-LcmExternalToolDocumentation execution tool. | LCM_Inventory/tools/Test-LcmExternalToolDocumentation.ps1 | K |  | done: kept |
+| 47 | Test-MacriumCurrentBaseline.ps1 | TestMacriumBaseline |  | Read-only plausibility and snapshot-evidence check for the current F:-I: Macrium | LCM_Inventory/tools/Test-MacriumCurrentBaseline.ps1 |  |  | done: kept |
+| 48 | Test-WorkspaceAsciiCompliance.ps1 | TestWorkspaceAsciiCompliance |  | Test-WorkspaceAsciiCompliance execution tool. | LCM_Inventory/tools/Test-WorkspaceAsciiCompliance.ps1 |  |  | done: archived |
+| 49 | Validate-CopilotProfile.ps1 | ValidateCopilotProfile |  | Validate-CopilotProfile execution tool. | LCM_Inventory/tools/Validate-CopilotProfile.ps1 | X |  | done: archived |
+| 50 | ValidateRules.ps1 | ValidateRules |  | ValidateRules execution tool. | LCM_Inventory/tools/ValidateRules.ps1 | X |  | done: archived |
+| 51 | convert_crp427_admin.py | convertcrp427admin |  | convert_crp427_admin execution tool. | LCM_Inventory/tools/convert_crp427_admin.py | X |  | done: archived |
+| 52 | lcm_display_contract_check.py | lcmdisplaycontractcheck |  | lcm_display_contract_check execution tool. | LCM_Inventory/tools/lcm_display_contract_check.py | K |  | done: kept |
 | 53 | lcm_junction_guard.py | lcmjunctionguard |  | lcm_junction_guard execution tool. | LCM_Inventory/tools/lcm_junction_guard.py |  |  | done: kept |
-| 54 | Create-LCM_Baseline.ps1 | CreateLCMBaseline | rule or skill | Create-LCM_Baseline execution tool. | LCM_Inventory/tools/Create-LCM_Baseline.ps1 | K |  |  |
-| 55 | Fix-Documentation.ps1 | FixDocumentation | rule or skill | Fix-Documentation execution tool. | LCM_Inventory/tools/Fix-Documentation.ps1 | K |  |  |
-| 56 | Invoke-LcmDecisionGate.ps1 | LcmDecisionGate | rule or skill | Invoke-LcmDecisionGate execution tool. | LCM_Inventory/tools/Invoke-LcmDecisionGate.ps1 | K |  |  |
-| 57 | Invoke-LearnedAdviceReview.ps1 | LearnedAdviceReview | rule or skill | Invoke-LearnedAdviceReview execution tool. | LCM_Inventory/tools/Invoke-LearnedAdviceReview.ps1 | K |  |  |
+| 54 | Create-LCM_Baseline.ps1 | CreateLCMBaseline | rule or skill | Create-LCM_Baseline execution tool. | LCM_Inventory/tools/Create-LCM_Baseline.ps1 | K |  | done: kept |
+| 55 | Fix-Documentation.ps1 | FixDocumentation | rule or skill | Fix-Documentation execution tool. | LCM_Inventory/tools/Fix-Documentation.ps1 | K |  | done: kept |
+| 56 | Invoke-LcmDecisionGate.ps1 | LcmDecisionGate | rule or skill | Invoke-LcmDecisionGate execution tool. | LCM_Inventory/tools/Invoke-LcmDecisionGate.ps1 | K |  | done: kept |
+| 57 | Invoke-LearnedAdviceReview.ps1 | LearnedAdviceReview | rule or skill | Invoke-LearnedAdviceReview execution tool. | LCM_Inventory/tools/Invoke-LearnedAdviceReview.ps1 | K |  | done: kept |
+
+Closed by the operator: 2027-01-01 21:19:18

@@ -772,7 +772,6 @@ Other writers:
 | Writer | Effect |
 |:--|:--|
 | `tools/Create-LcmTool.ps1` 10.8.2 | scaffolds a new PowerShell tool (DOX header, StrictMode, `-h`, logging), its trampoline and, in a child repository, a symbolic link, then runs the catalog build |
-| `tools/Sync-ToolSymlinks.ps1` | keeps relative symbolic links in `General_Tools` to the catalogued tools of the other repositories; never replaces a file that is no link, removes only orphaned links into the git root; `-DryRun` changes nothing. Tests: `tests/Sync-ToolSymlinks.Tests.ps1` |
 | Tool Explorer (BUG-429) | edits (cell, bulk, NoExit) are staged in the browser and block the tool; Set posts the staged fields to the DO daemon `POST /sync_json`, which merges them field by field into `config/tool_catalog_overrides.json` (allowed fields, `Admin` 0 or 1, other entries kept; atomic write) and runs the catalog build with the explorer token; the page reports success only on status OK, else the reason, and the tool stays blocked; Revert is local |
 | DO daemon, `src/do/intentcalls.go` | every command run through `/execute` updates `call_count`, `last_called_at`, `last_duration_ms` of its intent through `Update-LcmToolIntentCall` (`record-call`); a full queue drops the statistic |
 
@@ -1425,12 +1424,9 @@ Units the sections above did not name; purpose as their file header states it, r
 | `tools/Show-LcmFailureDiagnostic.ps1` | Shows a structured lifecycle failure diagnostic without mutating state. | `Invoke-FailureModeAnalysis.ps1`, `Invoke-LcmDecisionGate.ps1` |
 | ⚠ `tools/Show-Repos.ps1` | Displays Inventory-owned, read-only workspace repository facts. | no code caller found |
 | ⚠ `tools/Show-SuperController.ps1` | Workspace AI Super-Controller - Unified Navigation Dispatcher for ToolsExplorer and ShowCM. | no code caller found |
-| ⚠ `tools/Start-RemoteBridge.ps1` | Launches the Antigravity authenticated local remote bridge daemon with mobile QR pairing. | `Show-LastLog.ps1` |
 | `tools/Sync-GeminiInbox.ps1` | Watches and ingests Google Gemini instructions and BUG reports from GDrive Inbox into the LCM Proposal Queue. | `Update-Gemini.ps1` |
 | `tools/Test-LCM_Drift.ps1` | Evaluates workspace repositories for configuration drift (dirty copies, unpushed commits, outdated LCM). | `LCM_CM.psm1` |
 | `tools/Test-LcmStrategyConsistency.ps1` | Validates referential integrity and consistency between Strategies and Proposals. | `sync_proposals_db.py` |
-| ⚠ `tools/Validate-CopilotProfile.ps1` | Validate the active LCM_AI .copilot profile structure. | no code caller found |
-| ⚠ `tools/ValidateRules.ps1` | Validate that loaded LCM_AI rule sets are present and non-empty. | no code caller found |
 | ⚠ `tools/build_offline_docs.py` | Converts Markdown specifications and runbooks into standalone, beautifully styled HTML documents for offline travel reading. | no code caller found |
 
 ---

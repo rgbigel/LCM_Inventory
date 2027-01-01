@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2027-01-01 20:37:04  
+Updated: 2027-01-01 21:18:15  
 
 ---
 
@@ -157,7 +157,6 @@ TestWorkspaceReadiness
 | **CompleteReviewCohort** | [Complete-ReviewCohort.ps1](file:///LCM_Inventory/tools/Complete-ReviewCohort.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Complete-ReviewCohort execution tool. | CompleteReviewCohort |
 | **CompleteToolDocumentation** | [Complete-ToolDocumentation.ps1](file:///LCM_Inventory/tools/Complete-ToolDocumentation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Complete-ToolDocumentation execution tool. | CompleteToolDocumentation |
 | **ConfigureEasyContextMenu** | [@06-ConfigureEasyContextMenu.lnk](file:///SystemConfiguration/tools/@06-ConfigureEasyContextMenu.lnk) | Utility | SystemConfiguration | Shortcut | Utility | @06-ConfigureEasyContextMenu execution tool. | ConfigureEasyContextMenu |
-| **convertcrp427admin** | [convert_crp427_admin.py](file:///LCM_Inventory/tools/convert_crp427_admin.py) | Utility | LCM_Inventory | Python | Utility | convert_crp427_admin execution tool. | convertcrp427admin |
 | **CopilotReasoningAnalysis** | [Invoke-CopilotReasoningAnalysis.ps1](file:///General_Tools/tools/Invoke-CopilotReasoningAnalysis.ps1) | Utility | General_Tools | PowerShell | Utility | Invoke-CopilotReasoningAnalysis execution tool. | CopilotReasoningAnalysis |
 | **CreateContextSnapshot** | [Create-ContextSnapshot.ps1](file:///General_Tools/tools/Create-ContextSnapshot.ps1) | Utility | General_Tools | PowerShell | Utility | Create-ContextSnapshot execution tool. | CreateContextSnapshot |
 | **CreateDesktopBGInfo** | [Create_DesktopBGInfo.ps1](file:///General_Tools/tools/Create_DesktopBGInfo.ps1) | Utility | General_Tools | PowerShell | Utility | Create_DesktopBGInfo execution tool. | CreateDesktopBGInfo |
@@ -326,7 +325,6 @@ TestWorkspaceReadiness
 | **SetLcmReliefMode** | [Set-LcmReliefMode.ps1](file:///LCM_Inventory/tools/Set-LcmReliefMode.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-LcmReliefMode execution tool. | SetLcmReliefMode |
 | **SetLcmWindowZone** | [Set-LcmWindowZone.py](file:///LCM_Inventory/tools/Set-LcmWindowZone.py) | Utility | LCM_Inventory | Python | Utility | Set-LcmWindowZone execution tool. | SetLcmWindowZone |
 | **SetMachineWideExecutionPolicy** | [Set-MachineWideExecutionPolicy.ps1](file:///SystemConfiguration/tools/Set-MachineWideExecutionPolicy.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Set-MachineWideExecutionPolicy execution tool. | SetMachineWideExecutionPolicy |
-| **SetOneDriveGitExclusions** | [Set-OneDriveGitExclusions.ps1](file:///LCM_Inventory/tools/Set-OneDriveGitExclusions.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Set-OneDriveGitExclusions execution tool. | SetOneDriveGitExclusions |
 | **SetPSEnvMachine** | [Set_PS_Env_Machine.ps1](file:///General_Tools/tools/Set_PS_Env_Machine.ps1) | Utility | General_Tools | PowerShell | Utility | Set_PS_Env_Machine execution tool. | SetPSEnvMachine |
 | **SetRealRepoTestPlan** | [Set-RealRepoTestPlan.ps1](file:///LCM_Inventory/tools/Set-RealRepoTestPlan.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Set-RealRepoTestPlan execution tool. | SetRealRepoTestPlan |
 | **SetUserEnv** | [SetUser_Env.ps1](file:///General_Tools/tools/SetUser_Env.ps1) | Utility | General_Tools | PowerShell | Utility | SetUser_Env execution tool. | SetUserEnv |
@@ -348,11 +346,9 @@ TestWorkspaceReadiness
 | **SplitOneNoteExportDocxForGemini** | [Split-OneNoteExportDocxForGemini.ps1](file:///General_Tools/tools/Split-OneNoteExportDocxForGemini.ps1) | Utility | General_Tools | PowerShell | Utility | Split-OneNoteExportDocxForGemini execution tool. | SplitOneNoteExportDocxForGemini |
 | **SplitTextFile** | [Split-TextFile.ps1](file:///General_Tools/tools/Split-TextFile.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Split-TextFile execution tool. | SplitTextFile |
 | **StartMacriumDailyBackup** | [Start-MacriumDailyBackup.ps1](file:///LCM_Inventory/tools/Start-MacriumDailyBackup.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Start-MacriumDailyBackup execution tool. | StartMacriumDailyBackup |
-| **StartRemoteBridge** | [Start-RemoteBridge.ps1](file:///LCM_Inventory/tools/Start-RemoteBridge.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Start-RemoteBridge execution tool. | StartRemoteBridge |
 | **StopStuckGitProcess** | [Stop-StuckGitProcess.ps1](file:///LCM_Inventory/tools/Stop-StuckGitProcess.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Stop-StuckGitProcess execution tool. | StopStuckGitProcess |
 | **SubmitReviewResult** | [Submit-ReviewResult.ps1](file:///LCM_Inventory/tools/Submit-ReviewResult.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Submit-ReviewResult execution tool. | SubmitReviewResult |
 | **SyncGeminiInbox** | [Sync-GeminiInbox.ps1](file:///LCM_Inventory/tools/Sync-GeminiInbox.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Sync-GeminiInbox execution tool. | SyncGeminiInbox |
-| **SyncLcmAppCatalog** | [Sync-LcmAppCatalog.ps1](file:///LCM_Inventory/tools/Sync-LcmAppCatalog.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Sync-LcmAppCatalog execution tool. | SyncLcmAppCatalog |
 | **SyncLcmCatalogMacros** | [Sync-LcmCatalogMacros.ps1](file:///LCM_Inventory/tools/Sync-LcmCatalogMacros.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Sync-LcmCatalogMacros execution tool. | SyncLcmCatalogMacros |
 | **SyncLcmModuleVersions** | [Sync-LcmModuleVersions.ps1](file:///LCM_Inventory/tools/Sync-LcmModuleVersions.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Sync-LcmModuleVersions execution tool. | SyncLcmModuleVersions |
 | **SyncLcmProposalsDb** | [Sync-LcmProposalsDb.ps1](file:///LCM_Inventory/tools/Sync-LcmProposalsDb.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Sync-LcmProposalsDb execution tool. | SyncLcmProposalsDb |
@@ -360,7 +356,6 @@ TestWorkspaceReadiness
 | **SyncLcmToolCatalogDb** | [Sync-LcmToolCatalogDb.ps1](file:///LCM_Inventory/tools/Sync-LcmToolCatalogDb.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Sync-LcmToolCatalogDb execution tool. | SyncLcmToolCatalogDb |
 | **syncproposalsdb** | [sync_proposals_db.py](file:///LCM_Inventory/tools/sync_proposals_db.py) | Utility | LCM_Inventory | Python | Utility | sync_proposals_db execution tool. | syncproposalsdb |
 | **synctoolcatalogdb** | [sync_tool_catalog_db.py](file:///LCM_Inventory/tools/sync_tool_catalog_db.py) | Utility | LCM_Inventory | Python | Utility | sync_tool_catalog_db execution tool. | synctoolcatalogdb |
-| **SyncToolSymlinks** | [Sync-ToolSymlinks.ps1](file:///LCM_Inventory/tools/Sync-ToolSymlinks.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Sync-ToolSymlinks execution tool. | SyncToolSymlinks |
 | **SystemConfigurationGetDevicePathFromDeviceName** | [Get-DevicePathFromDeviceName.ps1](file:///SystemConfiguration/tools/Get-DevicePathFromDeviceName.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Get-DevicePathFromDeviceName execution tool. | SystemConfigurationGetDevicePathFromDeviceName |
 | **TestDocumentationCompleteness** | [Test-DocumentationCompleteness.ps1](file:///LCM_Inventory/tools/Test-DocumentationCompleteness.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-DocumentationCompleteness execution tool. | TestDocumentationCompleteness |
 | **TestExternalTools** | [Test-ExternalTools.ps1](file:///LCM_Inventory/tools/Test-ExternalTools.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-ExternalTools execution tool. | TestExternalTools |
@@ -381,7 +376,6 @@ TestWorkspaceReadiness
 | **TestRepoReadiness** | [Test-RepoReadiness.ps1](file:///LCM_Inventory/tools/Test-RepoReadiness.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-RepoReadiness execution tool. | TestRepoReadiness |
 | **TestReviewCommitGate** | [Test-ReviewCommitGate.ps1](file:///LCM_Inventory/tools/Test-ReviewCommitGate.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Test-ReviewCommitGate execution tool. | TestReviewCommitGate |
 | **TestUserProfileHealth** | [Test-UserProfileHealth.ps1](file:///SystemConfiguration/tools/Test-UserProfileHealth.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Test-UserProfileHealth execution tool. | TestUserProfileHealth |
-| **TestWorkspaceAsciiCompliance** | [Test-WorkspaceAsciiCompliance.ps1](file:///LCM_Inventory/tools/Test-WorkspaceAsciiCompliance.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Test-WorkspaceAsciiCompliance execution tool. | TestWorkspaceAsciiCompliance |
 | **TimeStamper** | [TimeStamper.ps1](file:///TimeStamper/Source/TimeStamper.ps1) | Utility | TimeStamper | PowerShell | Utility | TimeStamper execution tool. | TimeStamper |
 | **Toggle Windows Search on off** | [Toggle Windows Search on off.ps1](file:///General_Tools/tools/Toggle Windows Search on off.ps1) | Utility | General_Tools | PowerShell | Utility | Toggle Windows Search on off execution tool. | Toggle Windows Search on off |
 | **UninstallAutoDTBGInfo** | [UninstallAutoDT_BG_Info.ps1](file:///General_Tools/tools/UninstallAutoDT_BG_Info.ps1) | Utility | General_Tools | PowerShell | Utility | UninstallAutoDT_BG_Info execution tool. | UninstallAutoDTBGInfo |
@@ -390,8 +384,6 @@ TestWorkspaceReadiness
 | **UpdateProposal** | [Update-Proposal.ps1](file:///LCM_Inventory/tools/Update-Proposal.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Update-Proposal execution tool. | UpdateProposal |
 | **UpdateToolCatalog** | [Update-ToolCatalog.ps1](file:///LCM_Inventory/tools/Update-ToolCatalog.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Update-ToolCatalog execution tool. | UpdateToolCatalog |
 | **UseOneNoteWindows1122h2DevPortSM29D6P3** | [Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3.txt](file:///SystemConfiguration/tools/Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3.txt) | Utility | SystemConfiguration | Instruction | Utility | Use_OneNote_Windows_11_22h2_Dev_Port-SM29D6P3 execution tool. | UseOneNoteWindows1122h2DevPortSM29D6P3 |
-| **ValidateCopilotProfile** | [Validate-CopilotProfile.ps1](file:///LCM_Inventory/tools/Validate-CopilotProfile.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Validate-CopilotProfile execution tool. | ValidateCopilotProfile |
-| **ValidateRules** | [ValidateRules.ps1](file:///LCM_Inventory/tools/ValidateRules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | ValidateRules execution tool. | ValidateRules |
 | **WakeUpLog** | [WakeUpLog.cmd](file:///General_Tools/tools/WakeUpLog.cmd) | Utility | General_Tools | Batch | Utility | WakeUpLog execution tool. | WakeUpLog |
 | **WinaeroTweaker** | [@12-WinaeroTweaker.lnk](file:///SystemConfiguration/tools/@12-WinaeroTweaker.lnk) | Utility | SystemConfiguration | Shortcut | Utility | @12-WinaeroTweaker execution tool. | WinaeroTweaker |
 

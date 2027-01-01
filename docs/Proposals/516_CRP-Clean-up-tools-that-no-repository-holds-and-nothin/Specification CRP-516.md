@@ -5,7 +5,7 @@ Purpose: Clean up tools that no repository holds and nothing calls
 Path: LCM_Inventory/docs/Proposals/516_CRP-Clean-up-tools-that-no-repository-holds-and-nothin/Specification CRP-516.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: In Progress  
+Status: In Review  
 Date: 2026-12-31 17:33:24
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 17:33:24
-Status: In Progress
-Plan-State: in_progress
-Progress-State: in_progress
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 3
 App-ID: None
 ```
@@ -30,8 +30,8 @@ Operator 2026-12-31: there are very many tools which are neither part of a repos
 
 ## 2. Gate 0 Contract
 ### Target State
-Tools nothing calls are decided one by one in a review table and handled accordingly: first `LCM_Inventory` and its
-DoT launchers, last the scripts of `D:\OneDrive\cmd` (operator 2027-01-01).
+Tools of `LCM_Inventory` and its DoT launchers that nothing calls are decided one by one in a review table and
+handled accordingly. The scripts of `D:\OneDrive\cmd` are taken out of this item (operator 2027-01-01).
 
 A tool archived by mistake can be brought back whole (Unarchive, operator 2027-01-01).
 

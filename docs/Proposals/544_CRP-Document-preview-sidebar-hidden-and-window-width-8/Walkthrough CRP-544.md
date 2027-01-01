@@ -10,13 +10,13 @@ Date: 2027-01-01 20:41:32
   2385 px before (80 %), sidebar hidden (window captures).
 - Documentation: SystemConfiguration Requirements and Implementation.
 
+## Reinstated 2027-01-01
+- Operator: a newly opened window was full width while two preview windows were open (the instance copies the active
+  window's size). The opener now narrows such a window after it opened.
+- Tests: 4 passed. Live, throwaway profile: with the first window widened to 2385 px, the second opened and ended at
+  1892 px.
+
 ## Closing
 ### Result
-Sidebar hidden and width 80 % on newly opened preview windows: met in a throwaway profile.
-Open points: on the operator's profile the width applies once all preview windows have been closed; not tried there.
-The "open the git repository?" notice seen in the test windows is unchanged behaviour.
-
-### Completion record
-Completed: 2027-01-01 20:51:08  
-Accepted by: rgbig  
-Commits: LCM_Inventory f581efa0
+Newly opened preview windows are narrow with and without a running instance: met in a throwaway profile.
+Open points: none
