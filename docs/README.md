@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2027-01-01 17:14:28  
+Updated: 2027-01-01 19:26:16  
 
 ---
 
@@ -161,7 +161,6 @@ TestWorkspaceReadiness
 | **CompleteToolDocumentation** | [Complete-ToolDocumentation.ps1](file:///LCM_Inventory/tools/Complete-ToolDocumentation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Complete-ToolDocumentation execution tool. | CompleteToolDocumentation |
 | **ConfigureEasyContextMenu** | [@06-ConfigureEasyContextMenu.lnk](file:///SystemConfiguration/tools/@06-ConfigureEasyContextMenu.lnk) | Utility | SystemConfiguration | Shortcut | Utility | @06-ConfigureEasyContextMenu execution tool. | ConfigureEasyContextMenu |
 | **convertcrp427admin** | [convert_crp427_admin.py](file:///LCM_Inventory/tools/convert_crp427_admin.py) | Utility | LCM_Inventory | Python | Utility | convert_crp427_admin execution tool. | convertcrp427admin |
-| **ConvertToWorkspaceUtf8** | [ConvertTo-WorkspaceUtf8.ps1](file:///LCM_Inventory/tools/ConvertTo-WorkspaceUtf8.ps1) | Utility | SystemConfiguration | PowerShell | Utility | ConvertTo-WorkspaceUtf8 execution tool. | ConvertToWorkspaceUtf8 |
 | **CopilotReasoningAnalysis** | [Invoke-CopilotReasoningAnalysis.ps1](file:///General_Tools/tools/Invoke-CopilotReasoningAnalysis.ps1) | Utility | General_Tools | PowerShell | Utility | Invoke-CopilotReasoningAnalysis execution tool. | CopilotReasoningAnalysis |
 | **CreateContextSnapshot** | [Create-ContextSnapshot.ps1](file:///General_Tools/tools/Create-ContextSnapshot.ps1) | Utility | General_Tools | PowerShell | Utility | Create-ContextSnapshot execution tool. | CreateContextSnapshot |
 | **CreateDesktopBGInfo** | [Create_DesktopBGInfo.ps1](file:///General_Tools/tools/Create_DesktopBGInfo.ps1) | Utility | General_Tools | PowerShell | Utility | Create_DesktopBGInfo execution tool. | CreateDesktopBGInfo |
@@ -188,11 +187,9 @@ TestWorkspaceReadiness
 | **ExportCopilotReasoningTranscript** | [Export-CopilotReasoningTranscript.ps1](file:///General_Tools/tools/Export-CopilotReasoningTranscript.ps1) | Utility | General_Tools | PowerShell | Utility | Export-CopilotReasoningTranscript execution tool. | ExportCopilotReasoningTranscript |
 | **ExportCopilotSessionHandoff** | [Export-CopilotSessionHandoff.ps1](file:///General_Tools/tools/Export-CopilotSessionHandoff.ps1) | Utility | General_Tools | PowerShell | Utility | Export-CopilotSessionHandoff execution tool. | ExportCopilotSessionHandoff |
 | **ExportLcmElevationPolicy** | [Export-LcmElevationPolicy.py](file:///LCM_Inventory/tools/Export-LcmElevationPolicy.py) | Utility | LCM_Inventory | Python | Utility | Export-LcmElevationPolicy execution tool. | ExportLcmElevationPolicy |
-| **ExportLcmKnowledgeBase** | [Export-LcmKnowledgeBase.ps1](file:///LCM_Inventory/tools/Export-LcmKnowledgeBase.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Export-LcmKnowledgeBase execution tool. | ExportLcmKnowledgeBase |
 | **ExportLCMRules** | [Export-LCMRules.ps1](file:///LCM_Inventory/tools/Export-LCMRules.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Export-LCMRules execution tool. | ExportLCMRules |
 | **ExportOneNoteSectionToMarkdown** | [Export-OneNoteSectionToMarkdown.ps1](file:///General_Tools/tools/Export-OneNoteSectionToMarkdown.ps1) | Utility | General_Tools | PowerShell | Utility | Export-OneNoteSectionToMarkdown execution tool. | ExportOneNoteSectionToMarkdown |
 | **extract_ha_update_crps** | [extract_ha_update_crps.py](file:///HaSSD06/extract_ha_update_crps.py) | Utility | HaSSD06 | Python | Utility | extract_ha_update_crps execution tool. | extract_ha_update_crps |
-| **FindChangeRequest** | [Find-ChangeRequest.ps1](file:///LCM_Inventory/tools/Find-ChangeRequest.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Find-ChangeRequest execution tool. | FindChangeRequest |
 | **FindKeyContainers** | [search certificate stores for private key container Guids.ps1](file:///SystemConfiguration/tools/search certificate stores for private key container Guids.ps1) | Utility | SystemConfiguration | PowerShell | Utility | search certificate stores for private key container Guids execution tool. | FindKeyContainers |
 | **FixDocumentation** | [Fix-Documentation.ps1](file:///LCM_Inventory/tools/Fix-Documentation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Fix-Documentation execution tool. | FixDocumentation |
 | **FixLocalizedNames** | [Fix-LocalizedNames.ps1](file:///LCM_Inventory/tools/Fix-LocalizedNames.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Fix-LocalizedNames execution tool. | FixLocalizedNames |

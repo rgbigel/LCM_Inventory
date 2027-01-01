@@ -1275,7 +1275,8 @@ stateDiagram-v2
   }
 ```
 
-Hide undecided sets H on every line without a decision; they still block Close. A decision can be changed until it is done. Implement skips lines marked B or H (a hidden line is not shown); Close waits for every line that is not
+On a work list (rows with a `File`), Implement archives the X tools that no code or system entry names (their rows in
+this document are removed, the catalog is built once) and settles K; both then read done. Hide undecided sets H on every line without a decision; they still block Close. A decision can be changed until it is done. Implement skips lines marked B or H (a hidden line is not shown); Close waits for every line that is not
 bypassed to be decided and done. The header shows "Listen: off" while no AI host waits (`lcm_review_wait.py`, started
 at GoodMorning and again after every request).
 
@@ -1386,8 +1387,6 @@ Units the sections above did not name; purpose as their file header states it, r
 | `tools/Archive-LcmDaemonLogs.ps1` | Archives active LCM Desktop Daemon logs without modifying their sources. | `Invoke-LCM_GoodNight.ps1` |
 | `tools/AuthorizeMasterUser.ps1` | Root workspace wrapper for AuthorizeMasterUser Quad-Principal security engine. | `@Repair_Diagnose-OneDriveSync.ps1`, `@Repair_Test-OneDriveSync.ps1`, `LCM_CM.psm1` |
 | ⚠ `tools/Disable-WakeDevices.ps1` | Disables Wake-on-LAN and Mouse wake triggers in Windows. | no code caller found |
-| ⚠ `tools/Export-LcmKnowledgeBase.ps1` | [DEPRECATED / ARCHIVED] Forwarding stub for Sync-LCMResearchSnapshot.ps1. | no code caller found |
-| `tools/Find-ChangeRequest.ps1` | Queries and displays Change Requests from the central CM index and link-mirrored proposals. | `ChangeRequestManager.psm1` |
 | `tools/Generate-Log.ps1` | Generate native LCM_AI step and permanent governance logs. | `Test-LCM_Readiness.ps1` |
 | ⚠ `tools/Get-GeminiInboxStatus.ps1` | Queries the LCM inbox two-phase acknowledgement back-channel for Gemini Cloud. | no code caller found |
 | `tools/Get-LCM_Repositories.ps1` | Discover sibling Git repositories read-only for LCM_AI stabilization checks. | `Test-LCM_Readiness.ps1` |

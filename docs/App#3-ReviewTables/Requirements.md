@@ -53,7 +53,7 @@ Authors of tables and users of the stepper rely on these statements. Each has a 
   header count of hidden lines clears H on all of them. The page opens showing all
   lines except hidden ones.
 - **REQ-RT-018 (Reset)**: Reset MUST leave every line visible: it clears H and B and all filters and sets Show to all.
-- **REQ-RT-019 (work lists and tabs)**: a row without item and origin is carried out after closing, never by Implement;
+- **REQ-RT-019 (work lists and tabs)**: on a row about a file, Implement archives X (unless code or a system entry names it) and settles K, writing done;
   a row that is not complete is visible under open; each table has its own browser tab.
 - **REQ-RT-020 (self-reload)**: an open page MUST take over a rebuilt page by itself, keeping the view.
 - **REQ-RT-021 (next step on a row)**: a row whose open item has its own table MUST say what it waits for and link there.

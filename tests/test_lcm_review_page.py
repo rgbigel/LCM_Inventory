@@ -106,9 +106,6 @@ class ReviewPageTest(unittest.TestCase):
         table = self.root / 'LCM_Inventory/docs/Proposals/900_CRP-x/Review Table CRP-900.md'
         table.write_text('| # | Tool | Decision |\n|:--|:--|:--|\n| 1 | a.ps1 | X |\n| 2 | b.ps1 | K |\n', encoding='utf-8', newline='\n')
         self.assertFalse(any(r['pending'] for r in page.state('CRP-900', self.root)['rows']))
-        page.act('CRP-900', 'implement', '1', self.root)
-        self.assertEqual(page.state('CRP-900', self.root)['rows'][0]['decision'], 'X')
-        self.assertTrue(page.state('CRP-900', self.root)['closable'])
 
     def test_a_row_names_the_open_table_of_its_item(self):
         bundle = self.root / 'LCM_Inventory/docs/Proposals/901_CRP-y'
@@ -132,6 +129,26 @@ class ReviewPageTest(unittest.TestCase):
         page.act('CRP-900', 'hide_undecided', '', self.root)
         self.assertEqual([r['line'] for r in page.state('CRP-900', self.root)['rows']], ['', 'H'])
         self.assertFalse(page.state('CRP-900', self.root)['closable'])
+
+    def test_implement_archives_and_keeps_work_list_rows(self):
+        import lcm_tool_actions as actions
+        for name, text in (('R/tools/a.ps1', 'x'), ('R/tools/b.ps1', 'x'), ('R/tools/c.ps1', 'x'), ('R/tools/d.ps1', "& 'c.ps1'"),
+                           ('LCM_Inventory/docs/Implementation.md', '| `tools/a.ps1` | x |\nkeep\n')):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text(text, encoding='utf-8', newline='\n')
+        table = self.root / 'LCM_Inventory/docs/Proposals/900_CRP-x/Review Table CRP-900.md'
+        table.write_text('| # | Tool | File | Decision |\n|:--|:--|:--|:--|\n| 1 | a.ps1 | R/tools/a.ps1 | X |\n| 2 | b.ps1 | R/tools/b.ps1 | K |\n| 3 | c.ps1 | R/tools/c.ps1 | X |\n', encoding='utf-8', newline='\n')
+        catalog = [{'Name': n, 'ShortName': n[0], 'Aliases': [], 'RelativePath': 'R/tools/' + n} for n in ('a.ps1', 'b.ps1', 'c.ps1')]
+        builds = []
+        old = page.tool_workspace
+        self.addCleanup(setattr, page, 'tool_workspace', old)
+        page.tool_workspace = lambda root: actions.Workspace(root, catalog, lambda: builds.append(1), lambda: [])
+        answer = page.act('CRP-900', 'implement', '1,2,3', self.root)
+        self.assertEqual([r['decision'] for r in page.state('CRP-900', self.root)['rows']], ['done: archived', 'done: kept', 'X'])
+        self.assertIn('row 3 stays', answer['message'])
+        self.assertFalse((self.root / 'R/tools/a.ps1').exists())
+        self.assertEqual((self.root / 'LCM_Inventory/docs/Implementation.md').read_text(encoding='utf-8'), 'keep\n')
+        self.assertEqual(len(builds), 1)
 
     def test_close_needs_every_decision(self):
         with self.assertRaises(page.Refused):

@@ -16,6 +16,8 @@ Date: 2027-01-01 12:20:24
 - Operator 2027-01-01: tried with CRP-528, including print (very good). Added a Show selector (all, unfinished,
   undecided, each state) in place of the undecided checkbox.
 
+Live run (operator, 2027-01-01): Implement on the CRP-516 table archived rows 4, 6 and 7, marked rows 2, 3, 5 and 8 kept; row 1 stays because a test names it.
+
 ## Closing
 
 ### Result
@@ -37,3 +39,4 @@ Commits: LCM_Inventory c5f2bd39
   answered and shows the latest only. Test added; not seen in a browser by the operator.
 - "Look closer" asks the AI at once (operator: it must not wait); row 4 of CRP-516 answered by hand.
 - Operator 2027-01-01: button Hide undecided.
+- Operator 2027-01-01 (choice A): Implement carries out work list rows and marks them done. Not run on the real table.

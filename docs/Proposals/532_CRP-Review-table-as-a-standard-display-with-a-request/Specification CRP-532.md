@@ -5,7 +5,7 @@ Purpose: Review table as a standard display with a request channel to the AI
 Path: LCM_Inventory/docs/Proposals/532_CRP-Review-table-as-a-standard-display-with-a-request/Specification CRP-532.md  
 Authors: Claude (Anthropic)  
 Version: 11.0  
-Status: Completed  
+Status: In Review  
 Date: 2027-01-01 12:20:24
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: Claude (Anthropic)
 Date: 2027-01-01 12:20:24
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: In Review
+Plan-State: in_review
+Progress-State: verification
 Priority: 4
 App-ID: None
 ```

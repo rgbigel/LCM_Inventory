@@ -298,16 +298,18 @@ $('refresh').onclick = load;
 $('implement').onclick = async () => {
   const rows = shown().filter(r => r.pending);
   if (!rows.length) { say('Nothing to implement in the rows shown.'); return; }
-  const line = r => r.n + '  ' + r.decision.slice(0, 1) + (r.line ? ' ' + r.line : '') + '  ' + (r.item || r.cells.What || '');
+  const line = r => r.n + '  ' + r.decision.slice(0, 1) + (r.line ? ' ' + r.line : '') + '  ' + (r.item || r.cells.Tool || r.cells.What || '');
   if (!confirm('Implement these rows?\n\n' + rows.map(line).join('\n'))) return;
   const answer = await act('implement', rows.map(r => r.n).join(','));
   if (!answer) return;
   if (answer.publish && answer.publish.length) await gated('publish', answer.publish.join(','));
   const drop = rows.filter(r => r.decision.startsWith('X') && r.item && r.state !== 'completed').map(r => r.item);
   if (drop.length) await gated('delete', drop.join(','));
+  const said = $('out').textContent;
   if (data.closable) { await act('close', 'yes'); return; }
-  $('show').value = 'all'; $('byState').value = ''; $('byDecision').value = ''; $('filter').value = '';
+  $('show').value = 'open'; $('byState').value = ''; $('byDecision').value = ''; $('filter').value = '';
   draw();
+  say(said);
 };
 $('help').onclick = () => alert('Mark rows with the letter buttons; tick rows to mark several. Show filters the rows. Documents opens the files of a row. Do asks the listening AI. Accept, Delete (withdraw) and Publish ask you with the Windows prompt. Close ends the table.');
 $('back').onclick = () => { location.href = '/home'; };

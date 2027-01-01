@@ -120,12 +120,71 @@ def repositories(text, root):
 LINE_CHOICES = {'P': 'publish', 'H': 'hide the line', 'B': 'bypass'}
 
 
+def work_list(row):
+    """A row about a file, not about an item or an open point."""
+    return bool(row.get('File')) and not row.get('Item') and not row.get('From')
+
+
+def tool_workspace(root):
+    import lcm_tool_actions as actions
+    space = actions.Workspace(root)
+    found = []
+    read = space.system
+    space.system = lambda: found or found.extend(read()) or found  # tasks and registry are read once
+    return space
+
+
+def drop_documented(root, file):
+    """Remove the table rows of an archived tool from the inventory implementation document."""
+    path = root / 'LCM_Inventory' / 'docs' / 'Implementation.md'
+    if not path.is_file():
+        return
+    mark = '`' + file.split('/', 1)[-1] + '`'
+    lines = path.read_bytes().split(b'\n')
+    kept = [line for line in lines if not (line.startswith(b'|') and mark.encode() in line)]
+    if len(kept) != len(lines):
+        path.write_bytes(b'\n'.join(kept))
+
+
+def settle(table, chosen, root):
+    """Carry out work list rows: K is settled; X archives the tool unless code or a system entry names it."""
+    import lcm_tool_actions as actions
+    said, space, archived = [], None, 0
+    for number, row in chosen:
+        if row['Decision'].startswith('K'):
+            table.set_decision(number, 'done: kept')
+            continue
+        space = space or tool_workspace(root)
+        try:
+            request = {'relativePath': row['File'], 'force': True}
+            named = [r for r in actions.references(space, space.entry(request)) if not r['where'].endswith('.md')]
+            if named:
+                said.append('row {0} stays: named by {1}'.format(number, ', '.join(sorted({r['where'] for r in named}))))
+                continue
+            build, space.build = space.build, lambda: None
+            try:
+                actions.archive(space, request)
+            finally:
+                space.build = build
+        except actions.Refused as error:
+            said.append('row {0} stays: {1}'.format(number, error))
+            continue
+        archived += 1
+        drop_documented(root, row['File'])
+        table.set_decision(number, 'done: archived')
+    if archived:
+        space.build()  # once for all: trampolines and catalog
+    return said
+
+
 def due(row, item_state):
     """True while a D or X decision of a row has not been carried out."""
-    if row['Decision'].startswith('done') or row['Decision'][:1] not in ('D', 'X'):
+    if 'done' in row['Decision'][:9]:
         return False
-    if not row.get('Item') and not row.get('From'):
-        return False  # a row of a work list (a tool): carried out after closing, never by Implement
+    if work_list(row):  # a tool row: Implement archives X and settles K (operator 2027-01-01)
+        return row['Decision'][:1] in ('X', 'K')
+    if row['Decision'][:1] not in ('D', 'X') or not (row.get('Item') or row.get('From')):
+        return False
     return item_state not in ('completed', 'pushed', 'withdrawn', 'rejected', 'superseded')
 
 
@@ -172,16 +231,19 @@ def implement(table, numbers, root):
               if 'H' not in table.row(n).get('Line', '') and pending(table.row(n), stepper.state_of(table.row(n), states))]
     asked = [(n, row) for n, row in chosen
              if row['Decision'].startswith('D') and due(row, stepper.state_of(row, states))]
+    tools = [(n, row) for n, row in chosen if work_list(row)]
     if asked and not listening(root):
         raise Refused('the D rows need a listening AI; ask in the chat "listen for Do"; nothing was changed')
+    said = settle(table, tools, root) if tools else []
     for number, row in chosen:
-        if row['Decision'].startswith('X') and not row.get('Item'):
+        if row['Decision'].startswith('X') and row.get('From') and not row.get('Item'):
             table.set_decision(number, 'done: dropped')
     if asked:
         write_request(root, table, 'implement', asked)
     publish = sorted({name for _, row in chosen if 'P' in row.get('Line', '') and stepper.state_of(row, states) == 'completed'
                       for name in repositories(row.get('Item') or row.get('From'), root)})
-    return {'message': '{0} row(s) asked of the AI; not complete until they show done.'.format(len(asked)),
+    told = ['{0} row(s) asked of the AI'.format(len(asked))] if asked else []
+    return {'message': '; '.join(told + said) or 'Done.',
             'publish': publish}
 
 
