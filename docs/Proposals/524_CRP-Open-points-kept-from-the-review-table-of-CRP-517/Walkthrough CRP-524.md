@@ -19,3 +19,8 @@ Date: 2026-12-31 21:22:31
 
 Met: each named broken thing is corrected (items 1 to 4). Open points: the URL handlers, the repointed task, the
 FileMenu entries, the BCR root case and the baseline mount were not run. The carried entries stay open.
+
+### Completion record
+Completed: 2027-01-01 09:17:50  
+Accepted by: rgbig  
+Commits: LCM_Inventory 36dedaa2
