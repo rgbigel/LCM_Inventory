@@ -1229,7 +1229,7 @@
             <option value="complete">Complete ITEM</option>
             <option value="push">Push ITEM</option>
             <option value="hold">Hold ITEM</option>
-            <option value="reopen">Reopen ITEM</option>
+            <option value="reopen">Resume ITEM</option>
           </select>
         </div>
         <div class="control-group">
@@ -2342,7 +2342,7 @@
           return;
         }
         if (action === "reopen" && state !== "held") {
-          showErrorModal("Reopen Not Allowed", `Proposal #${target.item.id} is currently in state '${state.toUpperCase()}'.\n\n'Reopen' applies only to proposals that are currently HELD.\n${state === "suggested" ? "• For a SUGGESTED proposal: use 'Do / Start ITEM' or 'Accept ITEM (CDR)' to start implementation." : state === "completed" ? "• For a COMPLETED proposal: use 'Reinstate Revision' to reopen." : ""}`);
+          showErrorModal("Resume Not Allowed", `Proposal #${target.item.id} is currently in state '${state.toUpperCase()}'.\n\n'Resume' applies only to proposals that are currently HELD.\n${state === "suggested" ? "• For a SUGGESTED proposal: use 'Do / Start ITEM' or 'Accept ITEM (CDR)' to start implementation." : state === "completed" ? "• For a COMPLETED proposal: use 'Reinstate Revision' to reopen." : ""}`);
           return;
         }
         if (action === "complete" && ["suggested", "completed", "pushed"].includes(state)) {
@@ -3099,7 +3099,7 @@
                   : lifecycleButton("Accept Review", "✅", ["in_progress", "verified", "in_review"].includes(lifecycleState), "dispatchTargetAction('accept')")
                 }
                 ${lifecycleButton("Complete ITEM", "🏁", ["in_progress", "verified", "in_review"].includes(lifecycleState), "dispatchTargetAction('complete')")}
-                ${lifecycleButton("ReOpen ITEM", "↩️", lifecycleState === "held", "dispatchTargetAction('reopen')")}
+                ${lifecycleButton("Resume", "↩️", lifecycleState === "held", "dispatchTargetAction('reopen')")}
                 ${["completed", "pushed"].includes(lifecycleState) ? lifecycleButton("Reinstate Revision", "↻", true, "openTargetActionModal('reinstate')") : ""}
                 ${lifecycleButton("Hold ITEM", "⏸️", !["completed", "pushed", "held", "withdrawn", "rejected", "superseded"].includes(lifecycleState), "dispatchTargetAction('hold')")}
                 <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
@@ -3911,7 +3911,7 @@
       const actionTitles = {
         do: `Starting / Doing #${idStr}...`,
         proceed: `Proceeding #${idStr}...`,
-        reopen: `ReOpening held proposal(s) #${idStr}...`,
+        reopen: `Resuming held proposal(s) #${idStr}...`,
         bcr: `Opening Beyond Compare Review for #${idStr}...`,
         reviewed: `Recording Review Accepted for #${idStr}...`,
         complete: `Completing Proposal #${idStr}...`,
