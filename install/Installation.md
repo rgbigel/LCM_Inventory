@@ -38,6 +38,18 @@ Before deploying or initializing `LCM_Inventory`, verify the following host and 
 6. **Network & Daemon Port**: Local loopback TCP port `9876` unblocked for the LCM Desktop REST Bridge Daemon.
 7. **Optional Cloud Ingress**: Google Drive for Desktop mapped to `D:\GDrive` for external Gemini Cloud Inbox intake (`D:\GDrive\LCM\INBOX`).
 
+### VS Code Insiders Extensions
+
+| Extension | Needed for | Install |
+|:---|:---|:---|
+| `bierner.markdown-mermaid` | Mermaid diagrams in the Markdown preview of the operator's editor | `code-insiders --install-extension bierner.markdown-mermaid` |
+| `anthropic.claude-code` | Claude Code, an AI host of LCM | `code-insiders --install-extension anthropic.claude-code` |
+| `ms-vscode.powershell` | the PowerShell tools | `code-insiders --install-extension ms-vscode.powershell` |
+| `ms-python.python`, `ms-python.vscode-pylance` | the Python tools (default language for new tools) | `code-insiders --install-extension ms-python.python` (and `.vscode-pylance`) |
+| `golang.go` | the DO daemon (`src/do`) | `code-insiders --install-extension golang.go` |
+
+The separate preview window (`OpenInIdePreview`) draws Mermaid without an extension of its own (seen 2027-01-01).
+
 ### External Tools (CRP-345)
 
 Every external executable that LCM code invokes is listed here. `tools/Test-LcmExternalToolDocumentation.ps1` compares the executables named in LCM code (`LCM_*` repositories) and in `config/tool_intents.json` with the four tables below and reports every name that appears in none of them. Paths and versions were read on 2026-11-18 00:00:00.

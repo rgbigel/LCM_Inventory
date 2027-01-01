@@ -1388,7 +1388,6 @@ Units the sections above did not name; purpose as their file header states it, r
 | ⚠ `tools/Disable-WakeDevices.ps1` | Disables Wake-on-LAN and Mouse wake triggers in Windows. | no code caller found |
 | ⚠ `tools/Export-LcmKnowledgeBase.ps1` | [DEPRECATED / ARCHIVED] Forwarding stub for Sync-LCMResearchSnapshot.ps1. | no code caller found |
 | `tools/Find-ChangeRequest.ps1` | Queries and displays Change Requests from the central CM index and link-mirrored proposals. | `ChangeRequestManager.psm1` |
-| ⚠ `tools/Format-LcmMarkdownDiagrams.ps1` | Formats, audits, and converts diagrammatic structures in Markdown and CM documents into Mermaid diagrams. | no code caller found |
 | `tools/Generate-Log.ps1` | Generate native LCM_AI step and permanent governance logs. | `Test-LCM_Readiness.ps1` |
 | ⚠ `tools/Get-GeminiInboxStatus.ps1` | Queries the LCM inbox two-phase acknowledgement back-channel for Gemini Cloud. | no code caller found |
 | `tools/Get-LCM_Repositories.ps1` | Discover sibling Git repositories read-only for LCM_AI stabilization checks. | `Test-LCM_Readiness.ps1` |

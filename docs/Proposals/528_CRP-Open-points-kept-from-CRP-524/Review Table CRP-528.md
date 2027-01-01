@@ -33,3 +33,4 @@ Dispositions: **D** do it - **K** keep open - **X** drop (withdraw)
 | 23 |  | the browser test |  |  | CRP-532 |  |  |
 | 24 |  | long waits |  |  | CRP-532 |  |  |
 | 25 |  | other hosts |  |  | CRP-532 |  |  |
+| 26 |  | the ticket has not been granted and used live |  |  | CRP-540 |  |  |

@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/README.md
 Authors: Rolf, LCM_AI Engine  
 Version: 11.0.0  
 Status: Authoritative Reference  
-Updated: 2027-01-01 08:50:18  
+Updated: 2027-01-01 17:14:28  
 
 ---
 
@@ -197,7 +197,6 @@ TestWorkspaceReadiness
 | **FixDocumentation** | [Fix-Documentation.ps1](file:///LCM_Inventory/tools/Fix-Documentation.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Fix-Documentation execution tool. | FixDocumentation |
 | **FixLocalizedNames** | [Fix-LocalizedNames.ps1](file:///LCM_Inventory/tools/Fix-LocalizedNames.ps1) | Utility | SystemConfiguration | PowerShell | Utility | Fix-LocalizedNames execution tool. | FixLocalizedNames |
 | **forceofficelinksdesktop** | [force_office_links_desktop.reg](file:///SystemConfiguration/tools/force_office_links_desktop.reg) | Utility | SystemConfiguration | Registry | Utility | force_office_links_desktop execution tool. | forceofficelinksdesktop |
-| **FormatLcmMarkdownDiagrams** | [Format-LcmMarkdownDiagrams.ps1](file:///LCM_Inventory/tools/Format-LcmMarkdownDiagrams.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Format-LcmMarkdownDiagrams execution tool. | FormatLcmMarkdownDiagrams |
 | **GenerateLog** | [Generate-Log.ps1](file:///LCM_Inventory/tools/Generate-Log.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Generate-Log execution tool. | GenerateLog |
 | **generatesystemdocs** | [generate_system_docs.py](file:///HaSSD06/generate_system_docs.py) | Utility | HaSSD06 | Python | Utility | generate_system_docs execution tool. | generatesystemdocs |
 | **Get_Indexing_Status** | [Get_Indexing_Status.vbs](file:///General_Tools/tools/Get_Indexing_Status.vbs) | Utility | General_Tools | Script | Utility | Get_Indexing_Status execution tool. | Get_Indexing_Status |
@@ -259,6 +258,7 @@ TestWorkspaceReadiness
 | **LCMMaintenance** | [Invoke-LCM_Maintenance.ps1](file:///LCM_Inventory/tools/Invoke-LCM_Maintenance.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LCM_Maintenance execution tool. | LCMMaintenance |
 | **LcmMajorCleanup** | [Invoke-LcmMajorCleanup.ps1](file:///LCM_Inventory/tools/Invoke-LcmMajorCleanup.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmMajorCleanup execution tool. | LcmMajorCleanup |
 | **lcmopenitems** | [lcm_open_items.py](file:///LCM_Inventory/tools/lcm_open_items.py) | Utility | LCM_Inventory | Python | Utility | lcm_open_items execution tool. | lcmopenitems |
+| **lcmopenrows** | [lcm_open_rows.py](file:///LCM_Inventory/tools/lcm_open_rows.py) | Utility | LCM_Inventory | Python | Utility | lcm_open_rows execution tool. | lcmopenrows |
 | **LcmPathMigration** | [Invoke-LcmPathMigration.ps1](file:///LCM_Inventory/tools/Invoke-LcmPathMigration.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmPathMigration execution tool. | LcmPathMigration |
 | **lcmproposalstore** | [lcm_proposal_store.py](file:///LCM_Inventory/tools/lcm_proposal_store.py) | Utility | LCM_Inventory | Python | Utility | lcm_proposal_store execution tool. | lcmproposalstore |
 | **LcmProtocol** | [Invoke-LcmProtocol.ps1](file:///LCM_Inventory/tools/Invoke-LcmProtocol.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmProtocol execution tool. | LcmProtocol |
@@ -267,7 +267,9 @@ TestWorkspaceReadiness
 | **LcmRepositoryNamingMigrationStaged** | [Invoke-LcmRepositoryNamingMigrationStaged.ps1](file:///General_Tools/tools/Invoke-LcmRepositoryNamingMigrationStaged.ps1) | Utility | General_Tools | PowerShell | Utility | Invoke-LcmRepositoryNamingMigrationStaged execution tool. | LcmRepositoryNamingMigrationStaged |
 | **lcmresumehost** | [lcm_resume_host.py](file:///LCM_Inventory/tools/lcm_resume_host.py) | Utility | LCM_Inventory | Python | Utility | lcm_resume_host execution tool. | lcmresumehost |
 | **LCMReviewIntake** | [Invoke-LCMReviewIntake.ps1](file:///General_Tools/tools/Invoke-LCMReviewIntake.ps1) | Utility | General_Tools | PowerShell | Utility | Invoke-LCMReviewIntake execution tool. | LCMReviewIntake |
+| **lcmreviewpage** | [lcm_review_page.py](file:///LCM_Inventory/tools/lcm_review_page.py) | Utility | LCM_Inventory | Python | Utility | lcm_review_page execution tool. | lcmreviewpage |
 | **lcmreviewtable** | [lcm_review_table.py](file:///LCM_Inventory/tools/lcm_review_table.py) | Utility | LCM_Inventory | Python | Utility | lcm_review_table execution tool. | lcmreviewtable |
+| **lcmreviewwait** | [lcm_review_wait.py](file:///LCM_Inventory/tools/lcm_review_wait.py) | Utility | LCM_Inventory | Python | Utility | lcm_review_wait execution tool. | lcmreviewwait |
 | **lcmruledrift** | [lcm_rule_drift.py](file:///LCM_Inventory/tools/lcm_rule_drift.py) | Utility | LCM_Inventory | Python | Utility | lcm_rule_drift execution tool. | lcmruledrift |
 | **lcmsandbox** | [lcm_sandbox.py](file:///LCM_Inventory/tools/lcm_sandbox.py) | Utility | LCM_Inventory | Python | Utility | lcm_sandbox execution tool. | lcmsandbox |
 | **lcmschemadescriptions** | [lcm_schema_descriptions.py](file:///LCM_Inventory/tools/lcm_schema_descriptions.py) | Utility | LCM_Inventory | Python | Utility | lcm_schema_descriptions execution tool. | lcmschemadescriptions |
@@ -278,6 +280,7 @@ TestWorkspaceReadiness
 | **lcmsupervisionstore** | [lcm_supervision_store.py](file:///LCM_Supervision_Inventory/tools/lcm_supervision_store.py) | Utility | LCM_Supervision | Python | Utility | lcm_supervision_store execution tool. | lcmsupervisionstore |
 | **LCMSupervisionTestRepoReadiness** | [Test-RepoReadiness.ps1](file:///LCM_Supervision/tools/Test-RepoReadiness.ps1) | Utility | LCM_Supervision | PowerShell | Utility | Test-RepoReadiness execution tool. | LCMSupervisionTestRepoReadiness |
 | **LcmSystemOneClient** | [Invoke-LcmSystemOneClient.ps1](file:///LCM_Inventory/tools/Invoke-LcmSystemOneClient.ps1) | Utility | LCM_Inventory | PowerShell | Utility | Invoke-LcmSystemOneClient execution tool. | LcmSystemOneClient |
+| **lcmtoolactions** | [lcm_tool_actions.py](file:///LCM_Inventory/tools/lcm_tool_actions.py) | Utility | LCM_Inventory | Python | Utility | lcm_tool_actions execution tool. | lcmtoolactions |
 | **LCMToolsKillLogitechUpdateFull** | [KillLogitechUpdateFull.ps1](file:///General_Tools/tools/KillLogitechUpdateFull.ps1) | Utility | General_Tools | PowerShell | Utility | KillLogitechUpdateFull execution tool. | LCMToolsKillLogitechUpdateFull |
 | **LCMToolsSafeCopy** | [SafeCopy.ps1](file:///General_Tools/tools/SafeCopy.ps1) | Utility | General_Tools | PowerShell | Utility | SafeCopy execution tool. | LCMToolsSafeCopy |
 | **LCMToolsTestRepoReadiness** | [Test-RepoReadiness.ps1](file:///General_Tools/tools/Test-RepoReadiness.ps1) | Utility | General_Tools | PowerShell | Utility | Test-RepoReadiness execution tool. | LCMToolsTestRepoReadiness |

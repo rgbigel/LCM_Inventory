@@ -24,7 +24,8 @@ Date: 2027-01-01 10:17:45
    `go install github.com/tc-hib/go-winres@v0.3.3`) `MUST` be registered in the tools.db table `runtimes`; every build
    `MUST` embed the source version of `src/do` as FileVersion and ProductVersion in the PE version resource, and
    GET `/status`, `do -v` and that resource `MUST` report the same version.
-6. **Temporary Item Cleanup (CRP-448)**: GoodNight `MUST` remove items of `LCM_Inventory/scratch` older than 7 days
+6. **Editor extensions**: VS Code Insiders `SHOULD` have the extensions listed in install/Installation.md (Mermaid, Claude Code, PowerShell, Python with Pylance, Go).
+7. **Temporary Item Cleanup (CRP-448)**: GoodNight `MUST` remove items of `LCM_Inventory/scratch` older than 7 days
    together with the temporary items and links that only they use; Inventory administration data (ledger, tool
    catalog, inventory, review receipts, logs, SQL projections) `MUST NOT` be deleted or changed by it; backup copies `MUST` be removed after the next push and the scratch items of a
    pushed proposal at once; cohort review folders `MUST` stay while any cohort is open; items in use (scheduled task, remaining link, open
