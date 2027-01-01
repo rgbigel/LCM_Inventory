@@ -46,4 +46,12 @@ function Assert-LcmOperatorConfirmed {
   if ([string]$answer.status -ne 'OK') { throw "Not confirmed (no change made): $($answer.error)" }
 }
 
-Export-ModuleMember -Function Assert-LcmOperatorConfirmed, Test-LcmLiveRoot
+function Request-LcmTicket {
+  # CRP-540: ask for the 12 h session ticket; asked from an AI chat it is bound to that chat's agent process.
+  [CmdletBinding()]
+  param([ValidateSet('start', 'end', 'status')][string]$Action = 'start', [int]$Port = 9876)
+  $key = [IO.File]::ReadAllText((Join-Path $env:LOCALAPPDATA 'LCM\do.key')).Trim()
+  Invoke-RestMethod -Uri "http://127.0.0.1:$Port/review/ticket" -Method Post -TimeoutSec 240 -Headers @{ 'X-LCM-Key' = $key } -ContentType 'application/json' -Body (@{ action = $Action } | ConvertTo-Json -Compress) -SkipHttpErrorCheck
+}
+
+Export-ModuleMember -Function Assert-LcmOperatorConfirmed, Test-LcmLiveRoot, Request-LcmTicket

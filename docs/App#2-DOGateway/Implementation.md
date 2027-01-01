@@ -46,6 +46,7 @@ Date: 2027-01-01 09:48:32
 | REQ-DO-010 log | TestContractLog |
 | REQ-DO-015 confirmed page actions | TestReviewActRunsOnlyAfterConsent |
 | REQ-DO-016 confirm for AI callers | TestReviewConfirmAsksOnlyForAgents |
+| REQ-DO-017 session ticket | TestTicketReplacesTheQuestion, TestLockEndsTheTicket |
 | REQ-DO-014 Tool Explorer actions | TestToolActionRoutesRunTheTool, test_lcm_tool_actions.py |
 
 Elevation details: section 3.19.6 of the root [Implementation](../Implementation.md). The daemon routes that serve the

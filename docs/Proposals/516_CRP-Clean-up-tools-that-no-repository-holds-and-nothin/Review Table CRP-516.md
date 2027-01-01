@@ -13,7 +13,7 @@ Dispositions: **K** keep - **X** archive - **C** look closer
 | 2 | Archive-Conversations.ps1 | ArchiveConversations |  | Archive-Conversations execution tool. | LCM_Inventory/tools/Archive-Conversations.ps1 |  | K |
 | 3 | Complete-ToolDocumentation.ps1 | CompleteToolDocumentation |  | Complete-ToolDocumentation execution tool. | LCM_Inventory/tools/Complete-ToolDocumentation.ps1 |  | K |
 | 4 | ConvertTo-WorkspaceUtf8.ps1 | ConvertToWorkspaceUtf8 |  | ConvertTo-WorkspaceUtf8 execution tool. | LCM_Inventory/tools/ConvertTo-WorkspaceUtf8.ps1 |  | C |
-| 5 | Disable-WakeDevices.ps1 | DisableWakeDevices |  | Disable-WakeDevices execution tool. | LCM_Inventory/tools/Disable-WakeDevices.ps1 |  |  |
+| 5 | Disable-WakeDevices.ps1 | DisableWakeDevices |  | Disable-WakeDevices execution tool. | LCM_Inventory/tools/Disable-WakeDevices.ps1 |  | K: live test 2027-01-01 passed; previous wake settings restored |
 | 6 | Export-LcmKnowledgeBase.ps1 | ExportLcmKnowledgeBase |  | Export-LcmKnowledgeBase execution tool. | LCM_Inventory/tools/Export-LcmKnowledgeBase.ps1 |  |  |
 | 7 | Find-ChangeRequest.ps1 | FindChangeRequest |  | Find-ChangeRequest execution tool. | LCM_Inventory/tools/Find-ChangeRequest.ps1 |  |  |
 | 8 | Fix-LocalizedNames.ps1 | FixLocalizedNames |  | Fix-LocalizedNames execution tool. | LCM_Inventory/tools/Fix-LocalizedNames.ps1 |  |  |

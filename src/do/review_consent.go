@@ -92,13 +92,19 @@ func confirmByOperator(text, gitRoot string, wait time.Duration) (bool, string) 
 }
 
 // agentsOnChain names the AI agents among the processes behind a request; replaced in tests.
-var agentsOnChain = func(remoteAddr, gitRoot string) ([]string, error) {
+var agentsOnChain = func(remoteAddr, gitRoot string) (uint32, []string, error) {
 	chain, err := callerChainFn(remoteAddr, daemonPort)
 	if err != nil {
-		return nil, err
+		return 0, nil, err
 	}
-	names, _, _ := agentRights(chain, loadPolicy(gitRoot).Agents)
-	return names, nil
+	agents := loadPolicy(gitRoot).Agents
+	names, _, _ := agentRights(chain, agents)
+	for _, process := range chain { // the nearest agent process: the chat that asks
+		if one, _, _ := agentRights([]callerProcess{process}, agents); len(one) > 0 {
+			return process.PID, names, nil
+		}
+	}
+	return 0, names, nil
 }
 
 // handleReviewConfirm serves POST /review/confirm {text} (CRP-535): a caller without an AI agent on its chain is the
@@ -120,9 +126,14 @@ func handleReviewConfirm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	gitRoot := GetGitRoot()
-	names, err := agentsOnChain(r.RemoteAddr, gitRoot)
+	agent, names, err := agentsOnChain(r.RemoteAddr, gitRoot)
 	if err == nil && len(names) == 0 {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "OK", "by": "operator shell"})
+		return
+	}
+	if end, covered := ticketFor(agent); covered && err == nil && agent != 0 { // CRP-540
+		logRoute(r, "confirm "+request.Text, 0, "COMPLETED", "session ticket until "+end.Format("15:04:05"), "", time.Now())
+		writeJSON(w, http.StatusOK, map[string]string{"status": "OK", "by": "session ticket"})
 		return
 	}
 	if possible, why := reviewPossible(); !possible {
@@ -171,7 +182,10 @@ func handleReviewAct(w http.ResponseWriter, r *http.Request) {
 		fail(http.StatusBadRequest, "accept or delete need one CRP or BUG, else publish")
 		return
 	}
-	if possible, why := reviewPossible(); !possible {
+	agent, _, errChain := agentsOnChain(r.RemoteAddr, GetGitRoot()) // CRP-540
+	_, covered := ticketFor(agent)
+	covered = covered && errChain == nil
+	if possible, why := reviewPossible(); !covered && !possible {
 		fail(http.StatusForbidden, why)
 		return
 	}
@@ -188,10 +202,12 @@ func handleReviewAct(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	start := time.Now()
-	if yes, why := confirmByOperator(text, gitRoot, reviewWait); !yes {
-		logRoute(r, "review "+text, 1, "REFUSED", "", why, start)
-		fail(http.StatusForbidden, why)
-		return
+	if !covered {
+		if yes, why := confirmByOperator(text, gitRoot, reviewWait); !yes {
+			logRoute(r, "review "+text, 1, "REFUSED", "", why, start)
+			fail(http.StatusForbidden, why)
+			return
+		}
 	}
 	code, stdout, stderr, runErr := reviewRunner(command)
 	if runErr != nil || code != 0 {

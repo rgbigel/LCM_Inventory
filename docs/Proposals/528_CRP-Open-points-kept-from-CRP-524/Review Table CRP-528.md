@@ -30,3 +30,6 @@ Dispositions: **D** do it - **K** keep open - **X** drop (withdraw)
 | 20 |  | Show open leaves out an X row that is not complete, so Implement misses it. Decide: D include every not-complete row in open, K leave it |  |  | BUG-539 |  | done: fixed in BUG-539 |
 | 21 |  | Implement on the tool table would mark X rows done without archiving anything. Decide: D fix before you use it there, K leave it |  |  | CRP-516 |  | done: fixed in BUG-539 |
 | 22 |  | A second review table can reuse the tab of the first (LCM Display Tabs matches by path, not by item). Decide: D one tab per table, K leave it |  |  | CRP-532 |  | done: fixed in BUG-539 |
+| 23 |  | the browser test |  |  | CRP-532 |  |  |
+| 24 |  | long waits |  |  | CRP-532 |  |  |
+| 25 |  | other hosts |  |  | CRP-532 |  |  |

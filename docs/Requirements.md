@@ -42,7 +42,8 @@ Date: 2027-01-01 10:17:45
 - The Tool Explorer's Rename and Archive `MUST NOT` change anything while something refers to the script, unless the
   operator proceeds explicitly; the references `MUST` be decidable one by one (CRP-529).
 - The ShowCM action that releases a held item `MUST` read "Resume" (CRP-530).
-- Completion and publication asked by an AI agent `MUST` be confirmed by the operator at the screen (CRP-535).
+- Completion and publication asked by an AI agent `MUST` be confirmed by the operator at the screen (CRP-535), or be
+  covered by a session ticket of that agent process (CRP-540).
 - The review table page `MUST` be a registered standard display (CRP-534).
 - The review table page `MUST` name its choice letters in the header and use the canonical palette (CRP-537).
 - The workspace `MUST` have one Next Step with an open ticket, written only by GoodNight from the operator's statement;

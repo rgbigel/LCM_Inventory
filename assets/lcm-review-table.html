@@ -30,6 +30,7 @@
   button { cursor: pointer; }
   button:disabled { opacity: .5; cursor: default; }
   button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button#ticket.running { background: var(--warning); border-color: var(--warning); color: #fff; }
   button#publish.marked { background: var(--gold); border-color: var(--gold); color: #172127; }
   td.line { white-space: nowrap; } td.line button { padding: 2px 7px; margin-right: 1px; }
   #listen { color: var(--danger); font-weight: 600; }
@@ -65,6 +66,7 @@
     <button id="bypass" title="set B on all lines">Bypass all</button>
     <button id="reset" title="clear H and B on all lines; P stays">Reset</button>
     <button id="close">Close table</button>
+    <button id="ticket">Ticket</button>
     <button id="theme">Theme</button>
     <button onclick="window.print()">Print</button>
     <button id="refresh">Refresh</button>
@@ -309,6 +311,23 @@ $('implement').onclick = async () => {
 $('help').onclick = () => alert('Mark rows with the letter buttons; tick rows to mark several. Show filters the rows. Documents opens the files of a row. Do asks the listening AI. Accept, Delete (withdraw) and Publish ask you with the Windows prompt. Close ends the table.');
 $('back').onclick = () => { location.href = '/home'; };
 $('publish').onclick = () => act('publish_all', '');
+// A session ticket (12 h, in the daemon's memory only) replaces the question for accept, publish and delete.
+let ticketUntil = '', ticketScope = '';
+async function ticket(action) {
+  try {
+    if (action === 'start') say('Confirm on your desktop: dialog, then the Windows prompt ...');
+    const response = await fetch('/review/ticket', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action }) });
+    const answer = await response.json();
+    if (answer.error) say(answer.error); else if (action !== 'status') say(answer.until ? 'Ticket valid until ' + answer.until : 'Ticket ended.');
+    if (answer.status === 'OK') { ticketUntil = answer.until; ticketScope = answer.scope; }
+  } catch (error) { if (action !== 'status') say('Failed: ' + error.message); }
+  const button = $('ticket');
+  button.textContent = ticketUntil ? (ticketScope === 'chat' ? 'Chat ticket until ' : 'Ticket until ') + ticketUntil.slice(11, 16) + ' - end' : 'Ticket';
+  button.title = ticketUntil ? (ticketScope === 'chat' ? 'This chat and your page clicks run without asking.' : 'Your page clicks run without asking; agents still ask.') + ' Click to end the ticket.' : 'Ask once for your page clicks (12 hours). For a chat, type "ticket" there.';
+  button.className = ticketUntil ? 'running' : '';
+}
+$('ticket').onclick = () => ticket(ticketUntil ? 'end' : 'start');
+ticket('status');
 $('reset').onclick = async () => {
   await act('reset_all', '');
   $('show').value = 'all'; $('byState').value = ''; $('byDecision').value = ''; $('filter').value = '';
@@ -345,6 +364,7 @@ setInterval(() => {
   if (document.visibilityState !== 'visible' || ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
   reloadWhenRebuilt();
   load();
+  ticket('status');
 }, 5000);
 </script>
 </body>
