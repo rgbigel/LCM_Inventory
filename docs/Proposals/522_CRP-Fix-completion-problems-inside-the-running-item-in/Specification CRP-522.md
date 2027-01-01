@@ -5,7 +5,7 @@ Purpose: Fix completion problems inside the running item instead of opening new 
 Path: LCM_Inventory/docs/Proposals/522_CRP-Fix-completion-problems-inside-the-running-item-in/Specification CRP-522.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-31 19:39:14
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 19:39:14
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 6
 App-ID: None
 ```

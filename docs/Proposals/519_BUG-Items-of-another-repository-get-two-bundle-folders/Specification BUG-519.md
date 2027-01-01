@@ -5,7 +5,7 @@ Purpose: Items of another repository get two bundle folders and the written one 
 Path: LCM_Inventory/docs/Proposals/519_BUG-Items-of-another-repository-get-two-bundle-folders/Specification BUG-519.md  
 Authors: rgbig, Claude  
 Version: 11.0  
-Status: Completed  
+Status: Pushed  
 Date: 2026-12-31 18:47:59
 
 ```yaml
@@ -15,9 +15,9 @@ Scope: LCM_Inventory
 Baseline-Version: 11.0
 Author: rgbig, Claude
 Date: 2026-12-31 18:47:59
-Status: Completed
-Plan-State: completed
-Progress-State: completed
+Status: Pushed
+Plan-State: pushed
+Progress-State: pushed
 Priority: 6
 App-ID: None
 ```

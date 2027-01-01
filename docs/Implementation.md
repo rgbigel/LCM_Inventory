@@ -6,7 +6,7 @@ Path: LCM_Inventory/docs/Implementation.md
 Authors: Rolf, LCM_AI Engine, Claude  
 Version: 11.0.0
 Status: Authoritative Implementation  
-Date: 2026-12-31 21:30:23  
+Date: 2027-01-01 08:37:18  
 
 ---
 
@@ -1206,9 +1206,17 @@ separate; `DOIT` may automate flow to, but never through, the latter.
   host left behind is still `Active`. Tests: `tests/test_lcm_resume_host.py`.
 - `Invoke-LCM_GoodMorning.ps1` 10.8.11: with `-AiHost` or in Claude Code it runs `check` before any change and exits
   with its code; `-Force` does not override. A run without a host (operator shell) is not checked.
-- `Invoke-LCM_GoodNight.ps1` 10.8.5: with `-AiHost` or in Claude Code it runs `set` after Save All; without one the
+- `Invoke-LCM_GoodNight.ps1` 11.0.1: with `-AiHost` or in Claude Code it runs `set` after Save All; without one the
   record of the last host close stays. A host close records itself with `set`.
 - Host switch: Claude Code skill `switch-host`; other hosts run `set <host>` on operator instruction.
+
+## LCM version lines of the session files (BUG-526)
+
+`tools/lcm_version_lines.py [--apply] [--root <git root>]` compares the statements of the current LCM version in
+`ACTIVE_SESSION.md` (section 1) and `ACTIVE_CONTEXT.md` (framework line, diagram label, LCM_AI bullet) with
+`LCM_AI/.agents/version.json`; dated history is not matched. Exit 0 consistent or corrected, 1 stale without
+`--apply`, 2 input missing. `Invoke-LCM_GoodNight.ps1` runs it with `--apply` after Save All (a dry run only checks);
+a failure is reported and never stops GoodNight. Tests: `tests/test_lcm_version_lines.py`.
 
 ## IMMEDIATELY and FORCE (CRP-454)
 

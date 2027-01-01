@@ -5,7 +5,7 @@
   Module: tools/Invoke-LCM_GoodNight.ps1
   Purpose: Executes the canonical LCM "Good Night" / "Save All" sequence:
            1. Scans workspace repositories for uncommitted changes and reports working-tree state.
-           2. Save all: writes the session memory (Save-AllSessionMemory.ps1).
+           2. Save all: writes the session memory (Save-AllSessionMemory.ps1) and corrects stale LCM version lines.
            3. Archives daemon-log evidence before any publish-owned maintenance can change it, then removes old,
               unused temporary items of LCM_Inventory/scratch (lcm_scratch_cleanup.py, CRP-448; -DryRun only lists).
            4. Refreshes Control Hub data and AI governance exports (Update-Gemini.ps1, Show-LcmControl.ps1 -NoLaunch).
@@ -15,8 +15,10 @@
            7. Logs structured [GOOD_NIGHT] audit receipt to cm_activity.log.
   Path: LCM_Inventory/tools/Invoke-LCM_GoodNight.ps1
   Authors: Rolf, LCM_AI Engine
-  Version: 11.0.0
-  Date: 2026-12-29 18:45:17
+  Version: 11.0.1
+  Date: 2027-01-01 08:40:00
+  Implementation Choices (BUG-526): after Save All the LCM version lines of the session files are checked against
+           version.json and corrected (lcm_version_lines.py).
   Implementation Choices (BUG-478): the root repository is committed last and a repository with nothing staged is
            skipped without a warning.
   Implementation Choices (CRP-406 revision 1, operator 2026-12-15: a commit is a checkpoint of the state, not a
@@ -63,7 +65,7 @@ if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt
     throw 'Invoke-LCM_GoodNight.ps1 requires PowerShell 7 (pwsh.exe). Windows PowerShell (powershell.exe) is not supported.'
 }
 
-$scriptVersion = '10.8.5'
+$scriptVersion = '11.0.1'
 $scriptName = 'Invoke-LCM_GoodNight'
 
 if ($Help) {
@@ -161,6 +163,15 @@ if (($AiHost -or $env:CLAUDECODE) -and -not $DryRun) {
     & (Get-LcmRuntimePath -Key 'python') @hostArgs
     if (0 -ne $LASTEXITCODE) { Write-Warning 'Resume Host was not recorded (see above).' }
 }
+
+# BUG-526: correct stale LCM version lines of the session files before the checkpoint commit (RULE-EFF-002: a
+# failure is reported and never stops GoodNight).
+$versionScript = Join-Path $toolsDir 'lcm_version_lines.py'
+Import-Module -Name (Join-Path (Split-Path $toolsDir -Parent) 'modules\LcmRuntimeAtoms.psm1')
+$versionArgs = @('-I', $versionScript, '--root', $gitRoot)
+if (-not $DryRun) { $versionArgs += '--apply' }
+& (Get-LcmRuntimePath -Key 'python') @versionArgs
+if (0 -ne $LASTEXITCODE) { Write-Warning 'LCM version lines need attention (see above).' }
 
 # ------------------------------------------------------------------------------
 # 3. Daemon Log Archive
