@@ -393,6 +393,33 @@
       "back_url": "/hub"
     },
     {
+      "display_id": "review_table",
+      "title": "Review Table",
+      "macro": "ShowReviewTable",
+      "renderer_path": "LCM_Inventory/assets/lcm-review-table.html",
+      "render_arguments": null,
+      "template": "static / lcm-review-table.html",
+      "artifact_path": "LCM_Inventory/assets/lcm-review-table.html",
+      "routes": [
+        "/review_table"
+      ],
+      "display_aliases": [],
+      "significance": 15,
+      "parent_display_id": "hub",
+      "caller_display_id": null,
+      "caller_anchor": null,
+      "listed": false,
+      "renderable": false,
+      "data_views": [],
+      "group_no": 1,
+      "position": 12,
+      "number": "1-12",
+      "template_path": "LCM_Inventory/assets/lcm-review-table.html",
+      "format_paths": [],
+      "subsystem": "LCM_Inventory",
+      "back_url": "/hub"
+    },
+    {
       "display_id": "supervision",
       "title": "Supervision Hub",
       "macro": "ShowSupervision",
@@ -447,8 +474,8 @@
       "number": "3-1",
       "template_path": null,
       "format_paths": [],
-      "subsystem": "HaSSD06",
-      "back_url": "/home#HaSSD06"
+      "subsystem": "HaSSD06_Inventory",
+      "back_url": "/home#HaSSD06_Inventory"
     }
   ]
 }

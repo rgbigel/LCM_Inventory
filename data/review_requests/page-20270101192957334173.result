@@ -1,0 +1,1 @@
+Wraps assets/lcm-table-print-atom.js in a script tag for HTML displays. The displays use that file themselves (Show-Rules, Show-CmdFolderAnalysis, Tool Explorer); none calls this tool, only its launcher does. Only reads. I would archive it: X. The print function itself stays.

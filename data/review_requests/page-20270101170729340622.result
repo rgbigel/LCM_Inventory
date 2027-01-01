@@ -1,0 +1,1 @@
+Searches the old change request list data/change_requests.json (last changed 2026-11-19); the items now live in proposals.db. Nothing calls it and no run is logged. Only reads. I would archive it: X. RULE-REV-005 still names that list, which is a separate cleanup.

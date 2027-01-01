@@ -1,0 +1,1 @@
+I would archive it: X. It says it links tools into General_Tools, but the code links them into LCM_Inventory/tools (none exist there or in General_Tools today), so a run would fill that folder with links, remove links it does not know and rebuild the catalog. Nothing calls it. Not run.

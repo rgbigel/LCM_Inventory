@@ -1,0 +1,1 @@
+I would archive it: X. It throws on an empty rule set, but run without input it prints OK having checked nothing. Nothing calls it. Its only feeder, LoadRules.ps1, has no other caller in code, so it can be archived with it; the rule check used today is Test-LCMRuleHealth.ps1.

@@ -1,0 +1,1 @@
+Rewrites every text file below a folder (default: the whole git root) to UTF-8 with CRLF line endings. Nothing calls it. CRLF contradicts the LF rule (RULE-INV-015), and a run without -SearchPath would rewrite the whole workspace. I would archive it: X.
